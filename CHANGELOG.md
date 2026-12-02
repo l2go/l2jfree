@@ -7,6 +7,9 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 ### Changed
 
 - A small adena gain and an untraced decrease of a stack (ammunition, shots) are no longer written on every fifth or tenth game tick, which left the database behind by an arbitrary amount. The periodic save of the player writes every item that changed since its last write, so a crash loses at most one `CharacterDataStoreInterval` of such changes. Everything else is written when it happens, as before.
+- A monster no longer holds a target it cannot see. When the target is within reach by distance but behind a wall, `doAttack` refused the hit and sent the monster back to ACTIVE, from where the next think took the same target again, so it neither attacked nor gave up. The monster now drops that target, as a siege guard does, and takes the next most hated one or returns home.
+- A faction call also needs the helper to see the attacker, not only the caller to see the helper.
+- The primary target of an area skill that an NPC casts (`TARGET_AREA`, `TARGET_FRONT_AREA`, `TARGET_BEHIND_AREA`, `TARGET_AREA_UNDEAD`) must be in sight, as for a single-target skill. Players are not changed.
 
 ### Fixed
 
