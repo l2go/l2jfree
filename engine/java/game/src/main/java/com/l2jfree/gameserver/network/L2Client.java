@@ -70,7 +70,8 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 	private SessionKey _sessionId;
 	private L2Player _activeChar;
 	private boolean _isAuthedGG;
-	private int[] _charSlotMapping;
+	/** Written by the load of the character list, which may run off the world thread; read when a slot is chosen. */
+	private volatile int[] _charSlotMapping;
 	private GameCrypt _crypt;
 	private volatile boolean _disconnected;
 	
@@ -335,11 +336,13 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 	 */
 	public void setCharSelection(CharSelectInfoPackage[] chars)
 	{
-		_charSlotMapping = new int[chars.length];
+		final int[] mapping = new int[chars.length];
 		
 		int i = 0;
 		for (CharSelectInfoPackage element : chars)
-			_charSlotMapping[i++] = element.getObjectId();
+			mapping[i++] = element.getObjectId();
+		
+		_charSlotMapping = mapping;
 	}
 	
 	/**
@@ -348,14 +351,15 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 	 */
 	private int getObjectIdForSlot(int charslot)
 	{
-		if (_charSlotMapping == null || charslot < 0 || charslot >= _charSlotMapping.length)
+		final int[] mapping = _charSlotMapping;
+		if (mapping == null || charslot < 0 || charslot >= mapping.length)
 		{
 			_log.warn(toString() + " tried to delete Character in slot " + charslot
 					+ " but no characters exits at that slot.");
 			return -1;
 		}
 		
-		return _charSlotMapping[charslot];
+		return mapping[charslot];
 	}
 	
 	@Override

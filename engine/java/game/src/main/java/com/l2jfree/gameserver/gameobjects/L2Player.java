@@ -7040,40 +7040,45 @@ public final class L2Player extends L2Playable
 	 */
 	public boolean store(boolean items, boolean storeActiveEffects)
 	{
-		return store(items, storeActiveEffects, false);
+		final SaveCopy copy = copyForSave(storeActiveEffects);
+		return copy != null && writeCopy(copy, items);
 	}
 	
 	/** Logout's save. It recopies the character once it owns the row, and a later snapshot does not replace it. */
 	public boolean storeFinal()
 	{
-		return store(true, true, true);
+		final BooleanSupplier write = claimFinalSave();
+		return write != null && write.getAsBoolean();
 	}
 	
-	private boolean store(boolean items, boolean storeActiveEffects, boolean logout)
+	/**
+	 * The first half of logout's save, for the world thread: claims the row, so that no later snapshot replaces this
+	 * one, and copies the character. The write is the returned supplier, which reads the copy and may run on any
+	 * thread; it returns false when the transaction did not commit and may be called again to retry the same copy.
+	 * 
+	 * @return the write, or null when the character is already gone
+	 */
+	public BooleanSupplier claimFinalSave()
 	{
-		if (logout)
+		synchronized (_saveLock)
 		{
-			synchronized (_saveLock)
-			{
-				if (getOnlineState() == ONLINE_STATE_DELETED)
-					return false;
-				_finalSave = true;
-			}
-			final SaveCopy copy;
-			synchronized (this)
-			{
-				_lastStore = System.currentTimeMillis();
-				copy = new SaveCopy(_saveGeneration.get(), capturePlayerSave(), getEffects().copyEffects(storeActiveEffects));
-			}
+			if (getOnlineState() == ONLINE_STATE_DELETED)
+				return null;
+			_finalSave = true;
+		}
+		final SaveCopy copy;
+		synchronized (this)
+		{
+			_lastStore = System.currentTimeMillis();
+			copy = new SaveCopy(_saveGeneration.get(), capturePlayerSave(), getEffects().copyEffects(true));
+		}
+		return () -> {
 			synchronized (_saveLock)
 			{
 				ThreadPoolManager.enterBackgroundJdbc();
-				return writePlayer(items, copy);
+				return writePlayer(true, copy);
 			}
-		}
-		
-		final SaveCopy copy = copyForSave(storeActiveEffects);
-		return copy != null && writeCopy(copy, items);
+		};
 	}
 	
 	/** What a save writes, copied from the live player so that the write reads nothing that still changes. */
@@ -7127,6 +7132,8 @@ public final class L2Player extends L2Playable
 		return WorldTransaction.run("Saving player " + getName(), () -> {
 			if (Config.UPDATE_ITEMS_ON_CHAR_STORE || items)
 				getInventory().updateDatabase();
+			else
+				getInventory().updateUnstored();
 			L2Summon pet = getPet();
 			if (pet != null && pet.getInventory() != null)
 				pet.getInventory().updateDatabase();

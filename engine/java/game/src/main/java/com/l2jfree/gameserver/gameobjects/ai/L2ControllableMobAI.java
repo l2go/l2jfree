@@ -360,7 +360,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 					int castRange = sk.getCastRange();
 					
 					if (castRange * castRange >= dist2 && !_actor.isSkillDisabled(sk.getId())
-							&& _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk))
+							&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 					{
 						_accessor.doCast(sk);
 						return;

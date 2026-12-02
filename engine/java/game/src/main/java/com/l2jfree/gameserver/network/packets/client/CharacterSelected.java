@@ -94,7 +94,7 @@ public final class CharacterSelected extends L2ClientPacket
 		
 		if ((cha.getAccessLevel() < 0) || (Config.SERVER_GMONLY && cha.getAccessLevel() <= 0))
 		{
-			new Disconnection(getClient(), cha).defaultSequence(false);
+			new Disconnection(getClient(), cha).defaultSequenceInBackground(false);
 			return;
 		}
 		
