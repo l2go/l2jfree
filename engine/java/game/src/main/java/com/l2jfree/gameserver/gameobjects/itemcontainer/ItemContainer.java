@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
-import com.l2jfree.gameserver.instancemanager.GameTimeManager;
 import com.l2jfree.gameserver.model.GMAudit;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.UnknownItems;
@@ -216,13 +215,7 @@ public abstract class ItemContainer
 			item = olditem;
 			
 			// Updates database
-			if (item.getItemId() == PlayerInventory.ADENA_ID && count < 10000 * Config.RATE_DROP_ADENA)
-			{
-				// Small adena changes won't be saved to database all the time
-				if (GameTimeManager.getGameTicks() % 5 == 0)
-					item.updateDatabase();
-			}
-			else
+			if (!isSmallAdenaGain(item.getItemId(), count))
 				item.updateDatabase();
 		}
 		// If item hasn't be found in inventory, create new one
@@ -262,13 +255,7 @@ public abstract class ItemContainer
 			item.changeCount(process, count, actor, reference);
 			item.setLastChange(L2ItemInstance.MODIFIED);
 			// Updates database
-			if (itemId == PlayerInventory.ADENA_ID && count < 10000 * Config.RATE_DROP_ADENA)
-			{
-				// Small adena changes won't be saved to database all the time
-				if (GameTimeManager.getGameTicks() % 5 == 0)
-					item.updateDatabase();
-			}
-			else
+			if (!isSmallAdenaGain(itemId, count))
 				item.updateDatabase();
 		}
 		// If item hasn't be found in inventory, create new one
@@ -476,11 +463,10 @@ public abstract class ItemContainer
 				item.changeCount(process, -count, actor, reference);
 				item.setLastChange(L2ItemInstance.MODIFIED);
 				
-				// don't update often for untraced items
-				if (process != null || GameTimeManager.getGameTicks() % 10 == 0)
-				{
+				// An untraced decrease (ammunition, soul shots) is not written when it happens: the next save of the
+				// player writes it, see updateUnstored().
+				if (process != null)
 					item.updateDatabase();
-				}
 				
 				refreshWeight();
 				
@@ -617,6 +603,45 @@ public abstract class ItemContainer
 				if (item != null)
 					item.updateDatabase(true);
 			}
+		}
+	}
+	
+	/**
+	 * A small adena gain from a drop or a sale is not worth a write of its own. It stays unstored until the next save
+	 * of the player, which writes it through {@link #updateUnstored()}. A crash loses at most what came in since
+	 * that save, one {@code CharacterDataStoreInterval} (until logout when the interval is 0). Larger sums are written
+	 * when they happen.
+	 */
+	static boolean isSmallAdenaGain(int itemId, long count)
+	{
+		return itemId == PlayerInventory.ADENA_ID && count < 10000 * Config.RATE_DROP_ADENA;
+	}
+	
+	/**
+	 * Writes the items that changed since their last write. The periodic save calls this instead of rewriting the
+	 * whole bag, so the changes that {@link #isSmallAdenaGain} and an untraced decrease leave unwritten reach the
+	 * database within one interval.
+	 */
+	public void updateUnstored()
+	{
+		if (getOwner() == null)
+			return;
+		
+		// The save runs on a background thread while the world thread adds and removes items under this monitor.
+		final List<L2ItemInstance> snapshot;
+		synchronized (this)
+		{
+			snapshot = new ArrayList<L2ItemInstance>(_items);
+		}
+		writeUnstored(snapshot);
+	}
+	
+	static void writeUnstored(Iterable<L2ItemInstance> items)
+	{
+		for (L2ItemInstance item : items)
+		{
+			if (item != null && !item.storedInDatabase())
+				item.updateDatabase(true);
 		}
 	}
 	
