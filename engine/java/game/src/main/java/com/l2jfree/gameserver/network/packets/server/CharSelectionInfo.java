@@ -20,8 +20,12 @@ import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -40,6 +44,43 @@ public class CharSelectionInfo extends L2ServerPacket
 	private final String _loginName;
 	private final int _sessionId;
 	private final CharSelectInfoPackage[] _characterPackages;
+	
+	/**
+	 * Reads the character list on a virtual thread and sends it from there, so that the world thread does not stand in
+	 * JDBC for it. {@code afterwards} runs once the list is sent, or when it could not be built; it keeps what used to
+	 * follow the list, such as an action-failed packet, in the same order.
+	 */
+	public static void sendInBackground(L2Client client)
+	{
+		sendInBackground(client, () -> {
+		});
+	}
+	
+	/** See {@link #sendInBackground(L2Client)}. */
+	public static void sendInBackground(L2Client client, Runnable afterwards)
+	{
+		loadThenSend(() -> new CharSelectionInfo(client), client::sendPacket, afterwards,
+				ThreadPoolManager.getInstance()::executeLongRunning);
+	}
+	
+	static void loadThenSend(Supplier<L2ServerPacket> load, Consumer<L2ServerPacket> send, Runnable afterwards,
+			Executor background)
+	{
+		background.execute(() -> {
+			try
+			{
+				send.accept(load.get());
+			}
+			catch (RuntimeException e)
+			{
+				_log.error("Could not send the character list.", e);
+			}
+			finally
+			{
+				afterwards.run();
+			}
+		});
+	}
 	
 	public CharSelectionInfo(L2Client client)
 	{

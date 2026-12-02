@@ -46,15 +46,19 @@ public final class RequestRestart extends L2ClientPacket
 			return;
 		}
 		
-		new Disconnection(client, activeChar).store().deleteMe();
-		
-		// return the client to the authed status
-		client.setState(GameClientState.AUTHED);
-		
-		sendPacket(RestartResponse.PACKET);
-		
-		// send char list
-		sendPacket(new CharSelectionInfo(client));
+		// The list below reads the characters of the account, so it follows the save.
+		final Disconnection leaving = new Disconnection(client, activeChar);
+		leaving.storeThen(() -> {
+			leaving.deleteMe();
+			
+			// return the client to the authed status
+			client.setState(GameClientState.AUTHED);
+			
+			sendPacket(RestartResponse.PACKET);
+			
+			// send char list
+			CharSelectionInfo.sendInBackground(client);
+		});
 	}
 	
 	@Override

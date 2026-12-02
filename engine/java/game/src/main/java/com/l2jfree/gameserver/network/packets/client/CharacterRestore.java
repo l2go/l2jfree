@@ -44,8 +44,7 @@ public class CharacterRestore extends L2ClientPacket
 			_log.warn("Couldn't mark character as restored!", e);
 		}
 		
-		sendPacket(new CharSelectionInfo(getClient()));
-		sendAF();
+		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
 	}
 	
 	@Override

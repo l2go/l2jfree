@@ -1590,6 +1590,16 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	}
 	
 	/**
+	 * A single-target skill needs the target in sight, and so does the primary target of an area skill that an NPC
+	 * casts. Without this the NPC hits through a wall, because only the secondary targets were checked. Players are
+	 * not changed: the client checks their sight, and a stricter server check would change what they can cast.
+	 */
+	static boolean isHiddenFromNpcCaster(L2Creature caster, L2Creature target)
+	{
+		return caster instanceof L2Npc && target != null && target != caster && !GeoData.getInstance().canSeeTarget(caster, target);
+	}
+
+	/**
 	 * Return all targets of the skill in a table in function a the skill type.<BR>
 	 * <BR>
 	 * <B><U> Values of skill type</U> :</B><BR>
@@ -2017,6 +2027,9 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					
 					if (getCastRange() >= 0)
 					{
+						if (isHiddenFromNpcCaster(activeChar, target))
+							return null;
+						
 						cha = target;
 						
 						if (!onlyFirst)
@@ -2142,6 +2155,9 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					
 					if (getCastRange() >= 0)
 					{
+						if (isHiddenFromNpcCaster(activeChar, target))
+							return null;
+						
 						cha = target;
 						
 						if (!onlyFirst)
@@ -2272,6 +2288,9 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					
 					if (getCastRange() >= 0)
 					{
+						if (isHiddenFromNpcCaster(activeChar, target))
+							return null;
+						
 						cha = target;
 						
 						if (!onlyFirst)
@@ -2395,6 +2414,9 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					if (getCastRange() >= 0 && (target instanceof L2Npc || target instanceof L2SummonInstance)
 							&& target.isUndead() && !target.isAlikeDead())
 					{
+						if (isHiddenFromNpcCaster(activeChar, target))
+							return null;
+						
 						cha = target;
 						
 						if (!onlyFirst)

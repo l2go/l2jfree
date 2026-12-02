@@ -41,7 +41,7 @@ public final class Logout extends L2ClientPacket
 			return;
 		}
 		
-		new Disconnection(getClient(), activeChar).defaultSequence(false);
+		new Disconnection(getClient(), activeChar).defaultSequenceInBackground(false);
 	}
 	
 	@Override

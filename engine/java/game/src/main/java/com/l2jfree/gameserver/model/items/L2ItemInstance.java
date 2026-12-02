@@ -1256,7 +1256,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	}
 	
 	/** True when that row matches this item. A change clears it until the next write. */
-	boolean storedInDatabase()
+	public boolean storedInDatabase()
 	{
 		return _storedInDb;
 	}

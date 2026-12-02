@@ -14,7 +14,10 @@
  */
 package com.l2jfree.gameserver.network;
 
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,18 +97,7 @@ public final class Disconnection
 				if (_activeChar.getOnlineState() == L2Player.ONLINE_STATE_DELETED)
 					return this;
 				
-				boolean saved = false;
-				for (int attempt = 1; attempt <= STORE_ATTEMPTS && !saved; attempt++)
-				{
-					saved = _activeChar.storeFinal();
-					if (!saved)
-						_log.warn("Saving " + _activeChar.getName() + " on disconnect failed, attempt " + attempt + " of "
-								+ STORE_ATTEMPTS);
-				}
-				
-				if (!saved)
-					_log.error("Could not save " + _activeChar.getName()
-							+ " on disconnect: the progress since the last save is lost.");
+				writeWithRetries(_activeChar.getName(), _activeChar::storeFinal);
 			}
 		}
 		catch (RuntimeException e)
@@ -114,6 +106,109 @@ public final class Disconnection
 		}
 		
 		return this;
+	}
+	
+	/**
+	 * Logout's save without the wait: on the world thread it claims the row and copies the character, a virtual thread
+	 * writes the copy, and {@code then} runs on the world thread when the write is over, whether it committed or not.
+	 * The world thread does not stand in JDBC while other players wait for its tick. Off the world thread there is
+	 * nothing to free, so the save and {@code then} run in place.
+	 * <p>
+	 * The character stays in the world until {@code then} deletes it, so something may still hit it in the meantime.
+	 * The write reads the copy of the character row and the item rows as they are when it reaches them.
+	 */
+	public void storeThen(Runnable then)
+	{
+		final ThreadPoolManager pool = ThreadPoolManager.getInstance();
+		if (_activeChar == null || !pool.isWorldThread())
+		{
+			store();
+			then.run();
+			return;
+		}
+		
+		// A character that already left the world is not saved again, see store().
+		BooleanSupplier write = null;
+		try
+		{
+			write = _activeChar.claimFinalSave();
+		}
+		catch (RuntimeException e)
+		{
+			_log.warn("", e);
+		}
+		
+		if (write == null)
+		{
+			then.run();
+			return;
+		}
+		
+		writeThen(_activeChar.getName(), write, pool::executeLongRunning, pool::execute, then);
+	}
+	
+	/**
+	 * The disconnect of a client from the world thread: saves in the background, then deletes the character and closes
+	 * the connection on the world thread.
+	 */
+	public void defaultSequenceInBackground(boolean toLoginScreen)
+	{
+		storeThen(() -> {
+			deleteMe();
+			close(toLoginScreen);
+		});
+	}
+	
+	static void writeThen(String name, BooleanSupplier write, Executor background, Executor world, Runnable then)
+	{
+		final Runnable task = () -> {
+			try
+			{
+				writeWithRetries(name, write);
+			}
+			catch (RuntimeException e)
+			{
+				_log.warn("", e);
+			}
+			finally
+			{
+				world.execute(then);
+			}
+		};
+		
+		try
+		{
+			background.execute(task);
+		}
+		catch (RejectedExecutionException e)
+		{
+			// The pool is closed while the server stops. The claimed row must still be written: do it in place.
+			try
+			{
+				writeWithRetries(name, write);
+			}
+			catch (RuntimeException failure)
+			{
+				_log.warn("", failure);
+			}
+			then.run();
+		}
+	}
+	
+	private static boolean writeWithRetries(String name, BooleanSupplier write)
+	{
+		boolean saved = false;
+		for (int attempt = 1; attempt <= STORE_ATTEMPTS && !saved; attempt++)
+		{
+			saved = write.getAsBoolean();
+			if (!saved)
+				_log.warn("Saving " + name + " on disconnect failed, attempt " + attempt + " of " + STORE_ATTEMPTS);
+		}
+		
+		if (!saved)
+			_log.error("Could not save " + name + " on disconnect: the progress since the last save is lost.");
+		
+		return saved;
 	}
 	
 	public Disconnection deleteMe()
@@ -172,10 +267,7 @@ public final class Disconnection
 				public void run()
 				{
 					if (done.compareAndSet(false, true))
-					{
-						store();
-						deleteMe();
-					}
+						storeThen(Disconnection.this::deleteMe);
 				}
 			};
 			

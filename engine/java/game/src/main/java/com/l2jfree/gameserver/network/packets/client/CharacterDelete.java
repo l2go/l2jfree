@@ -65,9 +65,7 @@ public class CharacterDelete extends L2ClientPacket
 			_log.error("Couldn't mark character for deletion!", e);
 		}
 		
-		sendPacket(new CharSelectionInfo(getClient()));
-		
-		sendAF();
+		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
 	}
 	
 	@Override

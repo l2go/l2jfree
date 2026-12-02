@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.l2jfree.gameserver.gameobjects.HuntTestPlayers;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.threadmanager.FIFORunnableQueue;
 
@@ -58,7 +59,7 @@ class DisconnectionQueueTest
 	@DisplayName("a character that already left the world is not saved again, so no loss is reported")
 	void aDeletedCharacterIsNotSavedAgain()
 	{
-		L2Player player = mock(L2Player.class);
+		L2Player player = HuntTestPlayers.mockPlayer();
 		when(player.getOnlineState()).thenReturn(L2Player.ONLINE_STATE_DELETED);
 
 		new Disconnection(player).store();
@@ -70,7 +71,7 @@ class DisconnectionQueueTest
 	@DisplayName("a character in the world is saved again until the write commits")
 	void aLiveCharacterIsRetriedUntilTheWriteCommits()
 	{
-		L2Player player = mock(L2Player.class);
+		L2Player player = HuntTestPlayers.mockPlayer();
 		when(player.getOnlineState()).thenReturn(L2Player.ONLINE_STATE_ONLINE);
 		when(player.storeFinal()).thenReturn(false, true);
 

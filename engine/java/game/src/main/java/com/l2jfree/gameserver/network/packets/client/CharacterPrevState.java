@@ -27,8 +27,7 @@ public final class CharacterPrevState extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		sendPacket(new CharSelectionInfo(getClient()));
-		sendAF();
+		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
 	}
 	
 	@Override
