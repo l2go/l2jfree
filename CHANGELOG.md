@@ -4,6 +4,10 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Changed
+
+- A small adena gain and an untraced decrease of a stack (ammunition, shots) are no longer written on every fifth or tenth game tick, which left the database behind by an arbitrary amount. The periodic save of the player writes every item that changed since its last write, so a crash loses at most one `CharacterDataStoreInterval` of such changes. Everything else is written when it happens, as before.
+
 ## [3.3.1] - 2026-11-25
 
 ### Changed

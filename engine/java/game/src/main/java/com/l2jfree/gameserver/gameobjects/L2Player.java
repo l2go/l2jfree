@@ -7127,6 +7127,8 @@ public final class L2Player extends L2Playable
 		return WorldTransaction.run("Saving player " + getName(), () -> {
 			if (Config.UPDATE_ITEMS_ON_CHAR_STORE || items)
 				getInventory().updateDatabase();
+			else
+				getInventory().updateUnstored();
 			L2Summon pet = getPet();
 			if (pet != null && pet.getInventory() != null)
 				pet.getInventory().updateDatabase();
