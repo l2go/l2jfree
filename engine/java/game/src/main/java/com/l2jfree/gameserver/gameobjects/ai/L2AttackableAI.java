@@ -775,7 +775,8 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								&& _actor.getAttackByList().contains(originalAttackTarget)
 								&& (npc.getAI().getIntention() == CtrlIntention.AI_INTENTION_IDLE || npc.getAI()
 										.getIntention() == CtrlIntention.AI_INTENTION_ACTIVE)
-								&& GeoData.getInstance().canSeeTarget(_actor, npc))
+								&& GeoData.getInstance().canSeeTarget(_actor, npc)
+								&& GeoData.getInstance().canSeeTarget(npc, originalAttackTarget))
 						{
 							if ((originalAttackTarget instanceof L2Player)
 									|| (originalAttackTarget instanceof L2Summon))
@@ -1537,9 +1538,28 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 		// Finally, physical attacks
 		if (!_selfAnalysis.isHealer)
 		{
+			final L2Creature victim = _mostHatedAnalysis.character;
+			if (!GeoData.getInstance().canSeeTarget(_actor, victim))
+			{
+				loseSightOf(victim);
+				return;
+			}
+			
 			clientStopMoving(null);
-			_accessor.doAttack(_mostHatedAnalysis.character);
+			_accessor.doAttack(victim);
 		}
+	}
+	
+	/**
+	 * The target is in reach by distance but behind a wall. {@code doAttack} refuses such a hit and sends the monster
+	 * back to ACTIVE, from where the next think picks the same target again: it neither attacks nor gives up. The
+	 * monster drops the target as a siege guard does, and the next think takes the next most hated one or goes home.
+	 */
+	private void loseSightOf(L2Creature victim)
+	{
+		((L2Attackable)_actor).stopHating(victim);
+		_actor.setTarget(null);
+		setIntention(CtrlIntention.AI_INTENTION_ACTIVE, null, null);
 	}
 	
 	/**
