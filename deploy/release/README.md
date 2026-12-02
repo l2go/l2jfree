@@ -36,6 +36,8 @@ docker compose restart server
 
 `tee` replaces the file, so write all changed keys of one file at once. The defaults: [world](https://github.com/l2go/l2jfree/tree/main/engine/java/game/config), [login](https://github.com/l2go/l2jfree/tree/main/engine/java/login/config). On a public server, turn off the automatic creation of accounts with `AutoCreateAccounts = False` in `loginserver.properties`.
 
+The release page also carries `l2jfree-VERSION-smoke.jar` with its `.sha256`: the client that logs in, enters the world, and leaves, built by the same pipeline run that tested the image. Run it with Java 25: `java -jar l2jfree-VERSION-smoke.jar --host HOST`.
+
 The restore and every setting are in the [deploy guide](https://github.com/l2go/l2jfree/blob/main/deploy/README.md).
 The [project site](https://l2go.github.io/l2jfree/) tells how the server is built and checked.
 

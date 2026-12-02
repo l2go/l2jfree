@@ -39,6 +39,7 @@ jobs:
     outputs:
       commit: ${{ steps.resolve.outputs.commit }}
       digest: ${{ steps.resolve.outputs.digest }}
+      build_run: ${{ steps.resolve.outputs.build_run }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -77,6 +78,7 @@ jobs:
             || { echo "::error::make the container package public and link it to this repository before releasing"; exit 1; }
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "build_run=$passed" >> "$GITHUB_OUTPUT"
           echo "release $VERSION: commit $commit, image $REGISTRY_IMAGE@$digest"
 
       - name: Install cosign
@@ -139,6 +141,21 @@ jobs:
           DIGEST: ${{ steps.resolve.outputs.digest }}
         run: |
           deploy/release/bundle.sh "$VERSION" "$REGISTRY_IMAGE:$VERSION@$DIGEST" release
+          ls -l release
+
+      # The smoke client of the build that passed for this commit, the one the pipeline ran against the image. It goes on the
+      # release so a host without a build can run the same client; its checksum sits next to it.
+      - name: Take the smoke client of the verified build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          BUILD_RUN: ${{ steps.resolve.outputs.build_run }}
+        run: |
+          set -euo pipefail
+          gh run download "$BUILD_RUN" --name l2jfree-dist --dir "$RUNNER_TEMP/dist"
+          test -s "$RUNNER_TEMP/dist/l2jfree-smoke.jar" || { echo "::error::the build $BUILD_RUN carries no smoke client"; exit 1; }
+          cp "$RUNNER_TEMP/dist/l2jfree-smoke.jar" "release/l2jfree-$VERSION-smoke.jar"
+          (cd release && sha256sum "l2jfree-$VERSION-smoke.jar" > "l2jfree-$VERSION-smoke.jar.sha256")
           ls -l release
 
       - name: Keep the bundle and the notes
@@ -211,4 +228,5 @@ jobs:
         run: |
           gh release create "v$VERSION" release/l2jfree-"$VERSION"-compose.tar.gz release/l2jfree-"$VERSION"-compose.tar.gz.sha256 \
             release/l2jfree-"$VERSION"-compose.tar.gz.sigstore.json \
+            release/l2jfree-"$VERSION"-smoke.jar release/l2jfree-"$VERSION"-smoke.jar.sha256 \
             --target "$COMMIT" --title "v$VERSION" --notes-file notes.md
