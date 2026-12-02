@@ -4,6 +4,12 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+## [3.3.2] - 2026-12-02
+
+### Added
+
+- The release page carries `l2jfree-VERSION-smoke.jar` and its checksum: the smoke client of the pipeline run that tested the released image. A host that has only the compose bundle can run the same client against it.
+
 ### Changed
 
 - A small adena gain and an untraced decrease of a stack (ammunition, shots) are no longer written on every fifth or tenth game tick, which left the database behind by an arbitrary amount. The periodic save of the player writes every item that changed since its last write, so a crash loses at most one `CharacterDataStoreInterval` of such changes. Everything else is written when it happens, as before.
@@ -153,7 +159,8 @@ Final 2.x release: Java 25 bytecode, HikariCP, Jython 2.7.5b1, Logback configura
 the bundled datapack, CI unit tests, and dependency upgrades. See the
 [release](https://github.com/l2go/l2jfree/releases/tag/v2.5.0).
 
-[Unreleased]: https://github.com/l2go/l2jfree/compare/v3.3.1...HEAD
+[Unreleased]: https://github.com/l2go/l2jfree/compare/v3.3.2...HEAD
+[3.3.2]: https://github.com/l2go/l2jfree/compare/v3.3.1...v3.3.2
 [3.3.1]: https://github.com/l2go/l2jfree/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/l2go/l2jfree/compare/v3.1.1...v3.3.0
 [3.1.1]: https://github.com/l2go/l2jfree/compare/v3.1.0...v3.1.1
