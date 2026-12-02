@@ -596,13 +596,10 @@ public abstract class ItemContainer
 	 */
 	public void updateDatabase()
 	{
-		if (getOwner() != null)
+		for (L2ItemInstance item : snapshot())
 		{
-			for (L2ItemInstance item : _items)
-			{
-				if (item != null)
-					item.updateDatabase(true);
-			}
+			if (item != null)
+				item.updateDatabase(true);
 		}
 	}
 	
@@ -624,16 +621,16 @@ public abstract class ItemContainer
 	 */
 	public void updateUnstored()
 	{
-		if (getOwner() == null)
-			return;
-		
-		// The save runs on a background thread while the world thread adds and removes items under this monitor.
-		final List<L2ItemInstance> snapshot;
-		synchronized (this)
-		{
-			snapshot = new ArrayList<L2ItemInstance>(_items);
-		}
-		writeUnstored(snapshot);
+		writeUnstored(snapshot());
+	}
+	
+	/**
+	 * The items to write, copied under the container monitor: a save runs on a background thread while the world
+	 * thread adds and removes items under it. Empty when the container has no owner.
+	 */
+	private synchronized List<L2ItemInstance> snapshot()
+	{
+		return getOwner() == null ? new ArrayList<L2ItemInstance>() : new ArrayList<L2ItemInstance>(_items);
 	}
 	
 	static void writeUnstored(Iterable<L2ItemInstance> items)
