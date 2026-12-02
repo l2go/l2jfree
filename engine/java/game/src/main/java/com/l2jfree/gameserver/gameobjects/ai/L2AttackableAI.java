@@ -921,7 +921,8 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 		if (!_actor.isMuted() && _attackTimeout - 160 < GameTimeManager.getGameTicks()
 				&& _secondMostHatedAnalysis.character != null)
 		{
-			if (Util.checkIfInRange(900, _actor, hated[1], true))
+			if (Util.checkIfInRange(900, _actor, hated[1], true)
+					&& GeoData.getInstance().canSeeTarget(_actor, hated[1]))
 			{
 				// take off 2* the amount the aggro is larger than second most
 				((L2Attackable)_actor).reduceHate(hated[0],
@@ -932,7 +933,8 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 		}
 		// Reconsider target during next round if actor is rooted and cannot reach mostHated but can
 		// reach secondMostHated
-		if (_actor.isRooted() && _secondMostHatedAnalysis.character != null)
+		if (_actor.isRooted() && _secondMostHatedAnalysis.character != null
+				&& GeoData.getInstance().canSeeTarget(_actor, _secondMostHatedAnalysis.character))
 		{
 			if (_selfAnalysis.isMage
 					&& dist2 > _selfAnalysis.maxCastRange * _selfAnalysis.maxCastRange

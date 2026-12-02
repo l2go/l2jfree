@@ -57,7 +57,7 @@ public final class RequestRestart extends L2ClientPacket
 			sendPacket(RestartResponse.PACKET);
 			
 			// send char list
-			sendPacket(new CharSelectionInfo(client));
+			CharSelectionInfo.sendInBackground(client);
 		});
 	}
 	

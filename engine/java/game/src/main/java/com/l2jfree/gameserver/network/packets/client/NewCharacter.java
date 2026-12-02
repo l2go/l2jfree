@@ -237,12 +237,17 @@ public class NewCharacter extends L2ClientPacket
 		}
 		startTutorialQuest(newChar);
 		RecommendationManager.getInstance().onCreate(newChar);
-		new Disconnection(getClient(), newChar).store().deleteMe();
-		
-		// send char list
-		sendPacket(new CharSelectionInfo(getClient()));
-		if (_log.isDebugEnabled())
-			_log.debug("Character init end");
+		// The list follows the save: it reads the characters of the account.
+		final Disconnection leaving = new Disconnection(getClient(), newChar);
+		leaving.storeThen(() -> {
+			leaving.deleteMe();
+			
+			// send char list
+			CharSelectionInfo.sendInBackground(getClient(), () -> {
+				if (_log.isDebugEnabled())
+					_log.debug("Character init end");
+			});
+		});
 	}
 	
 	public void startTutorialQuest(L2Player player)

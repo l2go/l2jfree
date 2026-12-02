@@ -9,11 +9,14 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 - A small adena gain and an untraced decrease of a stack (ammunition, shots) are no longer written on every fifth or tenth game tick, which left the database behind by an arbitrary amount. The periodic save of the player writes every item that changed since its last write, so a crash loses at most one `CharacterDataStoreInterval` of such changes. Everything else is written when it happens, as before.
 - A monster no longer holds a target it cannot see. When the target is within reach by distance but behind a wall, `doAttack` refused the hit and sent the monster back to ACTIVE, from where the next think took the same target again, so it neither attacked nor gave up. The monster now drops that target, as a siege guard does, and takes the next most hated one or returns home.
 - The save at logout, restart and a dropped connection no longer stands in JDBC on the world thread. The world thread claims the row and copies the character, a virtual thread writes the copy (three attempts, as before), and the character is deleted, the connection closed, or the character list sent on the world thread after the write. A closed background pool at shutdown writes in place, so a claimed row is never left unwritten.
+- The character list (restart, creation, deletion, restore, previous state) is read on a virtual thread and sent from there, so the world thread no longer stands in JDBC for it. The list of a restart and of a creation follows the save of the character that left. A blocked account that selects a character is saved and deleted in the background as well.
+- A monster that moves its hate to the second most hated target needs sight of it.
 - A faction call also needs the helper to see the attacker, not only the caller to see the helper.
 - The primary target of an area skill that an NPC casts (`TARGET_AREA`, `TARGET_FRONT_AREA`, `TARGET_BEHIND_AREA`, `TARGET_AREA_UNDEAD`) must be in sight, as for a single-target skill. Players are not changed.
 
 ### Fixed
 
+- A controllable mob cast its skills when it could not pay for them (the mana check was reversed) and did not when it could.
 - The save of an item container copies its item list under the container monitor before it writes, so an item added or removed on the world thread during a background save can no longer break the walk over the list.
 
 ## [3.3.1] - 2026-11-25
