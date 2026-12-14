@@ -57,7 +57,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	
 	private long _nextMoveTime;
 	
-	private boolean _walkingToNextPoint = false;
+	private volatile boolean _walkingToNextPoint = false;
 	
 	/**
 	 * home points for xyz
@@ -72,7 +72,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	/**
 	 * current node
 	 */
-	private int _currentPos;
+	private volatile int _currentPos;
 	
 	/**
 	 * Constructor of L2CreatureAI.<BR>
@@ -118,6 +118,21 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	boolean proposesApart()
 	{
 		return true;
+	}
+	
+	/**
+	 * The think moves on to the next node and marks the walk as begun before its move is applied. When that move is
+	 * dropped the walker has not left, so it goes back one node and tries again at its next think; left as it is, it
+	 * would wait for an arrival that cannot come.
+	 */
+	@Override
+	void onDecisionDropped()
+	{
+		if (_walkingToNextPoint && !getActor().isMoving())
+		{
+			_currentPos = (_currentPos + _route.length - 1) % _route.length;
+			_walkingToNextPoint = false;
+		}
 	}
 	
 	@Override

@@ -28,19 +28,22 @@ final class GeoCell
 	static final byte COMPLEX = 1;
 	static final byte MULTILEVEL = 2;
 	
-	/** Block starts, and the multilevel cell table. Absent when the file is a flat region of the fixed 3-byte block. */
+	/**
+	 * Block starts, and the multilevel cell table: the numbers of the multilevel blocks in ascending order, and 64 cell
+	 * offsets for each of them in the same order. Absent when the file is a flat region of the fixed 3-byte block.
+	 */
 	static final class Index
 	{
 		final int[] blocks;
-		final int[] slots;
+		final int[] multi;
 		final short[] offsets;
 		final int maxLayers;
 		final int consumed;
 		
-		private Index(int[] blocks, int[] slots, short[] offsets, int maxLayers, int consumed)
+		private Index(int[] blocks, int[] multi, short[] offsets, int maxLayers, int consumed)
 		{
 			this.blocks = blocks;
-			this.slots = slots;
+			this.multi = multi;
 			this.offsets = offsets;
 			this.maxLayers = maxLayers;
 			this.consumed = consumed;
@@ -49,8 +52,8 @@ final class GeoCell
 		int tableBytes()
 		{
 			int bytes = 0;
-			if (slots != null)
-				bytes += slots.length * 4;
+			if (multi != null)
+				bytes += multi.length * 4;
 			if (offsets != null)
 				bytes += offsets.length * 2;
 			return bytes;
@@ -111,8 +114,8 @@ final class GeoCell
 			return new Index(null, null, null, 0, 0);
 		
 		int[] blocks = new int[65536];
-		int[] slots = new int[65536];
-		Arrays.fill(slots, -1);
+		int[] multi = new int[16];
+		int multiCount = 0;
 		short[] offsets = new short[64];
 		int used = 0;
 		int index = 0;
@@ -133,7 +136,9 @@ final class GeoCell
 						index += 128;
 						break;
 					case MULTILEVEL:
-						slots[block] = used;
+						if (multiCount == multi.length)
+							multi = Arrays.copyOf(multi, multi.length * 2);
+						multi[multiCount++] = block;
 						if (used + 64 > offsets.length)
 							offsets = Arrays.copyOf(offsets, offsets.length * 2);
 						int base = index;
@@ -157,7 +162,7 @@ final class GeoCell
 			// the file is shorter than its blocks say; the loader logs which block
 			throw new IllegalStateException("Broken geodata at block " + block, e);
 		}
-		return new Index(blocks, slots, Arrays.copyOf(offsets, used), maxLayers, index);
+		return new Index(blocks, Arrays.copyOf(multi, multiCount), Arrays.copyOf(offsets, used), maxLayers, index);
 	}
 	
 	/** The old reader cast the masked value back to short before halving, so a negative height keeps its sign. */
@@ -173,7 +178,7 @@ final class GeoCell
 	}
 	
 	/** Nearest layer to {@code z}. A broken layer count is reported, not repaired. */
-	static Read nearest(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] slots, short[] offsets, int blockNumber, int z)
+	static Read nearest(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] multi, short[] offsets, int blockNumber, int z)
 	{
 		byte type = geo.get(blockIndex);
 		int cell = (cellX << 3) + cellY;
@@ -188,14 +193,14 @@ final class GeoCell
 				return Read.of(COMPLEX, height(raw), (short)(raw & 0x0F), at);
 			}
 			case MULTILEVEL:
-				return nearestLayer(geo, blockIndex, origin(geo, blockIndex, cell, slots, offsets, blockNumber), z);
+				return nearestLayer(geo, blockIndex, origin(geo, blockIndex, cell, multi, offsets, blockNumber), z);
 			default:
 				return Read.broken(type, 0);
 		}
 	}
 	
 	/** The layer above {@code z}, or the lowest layer when {@code z} is above all of them. */
-	static Read upper(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] slots, short[] offsets, int blockNumber, int z)
+	static Read upper(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] multi, short[] offsets, int blockNumber, int z)
 	{
 		byte type = geo.get(blockIndex);
 		int cell = (cellX << 3) + cellY;
@@ -204,9 +209,9 @@ final class GeoCell
 			case FLAT:
 				return Read.of(FLAT, geo.getShort(blockIndex + 1), (short)15, blockIndex + 1);
 			case COMPLEX:
-				return nearest(geo, blockIndex, cellX, cellY, slots, offsets, blockNumber, z);
+				return nearest(geo, blockIndex, cellX, cellY, multi, offsets, blockNumber, z);
 			case MULTILEVEL:
-				return upperLayer(geo, origin(geo, blockIndex, cell, slots, offsets, blockNumber), z);
+				return upperLayer(geo, origin(geo, blockIndex, cell, multi, offsets, blockNumber), z);
 			default:
 				return Read.broken(type, 0);
 		}
@@ -216,7 +221,7 @@ final class GeoCell
 	 * Layers around {@code z} for a line of sight. The highest-layer flag of the old reader was never set, so the
 	 * two tails of that reader were the same check. This reports the heights and the passage; the caller applies them.
 	 */
-	static Read sight(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] slots, short[] offsets, int blockNumber, int z)
+	static Read sight(ByteBuffer geo, int blockIndex, int cellX, int cellY, int[] multi, short[] offsets, int blockNumber, int z)
 	{
 		byte type = geo.get(blockIndex);
 		int cell = (cellX << 3) + cellY;
@@ -225,18 +230,23 @@ final class GeoCell
 			case FLAT:
 				return Read.of(FLAT, geo.getShort(blockIndex + 1), (short)15, blockIndex + 1);
 			case COMPLEX:
-				return nearest(geo, blockIndex, cellX, cellY, slots, offsets, blockNumber, z);
+				return nearest(geo, blockIndex, cellX, cellY, multi, offsets, blockNumber, z);
 			case MULTILEVEL:
-				return sightLayer(geo, blockIndex, origin(geo, blockIndex, cell, slots, offsets, blockNumber), z);
+				return sightLayer(geo, blockIndex, origin(geo, blockIndex, cell, multi, offsets, blockNumber), z);
 			default:
 				return Read.broken(type, 0);
 		}
 	}
 	
-	private static int origin(ByteBuffer geo, int blockIndex, int cell, int[] slots, short[] offsets, int blockNumber)
+	private static int origin(ByteBuffer geo, int blockIndex, int cell, int[] multi, short[] offsets, int blockNumber)
 	{
-		if (slots != null && offsets != null && blockNumber >= 0 && blockNumber < slots.length && slots[blockNumber] >= 0)
-			return blockIndex + 1 + (offsets[slots[blockNumber] + cell] & 0xFFFF);
+		if (multi != null && offsets != null && blockNumber >= 0)
+		{
+			int ordinal = Arrays.binarySearch(multi, blockNumber);
+			if (ordinal >= 0)
+				// signed: a corrupt cell before this one can move the walk backwards, as it did in the old walk
+				return blockIndex + 1 + offsets[(ordinal << 6) + cell];
+		}
 		int index = blockIndex + 1;
 		while (cell > 0)
 		{

@@ -15,12 +15,15 @@
 package com.l2jfree.gameserver.gameobjects.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -36,7 +39,10 @@ import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
+import com.l2jfree.gameserver.gameobjects.instance.L2NpcWalkerInstance;
+import com.l2jfree.gameserver.model.L2NpcWalkerNode;
 import com.l2jfree.gameserver.model.quest.Quest;
+import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
  * The think of an NPC is prepared on {@code l2jfree-npc} and applied on {@code l2jfree-world}. No geodata is raised:
@@ -56,6 +62,10 @@ class NpcMindTest
 		final AtomicBoolean visible = new AtomicBoolean(true);
 		final AtomicBoolean dead = new AtomicBoolean();
 		final List<String> movedOn = new CopyOnWriteArrayList<>();
+		/** What the accessor was asked, in order: move, attack, cast. */
+		final List<String> order = new CopyOnWriteArrayList<>();
+		final List<String> attackedOn = new CopyOnWriteArrayList<>();
+		final List<String> castOn = new CopyOnWriteArrayList<>();
 		final List<List<Integer>> moved = new CopyOnWriteArrayList<>();
 		final Semaphore seen = new Semaphore(0);
 
@@ -67,11 +77,24 @@ class NpcMindTest
 			when(accessor.getActor()).thenReturn(actor);
 			doAnswer(invocation -> {
 				movedOn.add(Thread.currentThread().getName());
+				order.add("move");
 				moved.add(List.<Integer> of(invocation.getArgument(0), invocation.getArgument(1),
 						invocation.getArgument(2)));
 				seen.release();
 				return null;
 			}).when(accessor).moveTo(anyInt(), anyInt(), anyInt());
+			doAnswer(invocation -> {
+				attackedOn.add(Thread.currentThread().getName());
+				order.add("attack");
+				seen.release();
+				return null;
+			}).when(accessor).doAttack(any(L2Creature.class));
+			doAnswer(invocation -> {
+				castOn.add(Thread.currentThread().getName());
+				order.add("cast");
+				seen.release();
+				return null;
+			}).when(accessor).doCast(any(L2Skill.class));
 		}
 
 		void awaitMoves(int count) throws InterruptedException
@@ -86,6 +109,7 @@ class NpcMindTest
 		volatile Runnable thought = () -> {};
 		final List<String> thoughtOn = new CopyOnWriteArrayList<>();
 		final List<String> attackedOn = new CopyOnWriteArrayList<>();
+		final AtomicInteger dropped = new AtomicInteger();
 
 		ThoughtAI(L2Creature.AIAccessor accessor)
 		{
@@ -109,6 +133,27 @@ class NpcMindTest
 		protected void onEvtAttacked(L2Creature attacker)
 		{
 			attackedOn.add(Thread.currentThread().getName());
+		}
+
+		@Override
+		protected void onIntentionIdle()
+		{
+		}
+
+		@Override
+		void onDecisionDropped()
+		{
+			dropped.incrementAndGet();
+		}
+
+		void attack(L2Creature victim)
+		{
+			performAttack(victim);
+		}
+
+		void cast(L2Skill skill)
+		{
+			performCast(skill);
 		}
 
 		void toPoint(int x, int y, int z)
@@ -410,6 +455,131 @@ class NpcMindTest
 		drain();
 
 		assertThat(stage.moved).containsExactly(List.of(2, 2, 2));
+		assertThat(ai.dropped).hasValue(1);
+	}
+
+	@Test
+	void anAttackAndACastAreAppliedOnTheWorldThreadInTheOrderAsked() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature victim = visibleTarget();
+		L2Skill skill = mock(L2Skill.class);
+		AtomicBoolean actedDuringThought = new AtomicBoolean();
+
+		withSight((actor, seen) -> true, () -> {
+			ai.thought = () -> {
+				ai.toPoint(1, 1, 1);
+				ai.attack(victim);
+				ai.cast(skill);
+				actedDuringThought.set(!stage.order.isEmpty());
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+			stage.awaitMoves(3);
+		});
+
+		assertThat(actedDuringThought).isFalse();
+		assertThat(stage.order).containsExactly("move", "attack", "cast");
+		assertThat(stage.attackedOn).containsExactly(WORLD);
+		assertThat(stage.castOn).containsExactly(WORLD);
+		assertThat(ai.dropped).hasValue(0);
+	}
+
+	@Test
+	void aVictimTheSightRuleHidesIsNotHitButTheMoveStays() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature victim = visibleTarget();
+
+		withSight((actor, seen) -> false, () -> {
+			ai.thought = () -> {
+				ai.attack(victim);
+				ai.toPoint(3, 3, 3);
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+			stage.awaitMoves(1);
+			drain();
+		});
+
+		assertThat(stage.order).containsExactly("move");
+		assertThat(ai.dropped).hasValue(1);
+	}
+
+	@Test
+	void anActorThatDiedDoesNotHitOrCast() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature victim = visibleTarget();
+
+		withSight((actor, seen) -> true, () -> {
+			ai.thought = () -> {
+				ai.attack(victim);
+				ai.cast(mock(L2Skill.class));
+				stage.dead.set(true);
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+			drain();
+		});
+
+		assertThat(stage.order).isEmpty();
+		assertThat(ai.dropped).hasValue(1);
+	}
+
+	@Test
+	void aChangeOfIntentionFromOutsideDropsTheDecisionOnItsWay() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		CountDownLatch started = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		ai.thought = () -> {
+			started.countDown();
+			await(release);
+			ai.toPoint(1, 1, 1);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		await(started);
+		ai.setIntention(CtrlIntention.AI_INTENTION_IDLE);
+		release.countDown();
+		drain();
+
+		assertThat(stage.moved).isEmpty();
+		assertThat(ai.dropped).hasValue(1);
+	}
+
+	@Test
+	void aWalkerWhoseMoveWasDroppedGoesBackOneNodeAndTriesAgain() throws Exception
+	{
+		L2NpcWalkerAI walker = mock(L2NpcWalkerAI.class, CALLS_REAL_METHODS);
+		L2NpcWalkerInstance actor = mock(L2NpcWalkerInstance.class);
+		when(actor.isMoving()).thenReturn(false);
+		doReturn(actor).when(walker).getActor();
+		set(walker, "_route", new L2NpcWalkerNode[3]);
+		set(walker, "_currentPos", 0);
+		set(walker, "_walkingToNextPoint", true);
+
+		walker.onDecisionDropped();
+
+		assertThat(walker.isWalkingToNextPoint()).isFalse();
+		assertThat(get(walker, "_currentPos")).isEqualTo(2);
+	}
+
+	/** The walker is a mock without its constructor, so its private state is set where the class keeps it. */
+	private static void set(Object target, String field, Object value) throws Exception
+	{
+		Field f = L2NpcWalkerAI.class.getDeclaredField(field);
+		f.setAccessible(true);
+		f.set(target, value);
+	}
+
+	private static Object get(Object target, String field) throws Exception
+	{
+		Field f = L2NpcWalkerAI.class.getDeclaredField(field);
+		f.setAccessible(true);
+		return f.get(target);
 	}
 
 	@Test

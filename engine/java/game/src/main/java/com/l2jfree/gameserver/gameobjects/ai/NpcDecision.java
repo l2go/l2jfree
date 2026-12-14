@@ -14,20 +14,39 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import java.util.List;
+
 import com.l2jfree.gameserver.gameobjects.L2Object;
+import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
- * What an NPC decided during a think: a value, nothing more. The thread that prepared it did not write a coordinate
- * and did not send a packet. The world thread applies it, or drops it when it is out of date.
+ * What an NPC decided during a think: the steps it asked for, in order, and nothing more. The thread that prepared it
+ * did not write a coordinate, hurt anybody or send a packet. The world thread applies it, or drops it when it is out
+ * of date.
  *
  * @param generation the think this decision came from; only the latest think of an AI is applied
  */
-record NpcDecision(Intent intent, L2Object target, int x, int y, int z, int offset, int generation)
+record NpcDecision(List<Step> steps, int generation)
 {
-	enum Intent
+	enum Kind
 	{
-		NONE,
 		MOVE_TO,
-		MOVE_TO_PAWN
+		MOVE_TO_PAWN,
+		ATTACK,
+		CAST
+	}
+	
+	/** One thing the actor is asked to do. {@code target} is what it looks at when it is applied, if anything. */
+	record Step(Kind kind, L2Object target, L2Skill skill, int x, int y, int z, int offset)
+	{
+		boolean isMove()
+		{
+			return kind == Kind.MOVE_TO || kind == Kind.MOVE_TO_PAWN;
+		}
+	}
+	
+	boolean isEmpty()
+	{
+		return steps.isEmpty();
 	}
 }

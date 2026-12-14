@@ -394,7 +394,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					L2Object OldTarget = _actor.getTarget();
 					_actor.setTarget(_actor);
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					// forcing long reuse delay so if cast get interrupted or there would be several buffs, doesn't cast again
 					_selfAnalysis.lastBuffTick = GameTimeManager.getGameTicks();
 					_actor.setTarget(OldTarget);
@@ -619,7 +619,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						L2Object OldTarget = _actor.getTarget();
 						_actor.setTarget(_actor);
 						clientStopMoving(null);
-						_accessor.doCast(sk);
+						performCast(sk);
 						_actor.setTarget(OldTarget);
 						return;
 					}
@@ -644,7 +644,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					L2Object OldTarget = _actor.getTarget();
 					_actor.setTarget(_actor);
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_actor.setTarget(OldTarget);
 					return;
 				}
@@ -827,7 +827,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 										DecayTaskManager.getInstance().cancelDecayTask(npc);
 										DecayTaskManager.getInstance().addDecayTask(npc);
 										clientStopMoving(null);
-										_accessor.doCast(sk);
+										performCast(sk);
 										_actor.setTarget(OldTarget);
 										return;
 									}
@@ -863,7 +863,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 									L2Object OldTarget = _actor.getTarget();
 									_actor.setTarget(npc);
 									clientStopMoving(null);
-									_accessor.doCast(sk);
+									performCast(sk);
 									_actor.setTarget(OldTarget);
 									return;
 								}
@@ -1012,7 +1012,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= 8)
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_mostHatedAnalysis.isCanceled = true;
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
@@ -1043,7 +1043,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= chance)
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks();
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
@@ -1065,7 +1065,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= chance)
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
 						}
@@ -1088,7 +1088,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						{
 							_actor.setTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_actor.setTarget(_mostHatedAnalysis.character);
 							return;
 						}
@@ -1106,7 +1106,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 1))
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
 						}
@@ -1128,7 +1128,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						{
 							_actor.setTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_actor.setTarget(_mostHatedAnalysis.character);
 							return;
 						}
@@ -1146,7 +1146,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= (_mostHatedAnalysis.isSlower ? 3 : 8))
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
 						}
@@ -1164,7 +1164,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= ((_selfAnalysis.isFighter && _actor.isRooted()) ? 15 : 7))
 						{
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 							return;
 						}
@@ -1187,7 +1187,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						{
 							_actor.setTarget(_actor);
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_actor.setTarget(_mostHatedAnalysis.character);
 							return;
 						}
@@ -1225,7 +1225,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					if (Rnd.nextInt(100) <= castingChance)
 					{
 						clientStopMoving(null);
-						_accessor.doCast(sk);
+						performCast(sk);
 						_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 						return;
 					}
@@ -1296,7 +1296,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= 8)
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_mostHatedAnalysis.isCanceled = true;
 					return;
 				}
@@ -1329,7 +1329,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= chance)
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks();
 					return;
 				}
@@ -1349,7 +1349,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= 7)
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 			}
@@ -1373,7 +1373,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				{
 					_actor.setTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_actor.setTarget(_mostHatedAnalysis.character);
 					return;
 				}
@@ -1391,7 +1391,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= 10)
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 					return;
 				}
@@ -1415,7 +1415,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				{
 					_actor.setTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_actor.setTarget(_mostHatedAnalysis.character);
 					return;
 				}
@@ -1435,7 +1435,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 			}
@@ -1454,7 +1454,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= ((sk.getCastRange() < 200) ? 10 : 7))
 				{
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 			}
@@ -1478,7 +1478,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				{
 					_actor.setTarget(_actor);
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_actor.setTarget(_mostHatedAnalysis.character);
 					return;
 				}
@@ -1532,7 +1532,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			if (Rnd.nextInt(100) <= castingChance)
 			{
 				clientStopMoving(null);
-				_accessor.doCast(sk);
+				performCast(sk);
 				return;
 			}
 		}
@@ -1548,7 +1548,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			}
 			
 			clientStopMoving(null);
-			_accessor.doAttack(victim);
+			performAttack(victim);
 		}
 	}
 	

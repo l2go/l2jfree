@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -21,7 +23,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
+import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
  * Prepares the think of an NPC on its own thread, so the world thread only applies the result. The thread is a daemon:
@@ -47,13 +51,21 @@ final class NpcMind
 	
 	private static final class Draft
 	{
-		private NpcDecision.Intent _intent = NpcDecision.Intent.NONE;
-		private L2Object _target;
-		private int _x, _y, _z, _offset;
+		private final List<NpcDecision.Step> _steps = new ArrayList<>();
+		
+		/** A move that follows a move replaces it: only where the actor ends up is worth sending. */
+		private void add(NpcDecision.Step step)
+		{
+			int last = _steps.size() - 1;
+			if (step.isMove() && last >= 0 && _steps.get(last).isMove())
+				_steps.set(last, step);
+			else
+				_steps.add(step);
+		}
 		
 		private NpcDecision toDecision(int generation)
 		{
-			return new NpcDecision(_intent, _target, _x, _y, _z, _offset, generation);
+			return new NpcDecision(List.copyOf(_steps), generation);
 		}
 	}
 	
@@ -75,24 +87,24 @@ final class NpcMind
 	
 	static void planMoveTo(int x, int y, int z)
 	{
-		Draft draft = DRAFT.get();
-		draft._intent = NpcDecision.Intent.MOVE_TO;
-		draft._target = null;
-		draft._x = x;
-		draft._y = y;
-		draft._z = z;
-		draft._offset = 0;
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.MOVE_TO, null, null, x, y, z, 0));
 	}
 	
 	static void planMoveToPawn(L2Object pawn, int offset)
 	{
-		Draft draft = DRAFT.get();
-		draft._intent = NpcDecision.Intent.MOVE_TO_PAWN;
-		draft._target = pawn;
-		draft._x = pawn == null ? 0 : pawn.getX();
-		draft._y = pawn == null ? 0 : pawn.getY();
-		draft._z = pawn == null ? 0 : pawn.getZ();
-		draft._offset = offset;
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.MOVE_TO_PAWN, pawn, null,
+				pawn == null ? 0 : pawn.getX(), pawn == null ? 0 : pawn.getY(), pawn == null ? 0 : pawn.getZ(), offset));
+	}
+	
+	static void planAttack(L2Creature victim)
+	{
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.ATTACK, victim, null, 0, 0, 0, 0));
+	}
+	
+	/** @param target what the actor targets as it is asked to cast; the skill takes its target from the actor */
+	static void planCast(L2Skill skill, L2Object target)
+	{
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0));
 	}
 	
 	/** Queues one think. It returns at once; the caller may be the world thread. */
@@ -123,7 +135,7 @@ final class NpcMind
 		}
 		
 		final NpcDecision decision = draft.toDecision(generation);
-		if (decision.intent() == NpcDecision.Intent.NONE)
+		if (decision.isEmpty())
 			return;
 		
 		try

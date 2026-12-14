@@ -300,14 +300,32 @@ class GeoCellTableTest
 		int blockIndex = engine.blockIndexBytes(0, 0);
 
 		assertThat(blockIndex).isEqualTo(65536 * 4);
-		// 65536 slots, and 64 offsets for each of the two multilevel blocks
-		assertThat(cellTable).isEqualTo(65536 * 4 + 2 * 64 * 2);
+		// the numbers of the two multilevel blocks, and 64 offsets for each of them
+		assertThat(cellTable).isEqualTo(2 * 4 + 2 * 64 * 2);
 		assertThat(cellTable).isLessThanOrEqualTo(file20.length + blockIndex);
 
 		assertThat(engine.cellTableBytes(32768, 0)).isZero();
 		assertThat(engine.blockIndexBytes(32768, 0)).isZero();
 	}
 
+	@Test
+	void theTableAndTheWalkFromTheFirstCellAgree()
+	{
+		ByteBuffer buffer = ByteBuffer.wrap(file20).order(ByteOrder.LITTLE_ENDIAN);
+		GeoCell.Index index = GeoCell.scan(buffer, file20.length);
+		
+		for (int block : new int[] { 512, 768 })
+			for (int cell = 0; cell < 64; cell++)
+				for (int z : ZS)
+				{
+					GeoCell.Read table = GeoCell.nearest(buffer, index.blocks[block], cell >> 3, cell & 7, index.multi,
+							index.offsets, block, z);
+					GeoCell.Read walk = GeoCell.nearest(buffer, index.blocks[block], cell >> 3, cell & 7, null, null, -1, z);
+					assertThat(table).as("block " + block + " cell " + cell + " z " + z).usingRecursiveComparison()
+							.isEqualTo(walk);
+				}
+	}
+	
 	@Test
 	void aSmallerFileLoadedOverAnIndexedOneDropsItsTables() throws IOException
 	{

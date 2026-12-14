@@ -73,9 +73,9 @@ final class GeoEngine extends GeoData
 	
 	private final LookupTable<MappedByteBuffer> _geodata = new LookupTable<MappedByteBuffer>();
 	private final LookupTable<int[]> _geodataIndex = new LookupTable<int[]>();
-	/** Block number to the start of that block's 64 cell offsets. -1 when the block is not multilevel. */
-	private final LookupTable<int[]> _cellSlot = new LookupTable<int[]>();
-	/** Packed cell starts, 64 shorts per multilevel block, relative to the first byte after the block type. */
+	/** Numbers of the multilevel blocks, ascending; the position of a block is the position of its 64 cell offsets. */
+	private final LookupTable<int[]> _cellBlocks = new LookupTable<int[]>();
+	/** Packed cell starts, 64 shorts per multilevel block, relative to the first byte after the block type. Signed. */
 	private final LookupTable<short[]> _cellOffset = new LookupTable<short[]>();
 	private final File _datapackRoot;
 	private BufferedOutputStream _geoBugsOut;
@@ -760,7 +760,7 @@ final class GeoEngine extends GeoData
 	{
 		short regionoffset = (short)((rx << 5) + ry);
 		_geodataIndex.remove(regionoffset);
-		_cellSlot.remove(regionoffset);
+		_cellBlocks.remove(regionoffset);
 		_cellOffset.remove(regionoffset);
 		_geodata.remove(regionoffset);
 	}
@@ -794,14 +794,14 @@ final class GeoEngine extends GeoData
 			if (cells.blocks != null)
 			{
 				_geodataIndex.put(regionoffset, cells.blocks);
-				_cellSlot.put(regionoffset, cells.slots);
+				_cellBlocks.put(regionoffset, cells.multi);
 				_cellOffset.put(regionoffset, cells.offsets);
 			}
 			else
 			{
 				// A smaller file loaded over an indexed one must not keep the tables of the file it replaces.
 				_geodataIndex.remove(regionoffset);
-				_cellSlot.remove(regionoffset);
+				_cellBlocks.remove(regionoffset);
 				_cellOffset.remove(regionoffset);
 			}
 			_geodata.put(regionoffset, geo);
@@ -955,13 +955,13 @@ final class GeoEngine extends GeoData
 		deleteInstanceGeodata(instanceId);
 	}
 	
-	/** Bytes of the multilevel cell table of the region at these world coordinates: slots and offsets. 0 without an index. */
+	/** Bytes of the multilevel cell table of the region at these world coordinates: block numbers and offsets. 0 without an index. */
 	int cellTableBytes(int worldX, int worldY)
 	{
 		short region = getRegionOffset((worldX - L2World.MAP_MIN_X) >> 4, (worldY - L2World.MAP_MIN_Y) >> 4);
-		int[] slots = _cellSlot.get(region);
+		int[] multi = _cellBlocks.get(region);
 		short[] offsets = _cellOffset.get(region);
-		return (slots == null ? 0 : slots.length * 4) + (offsets == null ? 0 : offsets.length * 2);
+		return (multi == null ? 0 : multi.length * 4) + (offsets == null ? 0 : offsets.length * 2);
 	}
 	
 	/** Bytes of the block index of the region at these world coordinates. 0 when the region has none. */
@@ -1268,19 +1268,19 @@ final class GeoEngine extends GeoData
 	
 	private GeoCell.Read nearest(ByteBuffer geo, int geox, int geoy, short region, int z)
 	{
-		return GeoCell.nearest(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellSlot.get(region),
+		return GeoCell.nearest(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
 				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
 	}
 	
 	private GeoCell.Read upper(ByteBuffer geo, int geox, int geoy, short region, int z)
 	{
-		return GeoCell.upper(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellSlot.get(region),
+		return GeoCell.upper(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
 				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
 	}
 	
 	private GeoCell.Read sight(ByteBuffer geo, int geox, int geoy, short region, int z)
 	{
-		return GeoCell.sight(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellSlot.get(region),
+		return GeoCell.sight(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
 				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
 	}
 }

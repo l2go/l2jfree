@@ -389,6 +389,10 @@ public abstract class AbstractAI implements Ctrl
 	@Override
 	public final void setIntention(CtrlIntention intention, Object arg0, Object arg1)
 	{
+		// a think that changes its own mind is current; any other change makes the decisions on their way stale
+		if (!NpcMind.isPlanning())
+			invalidateDecisions();
+		
 		if (_actor.isInProtectedAction())
 		{
 			// Cancel action client side by sending Server->Client packet ActionFailed to the L2Player actor
@@ -690,33 +694,99 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	final void apply(NpcDecision decision)
 	{
-		if (decision.generation() != _decisionGeneration.get() || !keep(decision))
-			return;
-		
-		switch (decision.intent())
+		if (decision.generation() != _decisionGeneration.get())
 		{
-			case MOVE_TO:
-				moveTo(decision.x(), decision.y(), decision.z());
-				break;
-			case MOVE_TO_PAWN:
-				moveToPawn(decision.target(), decision.offset());
-				break;
-			case NONE:
-				break;
+			onDecisionDropped();
+			return;
 		}
+		
+		boolean whole = true;
+		for (NpcDecision.Step step : decision.steps())
+		{
+			// an earlier step may have been the end of the actor
+			if (_actor == null || !_actor.isVisible() || _actor.isDead())
+			{
+				whole = false;
+				break;
+			}
+			if (!keep(step))
+			{
+				whole = false;
+				continue;
+			}
+			
+			switch (step.kind())
+			{
+				case MOVE_TO:
+					moveTo(step.x(), step.y(), step.z());
+					break;
+				case MOVE_TO_PAWN:
+					moveToPawn(step.target(), step.offset());
+					break;
+				case ATTACK:
+					_accessor.doAttack((L2Creature)step.target());
+					break;
+				case CAST:
+					_accessor.doCast(step.skill());
+					break;
+			}
+		}
+		if (!whole)
+			onDecisionDropped();
 	}
 	
-	private boolean keep(NpcDecision decision)
+	/**
+	 * Called on the world thread when a decision was not applied, whole or in part. An AI whose think changed its own
+	 * state on the preparing thread, on the strength of a move it asked for, takes that back here.
+	 */
+	void onDecisionDropped()
 	{
-		if (_actor == null || !_actor.isVisible() || _actor.isDead())
-			return false;
-		
-		// a move to a point has nothing to look at
-		final L2Object target = decision.target();
+	}
+	
+	/** A change of mind from outside a think makes the decisions still on their way stale. */
+	final void invalidateDecisions()
+	{
+		_decisionGeneration.incrementAndGet();
+	}
+	
+	/**
+	 * Re-checks what the preparing thread saw. A move to a point has nothing to look at. A follow and an attack need
+	 * the target in sight by the rule of 3.3.2. A cast only needs its target to still be there: the AI asked for sight
+	 * of it when it decided.
+	 */
+	private boolean keep(NpcDecision.Step step)
+	{
+		final L2Object target = step.target();
 		if (target == null)
 			return true;
 		
-		return target.isVisible() && sight.test(_actor, target);
+		switch (step.kind())
+		{
+			case MOVE_TO_PAWN:
+			case ATTACK:
+				return target.isVisible() && sight.test(_actor, target);
+			case CAST:
+				return target == _actor || target.isVisible();
+			default:
+				return true;
+		}
+	}
+	
+	/** What an AI that proposes apart calls instead of the accessor: during a think it only asks. */
+	protected final void performAttack(L2Creature victim)
+	{
+		if (NpcMind.isPlanning())
+			NpcMind.planAttack(victim);
+		else
+			_accessor.doAttack(victim);
+	}
+	
+	protected final void performCast(L2Skill skill)
+	{
+		if (NpcMind.isPlanning())
+			NpcMind.planCast(skill, _actor.getTarget());
+		else
+			_accessor.doCast(skill);
 	}
 	
 	protected abstract void onEvtAttacked(L2Creature attacker);
