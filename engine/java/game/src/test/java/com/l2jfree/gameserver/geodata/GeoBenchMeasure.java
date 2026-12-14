@@ -113,7 +113,25 @@ class GeoBenchMeasure
 				perOp[round] = (double)spent / OPS_PER_ROUND;
 		}
 		Arrays.sort(perOp);
-		System.out.printf("BENCH %s %s min_ns=%.1f median_ns=%.1f max_ns=%.1f%n", name, kind, perOp[0], perOp[ROUNDS / 2],
-				perOp[ROUNDS - 1]);
+		record(String.format("BENCH %s %s min_ns=%.1f median_ns=%.1f max_ns=%.1f%n", name, kind, perOp[0], perOp[ROUNDS / 2],
+				perOp[ROUNDS - 1]));
+	}
+
+	private static void record(String line)
+	{
+		System.out.print(line);
+		final String out = System.getenv("L2JFREE_BENCH_OUT");
+		if (out != null)
+		{
+			try
+			{
+				java.nio.file.Files.writeString(java.nio.file.Path.of(out), line,
+					java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+			}
+			catch (java.io.IOException e)
+			{
+				throw new IllegalStateException(e);
+			}
+		}
 	}
 }

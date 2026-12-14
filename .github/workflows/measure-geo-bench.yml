@@ -1,0 +1,57 @@
+name: measure-geo-bench
+
+# Measurement branch only, not for main. Times the geodata reads on synthetic data, one machine per architecture.
+
+on:
+  push:
+    branches: ["measure/geo-bench-**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+
+      - name: Set up Microsoft Build of OpenJDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+
+      - name: Package without tests
+        run: ./mvnw -B -ntp -DskipTests -Dl2jfree.build.revision=${{ github.sha }} install
+
+      - name: Time the geodata reads
+        env:
+          L2JFREE_BENCH_ROOT: ${{ github.workspace }}/bench-root
+          L2JFREE_BENCH_OUT: ${{ github.workspace }}/out/bench.txt
+        run: |
+          mkdir -p out
+          python3 tools/measure/geodata.py bench-root 17_25
+          for i in 1 2 3; do
+            ./mvnw -B -ntp -pl engine/java/game test -Dtest=GeoBenchMeasure -Dsurefire.failIfNoSpecifiedTests=false \
+              -Dl2jfree.build.revision=${{ github.sha }} > /dev/null
+            echo "# repeat $i" >> out/bench.txt
+          done
+          { nproc; lscpu | grep -i "model name"; } > out/host.txt
+          { echo '### Geodata reads, ns per call (${{ matrix.arch }}, three repeats)'; echo; echo '```'; cat out/host.txt out/bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: geo-bench-${{ matrix.arch }}
+          path: out
