@@ -350,6 +350,12 @@ class GeoCellTableTest
 		Path reload = dir.resolve("reloads");
 		GeoEngine own = new GeoEngine(write(reload, file20, flat(888)));
 		short indexed = own.getHeight(worldX(GEO_X0), worldY(GEO_Y0), 0);
+		// the same file with another height in its first (flat) block: both files are whole, only the answer differs
+		byte[] other = file20.clone();
+		other[1] = (byte)(other[1] + 8);
+		GeoEngine twin = new GeoEngine(write(dir.resolve("twin"), other, flat(888)));
+		short changed = twin.getHeight(worldX(GEO_X0), worldY(GEO_Y0), 0);
+		assertThat(changed).isNotEqualTo(indexed);
 		Path replaced = reload.resolve("data/geodata/20_18.l2j");
 		java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
 		java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
@@ -361,7 +367,7 @@ class GeoCellTableTest
 					// a cell of the multilevel block: its offsets exist only in the indexed file
 					own.getHeight(worldX(GEO_X0 + 16), worldY(GEO_Y0), 100);
 					short first = own.getHeight(worldX(GEO_X0), worldY(GEO_Y0), 0);
-					if (first != indexed && first != 333)
+					if (first != indexed && first != changed)
 						throw new AssertionError("height " + first + " is of neither file");
 				}
 			}
@@ -376,7 +382,7 @@ class GeoCellTableTest
 			for (int i = 0; i < 300 && failure.get() == null; i++)
 			{
 				Files.delete(replaced);
-				Files.write(replaced, i % 2 == 0 ? flat(333) : file20);
+				Files.write(replaced, i % 2 == 0 ? other : file20);
 				assertThat(own.loadGeodataFile((byte)20, (byte)18)).isTrue();
 			}
 		}
