@@ -40,7 +40,7 @@ final class NpcMind
 	
 	private static final Logger _log = LoggerFactory.getLogger(NpcMind.class);
 	
-	/** The decision of the think this thread is preparing. Absent when the thread is not preparing one. */
+	/** The decision of the think this thread is preparing, and whose it is. Absent when the thread is not preparing one. */
 	private static final ThreadLocal<Draft> DRAFT = new ThreadLocal<>();
 	
 	private static final class Holder
@@ -51,7 +51,13 @@ final class NpcMind
 	
 	private static final class Draft
 	{
+		private final AbstractAI _owner;
 		private final List<NpcDecision.Step> _steps = new ArrayList<>();
+		
+		private Draft(AbstractAI owner)
+		{
+			_owner = owner;
+		}
 		
 		/** A move that follows a move replaces it: only where the actor ends up is worth sending. */
 		private void add(NpcDecision.Step step)
@@ -73,16 +79,15 @@ final class NpcMind
 	{
 	}
 	
-	/** True while this thread prepares a think: a move is written to the draft and goes nowhere else. */
-	static boolean isPlanning()
+	/**
+	 * True while this thread prepares the think of this very AI: its move is written to the draft and goes nowhere else.
+	 * Another AI that a think reaches on the way, by a faction call or a quest, is not the owner of the draft and writes
+	 * nothing to it.
+	 */
+	static boolean isPlanning(AbstractAI ai)
 	{
-		return DRAFT.get() != null;
-	}
-	
-	/** By name, because a think that enters again must not queue behind itself. */
-	static boolean isNpcThread()
-	{
-		return THREAD_NAME.equals(Thread.currentThread().getName());
+		final Draft draft = DRAFT.get();
+		return draft != null && draft._owner == ai;
 	}
 	
 	static void planMoveTo(int x, int y, int z)
@@ -122,7 +127,11 @@ final class NpcMind
 	
 	private static void plan(AbstractAI ai, int generation)
 	{
-		final Draft draft = new Draft();
+		// a think that a later one has already replaced would only repeat its side effects and lose its decision
+		if (!ai.isCurrentGeneration(generation))
+			return;
+		
+		final Draft draft = new Draft(ai);
 		DRAFT.set(draft);
 		try
 		{

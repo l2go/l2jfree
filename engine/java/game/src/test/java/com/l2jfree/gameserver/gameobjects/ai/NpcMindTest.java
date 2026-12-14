@@ -687,6 +687,64 @@ class NpcMindTest
 	}
 
 	@Test
+	void aThoughtOfAnotherAiReachedFromAThoughtKeepsItsOwnDecision() throws Exception
+	{
+		Stage first = new Stage();
+		Stage second = new Stage();
+		ThoughtAI ai = new ThoughtAI(first.accessor);
+		ThoughtAI other = new ThoughtAI(second.accessor);
+		other.thought = () -> other.toPoint(9, 9, 9);
+		ai.thought = () -> {
+			ai.toPoint(1, 1, 1);
+			other.notifyEvent(CtrlEvent.EVT_THINK);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		first.awaitMoves(1);
+		second.awaitMoves(1);
+		drain();
+
+		assertThat(first.moved).containsExactly(List.of(1, 1, 1));
+		assertThat(second.moved).containsExactly(List.of(9, 9, 9));
+		assertThat(other.thoughtOn).containsExactly(NPC);
+	}
+
+	@Test
+	void aCastIsMadeOnTheTargetTheThoughtAskedForAndTheOldTargetComesBack() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature old = mock(L2Creature.class);
+		L2Creature ally = mock(L2Creature.class);
+		when(ally.isVisible()).thenReturn(true);
+		AtomicReference<L2Object> target = new AtomicReference<>(old);
+		when(stage.actor.getTarget()).thenAnswer(invocation -> target.get());
+		doAnswer(invocation -> {
+			target.set(invocation.getArgument(0));
+			return null;
+		}).when(stage.actor).setTarget(any());
+		List<L2Object> castAt = new CopyOnWriteArrayList<>();
+		doAnswer(invocation -> {
+			castAt.add(target.get());
+			stage.seen.release();
+			return null;
+		}).when(stage.accessor).doCast(any(L2Skill.class));
+		ai.thought = () -> {
+			// as the combat AIs do: the target is the ally for the moment of the cast only
+			target.set(ally);
+			ai.cast(mock(L2Skill.class));
+			target.set(old);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		stage.awaitMoves(1);
+		drain();
+
+		assertThat(castAt).containsExactly(ally);
+		assertThat(target.get()).isSameAs(old);
+	}
+
+	@Test
 	void aQuestCalledFromAThoughtSeesTheNpcThread() throws Exception
 	{
 		Stage stage = new Stage();

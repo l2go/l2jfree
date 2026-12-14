@@ -390,7 +390,7 @@ public abstract class AbstractAI implements Ctrl
 	public final void setIntention(CtrlIntention intention, Object arg0, Object arg1)
 	{
 		// a think that changes its own mind is current; any other change makes the decisions on their way stale
-		if (!NpcMind.isPlanning())
+		if (!NpcMind.isPlanning(this))
 			invalidateDecisions();
 		
 		if (_actor.isInProtectedAction())
@@ -568,8 +568,9 @@ public abstract class AbstractAI implements Ctrl
 			case EVT_THINK:
 				if (!_actor.isInProtectedAction())
 				{
-					// a think that enters again on the NPC thread joins the one running; it must not queue behind itself
-					if (proposesApart() && !NpcMind.isNpcThread())
+					// a think of this AI that enters again joins the one running; it must not queue behind itself.
+					// The think of another AI, reached from this one, is queued: its steps are not this draft's.
+					if (proposesApart() && !NpcMind.isPlanning(this))
 						NpcMind.submit(this);
 					else
 						onEvtThink();
@@ -681,6 +682,11 @@ public abstract class AbstractAI implements Ctrl
 		return _decisionGeneration.incrementAndGet();
 	}
 	
+	final boolean isCurrentGeneration(int generation)
+	{
+		return generation == _decisionGeneration.get();
+	}
+	
 	/** One think on the NPC thread: the entry checks of {@link #notifyEvent(CtrlEvent, Object, Object)} hold again there. */
 	final void think()
 	{
@@ -727,7 +733,7 @@ public abstract class AbstractAI implements Ctrl
 					_accessor.doAttack((L2Creature)step.target());
 					break;
 				case CAST:
-					_accessor.doCast(step.skill());
+					castOn(step.target(), step.skill());
 					break;
 				case ACTION:
 					step.action().run();
@@ -753,6 +759,30 @@ public abstract class AbstractAI implements Ctrl
 	}
 	
 	/**
+	 * The skill takes its target from the actor, and a think asks for a cast with the target set only for that moment.
+	 * Here the target is set again for the cast and given back, as the think did.
+	 */
+	private void castOn(L2Object target, L2Skill skill)
+	{
+		final L2Object kept = _actor.getTarget();
+		if (kept == target)
+		{
+			_accessor.doCast(skill);
+			return;
+		}
+		
+		_actor.setTarget(target);
+		try
+		{
+			_accessor.doCast(skill);
+		}
+		finally
+		{
+			_actor.setTarget(kept);
+		}
+	}
+	
+	/**
 	 * Re-checks what the preparing thread saw. A move to a point has nothing to look at. A follow and an attack need
 	 * the target in sight by the rule of 3.3.2. A cast only needs its target to still be there: the AI asked for sight
 	 * of it when it decided.
@@ -766,8 +796,10 @@ public abstract class AbstractAI implements Ctrl
 		switch (step.kind())
 		{
 			case MOVE_TO_PAWN:
-			case ATTACK:
 				return target.isVisible() && sight.test(_actor, target);
+			case ATTACK:
+				return !(target instanceof L2Creature creature && creature.isDead()) && target.isVisible()
+						&& sight.test(_actor, target);
 			case CAST:
 				return target == _actor || target.isVisible();
 			default:
@@ -778,7 +810,7 @@ public abstract class AbstractAI implements Ctrl
 	/** What an AI that proposes apart calls instead of the accessor: during a think it only asks. */
 	protected final void performAttack(L2Creature victim)
 	{
-		if (NpcMind.isPlanning())
+		if (NpcMind.isPlanning(this))
 			NpcMind.planAttack(victim);
 		else
 			_accessor.doAttack(victim);
@@ -787,7 +819,7 @@ public abstract class AbstractAI implements Ctrl
 	/** Whatever else a think does to the world, a teleport or a spawn: during a think it is held for the world thread. */
 	protected final void performOnWorld(Runnable action)
 	{
-		if (NpcMind.isPlanning())
+		if (NpcMind.isPlanning(this))
 			NpcMind.planAction(action);
 		else
 			action.run();
@@ -795,7 +827,7 @@ public abstract class AbstractAI implements Ctrl
 	
 	protected final void performCast(L2Skill skill)
 	{
-		if (NpcMind.isPlanning())
+		if (NpcMind.isPlanning(this))
 			NpcMind.planCast(skill, _actor.getTarget());
 		else
 			_accessor.doCast(skill);
@@ -857,7 +889,7 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	protected void moveToPawn(L2Object pawn, int offset)
 	{
-		if (NpcMind.isPlanning())
+		if (NpcMind.isPlanning(this))
 		{
 			NpcMind.planMoveToPawn(pawn, offset);
 			return;
@@ -947,7 +979,7 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	protected void moveTo(int x, int y, int z)
 	{
-		if (NpcMind.isPlanning())
+		if (NpcMind.isPlanning(this))
 		{
 			NpcMind.planMoveTo(x, y, z);
 			return;
