@@ -788,9 +788,14 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								Quest[] quests = npc.getTemplate().getEventQuests(Quest.QuestEventType.ON_FACTION_CALL);
 								if (quests != null)
 								{
-									for (Quest quest : quests)
-										quest.notifyFactionCall(npc, (L2Npc)_actor, player,
-												(originalAttackTarget instanceof L2Summon));
+									// a quest script is written for the world thread
+									final L2Npc caller = (L2Npc)_actor;
+									final L2Npc called = npc;
+									final boolean summon = originalAttackTarget instanceof L2Summon;
+									performOnWorld(() -> {
+										for (Quest quest : quests)
+											quest.notifyFactionCall(called, caller, player, summon);
+									});
 								}
 							}
 						}
