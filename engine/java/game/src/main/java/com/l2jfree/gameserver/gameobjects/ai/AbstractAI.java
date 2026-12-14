@@ -548,7 +548,17 @@ public abstract class AbstractAI implements Ctrl
 		{
 			case EVT_THINK:
 				if (!_actor.isInProtectedAction())
-					onEvtThink();
+					{
+						final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.THINK);
+					try
+					{
+						onEvtThink();
+					}
+					finally
+					{
+						com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.THINK, measured, getClass().getSimpleName());
+						}
+					}
 				break;
 			case EVT_ATTACKED:
 				onEvtAttacked((L2Creature)arg0);

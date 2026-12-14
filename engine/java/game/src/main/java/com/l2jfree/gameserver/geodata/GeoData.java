@@ -42,6 +42,11 @@ public class GeoData
 		private static final GeoData INSTANCE = new GeoData();
 	}
 	
+	private static final class TimedHolder
+	{
+		private static final GeoData INSTANCE = new TimedGeoData(GeoEngine.getInstance());
+	}
+	
 	protected GeoData()
 	{
 	}
@@ -49,7 +54,7 @@ public class GeoData
 	public static GeoData getInstance()
 	{
 		if (Config.GEODATA > 0)
-			return GeoEngine.getInstance();
+			return TimedHolder.INSTANCE;
 		else
 			return SingletonHolder.INSTANCE;
 	}
