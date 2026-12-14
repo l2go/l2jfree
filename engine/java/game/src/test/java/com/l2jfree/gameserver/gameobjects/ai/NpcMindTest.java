@@ -157,6 +157,16 @@ class NpcMindTest
 			performCast(skill);
 		}
 
+		void target(L2Object target)
+		{
+			setActorTarget(target);
+		}
+
+		L2Object seenTarget()
+		{
+			return actorTarget();
+		}
+
 		void act(Runnable action)
 		{
 			performOnWorld(action);
@@ -720,7 +730,9 @@ class NpcMindTest
 		when(ally.isVisible()).thenReturn(true);
 		AtomicReference<L2Object> target = new AtomicReference<>(old);
 		when(stage.actor.getTarget()).thenAnswer(invocation -> target.get());
+		List<String> targetSetOn = new CopyOnWriteArrayList<>();
 		doAnswer(invocation -> {
+			targetSetOn.add(Thread.currentThread().getName());
 			target.set(invocation.getArgument(0));
 			return null;
 		}).when(stage.actor).setTarget(any());
@@ -732,9 +744,11 @@ class NpcMindTest
 		}).when(stage.accessor).doCast(any(L2Skill.class));
 		ai.thought = () -> {
 			// as the combat AIs do: the target is the ally for the moment of the cast only
-			target.set(ally);
+			ai.target(ally);
+			assertThat(ai.seenTarget()).isSameAs(ally);
 			ai.cast(mock(L2Skill.class));
-			target.set(old);
+			ai.target(old);
+			assertThat(ai.seenTarget()).isSameAs(old);
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
@@ -743,6 +757,8 @@ class NpcMindTest
 
 		assertThat(castAt).containsExactly(ally);
 		assertThat(target.get()).isSameAs(old);
+		// the actor's target is written by the world thread only, in the order the think wrote it
+		assertThat(targetSetOn).containsOnly(WORLD);
 	}
 
 	@Test

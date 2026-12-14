@@ -34,6 +34,8 @@ record NpcDecision(List<Step> steps, int generation)
 		MOVE_TO_PAWN,
 		ATTACK,
 		CAST,
+		/** The target the actor looks at: a think that sets it for a moment writes it here, and takes it back here. */
+		SET_TARGET,
 		/** Anything else a think does to the world: a teleport, a spawn. */
 		ACTION
 	}

@@ -735,6 +735,9 @@ public abstract class AbstractAI implements Ctrl
 				case CAST:
 					castOn(step.target(), step.skill());
 					break;
+				case SET_TARGET:
+					_actor.setTarget(step.target());
+					break;
 				case ACTION:
 					step.action().run();
 					break;
@@ -795,6 +798,8 @@ public abstract class AbstractAI implements Ctrl
 		
 		switch (step.kind())
 		{
+			case SET_TARGET:
+				return target == _actor || target.isVisible();
 			case MOVE_TO_PAWN:
 				return target.isVisible() && sight.test(_actor, target);
 			case ATTACK:
@@ -825,10 +830,26 @@ public abstract class AbstractAI implements Ctrl
 			action.run();
 	}
 	
+	/** The target of the actor as this AI sees it: during a think, the one the think set, not yet the actor's. */
+	protected final L2Object actorTarget()
+	{
+		final L2Object actual = _actor.getTarget();
+		return NpcMind.isPlanning(this) ? NpcMind.plannedTarget(actual) : actual;
+	}
+	
+	/** Sets the target of the actor; during a think it is held with the other steps and the world thread sets it. */
+	protected final void setActorTarget(L2Object target)
+	{
+		if (NpcMind.isPlanning(this))
+			NpcMind.planTarget(target);
+		else
+			_actor.setTarget(target);
+	}
+	
 	protected final void performCast(L2Skill skill)
 	{
 		if (NpcMind.isPlanning(this))
-			NpcMind.planCast(skill, _actor.getTarget());
+			NpcMind.planCast(skill, actorTarget());
 		else
 			_accessor.doCast(skill);
 	}

@@ -391,13 +391,13 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					// no clan buffs here?
 					if (sk.getTargetType() == L2Skill.SkillTargetType.TARGET_CLAN)
 						continue;
-					L2Object OldTarget = _actor.getTarget();
-					_actor.setTarget(_actor);
+					L2Object OldTarget = actorTarget();
+					setActorTarget(_actor);
 					clientStopMoving(null);
 					performCast(sk);
 					// forcing long reuse delay so if cast get interrupted or there would be several buffs, doesn't cast again
 					_selfAnalysis.lastBuffTick = GameTimeManager.getGameTicks();
-					_actor.setTarget(OldTarget);
+					setActorTarget(OldTarget);
 				}
 			}
 		}
@@ -616,11 +616,11 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 							continue;
 						if (_actor.isSkillDisabled(sk.getId()))
 							continue;
-						L2Object OldTarget = _actor.getTarget();
-						_actor.setTarget(_actor);
+						L2Object OldTarget = actorTarget();
+						setActorTarget(_actor);
 						clientStopMoving(null);
 						performCast(sk);
-						_actor.setTarget(OldTarget);
+						setActorTarget(OldTarget);
 						return;
 					}
 				}
@@ -641,11 +641,11 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						continue;
 					if (_actor.isSkillDisabled(sk.getId()))
 						continue;
-					L2Object OldTarget = _actor.getTarget();
-					_actor.setTarget(_actor);
+					L2Object OldTarget = actorTarget();
+					setActorTarget(_actor);
 					clientStopMoving(null);
 					performCast(sk);
-					_actor.setTarget(OldTarget);
+					setActorTarget(OldTarget);
 					return;
 				}
 			}
@@ -825,15 +825,15 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 										if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 											break;
 										
-										L2Object OldTarget = _actor.getTarget();
-										_actor.setTarget(npc);
+										L2Object OldTarget = actorTarget();
+										setActorTarget(npc);
 										// would this ever be fast enough for the decay not to run?
 										// giving some extra seconds
 										DecayTaskManager.getInstance().cancelDecayTask(npc);
 										DecayTaskManager.getInstance().addDecayTask(npc);
 										clientStopMoving(null);
 										performCast(sk);
-										_actor.setTarget(OldTarget);
+										setActorTarget(OldTarget);
 										return;
 									}
 								}
@@ -865,11 +865,11 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 									if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 										break;
 									
-									L2Object OldTarget = _actor.getTarget();
-									_actor.setTarget(npc);
+									L2Object OldTarget = actorTarget();
+									setActorTarget(npc);
 									clientStopMoving(null);
 									performCast(sk);
-									_actor.setTarget(OldTarget);
+									setActorTarget(OldTarget);
 									return;
 								}
 							}
@@ -914,7 +914,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 		_secondMostHatedAnalysis.update(_actor, hated[1]);
 		
 		// Get all information needed to choose between physical or magical attack
-		_actor.setTarget(_mostHatedAnalysis.character);
+		setActorTarget(_mostHatedAnalysis.character);
 		double dist2 =
 				_actor.getPlanDistanceSq(_mostHatedAnalysis.character.getX(), _mostHatedAnalysis.character.getY());
 		int combinedCollision =
@@ -1091,10 +1091,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 							continue;
 						if (Rnd.nextInt(100) <= 2)
 						{
-							_actor.setTarget(_secondMostHatedAnalysis.character);
+							setActorTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
 							performCast(sk);
-							_actor.setTarget(_mostHatedAnalysis.character);
+							setActorTarget(_mostHatedAnalysis.character);
 							return;
 						}
 					}
@@ -1131,10 +1131,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 							continue;
 						if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 3))
 						{
-							_actor.setTarget(_secondMostHatedAnalysis.character);
+							setActorTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
 							performCast(sk);
-							_actor.setTarget(_mostHatedAnalysis.character);
+							setActorTarget(_mostHatedAnalysis.character);
 							return;
 						}
 					}
@@ -1190,10 +1190,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 							chance += 10;
 						if (Rnd.nextInt(100) <= chance)
 						{
-							_actor.setTarget(_actor);
+							setActorTarget(_actor);
 							clientStopMoving(null);
 							performCast(sk);
-							_actor.setTarget(_mostHatedAnalysis.character);
+							setActorTarget(_mostHatedAnalysis.character);
 							return;
 						}
 					}
@@ -1376,10 +1376,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					continue;
 				if (Rnd.nextInt(100) <= 3)
 				{
-					_actor.setTarget(_secondMostHatedAnalysis.character);
+					setActorTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
 					performCast(sk);
-					_actor.setTarget(_mostHatedAnalysis.character);
+					setActorTarget(_mostHatedAnalysis.character);
 					return;
 				}
 			}
@@ -1418,10 +1418,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					continue;
 				if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
 				{
-					_actor.setTarget(_secondMostHatedAnalysis.character);
+					setActorTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
 					performCast(sk);
-					_actor.setTarget(_mostHatedAnalysis.character);
+					setActorTarget(_mostHatedAnalysis.character);
 					return;
 				}
 			}
@@ -1481,10 +1481,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					chance += 10;
 				if (Rnd.nextInt(100) <= chance)
 				{
-					_actor.setTarget(_actor);
+					setActorTarget(_actor);
 					clientStopMoving(null);
 					performCast(sk);
-					_actor.setTarget(_mostHatedAnalysis.character);
+					setActorTarget(_mostHatedAnalysis.character);
 					return;
 				}
 			}
@@ -1565,7 +1565,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 	private void loseSightOf(L2Creature victim)
 	{
 		((L2Attackable)_actor).stopHating(victim);
-		_actor.setTarget(null);
+		setActorTarget(null);
 		setIntention(CtrlIntention.AI_INTENTION_ACTIVE, null, null);
 	}
 	
