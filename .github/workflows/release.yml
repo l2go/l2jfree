@@ -59,7 +59,8 @@ jobs:
           commit="${COMMIT:-$(git rev-parse origin/main)}"
           git merge-base --is-ancestor "$commit" origin/main || { echo "::error::$commit is not on main"; exit 1; }
           ! git rev-parse -q --verify "refs/tags/v$VERSION" > /dev/null || { echo "::error::the tag v$VERSION exists"; exit 1; }
-          passed="$(gh run list --workflow build.yml --event push --commit "$commit" --json databaseId,conclusion --jq '[.[] | select(.conclusion == "success")][0].databaseId // empty')"
+          # The server-side filters --commit and --event miss a run that waited in the concurrency queue, so the list is cut here.
+          passed="$(COMMIT="$commit" gh run list --workflow build.yml --limit 100 --json databaseId,conclusion,event,headSha --jq '[.[] | select(.headSha == env.COMMIT and .event == "push" and .conclusion == "success")][0].databaseId // empty')"
           test -n "$passed" || { echo "::error::the pipeline of main did not pass for $commit"; exit 1; }
           for arch in amd64 arm64; do
             proof="$RUNNER_TEMP/update-rehearsal-$arch"
