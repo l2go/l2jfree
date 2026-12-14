@@ -40,7 +40,10 @@ record NpcDecision(List<Step> steps, int generation)
 		ACTION
 	}
 	
-	/** One thing the actor is asked to do. {@code target} is what it looks at when it is applied, if anything. */
+	/**
+	 * One thing the actor is asked to do. {@code target} is what it looks at when it is applied, if anything. The action
+	 * of a cast is what must hold when that cast is made, and runs only if it is made.
+	 */
 	record Step(Kind kind, L2Object target, L2Skill skill, int x, int y, int z, int offset, Runnable action)
 	{
 		boolean isMove()

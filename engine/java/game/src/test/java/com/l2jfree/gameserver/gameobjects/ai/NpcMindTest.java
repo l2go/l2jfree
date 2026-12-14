@@ -157,6 +157,11 @@ class NpcMindTest
 			performCast(skill);
 		}
 
+		void castThen(L2Skill skill, Runnable onCast)
+		{
+			performCast(skill, onCast);
+		}
+
 		void target(L2Object target)
 		{
 			setActorTarget(target);
@@ -759,6 +764,53 @@ class NpcMindTest
 		assertThat(target.get()).isSameAs(old);
 		// the actor's target is written by the world thread only, in the order the think wrote it
 		assertThat(targetSetOn).containsOnly(WORLD);
+	}
+
+	@Test
+	void whatACastChangesHappensOnTheWorldThreadJustBeforeTheCast() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		ai.thought = () -> ai.castThen(mock(L2Skill.class), () -> {
+			stage.order.add("tick on " + Thread.currentThread().getName());
+		});
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		stage.awaitMoves(1);
+		drain();
+
+		assertThat(stage.order).containsExactly("tick on " + WORLD, "cast");
+	}
+
+	@Test
+	void whatACastChangesIsNotChangedWhenTheCastIsDropped() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		CountDownLatch firstStarted = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		AtomicInteger calls = new AtomicInteger();
+		AtomicInteger ticks = new AtomicInteger();
+		ai.thought = () -> {
+			if (calls.incrementAndGet() == 1)
+			{
+				firstStarted.countDown();
+				await(release);
+				ai.castThen(mock(L2Skill.class), ticks::incrementAndGet);
+			}
+			else
+				ai.toPoint(2, 2, 2);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		await(firstStarted);
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		release.countDown();
+		stage.awaitMoves(1);
+		drain();
+
+		assertThat(stage.castOn).isEmpty();
+		assertThat(ticks).hasValue(0);
 	}
 
 	@Test

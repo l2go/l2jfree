@@ -733,6 +733,8 @@ public abstract class AbstractAI implements Ctrl
 					_accessor.doAttack((L2Creature)step.target());
 					break;
 				case CAST:
+					if (step.action() != null)
+						step.action().run();
 					castOn(step.target(), step.skill());
 					break;
 				case SET_TARGET:
@@ -849,10 +851,24 @@ public abstract class AbstractAI implements Ctrl
 	
 	protected final void performCast(L2Skill skill)
 	{
+		performCast(skill, null);
+	}
+	
+	/**
+	 * @param onCast what the think changes because of this cast (a reuse tick, a corpse that must not decay yet): during
+	 *            a think it waits for the world thread and happens just before the cast, and not at all if the cast is
+	 *            dropped
+	 */
+	protected final void performCast(L2Skill skill, Runnable onCast)
+	{
 		if (NpcMind.isPlanning(this))
-			NpcMind.planCast(skill, actorTarget());
+			NpcMind.planCast(skill, actorTarget(), onCast);
 		else
+		{
+			if (onCast != null)
+				onCast.run();
 			_accessor.doCast(skill);
+		}
 	}
 	
 	protected abstract void onEvtAttacked(L2Creature attacker);

@@ -110,9 +110,9 @@ final class NpcMind
 	}
 	
 	/** @param target what the actor targets as it is asked to cast; the skill takes its target from the actor */
-	static void planCast(L2Skill skill, L2Object target)
+	static void planCast(L2Skill skill, L2Object target, Runnable onCast)
 	{
-		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0, null));
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0, onCast));
 	}
 	
 	/** The think sets the target of its actor: it sees the new target at once, the actor gets it when the world applies. */

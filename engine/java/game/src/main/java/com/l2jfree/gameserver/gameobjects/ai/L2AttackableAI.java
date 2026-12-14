@@ -87,7 +87,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 	private static final int MAX_ATTACK_TIMEOUT = 300; // int ticks, i.e. 30 seconds
 	
 	/** The delay after which the attacked is stopped */
-	private int _attackTimeout;
+	private volatile int _attackTimeout;
 	
 	/** The L2Attackable aggro counter */
 	private int _globalAggro;
@@ -394,9 +394,8 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					L2Object OldTarget = actorTarget();
 					setActorTarget(_actor);
 					clientStopMoving(null);
-					performCast(sk);
 					// forcing long reuse delay so if cast get interrupted or there would be several buffs, doesn't cast again
-					_selfAnalysis.lastBuffTick = GameTimeManager.getGameTicks();
+					performCast(sk, () -> _selfAnalysis.lastBuffTick = GameTimeManager.getGameTicks());
 					setActorTarget(OldTarget);
 				}
 			}
@@ -827,12 +826,14 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 										
 										L2Object OldTarget = actorTarget();
 										setActorTarget(npc);
+										clientStopMoving(null);
 										// would this ever be fast enough for the decay not to run?
 										// giving some extra seconds
-										DecayTaskManager.getInstance().cancelDecayTask(npc);
-										DecayTaskManager.getInstance().addDecayTask(npc);
-										clientStopMoving(null);
-										performCast(sk);
+										final L2Npc corpse = npc;
+										performCast(sk, () -> {
+											DecayTaskManager.getInstance().cancelDecayTask(corpse);
+											DecayTaskManager.getInstance().addDecayTask(corpse);
+										});
 										setActorTarget(OldTarget);
 										return;
 									}
@@ -1017,9 +1018,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= 8)
 						{
 							clientStopMoving(null);
-							performCast(sk);
-							_mostHatedAnalysis.isCanceled = true;
-							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
+							performCast(sk, () -> {
+								_mostHatedAnalysis.isCanceled = true;
+								_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
+							});
 							return;
 						}
 					}
@@ -1048,9 +1050,10 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (Rnd.nextInt(100) <= chance)
 						{
 							clientStopMoving(null);
-							performCast(sk);
-							_selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks();
-							_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
+							performCast(sk, () -> {
+								_selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks();
+								_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
+							});
 							return;
 						}
 					}
@@ -1301,8 +1304,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= 8)
 				{
 					clientStopMoving(null);
-					performCast(sk);
-					_mostHatedAnalysis.isCanceled = true;
+					performCast(sk, () -> _mostHatedAnalysis.isCanceled = true);
 					return;
 				}
 			}
@@ -1334,8 +1336,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (Rnd.nextInt(100) <= chance)
 				{
 					clientStopMoving(null);
-					performCast(sk);
-					_selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks();
+					performCast(sk, () -> _selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks());
 					return;
 				}
 			}
