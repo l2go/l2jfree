@@ -4,7 +4,7 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
-## [3.3.2] - 2026-12-02
+## [3.3.2] - 2026-12-14
 
 ### Added
 
