@@ -68,7 +68,20 @@ jobs:
         with:
           distribution: microsoft
           java-version: "25"
-          cache: maven
+
+      # Maven Central answers 429 to a busy runner, and it does so to every runner of a shared address at once.
+      # setup-java's own cache is saved by whichever job gets there first and never again, so a job whose goals were
+      # not that job's (install, a failsafe run, a coverage profile) fetched the rest from Central on every run.
+      # Here each job keeps what it needs under its own key; the key moves with the poms, the Maven options and this file.
+      - name: Cache the Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml', '.mvn/maven.config', '.mvn/settings.xml', '.mvn/wrapper/maven-wrapper.properties', '.github/workflows/build.yml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
 
       # The release bundle script is tested here, before it is ever used for a release.
       - name: Test the release bundle script
@@ -194,7 +207,20 @@ jobs:
         with:
           distribution: microsoft
           java-version: "25"
-          cache: maven
+
+      # Maven Central answers 429 to a busy runner, and it does so to every runner of a shared address at once.
+      # setup-java's own cache is saved by whichever job gets there first and never again, so a job whose goals were
+      # not that job's (install, a failsafe run, a coverage profile) fetched the rest from Central on every run.
+      # Here each job keeps what it needs under its own key; the key moves with the poms, the Maven options and this file.
+      - name: Cache the Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml', '.mvn/maven.config', '.mvn/settings.xml', '.mvn/wrapper/maven-wrapper.properties', '.github/workflows/build.yml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
 
       - name: Run the PostgreSQL integration tests
         run: |
@@ -976,7 +1002,20 @@ jobs:
         with:
           distribution: microsoft
           java-version: "25"
-          cache: maven
+
+      # Maven Central answers 429 to a busy runner, and it does so to every runner of a shared address at once.
+      # setup-java's own cache is saved by whichever job gets there first and never again, so a job whose goals were
+      # not that job's (install, a failsafe run, a coverage profile) fetched the rest from Central on every run.
+      # Here each job keeps what it needs under its own key; the key moves with the poms, the Maven options and this file.
+      - name: Cache the Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml', '.mvn/maven.config', '.mvn/settings.xml', '.mvn/wrapper/maven-wrapper.properties', '.github/workflows/build.yml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
 
       - name: Run every test with coverage
         run: ./mvnw -B -ntp -Pcoverage -Dsurefire.excludedGroups= -Dl2jfree.build.revision=${{ github.sha }} verify

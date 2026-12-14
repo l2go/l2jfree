@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The global settings of this build. They add one more place to ask for what Maven Central does not give.
+  Maven Central rate limits by address, and the runners of a CI share addresses, so a build that asks only Central fails
+  now and then with a 429 or with an artifact that is "not found". The Google-hosted mirror of Central is a plain
+  bucket without that limit. It holds the same files; Maven checks their checksums as it does for Central.
+  User settings (~/.m2/settings.xml) are not replaced: this file takes the place of the global one only.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd">
+	<profiles>
+		<profile>
+			<id>central-mirror</id>
+			<repositories>
+				<repository>
+					<id>central-google-mirror</id>
+					<url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+					<releases>
+						<enabled>true</enabled>
+					</releases>
+					<snapshots>
+						<enabled>false</enabled>
+					</snapshots>
+				</repository>
+			</repositories>
+			<pluginRepositories>
+				<pluginRepository>
+					<id>central-google-mirror</id>
+					<url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+					<releases>
+						<enabled>true</enabled>
+					</releases>
+					<snapshots>
+						<enabled>false</enabled>
+					</snapshots>
+				</pluginRepository>
+			</pluginRepositories>
+		</profile>
+	</profiles>
+	<activeProfiles>
+		<activeProfile>central-mirror</activeProfile>
+	</activeProfiles>
+</settings>
