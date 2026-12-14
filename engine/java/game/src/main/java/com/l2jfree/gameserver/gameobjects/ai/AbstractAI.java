@@ -799,7 +799,8 @@ public abstract class AbstractAI implements Ctrl
 		switch (step.kind())
 		{
 			case SET_TARGET:
-				return target == _actor || target.isVisible();
+				// replayed as the think wrote it, including the old target given back
+				return true;
 			case MOVE_TO_PAWN:
 				return target.isVisible() && sight.test(_actor, target);
 			case ATTACK:
