@@ -528,6 +528,26 @@ class NpcMindTest
 	}
 
 	@Test
+	void aMoveTowardAPawnThatIsRefusedLeavesTheMoveBeforeIt() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature pawn = visibleTarget();
+
+		withSight((actor, seen) -> false, () -> {
+			ai.thought = () -> {
+				ai.toPoint(4, 4, 4);
+				ai.toPawn(pawn, 20);
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+			stage.awaitMoves(1);
+			drain();
+		});
+
+		assertThat(stage.moved).containsExactly(List.of(4, 4, 4));
+	}
+
+	@Test
 	void anActorThatDiedDoesNotHitOrCast() throws Exception
 	{
 		Stage stage = new Stage();

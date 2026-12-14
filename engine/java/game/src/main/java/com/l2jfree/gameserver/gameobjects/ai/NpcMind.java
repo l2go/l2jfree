@@ -62,11 +62,14 @@ final class NpcMind
 			_owner = owner;
 		}
 		
-		/** A move that follows a move replaces it: only where the actor ends up is worth sending. */
+		/**
+		 * A move to a point that follows a move replaces it: only where the actor ends up is worth sending. A move toward
+		 * a pawn can still be refused when it is applied, and then the move before it must stand.
+		 */
 		private void add(NpcDecision.Step step)
 		{
 			int last = _steps.size() - 1;
-			if (step.isMove() && last >= 0 && _steps.get(last).isMove())
+			if (step.kind() == NpcDecision.Kind.MOVE_TO && last >= 0 && _steps.get(last).isMove())
 				_steps.set(last, step);
 			else
 				_steps.add(step);
