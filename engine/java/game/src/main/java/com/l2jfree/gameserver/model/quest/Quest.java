@@ -349,186 +349,282 @@ public class Quest extends ManagedScript
 	// these are methods to call from java
 	public final boolean notifyAttack(L2Npc npc, L2Player attacker, int damage, boolean isPet, L2Skill skill)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAttack(npc, attacker, damage, isPet, skill);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAttack(npc, attacker, damage, isPet, skill);
+			}
+			catch (Exception e)
+			{
+				return showError(attacker, e);
+			}
+			return showResult(attacker, res);
+			}
+		finally
 		{
-			return showError(attacker, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(attacker, res);
 	}
 	
 	public final boolean notifyDeath(L2Creature killer, L2Creature victim, QuestState qs)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onDeath(killer, victim, qs);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onDeath(killer, victim, qs);
+			}
+			catch (Exception e)
+			{
+				return showError(qs.getPlayer(), e);
+			}
+			return showResult(qs.getPlayer(), res);
+			}
+		finally
 		{
-			return showError(qs.getPlayer(), e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(qs.getPlayer(), res);
 	}
 	
 	public final boolean notifySpellFinished(L2Npc instance, L2Player player, L2Skill skill)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onSpellFinished(instance, player, skill);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onSpellFinished(instance, player, skill);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifySpawn(L2Npc npc)
 	{
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			onSpawn(npc);
-		}
-		catch (Exception e)
+			try
+			{
+				onSpawn(npc);
+			}
+			catch (Exception e)
+			{
+				_log.warn("", e);
+				return true;
+			}
+			return false;
+			}
+		finally
 		{
-			_log.warn("", e);
-			return true;
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return false;
 	}
 	
 	public final boolean notifyEvent(String event, L2Npc npc, L2Player player)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAdvEvent(event, npc, player);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAdvEvent(event, npc, player);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifyEnterWorld(L2Player player)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onEnterWorld(player);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onEnterWorld(player);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifyKill(L2Npc npc, L2Player killer, boolean isPet)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onKill(npc, killer, isPet);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onKill(npc, killer, isPet);
+			}
+			catch (Exception e)
+			{
+				return showError(killer, e);
+			}
+			return showResult(killer, res);
+			}
+		finally
 		{
-			return showError(killer, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(killer, res);
 	}
 	
 	public final boolean notifyTalk(L2Npc npc, QuestState qs)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onTalk(npc, qs.getPlayer());
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onTalk(npc, qs.getPlayer());
+			}
+			catch (Exception e)
+			{
+				return showError(qs.getPlayer(), e);
+			}
+			qs.getPlayer().setLastQuestNpcObject(npc.getObjectId());
+			return showResult(qs.getPlayer(), res);
+			}
+		finally
 		{
-			return showError(qs.getPlayer(), e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		qs.getPlayer().setLastQuestNpcObject(npc.getObjectId());
-		return showResult(qs.getPlayer(), res);
 	}
 	
 	// override the default NPC dialogs when a quest defines this for the given NPC
 	public final boolean notifyFirstTalk(L2Npc npc, L2Player player)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onFirstTalk(npc, player);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onFirstTalk(npc, player);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			player.setLastQuestNpcObject(npc.getObjectId());
+			// if the quest returns text to display, display it.
+			if (res != null && res.length() > 0)
+				return showResult(player, res);
+		
+			// else tell the player that
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+		
+			// note: if the default html for this npc needs to be shown, onFirstTalk should
+			// call npc.showChatWindow(player) and then return null.
+			return true;
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		player.setLastQuestNpcObject(npc.getObjectId());
-		// if the quest returns text to display, display it.
-		if (res != null && res.length() > 0)
-			return showResult(player, res);
-		
-		// else tell the player that
-		player.sendPacket(ActionFailed.STATIC_PACKET);
-		
-		// note: if the default html for this npc needs to be shown, onFirstTalk should
-		// call npc.showChatWindow(player) and then return null.
-		return true;
 	}
 	
 	public final boolean notifyAcquireSkillList(L2Npc npc, L2Player player)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAcquireSkillList(npc, player);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAcquireSkillList(npc, player);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifyAcquireSkillInfo(L2Npc npc, L2Player player, L2Skill skill)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAcquireSkillInfo(npc, player, skill);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAcquireSkillInfo(npc, player, skill);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifyAcquireSkill(L2Npc npc, L2Player player, L2Skill skill)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAcquireSkill(npc, player, skill);
-			if (res == "true")
-				return true;
-			else if (res == "false")
-				return false;
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAcquireSkill(npc, player, skill);
+				if (res == "true")
+					return true;
+				else if (res == "false")
+					return false;
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean
@@ -548,84 +644,124 @@ public class Quest extends ManagedScript
 	
 	public final boolean notifyFactionCall(L2Npc npc, L2Npc caller, L2Player attacker, boolean isPet)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onFactionCall(npc, caller, attacker, isPet);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onFactionCall(npc, caller, attacker, isPet);
+			}
+			catch (Exception e)
+			{
+				return showError(attacker, e);
+			}
+			return showResult(attacker, res);
+			}
+		finally
 		{
-			return showError(attacker, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(attacker, res);
 	}
 	
 	public final boolean notifyAggroRangeEnter(L2Npc npc, L2Player player, boolean isPet)
 	{
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onAggroRangeEnter(npc, player, isPet);
-		}
-		catch (Exception e)
+			String res = null;
+			try
+			{
+				res = onAggroRangeEnter(npc, player, isPet);
+			}
+			catch (Exception e)
+			{
+				return showError(player, e);
+			}
+			return showResult(player, res);
+			}
+		finally
 		{
-			return showError(player, e);
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		return showResult(player, res);
 	}
 	
 	public final boolean notifyEnterZone(L2Creature character, L2Zone zone)
 	{
-		L2Player player = character.getActingPlayer();
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onEnterZone(character, zone);
-		}
-		catch (Exception e)
-		{
+			L2Player player = character.getActingPlayer();
+			String res = null;
+			try
+			{
+				res = onEnterZone(character, zone);
+			}
+			catch (Exception e)
+			{
+				if (player != null)
+					return showError(player, e);
+			}
 			if (player != null)
-				return showError(player, e);
+				return showResult(player, res);
+			return true;
+			}
+		finally
+		{
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		if (player != null)
-			return showResult(player, res);
-		return true;
 	}
 	
 	public final boolean notifyExitZone(L2Creature character, L2Zone zone)
 	{
-		L2Player player = character.getActingPlayer();
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onExitZone(character, zone);
-		}
-		catch (Exception e)
-		{
+			L2Player player = character.getActingPlayer();
+			String res = null;
+			try
+			{
+				res = onExitZone(character, zone);
+			}
+			catch (Exception e)
+			{
+				if (player != null)
+					return showError(player, e);
+			}
 			if (player != null)
-				return showError(player, e);
+				return showResult(player, res);
+			return true;
+			}
+		finally
+		{
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		if (player != null)
-			return showResult(player, res);
-		return true;
 	}
 	
 	public final boolean notifyMoveFinished(L2Creature character)
 	{
-		L2Player player = character.getActingPlayer();
-		String res = null;
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.QUEST);
 		try
 		{
-			res = onArrived(character);
-		}
-		catch (Exception e)
-		{
+			L2Player player = character.getActingPlayer();
+			String res = null;
+			try
+			{
+				res = onArrived(character);
+			}
+			catch (Exception e)
+			{
+				if (player != null)
+					return showError(player, e);
+			}
 			if (player != null)
-				return showError(player, e);
+				return showResult(player, res);
+			return true;
+			}
+		finally
+		{
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.QUEST, measured);
 		}
-		if (player != null)
-			return showResult(player, res);
-		return true;
 	}
 	
 	// these are methods that java calls to invoke scripts

@@ -1,0 +1,118 @@
+name: measure-ground-script
+
+# Measurement branch only, not for main. Four fighters and fifty slow readers stand in one place for three minutes on
+# synthetic geodata (GeoData = 1); the server counts, per five seconds, how long the world thread was busy and how much of
+# that was geodata, the think of NPCs and quests.
+
+on:
+  push:
+    branches: ["measure/ground-script-**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            platform: linux/amd64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            platform: linux/arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+
+      - name: Set up Microsoft Build of OpenJDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+
+      - name: Cache the Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ runner.arch }}-measure-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ runner.arch }}-measure-
+
+      - name: Package without tests
+        run: ./mvnw -B -ntp -DskipTests -Dl2jfree.build.revision=${{ github.sha }} install
+
+      - name: Stage the image context with synthetic geodata
+        run: |
+          version="$(./mvnw -q -N org.apache.maven.plugins:maven-help-plugin:3.5.1:evaluate -Dexpression=project.version -DforceStdout)"
+          mkdir -p dist
+          cp "engine/java/smoke/target/l2jfree-smoke-${version}.jar" dist/l2jfree-smoke.jar
+          unzip -q engine/java/platform/target/l2jfree-platform-*-dist.zip -d deploy/image
+          python3 tools/measure/geodata.py deploy/image/l2jfree 16_25 17_25 18_25
+          ls -l deploy/image/l2jfree/data/geodata
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: deploy/image
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: l2jfree:ci
+
+      - name: Configure the stack for the load and the geodata
+        run: |
+          docker volume create l2jfree_config
+          docker run --rm --entrypoint bash -v l2jfree_config:/var/lib/l2jfree/config l2jfree:ci -c '
+            for file in server loginserver; do
+              printf "AcceptWarn = 1000\nAcceptReject = 2000\nAcceptWarnLong = 3000\nAcceptRejectLong = 6000\n" \
+                > "/var/lib/l2jfree/config/$file.properties"
+            done
+            printf "GeoData = 1\nForceGeoData = True\n" > /var/lib/l2jfree/config/geodata.properties'
+
+      - name: Start the stack
+        env:
+          L2JFREE_IMAGE: l2jfree:ci
+        run: docker compose -f deploy/compose.yaml up -d --wait --wait-timeout 600
+
+      - name: Fight with slow readers around
+        env:
+          L2JFREE_IMAGE: l2jfree:ci
+        run: |
+          mkdir -p out
+          smoke() { java $PROPS -jar dist/l2jfree-smoke.jar --host 127.0.0.1 --timeout-seconds 400 "$@"; }
+          # a first entry of the whole world, so that the first windows do not count the start of the geodata
+          start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          PROPS="-Dsmoke.hold.seconds=220 -Dsmoke.read.delay.ms=400" smoke --sessions 50 --parallel 25 > out/readers.txt 2>&1 &
+          readers_pid=$!
+          sleep 40
+          fight="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          PROPS="-Dsmoke.fight=true -Dsmoke.hold.seconds=180" smoke --sessions 4 --parallel 4 | tee out/fighters.txt || true
+          wait "$readers_pid" || true
+          docker compose -f deploy/compose.yaml logs --no-color --since "$fight" server | grep "WorldTimings" > out/timings.txt || true
+          docker compose -f deploy/compose.yaml logs --no-color server > out/server.log
+          grep -c "WorldTimings" out/timings.txt || true
+          grep -i "Geo Engine\|Geodata" out/server.log | head -20 || true
+
+      - name: Summarize
+        if: always()
+        run: |
+          python3 tools/measure/summarize.py "${{ github.ref_name }} ${{ matrix.arch }}" out/timings.txt | tee out/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the measurement
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: measurement-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: warn

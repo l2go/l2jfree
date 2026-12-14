@@ -573,7 +573,17 @@ public abstract class AbstractAI implements Ctrl
 					if (proposesApart() && !NpcMind.isPlanning(this))
 						NpcMind.submit(this);
 					else
-						onEvtThink();
+						{
+							final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.THINK);
+						try
+						{
+							onEvtThink();
+						}
+						finally
+						{
+							com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.THINK, measured);
+							}
+						}
 				}
 				break;
 			case EVT_ATTACKED:
@@ -691,7 +701,17 @@ public abstract class AbstractAI implements Ctrl
 	final void think()
 	{
 		if (_actor.isVisible() && _actor.hasAI() && !_actor.isInProtectedAction())
-			onEvtThink();
+			{
+				final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.THINK);
+			try
+			{
+				onEvtThink();
+			}
+			finally
+			{
+				com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.THINK, measured);
+				}
+			}
 	}
 	
 	/**
@@ -699,6 +719,19 @@ public abstract class AbstractAI implements Ctrl
 	 * out of sight by now, is dropped.
 	 */
 	final void apply(NpcDecision decision)
+	{
+		final long measured = com.l2jfree.gameserver.util.WorldTimings.begin(com.l2jfree.gameserver.util.WorldTimings.APPLY);
+		try
+		{
+			applyMeasured(decision);
+		}
+		finally
+		{
+			com.l2jfree.gameserver.util.WorldTimings.end(com.l2jfree.gameserver.util.WorldTimings.APPLY, measured);
+		}
+	}
+	
+	private void applyMeasured(NpcDecision decision)
 	{
 		if (decision.generation() != _decisionGeneration.get())
 		{
