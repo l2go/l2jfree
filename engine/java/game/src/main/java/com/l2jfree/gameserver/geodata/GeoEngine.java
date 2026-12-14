@@ -73,6 +73,11 @@ final class GeoEngine extends GeoData
 	
 	private final LookupTable<MappedByteBuffer> _geodata = new LookupTable<MappedByteBuffer>();
 	private final LookupTable<int[]> _geodataIndex = new LookupTable<int[]>();
+	/** Numbers of the multilevel blocks, ascending; the position of a block is the position of its 64 cell offsets. */
+	private final LookupTable<int[]> _cellBlocks = new LookupTable<int[]>();
+	/** Packed cell starts, 64 shorts per multilevel block, relative to the first byte after the block type. Signed. */
+	private final LookupTable<short[]> _cellOffset = new LookupTable<short[]>();
+	private final File _datapackRoot;
 	private BufferedOutputStream _geoBugsOut;
 	
 	private final Map<Integer, Map<Long, Byte>> _instanceGeodata = new ConcurrentHashMap<Integer, Map<Long, Byte>>();
@@ -80,7 +85,19 @@ final class GeoEngine extends GeoData
 	
 	private GeoEngine()
 	{
-		nInitGeodata();
+		this(Config.DATAPACK_ROOT, true);
+	}
+	
+	/** Loads {@code datapackRoot/data/geodata} and does not open the bug log. Tests point this at a directory they wrote. */
+	GeoEngine(File datapackRoot)
+	{
+		this(datapackRoot, false);
+	}
+	
+	private GeoEngine(File datapackRoot, boolean recordBugs)
+	{
+		_datapackRoot = datapackRoot;
+		nInitGeodata(recordBugs);
 	}
 	
 	@Override
@@ -124,10 +141,6 @@ final class GeoEngine extends GeoData
 				if (geoX >= minX && geoX <= maxX && geoY >= minY && geoY <= maxY)
 				{
 					short region = getRegionOffset(geoX, geoY);
-					int cellX, cellY, index, neededIndex;
-					short NSWE = NSWE_NONE;
-					
-					neededIndex = index = getIndex(geoX, geoY, region);
 					ByteBuffer regionGeo = _geodata.get(region);
 					if (regionGeo == null)
 					{
@@ -136,70 +149,25 @@ final class GeoEngine extends GeoData
 						continue;
 					}
 					
-					short tempz = Short.MIN_VALUE;
-					byte type = regionGeo.get(index++);
-					switch (type)
+					GeoCell.Read read = nearest(regionGeo, geoX, geoY, region, z);
+					// A flat block has no per-cell passage to close. An unknown type had no case either.
+					if (read.type != COMPLEX && read.type != MULTILEVEL)
+						continue;
+					if (read.broken)
 					{
-						case COMPLEX:
-							cellX = getCell(geoX);
-							cellY = getCell(geoY);
-							index += ((cellX << 3) + cellY) << 1;
-							short height = regionGeo.getShort(index);
-							NSWE = (short)(height & 0x0F);
-							neededIndex = index;
-							tempz = (short)(height & 0x0fff0);
-							tempz = (short)(tempz >> 1);
-							break;
-						
-						case MULTILEVEL:
-							cellX = getCell(geoX);
-							cellY = getCell(geoY);
-							int offset = (cellX << 3) + cellY;
-							while (offset > 0)
-							{
-								byte lc = regionGeo.get(index);
-								index += (lc << 1) + 1;
-								offset--;
-							}
-							byte layers = regionGeo.get(index++);
-							height = -1;
-							if (layers <= 0 || layers > 125)
-							{
-								_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: "
-										+ layers + " at: " + geoX + " " + geoY);
-								continue;
-							}
-							
-							while (layers > 0)
-							{
-								height = regionGeo.getShort(index);
-								height = (short)(height & 0x0fff0);
-								height = (short)(height >> 1); // height / 2
-								
-								if ((z - tempz) * (z - tempz) > (z - height) * (z - height))
-								{
-									tempz = height;
-									NSWE = regionGeo.get(index);
-									NSWE = (short)(NSWE & 0x0F);
-									neededIndex = index;
-								}
-								layers--;
-								index += 2;
-							}
-							break;
-						
-						default:
-							continue;
+						_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: "
+								+ read.layers + " at: " + geoX + " " + geoY);
+						continue;
 					}
 					
 					// skip blocks that are above door
-					if (tempz > (door.getZMax() + door.getZMin()) / 2)
+					if (read.height > (door.getZMax() + door.getZMin()) / 2)
 						continue;
 					
 					if (doorGeodata == null)
 						_doorGeodata.put(door.getDoorId(), doorGeodata = new LinkedHashMap<Long, Byte>());
 					
-					doorGeodata.put(((long)region << 32) | neededIndex, (byte)NSWE);
+					doorGeodata.put(((long)region << 32) | read.fileIndex, (byte)read.nswe);
 				}
 			}
 		}
@@ -722,13 +690,13 @@ final class GeoEngine extends GeoData
 			return -1;
 	}
 	
-	private void nInitGeodata()
+	private void nInitGeodata(boolean recordBugs)
 	{
 		BufferedReader reader = null;
 		try
 		{
 			_log.info("Geo Engine: - Loading Geodata...");
-			File Data = new File(Config.DATAPACK_ROOT, "data/geodata/geo_index.txt");
+			File Data = new File(_datapackRoot, "data/geodata/geo_index.txt");
 			if (!Data.exists())
 				return;
 			
@@ -767,6 +735,14 @@ final class GeoEngine extends GeoData
 			{
 			}
 		}
+		
+		// like before, a datapack without geo_index.txt never opens the bug log
+		if (recordBugs)
+			openBugLog();
+	}
+	
+	private void openBugLog()
+	{
 		try
 		{
 			File geo_bugs = RuntimeData.file("geo_bugs.txt");
@@ -784,6 +760,8 @@ final class GeoEngine extends GeoData
 	{
 		short regionoffset = (short)((rx << 5) + ry);
 		_geodataIndex.remove(regionoffset);
+		_cellBlocks.remove(regionoffset);
+		_cellOffset.remove(regionoffset);
 		_geodata.remove(regionoffset);
 	}
 	
@@ -793,8 +771,8 @@ final class GeoEngine extends GeoData
 		String fname = "data/geodata/" + rx + "_" + ry + ".l2j";
 		short regionoffset = (short)((rx << 5) + ry);
 		_log.info("Geo Engine: - Loading: " + fname + " -> region offset: " + regionoffset + "X: " + rx + " Y: " + ry);
-		File Geo = new File(Config.DATAPACK_ROOT, fname);
-		int size, index = 0, block = 0, flor = 0;
+		File Geo = new File(_datapackRoot, fname);
+		int size, flor = 0;
 		FileChannel roChannel = null;
 		try
 		{
@@ -811,41 +789,28 @@ final class GeoEngine extends GeoData
 				geo = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, size);
 			
 			geo.order(ByteOrder.LITTLE_ENDIAN);
-			if (size > 196608)
+			GeoCell.Index cells = GeoCell.scan(geo, size);
+			flor = cells.maxLayers;
+			if (cells.blocks != null)
 			{
-				// Indexing geo files, so we will know where each block starts
-				int[] indexs = new int[65536];
-				while (block < 65536)
-				{
-					indexs[block++] = index;
-					byte type = geo.get(index++);
-					switch (type)
-					{
-						case FLAT:
-							index += 2; // 1 x short
-							break;
-						case COMPLEX:
-							index += 128; // 64 x short
-							break;
-						case MULTILEVEL:
-							for (int b = 0; b < 64; b++)
-							{
-								byte layers = geo.get(index);
-								index += (layers << 1) + 1;
-								if (layers > flor)
-									flor = layers;
-							}
-					}
-				}
-				_geodataIndex.put(regionoffset, indexs);
+				_geodataIndex.put(regionoffset, cells.blocks);
+				_cellBlocks.put(regionoffset, cells.multi);
+				_cellOffset.put(regionoffset, cells.offsets);
+			}
+			else
+			{
+				// A smaller file loaded over an indexed one must not keep the tables of the file it replaces.
+				_geodataIndex.remove(regionoffset);
+				_cellBlocks.remove(regionoffset);
+				_cellOffset.remove(regionoffset);
 			}
 			_geodata.put(regionoffset, geo);
 			
-			_log.info("Geo Engine: - Max Layers: " + flor + " Size: " + size + " Loaded: " + index);
+			_log.info("Geo Engine: - Max Layers: " + flor + " Size: " + size + " Loaded: " + cells.consumed);
 		}
 		catch (Exception e)
 		{
-			_log.warn("Failed to Load GeoFile at block: " + block, e);
+			_log.warn("Failed to Load GeoFile: " + fname, e);
 			return false;
 		}
 		finally
@@ -917,61 +882,19 @@ final class GeoEngine extends GeoData
 	private short nGetHeight(int geox, int geoy, int z)
 	{
 		short region = getRegionOffset(geox, geoy);
-		int cellX, cellY, index;
-		index = getIndex(geox, geoy, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return (short)z;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = nearest(regionGeo, geox, geoy, region, z);
+		if (read.broken)
 		{
-			case FLAT:
-				return regionGeo.getShort(index);
-				
-			case COMPLEX:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				index += ((cellX << 3) + cellY) << 1;
-				short height = regionGeo.getShort(index);
-				height = (short)(height & 0x0fff0);
-				height = (short)(height >> 1); // height / 2
-				return height;
-				
-			case MULTILEVEL:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0)
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				height = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case1), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + geox + " " + geoy);
-					return (short)z;
-				}
-				short temph = Short.MIN_VALUE;
-				while (layers > 0)
-				{
-					height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					if ((z - temph) * (z - temph) > (z - height) * (z - height))
-						temph = height;
-					layers--;
-					index += 2;
-				}
-				return temph;
-				
-			default:
-				return (short)z;
+			if (read.type == MULTILEVEL)
+				_log.warn("Broken geofile (case1), region: " + region + " - invalid layer count: " + read.layers
+						+ " at: " + geox + " " + geoy);
+			return (short)z;
 		}
+		return read.height;
 	}
 	
 	/**
@@ -983,62 +906,70 @@ final class GeoEngine extends GeoData
 	private short nGetUpperHeight(int geox, int geoy, int z)
 	{
 		short region = getRegionOffset(geox, geoy);
-		int cellX, cellY, index;
-		index = getIndex(geox, geoy, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return (short)z;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = upper(regionGeo, geox, geoy, region, z);
+		if (read.broken)
 		{
-			case FLAT:
-				return regionGeo.getShort(index);
-				
-			case COMPLEX:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				index += ((cellX << 3) + cellY) << 1;
-				short height = regionGeo.getShort(index);
-				height = (short)(height & 0x0fff0);
-				height = (short)(height >> 1); // height / 2
-				return height;
-				
-			case MULTILEVEL:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0)
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				height = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case1), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + geox + " " + geoy);
-					return (short)z;
-				}
-				short temph = Short.MAX_VALUE;
-				while (layers > 0) // from higher to lower
-				{
-					height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					if (height < z)
-						return temph;
-					temph = height;
-					layers--;
-					index += 2;
-				}
-				return temph;
-				
-			default:
-				return (short)z;
+			if (read.type == MULTILEVEL)
+				_log.warn("Broken geofile (case1), region: " + region + " - invalid layer count: " + read.layers
+						+ " at: " + geox + " " + geoy);
+			return (short)z;
 		}
+		return read.height;
+	}
+	
+	/** Same conversion as {@link #getHeight(int, int, int)}. The cursor test checks this layer against the former walk. */
+	short upperHeight(int x, int y, int z)
+	{
+		return nGetUpperHeight((x - L2World.MAP_MIN_X) >> 4, (y - L2World.MAP_MIN_Y) >> 4, z);
+	}
+	
+	/**
+	 * A closed door without an {@link L2DoorInstance}: covers the cell that {@link #getHeight(int, int, int)} would pick
+	 * at {@code z} with the same key a door writes. A flat or missing cell has no passage to cover.
+	 */
+	void coverNswe(int instanceId, int worldX, int worldY, int z, byte nswe)
+	{
+		int geoX = (worldX - L2World.MAP_MIN_X) >> 4;
+		int geoY = (worldY - L2World.MAP_MIN_Y) >> 4;
+		short region = getRegionOffset(geoX, geoY);
+		ByteBuffer regionGeo = _geodata.get(region);
+		if (regionGeo == null)
+			return;
+		
+		GeoCell.Read read = nearest(regionGeo, geoX, geoY, region, z);
+		if (read.broken || read.type == FLAT)
+			return;
+		
+		Map<Long, Byte> instanceGeodata = _instanceGeodata.get(instanceId);
+		if (instanceGeodata == null)
+			_instanceGeodata.put(instanceId, instanceGeodata = new LinkedHashMap<Long, Byte>());
+		instanceGeodata.put(((long)region << 32) | read.fileIndex, nswe);
+	}
+	
+	void clearCover(int instanceId)
+	{
+		deleteInstanceGeodata(instanceId);
+	}
+	
+	/** Bytes of the multilevel cell table of the region at these world coordinates: block numbers and offsets. 0 without an index. */
+	int cellTableBytes(int worldX, int worldY)
+	{
+		short region = getRegionOffset((worldX - L2World.MAP_MIN_X) >> 4, (worldY - L2World.MAP_MIN_Y) >> 4);
+		int[] multi = _cellBlocks.get(region);
+		short[] offsets = _cellOffset.get(region);
+		return (multi == null ? 0 : multi.length * 4) + (offsets == null ? 0 : offsets.length * 2);
+	}
+	
+	/** Bytes of the block index of the region at these world coordinates. 0 when the region has none. */
+	int blockIndexBytes(int worldX, int worldY)
+	{
+		short region = getRegionOffset((worldX - L2World.MAP_MIN_X) >> 4, (worldY - L2World.MAP_MIN_Y) >> 4);
+		int[] blocks = _geodataIndex.get(region);
+		return blocks == null ? 0 : blocks.length * 4;
 	}
 	
 	/**
@@ -1051,72 +982,33 @@ final class GeoEngine extends GeoData
 	private short nGetSpawnHeight(int geox, int geoy, int zmin, int zmax, int spawnid)
 	{
 		short region = getRegionOffset(geox, geoy);
-		int cellX, cellY, index;
-		short temph = Short.MIN_VALUE;
-		index = getIndex(geox, geoy, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return (short)zmin;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = nearest(regionGeo, geox, geoy, region, zmin);
+		if (read.broken && read.type == MULTILEVEL)
 		{
-			case FLAT:
-				temph = regionGeo.getShort(index);
-				break;
-			
-			case COMPLEX:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				index += ((cellX << 3) + cellY) << 1;
-				temph = regionGeo.getShort(index);
-				temph = (short)(temph & 0x0fff0);
-				temph = (short)(temph >> 1); // height / 2
-				break;
-			
-			case MULTILEVEL:
-				cellX = getCell(geox);
-				cellY = getCell(geoy);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0)
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case2), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + geox + " " + geoy);
-					return (short)zmin;
-				}
-				while (layers > 0)
-				{
-					short height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					if ((zmin - temph) * (zmin - temph) > (zmin - height) * (zmin - height))
-						temph = height;
-					layers--;
-					index += 2;
-				}
-				if (temph > zmax + 200 || temph < zmin - 200)
-				{
-					if (_log.isDebugEnabled())
-						_log.warn("SpawnHeight Error - Couldnt find correct layer to spawn NPC - GeoData or Spawnlist Bug!: zmin: "
-								+ zmin
-								+ " zmax: "
-								+ zmax
-								+ " value: "
-								+ temph
-								+ " SpawnId: "
-								+ spawnid
-								+ " at: "
-								+ geox + " : " + geoy);
-					return (short)zmin;
-				}
-				break;
+			_log.warn("Broken geofile (case2), region: " + region + " - invalid layer count: " + read.layers
+					+ " at: " + geox + " " + geoy);
+			return (short)zmin;
+		}
+		// An unknown block type used to fall through with the sentinel the search starts from.
+		short temph = read.broken ? Short.MIN_VALUE : read.height;
+		if (read.type == MULTILEVEL && (temph > zmax + 200 || temph < zmin - 200))
+		{
+			if (_log.isDebugEnabled())
+				_log.warn("SpawnHeight Error - Couldnt find correct layer to spawn NPC - GeoData or Spawnlist Bug!: zmin: "
+						+ zmin
+						+ " zmax: "
+						+ zmax
+						+ " value: "
+						+ temph
+						+ " SpawnId: "
+						+ spawnid
+						+ " at: "
+						+ geox + " : " + geoy);
+			return (short)zmin;
 		}
 		
 		if (temph > zmax + 1000 || temph < zmin - 1000)
@@ -1141,81 +1033,27 @@ final class GeoEngine extends GeoData
 	 */
 	private int nCanMoveNext(int sourceX, int sourceY, int sourceZ, int targetX, int targetY, int instanceId)
 	{
-		short region;
-		int cellX, cellY, index, nsweIndex;
-		short NSWE = NSWE_NONE;
-		int targetZ = sourceZ;
-		
 		if (nGetNSWE(targetX, targetY, sourceZ, instanceId) == NSWE_NONE)
 			return Integer.MIN_VALUE;
 		
-		region = getRegionOffset(sourceX, sourceY);
-		nsweIndex = index = getIndex(sourceX, sourceY, region);
+		short region = getRegionOffset(sourceX, sourceY);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return sourceZ;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = nearest(regionGeo, sourceX, sourceY, region, sourceZ);
+		if (read.broken)
 		{
-			case FLAT:
-				targetZ = regionGeo.getShort(index);
-				break;
-			
-			case COMPLEX:
-				cellX = getCell(sourceX);
-				cellY = getCell(sourceY);
-				index += ((cellX << 3) + cellY) << 1;
-				short height = regionGeo.getShort(index);
-				NSWE = (short)(height & 0x0F);
-				height = (short)(height & 0x0fff0);
-				height = (short)(height >> 1); // height / 2
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, index);
-				targetZ = checkNSWE(NSWE, sourceX, sourceY, targetX, targetY) ? height : Integer.MIN_VALUE;
-				break;
-			
-			case MULTILEVEL:
-				cellX = getCell(sourceX);
-				cellY = getCell(sourceY);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0) // iterates (too many times?) to get to
-				// layer count
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				height = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case3), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + sourceX + " " + sourceY);
-					return sourceZ;
-				}
-				short tempz = Short.MIN_VALUE;
-				while (layers > 0)
-				{
-					height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					
-					// searches the closest layer to current z coordinate
-					if ((sourceZ - tempz) * (sourceZ - tempz) > (sourceZ - height) * (sourceZ - height))
-					{
-						tempz = height;
-						NSWE = regionGeo.getShort(index);
-						NSWE = (short)(NSWE & 0x0F);
-						nsweIndex = index;
-					}
-					layers--;
-					index += 2;
-				}
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, nsweIndex);
-				targetZ = checkNSWE(NSWE, sourceX, sourceY, targetX, targetY) ? tempz : Integer.MIN_VALUE;
+			if (read.type == MULTILEVEL)
+				_log.warn("Broken geofile (case3), region: " + region + " - invalid layer count: " + read.layers
+						+ " at: " + sourceX + " " + sourceY);
+			return sourceZ;
 		}
+		if (read.type == FLAT)
+			return read.height;
 		
-		return targetZ;
+		short nswe = getInstanceNSWE(instanceId, read.nswe, region, read.fileIndex);
+		return checkNSWE(nswe, sourceX, sourceY, targetX, targetY) ? read.height : Integer.MIN_VALUE;
 	}
 	
 	/**
@@ -1231,104 +1069,46 @@ final class GeoEngine extends GeoData
 			nLOS(int x, int y, int z, int inc_x, int inc_y, double inc_z, int tz, boolean debug, int instanceId)
 	{
 		short region = getRegionOffset(x, y);
-		int cellX, cellY, index, neededIndex;
-		short NSWE = NSWE_NONE;
-		
-		neededIndex = index = getIndex(x, y, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return true;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = sight(regionGeo, x, y, region, z);
+		if (read.broken)
+		{
+			if (read.type != MULTILEVEL)
+				return true;
+			_log.warn("Broken geofile (case4), region: " + region + " - invalid layer count: " + read.layers + " at: "
+					+ x + " " + y);
+			return false;
+		}
+		
+		switch (read.type)
 		{
 			case FLAT:
-				short height = regionGeo.getShort(index);
-				return (z > height) ? (inc_z > height) : (inc_z < height);
+				return (z > read.height) ? (inc_z > read.height) : (inc_z < read.height);
 				
 			case COMPLEX:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				index += ((cellX << 3) + cellY) << 1;
-				height = regionGeo.getShort(index);
-				NSWE = (short)(height & 0x0F);
-				height = (short)(height & 0x0fff0);
-				height = (short)(height >> 1); // height / 2
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, index);
-				return !checkNSWE(NSWE, x, y, x + inc_x, y + inc_y)
-						? z >= nGetUpperHeight(x + inc_x, y + inc_y, height) : true;
-				
-			case MULTILEVEL:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0) // iterates (too many times?) to get to layer count
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				short tempZ = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case4), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + x + " " + y);
-					return false;
-				}
-				short upperHeight = Short.MAX_VALUE; // big positive value
-				short lowerHeight = Short.MIN_VALUE; // big negative value
-				byte temp_layers = layers;
-				boolean highestlayer = false;
-				while (temp_layers > 0) // from higher to lower
-				{
-					// reads tempZ for current layer, result in world z coordinate
-					tempZ = regionGeo.getShort(index);
-					tempZ = (short)(tempZ & 0x0fff0);
-					tempZ = (short)(tempZ >> 1); // tempZ / 2
-					
-					if (z > tempZ)
-					{
-						lowerHeight = tempZ;
-						NSWE = regionGeo.getShort(index);
-						NSWE = (short)(NSWE & 0x0F);
-						neededIndex = index;
-						break;
-					}
-					else
-					{
-						highestlayer = false;
-						upperHeight = tempZ;
-					}
-					
-					temp_layers--;
-					index += 2;
-				}
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, neededIndex);
+			{
+				short nswe = getInstanceNSWE(instanceId, read.nswe, region, read.fileIndex);
+				return !checkNSWE(nswe, x, y, x + inc_x, y + inc_y)
+						? z >= nGetUpperHeight(x + inc_x, y + inc_y, read.height) : true;
+			}
+			
+			default:
+			{
+				short nswe = getInstanceNSWE(instanceId, read.nswe, region, read.fileIndex);
 				
 				// Check if LOS goes under a layer/floor
 				// clearly under layer but not too much under
 				// lowerheight here only for geodata bug checking, layers very close? maybe could be removed
-				if ((z - upperHeight) < -10 && (z - upperHeight) > inc_z - 10 && (z - lowerHeight) > 40)
+				if ((z - read.upper) < -10 && (z - read.upper) > inc_z - 10 && (z - read.lower) > 40)
 					return false;
 				
-				// or there's a fence/wall ahead when we're not on highest layer
-				if (!highestlayer)
-				{
-					// a probable wall, there's movement block and layers above you
-					// cannot move
-					// check one inc_x inc_y further, for the height there
-					return !checkNSWE(NSWE, x, y, x + inc_x, y + inc_y) ? z >= nGetUpperHeight(x + inc_x, y + inc_y,
-							lowerHeight) : true;
-				}
-				// if NSWE fails, check one inc_x inc_y further, for the height
-				// there
-				return !checkNSWE(NSWE, x, y, x + inc_x, y + inc_y) ? z >= nGetUpperHeight(x + inc_x, y + inc_y,
-						lowerHeight) : true;
-				
-			default:
-				return true;
+				// a probable wall: there's a movement block and layers above, so check one step further for the height there
+				return !checkNSWE(nswe, x, y, x + inc_x, y + inc_y)
+						? z >= nGetUpperHeight(x + inc_x, y + inc_y, read.lower) : true;
+			}
 		}
 	}
 	
@@ -1342,67 +1122,23 @@ final class GeoEngine extends GeoData
 	private short nGetNSWE(int x, int y, int z, int instanceId)
 	{
 		short region = getRegionOffset(x, y);
-		int cellX, cellY, index, neededIndex;
-		short NSWE = NSWE_NONE;
-		
-		neededIndex = index = getIndex(x, y, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return NSWE_ALL;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = nearest(regionGeo, x, y, region, z);
+		if (read.broken)
 		{
-			case FLAT:
-				return NSWE_ALL;
-				
-			case COMPLEX:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				index += ((cellX << 3) + cellY) << 1;
-				NSWE = (short)(regionGeo.getShort(index) & 0x0F);
-				neededIndex = index;
-				break;
-			
-			case MULTILEVEL:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0)
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				short height = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + x + " " + y);
-					return NSWE_ALL;
-				}
-				short tempz = Short.MIN_VALUE;
-				while (layers > 0)
-				{
-					height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					
-					if ((z - tempz) * (z - tempz) > (z - height) * (z - height))
-					{
-						tempz = height;
-						NSWE = regionGeo.get(index);
-						NSWE = (short)(NSWE & 0x0F);
-						neededIndex = index;
-					}
-					layers--;
-					index += 2;
-				}
+			if (read.type != MULTILEVEL)
+				return getInstanceNSWE(instanceId, NSWE_NONE, region, getIndex(x, y, region));
+			_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: " + read.layers + " at: "
+					+ x + " " + y);
+			return NSWE_ALL;
 		}
+		if (read.type == FLAT)
+			return NSWE_ALL;
 		
-		NSWE = getInstanceNSWE(instanceId, NSWE, region, neededIndex);
-		return NSWE;
+		return getInstanceNSWE(instanceId, read.nswe, region, read.fileIndex);
 	}
 	
 	/**
@@ -1429,9 +1165,6 @@ final class GeoEngine extends GeoData
 		}
 		short z = n.getZ();
 		short region = getRegionOffset(x, y);
-		int cellX, cellY, neededIndex, index;
-		short NSWE = 0;
-		neededIndex = index = getIndex(x, y, region);
 		ByteBuffer regionGeo = _geodata.get(region);
 		if (regionGeo == null)
 			return null;
@@ -1439,142 +1172,50 @@ final class GeoEngine extends GeoData
 		final Node[] Neighbors = new Node[4];
 		int arrayIndex = 0;
 		
-		byte type = regionGeo.get(index++);
-		switch (type)
+		GeoCell.Read read = nearest(regionGeo, x, y, region, z);
+		if (read.broken)
 		{
-			case FLAT:
-				short height = regionGeo.getShort(index);
-				n.setZ(height);
-				if (parentdirection != 1)
-				{
-					newNode = CellPathFinding.getInstance().readNode(x + 1, y, height);
-					// newNode.setCost(0);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != 2)
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y + 1, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -2)
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y - 1, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -1)
-				{
-					newNode = CellPathFinding.getInstance().readNode(x - 1, y, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				break;
-			
-			case COMPLEX:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				index += ((cellX << 3) + cellY) << 1;
-				height = regionGeo.getShort(index);
-				NSWE = (short)(height & 0x0F);
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, index);
-				height = (short)(height & 0x0fff0);
-				height = (short)(height >> 1); // height / 2
-				n.setZ(height);
-				
-				// no node with a block will be used
-				if (NSWE != NSWE_ALL && parentdirection != 0)
-					return null;
-				
-				if (parentdirection != 1 && checkNSWE(NSWE, x, y, x + 1, y))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x + 1, y, height);
-					// newNode.setCost(basecost+50);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != 2 && checkNSWE(NSWE, x, y, x, y + 1))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y + 1, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -2 && checkNSWE(NSWE, x, y, x, y - 1))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y - 1, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -1 && checkNSWE(NSWE, x, y, x - 1, y))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x - 1, y, height);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				break;
-			
-			case MULTILEVEL:
-				cellX = getCell(x);
-				cellY = getCell(y);
-				int offset = (cellX << 3) + cellY;
-				while (offset > 0)
-				{
-					byte lc = regionGeo.get(index);
-					index += (lc << 1) + 1;
-					offset--;
-				}
-				byte layers = regionGeo.get(index++);
-				height = -1;
-				if (layers <= 0 || layers > 125)
-				{
-					_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: " + layers
-							+ " at: " + x + " " + y);
-					return null;
-				}
-				short tempz = Short.MIN_VALUE;
-				while (layers > 0)
-				{
-					height = regionGeo.getShort(index);
-					height = (short)(height & 0x0fff0);
-					height = (short)(height >> 1); // height / 2
-					
-					if ((z - tempz) * (z - tempz) > (z - height) * (z - height))
-					{
-						tempz = height;
-						NSWE = regionGeo.get(index);
-						NSWE = (short)(NSWE & 0x0F);
-						neededIndex = index;
-					}
-					layers--;
-					index += 2;
-				}
-				n.setZ(tempz);
-				NSWE = getInstanceNSWE(instanceId, NSWE, region, neededIndex);
-				
-				// no node with a block will be used
-				if (NSWE != NSWE_ALL && parentdirection != 0)
-					return null;
-				
-				if (parentdirection != 1 && checkNSWE(NSWE, x, y, x + 1, y))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x + 1, y, tempz);
-					// newNode.setCost(basecost+50);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != 2 && checkNSWE(NSWE, x, y, x, y + 1))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y + 1, tempz);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -2 && checkNSWE(NSWE, x, y, x, y - 1))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x, y - 1, tempz);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				if (parentdirection != -1 && checkNSWE(NSWE, x, y, x - 1, y))
-				{
-					newNode = CellPathFinding.getInstance().readNode(x - 1, y, tempz);
-					Neighbors[arrayIndex++] = newNode;
-				}
-				break;
+			if (read.type != MULTILEVEL)
+				return L2Arrays.compact(Neighbors);
+			_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: " + read.layers + " at: "
+					+ x + " " + y);
+			return null;
+		}
+		
+		// A flat cell is open on every side and takes no door, so it never stops at a parent.
+		short nswe = read.type == FLAT ? NSWE_ALL : getInstanceNSWE(instanceId, read.nswe, region, read.fileIndex);
+		short height = read.height;
+		n.setZ(height);
+		
+		// no node with a block will be used
+		if (nswe != NSWE_ALL && parentdirection != 0)
+			return null;
+		
+		if (parentdirection != 1 && checkNSWE(nswe, x, y, x + 1, y))
+		{
+			newNode = CellPathFinding.getInstance().readNode(x + 1, y, height);
+			Neighbors[arrayIndex++] = newNode;
+		}
+		if (parentdirection != 2 && checkNSWE(nswe, x, y, x, y + 1))
+		{
+			newNode = CellPathFinding.getInstance().readNode(x, y + 1, height);
+			Neighbors[arrayIndex++] = newNode;
+		}
+		if (parentdirection != -2 && checkNSWE(nswe, x, y, x, y - 1))
+		{
+			newNode = CellPathFinding.getInstance().readNode(x, y - 1, height);
+			Neighbors[arrayIndex++] = newNode;
+		}
+		if (parentdirection != -1 && checkNSWE(nswe, x, y, x - 1, y))
+		{
+			newNode = CellPathFinding.getInstance().readNode(x - 1, y, height);
+			Neighbors[arrayIndex++] = newNode;
 		}
 		
 		return L2Arrays.compact(Neighbors);
 	}
 	
+
 	/**
 	 * @param NSWE
 	 * @param x
@@ -1623,5 +1264,23 @@ final class GeoEngine extends GeoData
 		// get index for current block of current geodata region
 		else
 			return tmp[(blockX << 8) + blockY];
+	}
+	
+	private GeoCell.Read nearest(ByteBuffer geo, int geox, int geoy, short region, int z)
+	{
+		return GeoCell.nearest(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
+				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
+	}
+	
+	private GeoCell.Read upper(ByteBuffer geo, int geox, int geoy, short region, int z)
+	{
+		return GeoCell.upper(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
+				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
+	}
+	
+	private GeoCell.Read sight(ByteBuffer geo, int geox, int geoy, short region, int z)
+	{
+		return GeoCell.sight(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
+				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
 	}
 }

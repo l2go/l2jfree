@@ -445,7 +445,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							L2Object OldTarget = _actor.getTarget();
 							_actor.setTarget(cha);
 							clientStopMoving(null);
-							_accessor.doCast(sk);
+							performCast(sk);
 							_actor.setTarget(OldTarget);
 							return;
 						}
@@ -494,7 +494,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 						L2Object OldTarget = _actor.getTarget();
 						clientStopMoving(null);
 						_actor.setTarget(npc);
-						_accessor.doCast(sk);
+						performCast(sk);
 						_actor.setTarget(OldTarget);
 						return;
 					}
@@ -584,7 +584,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 					}
 					
 					clientStopMoving(null);
-					_accessor.doCast(sk);
+					performCast(sk);
 					_actor.setTarget(OldTarget);
 					return;
 				}
@@ -702,7 +702,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 						}
 						
 						clientStopMoving(null);
-						_accessor.doCast(sk);
+						performCast(sk);
 						_actor.setTarget(OldTarget);
 						return;
 					}
@@ -710,13 +710,19 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			}
 			// Finally, do the physical attack itself
 			if (!_selfAnalysis.isHealer)
-				_accessor.doAttack(attackTarget);
+				performAttack(attackTarget);
 		}
 	}
 	
 	/**
 	 * Manage AI thinking actions of a L2Attackable.<BR><BR>
 	 */
+	@Override
+	boolean proposesApart()
+	{
+		return true;
+	}
+	
 	@Override
 	protected void onEvtThink()
 	{

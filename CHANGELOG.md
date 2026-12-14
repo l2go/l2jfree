@@ -4,6 +4,11 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Changed
+
+- Geodata cells are read through one cursor. A multilevel block remembers where each of its 64 cells starts, so a height, a passage, a spawn height, a step or a line of sight jumps to its cell instead of walking the cells before it. Flat and complex blocks keep their fixed stride and use the same cursor. The file stays mapped and no heights are copied onto the heap. The table costs 4 bytes for each multilevel block of an indexed region and 2 bytes for each of its cells; a region without a block index has none. The answers are those of the former walk, checked cell by cell and segment by segment against a copy of it in the tests, and a door still keys its closed passage by the layer it covers. Only a synthetic region has been measured for memory; no time has been measured yet.
+- The think of an attackable, a siege guard, a fortress siege guard and a walker NPC is prepared on its own platform thread, `l2jfree-npc`, and applied on `l2jfree-world`. The thread that prepares writes no coordinate, hurts nobody and casts nothing: the moves, hits, casts and world actions (a teleport, a spawn) it asks for are held as a decision, in order, and the world thread applies the latest decision of that NPC. A decision is dropped when a newer think of the same NPC exists, when the NPC changed its intention from outside a think, when the NPC is dead or gone, and, for a step that follows or hits a target, when that target is gone or out of sight; the sight rule of 3.3.2 is not relaxed by the decision having been prepared earlier. A faction-call quest that such a think reaches is held for the world thread like the other steps. A buff or debuff tick, or the decay of a corpse that a think changes for a cast, stays changed when that cast is dropped: the NPC then skips that buff once. A player's think and every other event stay on the thread that raised them. The think of an attacking NPC still changes its own aggro list and target and can still send packets besides those steps; only those steps are held back. A walker whose move was dropped goes back one node and walks again. No load measurement has been made yet.
+
 ## [3.3.2] - 2026-12-14
 
 ### Added

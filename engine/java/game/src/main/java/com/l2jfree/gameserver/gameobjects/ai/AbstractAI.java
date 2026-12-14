@@ -19,14 +19,19 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_C
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_FOLLOW;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
+import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -219,6 +224,16 @@ public abstract class AbstractAI implements Ctrl
 	/** Different internal state flags */
 	private int _moveToPawnTimeout;
 	
+	/** The think whose decision may still be applied. A newer think makes the decision of an older one stale. */
+	private final AtomicInteger _decisionGeneration = new AtomicInteger();
+	
+	/**
+	 * Whether the sight rule of 3.3.2 still holds for a decision prepared earlier. It is a seam because
+	 * {@code GeoData.getInstance()} cannot be built in a test without the bug log of a datapack.
+	 */
+	static volatile BiPredicate<L2Creature, L2Object> sight = (actor, target) -> Config.GEODATA <= 0
+			|| !(target instanceof L2Creature) || GeoData.getInstance().canSeeTarget(actor, target);
+	
 	/**
 	 * Constructor of AbstractAI.<BR>
 	 * <BR>
@@ -374,6 +389,10 @@ public abstract class AbstractAI implements Ctrl
 	@Override
 	public final void setIntention(CtrlIntention intention, Object arg0, Object arg1)
 	{
+		// a think that changes its own mind is current; any other change makes the decisions on their way stale
+		if (!NpcMind.isPlanning(this))
+			invalidateDecisions();
+		
 		if (_actor.isInProtectedAction())
 		{
 			// Cancel action client side by sending Server->Client packet ActionFailed to the L2Player actor
@@ -548,7 +567,14 @@ public abstract class AbstractAI implements Ctrl
 		{
 			case EVT_THINK:
 				if (!_actor.isInProtectedAction())
-					onEvtThink();
+				{
+					// a think of this AI that enters again joins the one running; it must not queue behind itself.
+					// The think of another AI, reached from this one, is queued: its steps are not this draft's.
+					if (proposesApart() && !NpcMind.isPlanning(this))
+						NpcMind.submit(this);
+					else
+						onEvtThink();
+				}
 				break;
 			case EVT_ATTACKED:
 				onEvtAttacked((L2Creature)arg0);
@@ -645,6 +671,168 @@ public abstract class AbstractAI implements Ctrl
 	
 	protected abstract void onEvtThink();
 	
+	/** Whether the think of this AI is prepared on the NPC thread and applied on the world thread. */
+	boolean proposesApart()
+	{
+		return false;
+	}
+	
+	final int nextDecisionGeneration()
+	{
+		return _decisionGeneration.incrementAndGet();
+	}
+	
+	final boolean isCurrentGeneration(int generation)
+	{
+		return generation == _decisionGeneration.get();
+	}
+	
+	/** One think on the NPC thread: the entry checks of {@link #notifyEvent(CtrlEvent, Object, Object)} hold again there. */
+	final void think()
+	{
+		if (_actor.isVisible() && _actor.hasAI() && !_actor.isInProtectedAction())
+			onEvtThink();
+	}
+	
+	/**
+	 * Applies a decision on the world thread. A decision of an older think, or one whose actor or target is gone or
+	 * out of sight by now, is dropped.
+	 */
+	final void apply(NpcDecision decision)
+	{
+		if (decision.generation() != _decisionGeneration.get())
+		{
+			onDecisionDropped();
+			return;
+		}
+		
+		boolean whole = true;
+		for (NpcDecision.Step step : decision.steps())
+		{
+			// an earlier step may have been the end of the actor
+			if (_actor == null || !_actor.isVisible() || _actor.isDead())
+			{
+				whole = false;
+				break;
+			}
+			if (!keep(step))
+			{
+				whole = false;
+				continue;
+			}
+			
+			switch (step.kind())
+			{
+				case MOVE_TO:
+					moveTo(step.x(), step.y(), step.z());
+					break;
+				case MOVE_TO_PAWN:
+					moveToPawn(step.target(), step.offset());
+					break;
+				case ATTACK:
+					_accessor.doAttack((L2Creature)step.target());
+					break;
+				case CAST:
+					castOn(step.target(), step.skill());
+					break;
+				case ACTION:
+					step.action().run();
+					break;
+			}
+		}
+		if (!whole)
+			onDecisionDropped();
+	}
+	
+	/**
+	 * Called on the world thread when a decision was not applied, whole or in part. An AI whose think changed its own
+	 * state on the preparing thread, on the strength of a move it asked for, takes that back here.
+	 */
+	void onDecisionDropped()
+	{
+	}
+	
+	/** A change of mind from outside a think makes the decisions still on their way stale. */
+	final void invalidateDecisions()
+	{
+		_decisionGeneration.incrementAndGet();
+	}
+	
+	/**
+	 * The skill takes its target from the actor, and a think asks for a cast with the target set only for that moment.
+	 * Here the target is set again for the cast and given back, as the think did.
+	 */
+	private void castOn(L2Object target, L2Skill skill)
+	{
+		final L2Object kept = _actor.getTarget();
+		if (kept == target)
+		{
+			_accessor.doCast(skill);
+			return;
+		}
+		
+		_actor.setTarget(target);
+		try
+		{
+			_accessor.doCast(skill);
+		}
+		finally
+		{
+			_actor.setTarget(kept);
+		}
+	}
+	
+	/**
+	 * Re-checks what the preparing thread saw. A move to a point has nothing to look at. A follow and an attack need
+	 * the target in sight by the rule of 3.3.2. A cast only needs its target to still be there: the AI asked for sight
+	 * of it when it decided.
+	 */
+	private boolean keep(NpcDecision.Step step)
+	{
+		final L2Object target = step.target();
+		if (target == null)
+			return true;
+		
+		switch (step.kind())
+		{
+			case MOVE_TO_PAWN:
+				return target.isVisible() && sight.test(_actor, target);
+			case ATTACK:
+				return !(target instanceof L2Creature creature && creature.isDead()) && target.isVisible()
+						&& sight.test(_actor, target);
+			case CAST:
+				return target == _actor || target.isVisible();
+			default:
+				return true;
+		}
+	}
+	
+	/** What an AI that proposes apart calls instead of the accessor: during a think it only asks. */
+	protected final void performAttack(L2Creature victim)
+	{
+		if (NpcMind.isPlanning(this))
+			NpcMind.planAttack(victim);
+		else
+			_accessor.doAttack(victim);
+	}
+	
+	/** Whatever else a think does to the world, a teleport or a spawn: during a think it is held for the world thread. */
+	protected final void performOnWorld(Runnable action)
+	{
+		if (NpcMind.isPlanning(this))
+			NpcMind.planAction(action);
+		else
+			action.run();
+	}
+	
+	protected final void performCast(L2Skill skill)
+	{
+		if (NpcMind.isPlanning(this))
+			NpcMind.planCast(skill, _actor.getTarget());
+		else
+			_accessor.doCast(skill);
+	}
+	
 	protected abstract void onEvtAttacked(L2Creature attacker);
 	
 	protected abstract void onEvtAggression(L2Creature target, int aggro);
@@ -701,6 +889,12 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	protected void moveToPawn(L2Object pawn, int offset)
 	{
+		if (NpcMind.isPlanning(this))
+		{
+			NpcMind.planMoveToPawn(pawn, offset);
+			return;
+		}
+		
 		// Check if actor can move
 		if (!_actor.isMovementDisabled())
 		{
@@ -785,6 +979,12 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	protected void moveTo(int x, int y, int z)
 	{
+		if (NpcMind.isPlanning(this))
+		{
+			NpcMind.planMoveTo(x, y, z);
+			return;
+		}
+		
 		// Check if actor can move
 		if (!_actor.isMovementDisabled())
 		{

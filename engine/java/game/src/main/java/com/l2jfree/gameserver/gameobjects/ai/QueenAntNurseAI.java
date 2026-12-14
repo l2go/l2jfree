@@ -72,10 +72,13 @@ public class QueenAntNurseAI extends L2AttackableAI
 		{
 			if (!_actor.isSkillDisabled(healSkill.getId()))
 			{
-				stopFollow();
-				clientStopMoving(null);
-				_actor.setTarget(newTarget);
-				_actor.doCast(healSkill);
+				final L2Npc healed = newTarget;
+				performOnWorld(() -> {
+					stopFollow();
+					clientStopMoving(null);
+					_actor.setTarget(healed);
+					_actor.doCast(healSkill);
+				});
 			}
 		}
 		else
@@ -114,7 +117,7 @@ public class QueenAntNurseAI extends L2AttackableAI
 	{
 		if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 		{
-			_actor.teleToLocation(npc.getX(), npc.getY(), npc.getZ());
+			performOnWorld(() -> _actor.teleToLocation(npc.getX(), npc.getY(), npc.getZ()));
 		}
 		else
 		{

@@ -143,7 +143,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 				if (Util.checkIfInRange(sk.getCastRange(), _actor, target, true) && !_actor.isSkillDisabled(sk.getId())
 						&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 				{
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 				
@@ -195,7 +195,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 				if (castRange * castRange >= dist2 && !_actor.isSkillDisabled(sk.getId())
 						&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 				{
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 				
@@ -207,7 +207,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 			
 			return;
 		}
-		_accessor.doAttack(target);
+		performAttack(target);
 	}
 	
 	protected void thinkForceAttack()
@@ -247,7 +247,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 				if (castRange * castRange >= dist2 && !_actor.isSkillDisabled(sk.getId())
 						&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 				{
-					_accessor.doCast(sk);
+					performCast(sk);
 					return;
 				}
 				
@@ -260,7 +260,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 			return;
 		}
 		
-		_accessor.doAttack(target);
+		performAttack(target);
 	}
 	
 	@Override
@@ -325,7 +325,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 					if (castRange * castRange >= dist2 && !_actor.isSkillDisabled(sk.getId())
 							&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 					{
-						_accessor.doCast(sk);
+						performCast(sk);
 						return;
 					}
 					
@@ -362,13 +362,13 @@ public class L2ControllableMobAI extends L2AttackableAI
 					if (castRange * castRange >= dist2 && !_actor.isSkillDisabled(sk.getId())
 							&& _actor.getStatus().getCurrentMp() > _actor.getStat().getMpConsume(sk))
 					{
-						_accessor.doCast(sk);
+						performCast(sk);
 						return;
 					}
 				}
 			}
 			
-			_accessor.doAttack(target);
+			performAttack(target);
 		}
 	}
 	
