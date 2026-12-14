@@ -4,6 +4,11 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Changed
+
+- Geodata cells are read through one cursor. A multilevel block remembers where each of its 64 cells starts, so a height, a passage, a spawn height, a step or a line of sight jumps to its cell instead of walking the cells before it. Flat and complex blocks keep their fixed stride and use the same cursor. The file stays mapped and no heights are copied onto the heap. The table costs 4 bytes for each of the 65536 blocks of an indexed region and 2 bytes for each cell of a multilevel block; a region without a block index has none. The answers are those of the former walk, checked cell by cell and segment by segment against a copy of it in the tests, and a door still keys its closed passage by the layer it covers. Only a synthetic region has been measured for memory; no time has been measured yet.
+- The think of an attackable, a siege guard, a fortress siege guard and a walker NPC is prepared on its own platform thread, `l2jfree-npc`, and applied on `l2jfree-world`. The thread that prepares writes no coordinate and sends no packet: the move it asks for is held as a decision, and the world thread applies the latest decision of that NPC. A decision is dropped when a newer think of the same NPC exists, when the NPC is dead or gone, when its target is gone, and when its target is out of sight; the sight rule of 3.3.2 is not relaxed by the decision having been prepared earlier. A quest that such a think calls runs on `l2jfree-npc`. A player's think and every other event stay on the thread that raised them. The think of an attacking NPC still touches its aggro list and can still send packets besides the move; only the move is held back. No load measurement has been made yet.
+
 ## [3.3.2] - 2026-12-14
 
 ### Added

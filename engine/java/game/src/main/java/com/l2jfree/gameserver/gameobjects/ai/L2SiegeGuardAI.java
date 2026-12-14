@@ -693,6 +693,12 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 	 * Manage AI thinking actions of a L2Attackable.<BR><BR>
 	 */
 	@Override
+	boolean proposesApart()
+	{
+		return true;
+	}
+	
+	@Override
 	protected void onEvtThink()
 	{
 		// Check if the thinking action is already in progress

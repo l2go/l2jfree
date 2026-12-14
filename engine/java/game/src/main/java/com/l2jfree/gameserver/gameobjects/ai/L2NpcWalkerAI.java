@@ -115,6 +115,12 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	}
 	
 	@Override
+	boolean proposesApart()
+	{
+		return true;
+	}
+	
+	@Override
 	protected void onEvtThink()
 	{
 		if (!Config.ALLOW_NPC_WALKERS || _route.length == 0 || getActor().getKnownList().getKnownPlayers().isEmpty())
