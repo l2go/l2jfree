@@ -733,7 +733,12 @@ public abstract class AbstractAI implements Ctrl
 					_accessor.doAttack((L2Creature)step.target());
 					break;
 				case CAST:
+					if (step.action() != null)
+						step.action().run();
 					castOn(step.target(), step.skill());
+					break;
+				case SET_TARGET:
+					_actor.setTarget(step.target());
 					break;
 				case ACTION:
 					step.action().run();
@@ -795,6 +800,9 @@ public abstract class AbstractAI implements Ctrl
 		
 		switch (step.kind())
 		{
+			case SET_TARGET:
+				// replayed as the think wrote it, including the old target given back
+				return true;
 			case MOVE_TO_PAWN:
 				return target.isVisible() && sight.test(_actor, target);
 			case ATTACK:
@@ -825,12 +833,42 @@ public abstract class AbstractAI implements Ctrl
 			action.run();
 	}
 	
-	protected final void performCast(L2Skill skill)
+	/** The target of the actor as this AI sees it: during a think, the one the think set, not yet the actor's. */
+	protected final L2Object actorTarget()
+	{
+		final L2Object actual = _actor.getTarget();
+		return NpcMind.isPlanning(this) ? NpcMind.plannedTarget(actual) : actual;
+	}
+	
+	/** Sets the target of the actor; during a think it is held with the other steps and the world thread sets it. */
+	protected final void setActorTarget(L2Object target)
 	{
 		if (NpcMind.isPlanning(this))
-			NpcMind.planCast(skill, _actor.getTarget());
+			NpcMind.planTarget(target);
 		else
+			_actor.setTarget(target);
+	}
+	
+	protected final void performCast(L2Skill skill)
+	{
+		performCast(skill, null);
+	}
+	
+	/**
+	 * @param onCast what the think changes because of this cast (a reuse tick, a corpse that must not decay yet): during
+	 *            a think it waits for the world thread and happens just before the cast, and not at all if the cast is
+	 *            dropped
+	 */
+	protected final void performCast(L2Skill skill, Runnable onCast)
+	{
+		if (NpcMind.isPlanning(this))
+			NpcMind.planCast(skill, actorTarget(), onCast);
+		else
+		{
+			if (onCast != null)
+				onCast.run();
 			_accessor.doCast(skill);
+		}
 	}
 	
 	protected abstract void onEvtAttacked(L2Creature attacker);

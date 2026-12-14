@@ -57,7 +57,7 @@ public class QueenAntNurseAI extends L2AttackableAI
 		if (healSkill == null)
 			return;
 		
-		L2Npc newTarget = (L2Npc)_actor.getTarget();
+		L2Npc newTarget = (L2Npc)actorTarget();
 		
 		if (System.currentTimeMillis() - _lastTargetSwitch > 30000)
 		{
@@ -76,7 +76,7 @@ public class QueenAntNurseAI extends L2AttackableAI
 				performOnWorld(() -> {
 					stopFollow();
 					clientStopMoving(null);
-					_actor.setTarget(healed);
+					setActorTarget(healed);
 					_actor.doCast(healSkill);
 				});
 			}

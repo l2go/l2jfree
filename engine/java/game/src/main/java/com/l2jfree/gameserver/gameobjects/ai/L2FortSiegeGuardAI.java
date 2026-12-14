@@ -442,11 +442,11 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							if (!GeoData.getInstance().canSeeTarget(_actor, cha))
 								break;
 							
-							L2Object OldTarget = _actor.getTarget();
-							_actor.setTarget(cha);
+							L2Object OldTarget = actorTarget();
+							setActorTarget(cha);
 							clientStopMoving(null);
 							performCast(sk);
-							_actor.setTarget(OldTarget);
+							setActorTarget(OldTarget);
 							return;
 						}
 					}
@@ -491,11 +491,11 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							continue;
 						if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 							break;
-						L2Object OldTarget = _actor.getTarget();
+						L2Object OldTarget = actorTarget();
 						clientStopMoving(null);
-						_actor.setTarget(npc);
+						setActorTarget(npc);
 						performCast(sk);
-						_actor.setTarget(OldTarget);
+						setActorTarget(OldTarget);
 						return;
 					}
 				}
@@ -514,7 +514,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 		
 		if (attackTarget != null)
 		{
-			_actor.setTarget(attackTarget);
+			setActorTarget(attackTarget);
 			skills = _actor.getAllSkills();
 			dist_2 = _actor.getPlanDistanceSq(attackTarget.getX(), attackTarget.getY());
 			range =
@@ -526,7 +526,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 		else
 		{
 			//_log.warning("AttackableAI: Attack target is NULL.");
-			_actor.setTarget(null);
+			setActorTarget(null);
 			setIntention(AI_INTENTION_IDLE, null, null);
 			return;
 		}
@@ -537,7 +537,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 		{
 			// Cancel the target
 			sGuard.stopHating(attackTarget);
-			_actor.setTarget(null);
+			setActorTarget(null);
 			setIntention(AI_INTENTION_IDLE, null, null);
 			return;
 		}
@@ -547,7 +547,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			// Siege guards differ from normal mobs currently:
 			// If target cannot seen, don't attack any more
 			sGuard.stopHating(attackTarget);
-			_actor.setTarget(null);
+			setActorTarget(null);
 			setIntention(AI_INTENTION_IDLE, null, null);
 			return;
 		}
@@ -564,7 +564,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 						&& _actor.getStatus().getCurrentMp() >= _actor.getStat().getMpConsume(sk) && !sk.isPassive())
 				{
 					
-					L2Object OldTarget = _actor.getTarget();
+					L2Object OldTarget = actorTarget();
 					if (sk.getSkillType() == L2SkillType.BUFF || sk.getSkillType() == L2SkillType.HEAL)
 					{
 						boolean useSkillSelf = true;
@@ -580,12 +580,12 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 								useSkillSelf = false;
 						}
 						if (useSkillSelf)
-							_actor.setTarget(_actor);
+							setActorTarget(_actor);
 					}
 					
 					clientStopMoving(null);
 					performCast(sk);
-					_actor.setTarget(OldTarget);
+					setActorTarget(OldTarget);
 					return;
 				}
 			}
@@ -596,7 +596,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			{
 				// Cancel the target
 				_actor.getKnownList().removeKnownObject(attackTarget);
-				_actor.setTarget(null);
+				setActorTarget(null);
 				setIntention(AI_INTENTION_IDLE, null, null);
 			}
 			else
@@ -613,7 +613,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 				{
 					// Cancel the target
 					_actor.getKnownList().removeKnownObject(attackTarget);
-					_actor.setTarget(null);
+					setActorTarget(null);
 					setIntention(AI_INTENTION_IDLE, null, null);
 				}
 				else
@@ -682,7 +682,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							&& _actor.getStatus().getCurrentMp() >= _actor.getStat().getMpConsume(sk)
 							&& !_actor.isSkillDisabled(sk.getId()))
 					{
-						L2Object OldTarget = _actor.getTarget();
+						L2Object OldTarget = actorTarget();
 						if (sk.getSkillType() == L2SkillType.BUFF || sk.getSkillType() == L2SkillType.HEAL)
 						{
 							boolean useSkillSelf = true;
@@ -698,12 +698,12 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 									useSkillSelf = false;
 							}
 							if (useSkillSelf)
-								_actor.setTarget(_actor);
+								setActorTarget(_actor);
 						}
 						
 						clientStopMoving(null);
 						performCast(sk);
-						_actor.setTarget(OldTarget);
+						setActorTarget(OldTarget);
 						return;
 					}
 				}

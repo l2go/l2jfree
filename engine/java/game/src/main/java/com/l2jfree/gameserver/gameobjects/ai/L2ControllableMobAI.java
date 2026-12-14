@@ -126,7 +126,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 		if (target == null)
 			return;
 		
-		_actor.setTarget(target);
+		setActorTarget(target);
 		
 		L2Skill[] skills = null;
 		// double dist2 = 0;
@@ -174,7 +174,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 		int range = 0;
 		int max_range = 0;
 		
-		_actor.setTarget(target);
+		setActorTarget(target);
 		// as a response, we put the target in a forcedattack mode
 		((L2ControllableMobAI)target.getAI()).forceAttack(_actor);
 		
@@ -229,7 +229,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 		int range = 0;
 		int max_range = 0;
 		
-		_actor.setTarget(target);
+		setActorTarget(target);
 		skills = _actor.getAllSkills();
 		dist2 = _actor.getPlanDistanceSq(target.getX(), target.getY());
 		range =
@@ -307,7 +307,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 			int range = 0;
 			int max_range = 0;
 			
-			_actor.setTarget(target);
+			setActorTarget(target);
 			skills = _actor.getAllSkills();
 			dist2 = _actor.getPlanDistanceSq(target.getX(), target.getY());
 			range =

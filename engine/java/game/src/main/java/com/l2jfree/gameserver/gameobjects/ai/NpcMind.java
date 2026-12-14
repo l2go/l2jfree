@@ -53,17 +53,23 @@ final class NpcMind
 	{
 		private final AbstractAI _owner;
 		private final List<NpcDecision.Step> _steps = new ArrayList<>();
+		/** What the think sees as the actor's target, once it has set one. */
+		private L2Object _target;
+		private boolean _targetSet;
 		
 		private Draft(AbstractAI owner)
 		{
 			_owner = owner;
 		}
 		
-		/** A move that follows a move replaces it: only where the actor ends up is worth sending. */
+		/**
+		 * A move to a point that follows a move replaces it: only where the actor ends up is worth sending. A move toward
+		 * a pawn can still be refused when it is applied, and then the move before it must stand.
+		 */
 		private void add(NpcDecision.Step step)
 		{
 			int last = _steps.size() - 1;
-			if (step.isMove() && last >= 0 && _steps.get(last).isMove())
+			if (step.kind() == NpcDecision.Kind.MOVE_TO && last >= 0 && _steps.get(last).isMove())
 				_steps.set(last, step);
 			else
 				_steps.add(step);
@@ -107,9 +113,25 @@ final class NpcMind
 	}
 	
 	/** @param target what the actor targets as it is asked to cast; the skill takes its target from the actor */
-	static void planCast(L2Skill skill, L2Object target)
+	static void planCast(L2Skill skill, L2Object target, Runnable onCast)
 	{
-		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0, null));
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0, onCast));
+	}
+	
+	/** The think sets the target of its actor: it sees the new target at once, the actor gets it when the world applies. */
+	static void planTarget(L2Object target)
+	{
+		final Draft draft = DRAFT.get();
+		draft._target = target;
+		draft._targetSet = true;
+		draft.add(new NpcDecision.Step(NpcDecision.Kind.SET_TARGET, target, null, 0, 0, 0, 0, null));
+	}
+	
+	/** @param actual what the actor looks at now; the think sees its own change instead, if it made one */
+	static L2Object plannedTarget(L2Object actual)
+	{
+		final Draft draft = DRAFT.get();
+		return draft._targetSet ? draft._target : actual;
 	}
 	
 	static void planAction(Runnable action)

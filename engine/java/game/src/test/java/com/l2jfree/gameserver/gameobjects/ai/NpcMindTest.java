@@ -157,6 +157,21 @@ class NpcMindTest
 			performCast(skill);
 		}
 
+		void castThen(L2Skill skill, Runnable onCast)
+		{
+			performCast(skill, onCast);
+		}
+
+		void target(L2Object target)
+		{
+			setActorTarget(target);
+		}
+
+		L2Object seenTarget()
+		{
+			return actorTarget();
+		}
+
 		void act(Runnable action)
 		{
 			performOnWorld(action);
@@ -513,6 +528,26 @@ class NpcMindTest
 	}
 
 	@Test
+	void aMoveTowardAPawnThatIsRefusedLeavesTheMoveBeforeIt() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature pawn = visibleTarget();
+
+		withSight((actor, seen) -> false, () -> {
+			ai.thought = () -> {
+				ai.toPoint(4, 4, 4);
+				ai.toPawn(pawn, 20);
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+			stage.awaitMoves(1);
+			drain();
+		});
+
+		assertThat(stage.moved).containsExactly(List.of(4, 4, 4));
+	}
+
+	@Test
 	void anActorThatDiedDoesNotHitOrCast() throws Exception
 	{
 		Stage stage = new Stage();
@@ -720,7 +755,9 @@ class NpcMindTest
 		when(ally.isVisible()).thenReturn(true);
 		AtomicReference<L2Object> target = new AtomicReference<>(old);
 		when(stage.actor.getTarget()).thenAnswer(invocation -> target.get());
+		List<String> targetSetOn = new CopyOnWriteArrayList<>();
 		doAnswer(invocation -> {
+			targetSetOn.add(Thread.currentThread().getName());
 			target.set(invocation.getArgument(0));
 			return null;
 		}).when(stage.actor).setTarget(any());
@@ -732,9 +769,11 @@ class NpcMindTest
 		}).when(stage.accessor).doCast(any(L2Skill.class));
 		ai.thought = () -> {
 			// as the combat AIs do: the target is the ally for the moment of the cast only
-			target.set(ally);
+			ai.target(ally);
+			assertThat(ai.seenTarget()).isSameAs(ally);
 			ai.cast(mock(L2Skill.class));
-			target.set(old);
+			ai.target(old);
+			assertThat(ai.seenTarget()).isSameAs(old);
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
@@ -743,6 +782,55 @@ class NpcMindTest
 
 		assertThat(castAt).containsExactly(ally);
 		assertThat(target.get()).isSameAs(old);
+		// the actor's target is written by the world thread only, in the order the think wrote it
+		assertThat(targetSetOn).containsOnly(WORLD);
+	}
+
+	@Test
+	void whatACastChangesHappensOnTheWorldThreadJustBeforeTheCast() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		ai.thought = () -> ai.castThen(mock(L2Skill.class), () -> {
+			stage.order.add("tick on " + Thread.currentThread().getName());
+		});
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		stage.awaitMoves(1);
+		drain();
+
+		assertThat(stage.order).containsExactly("tick on " + WORLD, "cast");
+	}
+
+	@Test
+	void whatACastChangesIsNotChangedWhenTheCastIsDropped() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		CountDownLatch firstStarted = new CountDownLatch(1);
+		CountDownLatch release = new CountDownLatch(1);
+		AtomicInteger calls = new AtomicInteger();
+		AtomicInteger ticks = new AtomicInteger();
+		ai.thought = () -> {
+			if (calls.incrementAndGet() == 1)
+			{
+				firstStarted.countDown();
+				await(release);
+				ai.castThen(mock(L2Skill.class), ticks::incrementAndGet);
+			}
+			else
+				ai.toPoint(2, 2, 2);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		await(firstStarted);
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		release.countDown();
+		stage.awaitMoves(1);
+		drain();
+
+		assertThat(stage.castOn).isEmpty();
+		assertThat(ticks).hasValue(0);
 	}
 
 	@Test
