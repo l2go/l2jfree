@@ -44,7 +44,7 @@ public class ZakenAI extends L2AttackableAI
 		
 		if (Rnd.nextInt(1000) == 0)
 		{
-			_actor.doCast(SkillTable.getInstance().getInfo(4222, 1));
+			performCast(SkillTable.getInstance().getInfo(4222, 1));
 		}
 	}
 	
@@ -55,15 +55,15 @@ public class ZakenAI extends L2AttackableAI
 		
 		if (Rnd.nextInt(100) == 0)
 		{
-			_actor.doCast(SkillTable.getInstance().getInfo(4222, 1));
+			performCast(SkillTable.getInstance().getInfo(4222, 1));
 		}
 		else if (Rnd.get(100) < 5)
 		{
-			_actor.doCast(SkillTable.getInstance().getInfo(4216, 1));
+			performCast(SkillTable.getInstance().getInfo(4216, 1));
 		}
 		else if (Rnd.get(100) < 10)
 		{
-			_actor.doCast(SkillTable.getInstance().getInfo(4217, 1));
+			performCast(SkillTable.getInstance().getInfo(4217, 1));
 		}
 		
 		if (Rnd.get(100) < (L2Math.limit(1, 90 - (_actor.getCurrentHp() / _actor.getMaxHp() * 100), 90)))
@@ -82,6 +82,11 @@ public class ZakenAI extends L2AttackableAI
 		if (System.currentTimeMillis() - _lastMinionSpawn <= 60000)
 			return;
 		
+		performOnWorld(() -> spawnMinionNow(minionId));
+	}
+	
+	private void spawnMinionNow(int minionId)
+	{
 		L2NpcTemplate template = NpcTable.getInstance().getTemplate(minionId);
 		if (template != null)
 		{

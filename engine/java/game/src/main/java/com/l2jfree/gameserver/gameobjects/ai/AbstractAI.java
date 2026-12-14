@@ -729,6 +729,9 @@ public abstract class AbstractAI implements Ctrl
 				case CAST:
 					_accessor.doCast(step.skill());
 					break;
+				case ACTION:
+					step.action().run();
+					break;
 			}
 		}
 		if (!whole)
@@ -779,6 +782,15 @@ public abstract class AbstractAI implements Ctrl
 			NpcMind.planAttack(victim);
 		else
 			_accessor.doAttack(victim);
+	}
+	
+	/** Whatever else a think does to the world, a teleport or a spawn: during a think it is held for the world thread. */
+	protected final void performOnWorld(Runnable action)
+	{
+		if (NpcMind.isPlanning())
+			NpcMind.planAction(action);
+		else
+			action.run();
 	}
 	
 	protected final void performCast(L2Skill skill)

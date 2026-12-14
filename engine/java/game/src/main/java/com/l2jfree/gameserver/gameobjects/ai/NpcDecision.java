@@ -33,11 +33,13 @@ record NpcDecision(List<Step> steps, int generation)
 		MOVE_TO,
 		MOVE_TO_PAWN,
 		ATTACK,
-		CAST
+		CAST,
+		/** Anything else a think does to the world: a teleport, a spawn. */
+		ACTION
 	}
 	
 	/** One thing the actor is asked to do. {@code target} is what it looks at when it is applied, if anything. */
-	record Step(Kind kind, L2Object target, L2Skill skill, int x, int y, int z, int offset)
+	record Step(Kind kind, L2Object target, L2Skill skill, int x, int y, int z, int offset, Runnable action)
 	{
 		boolean isMove()
 		{

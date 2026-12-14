@@ -156,6 +156,11 @@ class NpcMindTest
 			performCast(skill);
 		}
 
+		void act(Runnable action)
+		{
+			performOnWorld(action);
+		}
+
 		void toPoint(int x, int y, int z)
 		{
 			moveTo(x, y, z);
@@ -525,6 +530,59 @@ class NpcMindTest
 
 		assertThat(stage.order).isEmpty();
 		assertThat(ai.dropped).hasValue(1);
+	}
+
+	@Test
+	void anActionIsHeldForTheWorldThreadAndKeepsItsPlaceInTheOrder() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		List<String> actedOn = new CopyOnWriteArrayList<>();
+		AtomicBoolean actedDuringThought = new AtomicBoolean();
+		ai.thought = () -> {
+			ai.toPoint(1, 1, 1);
+			ai.act(() -> {
+				stage.order.add("act");
+				actedOn.add(Thread.currentThread().getName());
+				stage.seen.release();
+			});
+			ai.toPoint(2, 2, 2);
+			actedDuringThought.set(stage.order.contains("act"));
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		stage.awaitMoves(3);
+
+		assertThat(actedDuringThought).isFalse();
+		assertThat(stage.order).containsExactly("move", "act", "move");
+		assertThat(actedOn).containsExactly(WORLD);
+	}
+
+	@Test
+	void anActionOfAnActorThatDiedIsNotRun() throws Exception
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		ai.thought = () -> {
+			ai.act(() -> stage.order.add("act"));
+			stage.dead.set(true);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		drain();
+
+		assertThat(stage.order).isEmpty();
+	}
+
+	@Test
+	void anActionOutsideAThoughtRunsAtOnceOnTheCaller()
+	{
+		ThoughtAI ai = new ThoughtAI(new Stage().accessor);
+		List<String> ranOn = new CopyOnWriteArrayList<>();
+
+		ai.act(() -> ranOn.add(Thread.currentThread().getName()));
+
+		assertThat(ranOn).containsExactly(Thread.currentThread().getName());
 	}
 
 	@Test

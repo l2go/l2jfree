@@ -87,24 +87,29 @@ final class NpcMind
 	
 	static void planMoveTo(int x, int y, int z)
 	{
-		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.MOVE_TO, null, null, x, y, z, 0));
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.MOVE_TO, null, null, x, y, z, 0, null));
 	}
 	
 	static void planMoveToPawn(L2Object pawn, int offset)
 	{
 		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.MOVE_TO_PAWN, pawn, null,
-				pawn == null ? 0 : pawn.getX(), pawn == null ? 0 : pawn.getY(), pawn == null ? 0 : pawn.getZ(), offset));
+				pawn == null ? 0 : pawn.getX(), pawn == null ? 0 : pawn.getY(), pawn == null ? 0 : pawn.getZ(), offset, null));
 	}
 	
 	static void planAttack(L2Creature victim)
 	{
-		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.ATTACK, victim, null, 0, 0, 0, 0));
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.ATTACK, victim, null, 0, 0, 0, 0, null));
 	}
 	
 	/** @param target what the actor targets as it is asked to cast; the skill takes its target from the actor */
 	static void planCast(L2Skill skill, L2Object target)
 	{
-		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0));
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.CAST, target, skill, 0, 0, 0, 0, null));
+	}
+	
+	static void planAction(Runnable action)
+	{
+		DRAFT.get().add(new NpcDecision.Step(NpcDecision.Kind.ACTION, null, null, 0, 0, 0, 0, action));
 	}
 	
 	/** Queues one think. It returns at once; the caller may be the world thread. */

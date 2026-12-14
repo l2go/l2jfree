@@ -40,8 +40,10 @@ public class OrfenAI extends L2AttackableAI
 		OrfenInstance actor = (OrfenInstance)_actor;
 		if (actor.getCurrentHp() == actor.getMaxHp() && actor.getPos() == Position.NEST)
 		{
-			actor.setPos(Position.FIELD);
-			actor.teleToLocation(OrfenInstance.FIELD_POS, false);
+			performOnWorld(() -> {
+				actor.setPos(Position.FIELD);
+				actor.teleToLocation(OrfenInstance.FIELD_POS, false);
+			});
 		}
 	}
 	
@@ -53,8 +55,10 @@ public class OrfenAI extends L2AttackableAI
 		OrfenInstance actor = (OrfenInstance)_actor;
 		if (actor.getCurrentHp() < (actor.getMaxHp() / 2) && actor.getPos() == Position.FIELD)
 		{
-			actor.setPos(Position.NEST);
-			actor.teleToLocation(OrfenInstance.NEST_POS, false);
+			performOnWorld(() -> {
+				actor.setPos(Position.NEST);
+				actor.teleToLocation(OrfenInstance.NEST_POS, false);
+			});
 		}
 	}
 	
