@@ -42,10 +42,13 @@ jobs:
         shell: bash
         run: |
           jar="$RUNNER_TEMP/jython-standalone-2.7.5b1.jar"
-          # Maven Central answers 429 to a busy runner; curl waits and asks again, and the checksum below still decides
-          curl --fail --location --silent --show-error --retry 5 --retry-delay 10 --retry-all-errors \
-            "https://repo.maven.apache.org/maven2/org/python/jython-standalone/2.7.5b1/jython-standalone-2.7.5b1.jar" \
-            --output "$jar"
+          # Maven Central answers 429 to a busy runner; curl waits and asks again, then asks the Google-hosted mirror
+          # of Central for the same file. The checksum below still decides which bytes are taken.
+          path=org/python/jython-standalone/2.7.5b1/jython-standalone-2.7.5b1.jar
+          for base in https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+            curl --fail --location --silent --show-error --retry 3 --retry-delay 10 --retry-all-errors \
+              "$base/$path" --output "$jar" && break
+          done
           echo "0b3af15fad90dd3a887a88ee4fb9af082cb335cff19a54f5927673e328761290  $jar" | sha256sum --check -
 
       - name: Compile the datapack Python scripts and check Java interop
