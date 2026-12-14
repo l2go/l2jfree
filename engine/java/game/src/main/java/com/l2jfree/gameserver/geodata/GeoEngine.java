@@ -20,7 +20,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.RandomAccessFile;
-import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
@@ -71,12 +70,30 @@ final class GeoEngine extends GeoData
 		return SingletonHolder.INSTANCE;
 	}
 	
-	private final LookupTable<MappedByteBuffer> _geodata = new LookupTable<MappedByteBuffer>();
-	private final LookupTable<int[]> _geodataIndex = new LookupTable<int[]>();
-	/** Numbers of the multilevel blocks, ascending; the position of a block is the position of its 64 cell offsets. */
-	private final LookupTable<int[]> _cellBlocks = new LookupTable<int[]>();
-	/** Packed cell starts, 64 shorts per multilevel block, relative to the first byte after the block type. Signed. */
-	private final LookupTable<short[]> _cellOffset = new LookupTable<short[]>();
+	/**
+	 * One region of geodata: the mapping and the tables made from that very mapping. A region is published and removed as
+	 * a whole, and a read takes it once, so it never pairs the tables of one file with the bytes of another.
+	 */
+	private static final class Region
+	{
+		private final MappedByteBuffer geo;
+		/** Start of every block, or null for a flat region that is read without an index. */
+		private final int[] blocks;
+		/** Numbers of the multilevel blocks, ascending; the position of a block is the position of its 64 cell offsets. */
+		private final int[] multi;
+		/** Packed cell starts, 64 shorts per multilevel block, relative to the first byte after the block type. Signed. */
+		private final short[] offsets;
+		
+		private Region(MappedByteBuffer geo, GeoCell.Index cells)
+		{
+			this.geo = geo;
+			this.blocks = cells.blocks;
+			this.multi = cells.blocks == null ? null : cells.multi;
+			this.offsets = cells.blocks == null ? null : cells.offsets;
+		}
+	}
+	
+	private final LookupTable<Region> _regions = new LookupTable<Region>();
 	private final File _datapackRoot;
 	private BufferedOutputStream _geoBugsOut;
 	
@@ -141,7 +158,7 @@ final class GeoEngine extends GeoData
 				if (geoX >= minX && geoX <= maxX && geoY >= minY && geoY <= maxY)
 				{
 					short region = getRegionOffset(geoX, geoY);
-					ByteBuffer regionGeo = _geodata.get(region);
+					Region regionGeo = _regions.get(region);
 					if (regionGeo == null)
 					{
 						if (Config.DEGUG_DOOR_GEODATA)
@@ -325,7 +342,7 @@ final class GeoEngine extends GeoData
 		int gy = (y - L2World.MAP_MIN_Y) >> 4;
 		short region = getRegionOffset(gx, gy);
 		
-		return _geodata.get(region) != null;
+		return _regions.get(region) != null;
 	}
 	
 	private boolean canSee(int x, int y, double z, int tx, int ty, int tz, int instanceId)
@@ -351,7 +368,7 @@ final class GeoEngine extends GeoData
 				short region = getRegionOffset(x, y);
 				// geodata is loaded for region and mobs should have correct Z coordinate...
 				// so there would likely be a floor in between the two
-				if (_geodata.get(region) != null)
+				if (_regions.get(region) != null)
 					return false;
 			}
 			return true;
@@ -472,7 +489,7 @@ final class GeoEngine extends GeoData
 				short region = getRegionOffset(x, y);
 				// geodata is loaded for region and mobs should have correct Z coordinate...
 				// so there would likely be a floor in between the two
-				if (_geodata.get(region) != null)
+				if (_regions.get(region) != null)
 					return false;
 			}
 			return true;
@@ -759,10 +776,7 @@ final class GeoEngine extends GeoData
 	public void unloadGeodata(byte rx, byte ry)
 	{
 		short regionoffset = (short)((rx << 5) + ry);
-		_geodataIndex.remove(regionoffset);
-		_cellBlocks.remove(regionoffset);
-		_cellOffset.remove(regionoffset);
-		_geodata.remove(regionoffset);
+		_regions.remove(regionoffset);
 	}
 	
 	@Override
@@ -791,20 +805,8 @@ final class GeoEngine extends GeoData
 			geo.order(ByteOrder.LITTLE_ENDIAN);
 			GeoCell.Index cells = GeoCell.scan(geo, size);
 			flor = cells.maxLayers;
-			if (cells.blocks != null)
-			{
-				_geodataIndex.put(regionoffset, cells.blocks);
-				_cellBlocks.put(regionoffset, cells.multi);
-				_cellOffset.put(regionoffset, cells.offsets);
-			}
-			else
-			{
-				// A smaller file loaded over an indexed one must not keep the tables of the file it replaces.
-				_geodataIndex.remove(regionoffset);
-				_cellBlocks.remove(regionoffset);
-				_cellOffset.remove(regionoffset);
-			}
-			_geodata.put(regionoffset, geo);
+			// One put replaces the mapping and its tables together: a smaller file over an indexed one keeps none of the old.
+			_regions.put(regionoffset, new Region(geo, cells));
 			
 			_log.info("Geo Engine: - Max Layers: " + flor + " Size: " + size + " Loaded: " + cells.consumed);
 		}
@@ -865,12 +867,11 @@ final class GeoEngine extends GeoData
 	private short nGetType(int x, int y)
 	{
 		short region = getRegionOffset(x, y);
-		int index = getIndex(x, y, region);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return FLAT;
 		
-		return regionGeo.get(index);
+		return regionGeo.geo.get(getIndex(x, y, regionGeo));
 	}
 	
 	/**
@@ -882,7 +883,7 @@ final class GeoEngine extends GeoData
 	private short nGetHeight(int geox, int geoy, int z)
 	{
 		short region = getRegionOffset(geox, geoy);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return (short)z;
 		
@@ -906,7 +907,7 @@ final class GeoEngine extends GeoData
 	private short nGetUpperHeight(int geox, int geoy, int z)
 	{
 		short region = getRegionOffset(geox, geoy);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return (short)z;
 		
@@ -936,7 +937,7 @@ final class GeoEngine extends GeoData
 		int geoX = (worldX - L2World.MAP_MIN_X) >> 4;
 		int geoY = (worldY - L2World.MAP_MIN_Y) >> 4;
 		short region = getRegionOffset(geoX, geoY);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return;
 		
@@ -959,17 +960,18 @@ final class GeoEngine extends GeoData
 	int cellTableBytes(int worldX, int worldY)
 	{
 		short region = getRegionOffset((worldX - L2World.MAP_MIN_X) >> 4, (worldY - L2World.MAP_MIN_Y) >> 4);
-		int[] multi = _cellBlocks.get(region);
-		short[] offsets = _cellOffset.get(region);
-		return (multi == null ? 0 : multi.length * 4) + (offsets == null ? 0 : offsets.length * 2);
+		Region found = _regions.get(region);
+		if (found == null)
+			return 0;
+		return (found.multi == null ? 0 : found.multi.length * 4) + (found.offsets == null ? 0 : found.offsets.length * 2);
 	}
 	
 	/** Bytes of the block index of the region at these world coordinates. 0 when the region has none. */
 	int blockIndexBytes(int worldX, int worldY)
 	{
 		short region = getRegionOffset((worldX - L2World.MAP_MIN_X) >> 4, (worldY - L2World.MAP_MIN_Y) >> 4);
-		int[] blocks = _geodataIndex.get(region);
-		return blocks == null ? 0 : blocks.length * 4;
+		Region found = _regions.get(region);
+		return found == null || found.blocks == null ? 0 : found.blocks.length * 4;
 	}
 	
 	/**
@@ -982,7 +984,7 @@ final class GeoEngine extends GeoData
 	private short nGetSpawnHeight(int geox, int geoy, int zmin, int zmax, int spawnid)
 	{
 		short region = getRegionOffset(geox, geoy);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return (short)zmin;
 		
@@ -1037,7 +1039,7 @@ final class GeoEngine extends GeoData
 			return Integer.MIN_VALUE;
 		
 		short region = getRegionOffset(sourceX, sourceY);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return sourceZ;
 		
@@ -1069,7 +1071,7 @@ final class GeoEngine extends GeoData
 			nLOS(int x, int y, int z, int inc_x, int inc_y, double inc_z, int tz, boolean debug, int instanceId)
 	{
 		short region = getRegionOffset(x, y);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return true;
 		
@@ -1122,7 +1124,7 @@ final class GeoEngine extends GeoData
 	private short nGetNSWE(int x, int y, int z, int instanceId)
 	{
 		short region = getRegionOffset(x, y);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return NSWE_ALL;
 		
@@ -1130,7 +1132,7 @@ final class GeoEngine extends GeoData
 		if (read.broken)
 		{
 			if (read.type != MULTILEVEL)
-				return getInstanceNSWE(instanceId, NSWE_NONE, region, getIndex(x, y, region));
+				return getInstanceNSWE(instanceId, NSWE_NONE, region, getIndex(x, y, regionGeo));
 			_log.warn("Broken geofile (case5), region: " + region + " - invalid layer count: " + read.layers + " at: "
 					+ x + " " + y);
 			return NSWE_ALL;
@@ -1165,7 +1167,7 @@ final class GeoEngine extends GeoData
 		}
 		short z = n.getZ();
 		short region = getRegionOffset(x, y);
-		ByteBuffer regionGeo = _geodata.get(region);
+		Region regionGeo = _regions.get(region);
 		if (regionGeo == null)
 			return null;
 		
@@ -1252,12 +1254,12 @@ final class GeoEngine extends GeoData
 		return true;
 	}
 	
-	private int getIndex(int x, int y, short region)
+	private int getIndex(int x, int y, Region region)
 	{
 		int blockX = getBlock(x);
 		int blockY = getBlock(y);
 		
-		final int[] tmp = _geodataIndex.get(region);
+		final int[] tmp = region.blocks;
 		// geodata without index - it is just empty so index can be calculated on the fly
 		if (tmp == null)
 			return ((blockX << 8) + blockY) * 3;
@@ -1266,21 +1268,21 @@ final class GeoEngine extends GeoData
 			return tmp[(blockX << 8) + blockY];
 	}
 	
-	private GeoCell.Read nearest(ByteBuffer geo, int geox, int geoy, short region, int z)
+	private GeoCell.Read nearest(Region region, int geox, int geoy, short regionOffset, int z)
 	{
-		return GeoCell.nearest(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
-				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
+		return GeoCell.nearest(region.geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), region.multi,
+				region.offsets, GeoCell.blockNumber(geox, geoy), z);
 	}
 	
-	private GeoCell.Read upper(ByteBuffer geo, int geox, int geoy, short region, int z)
+	private GeoCell.Read upper(Region region, int geox, int geoy, short regionOffset, int z)
 	{
-		return GeoCell.upper(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
-				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
+		return GeoCell.upper(region.geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), region.multi,
+				region.offsets, GeoCell.blockNumber(geox, geoy), z);
 	}
 	
-	private GeoCell.Read sight(ByteBuffer geo, int geox, int geoy, short region, int z)
+	private GeoCell.Read sight(Region region, int geox, int geoy, short regionOffset, int z)
 	{
-		return GeoCell.sight(geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), _cellBlocks.get(region),
-				_cellOffset.get(region), GeoCell.blockNumber(geox, geoy), z);
+		return GeoCell.sight(region.geo, getIndex(geox, geoy, region), getCell(geox), getCell(geoy), region.multi,
+				region.offsets, GeoCell.blockNumber(geox, geoy), z);
 	}
 }

@@ -344,6 +344,51 @@ class GeoCellTableTest
 		assertThat(own.getHeight(0, 0, 0)).isEqualTo((short)333);
 	}
 
+	@Test
+	void aReadDuringReloadsNeverMixesTheTablesOfOneFileWithTheBytesOfAnother() throws Exception
+	{
+		Path reload = dir.resolve("reloads");
+		GeoEngine own = new GeoEngine(write(reload, file20, flat(888)));
+		short indexed = own.getHeight(worldX(GEO_X0), worldY(GEO_Y0), 0);
+		Path replaced = reload.resolve("data/geodata/20_18.l2j");
+		java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+		java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+		Thread reader = new Thread(() -> {
+			try
+			{
+				while (!done.get())
+				{
+					// a cell of the multilevel block: its offsets exist only in the indexed file
+					own.getHeight(worldX(GEO_X0 + 16), worldY(GEO_Y0), 100);
+					short first = own.getHeight(worldX(GEO_X0), worldY(GEO_Y0), 0);
+					if (first != indexed && first != 333)
+						throw new AssertionError("height " + first + " is of neither file");
+				}
+			}
+			catch (Throwable e)
+			{
+				failure.set(e);
+			}
+		}, "reloads-reader");
+		reader.start();
+		try
+		{
+			for (int i = 0; i < 300 && failure.get() == null; i++)
+			{
+				Files.delete(replaced);
+				Files.write(replaced, i % 2 == 0 ? flat(333) : file20);
+				assertThat(own.loadGeodataFile((byte)20, (byte)18)).isTrue();
+			}
+		}
+		finally
+		{
+			done.set(true);
+			reader.join(5000);
+		}
+
+		assertThat(failure.get()).isNull();
+	}
+
 	private static Node[] neighboursWithParent(int gx, int gy)
 	{
 		Node node = new CellNode(gx, gy, (short)504, 0);
