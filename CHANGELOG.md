@@ -4,6 +4,8 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+## [3.3.3] - 2026-12-14
+
 ### Changed
 
 - Geodata cells are read through one cursor. A multilevel block remembers where each of its 64 cells starts, so a height, a passage, a spawn height, a step or a line of sight jumps to its cell instead of walking the cells before it. Flat and complex blocks keep their fixed stride and use the same cursor. The file stays mapped and no heights are copied onto the heap. The table costs 4 bytes for each multilevel block of an indexed region and 2 bytes for each of its cells; a region without a block index has none. The answers are those of the former walk, checked cell by cell and segment by segment against a copy of it in the tests, and a door still keys its closed passage by the layer it covers. A region is published and dropped as one object, the file with its tables, and a read takes it once, so a region loaded again while the server runs is never read with the tables of the file before it. Only a synthetic region has been measured for memory; no time has been measured yet.
@@ -164,7 +166,8 @@ Final 2.x release: Java 25 bytecode, HikariCP, Jython 2.7.5b1, Logback configura
 the bundled datapack, CI unit tests, and dependency upgrades. See the
 [release](https://github.com/l2go/l2jfree/releases/tag/v2.5.0).
 
-[Unreleased]: https://github.com/l2go/l2jfree/compare/v3.3.2...HEAD
+[Unreleased]: https://github.com/l2go/l2jfree/compare/v3.3.3...HEAD
+[3.3.3]: https://github.com/l2go/l2jfree/compare/v3.3.2...v3.3.3
 [3.3.2]: https://github.com/l2go/l2jfree/compare/v3.3.1...v3.3.2
 [3.3.1]: https://github.com/l2go/l2jfree/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/l2go/l2jfree/compare/v3.1.1...v3.3.0
