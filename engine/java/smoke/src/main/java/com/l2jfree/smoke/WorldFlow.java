@@ -133,9 +133,23 @@ final class WorldFlow
 			reporter.ok("character " + selected + " selected");
 
 			reporter.begin("world: enter world");
+			Watcher watcher = new Watcher(game, Boolean.getBoolean("smoke.fight"));
+			game.tap(payload -> {
+				try
+				{
+					watcher.see(payload);
+				}
+				catch (SmokeException e)
+				{
+					// a packet the watcher cannot read is not its business
+				}
+			});
 			game.send(GamePackets.enterWorld());
 			PacketReader userInfo = game.expect(GamePackets.OP_USER_INFO, "UserInfo");
-			userInfo.skip(16); // x, y, z, vehicle id
+			int x = userInfo.readD();
+			int y = userInfo.readD();
+			String where = x + " " + y + " " + userInfo.readD();
+			userInfo.skip(4); // vehicle id
 			int objectId = userInfo.readD();
 			String userName = userInfo.readS();
 			if (!userName.equals(selected))
@@ -143,7 +157,9 @@ final class WorldFlow
 				throw new SmokeException("UserInfo describes '" + userName + "' instead of '" + selected + "'");
 			}
 			int skippedBefore = game.skipped();
+			watcher.at(where, x, y);
 			int trailing = settle(game, deadline);
+			watcher.hold(deadline, Long.getLong("smoke.hold.seconds", 0L) * 1000L, reporter);
 			reporter.ok("UserInfo of " + userName + ", object id " + objectId + ", after " + skippedBefore
 					+ " other packets and " + trailing + " more");
 
@@ -281,6 +297,140 @@ final class WorldFlow
 
 			if ((payload[0] & 0xff) == GamePackets.OP_LEAVE_WORLD)
 				return true;
+		}
+	}
+
+	/**
+	 * Measurement branch only. Stays in the world after UserInfo and reads what the world sends. With
+	 * {@code smoke.fight} it clicks the first monster the world announces again and again (the second click on a selected target starts the fight) (NpcInfo with the attackable flag),
+	 * so the server has a fight with watchers around it.
+	 */
+	private static final class Watcher
+	{
+		private static final int OP_NPC_INFO = 0x0c;
+		/** SystemMessageId.YOU_EARNED_S1_EXP_AND_S2_SP: the monster is dead */
+		private static final int EXP_EARNED = 95;
+		private static final int OP_ACTION = 0x1f;
+		private static final long ATTACK_EVERY_MILLIS = 2000L;
+
+		private final GameConnection _game;
+		private final boolean _fight;
+		private int _target;
+		private int _npcs;
+		private int _packets;
+		private String _where = "?";
+		private final java.util.Map<Integer, Integer> _messages = new java.util.TreeMap<>();
+		private volatile boolean _killed;
+		private int _x;
+		private int _y;
+		private final java.util.Map<Integer, int[]> _candidates = new java.util.LinkedHashMap<>();
+		private final java.util.Map<Integer, Integer> _opcodes = new java.util.TreeMap<>();
+
+		Watcher(GameConnection game, boolean fight)
+		{
+			_game = game;
+			_fight = fight;
+		}
+
+		void at(String where, int x, int y)
+		{
+			_where = where;
+			_x = x;
+			_y = y;
+			pick();
+		}
+
+		private void pick()
+		{
+			_target = 0;
+			long best = Long.MAX_VALUE;
+			for (java.util.Map.Entry<Integer, int[]> candidate : _candidates.entrySet())
+			{
+				long dx = candidate.getValue()[0] - _x;
+				long dy = candidate.getValue()[1] - _y;
+				if (dx * dx + dy * dy < best)
+				{
+					best = dx * dx + dy * dy;
+					_target = candidate.getKey();
+				}
+			}
+		}
+
+		void see(byte[] payload) throws SmokeException
+		{
+			_packets++;
+			PacketReader in = new PacketReader(payload);
+			int opcode = in.readC();
+			_opcodes.merge(opcode, 1, Integer::sum);
+			if (opcode == 0x62)
+			{
+				int message = in.readD();
+				_messages.merge(message, 1, Integer::sum);
+				if (message == EXP_EARNED)
+					_killed = true;
+			}
+			if (opcode != OP_NPC_INFO)
+				return;
+
+			int objectId = in.readD();
+			in.skip(4);
+			boolean attackable = in.readD() == 1;
+			_npcs++;
+			if (attackable)
+				_candidates.put(objectId, new int[] { in.readD(), in.readD() });
+		}
+
+		void hold(Deadline deadline, long millis, Reporter reporter) throws SmokeException
+		{
+			long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(millis);
+			long nextAttack = 0L;
+			while (System.nanoTime() < end && !deadline.expired())
+			{
+				if (_killed)
+				{
+					_killed = false;
+					_candidates.remove(_target);
+					pick();
+					nextAttack = 0L;
+				}
+				if (_fight && _target != 0 && System.nanoTime() >= nextAttack)
+				{
+					_game.send(command(OP_ACTION, _target));
+					nextAttack = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ATTACK_EVERY_MILLIS);
+				}
+				try
+				{
+					_game.receive(200L);
+				}
+				catch (SmokeException e)
+				{
+					if (e.kind() != SmokeException.Kind.TIMEOUT)
+						throw e;
+				}
+				// a slow reader: the packets of the world wait in the socket until the next read
+				long slow = Long.getLong("smoke.read.delay.ms", 0L);
+				if (slow > 0L)
+				{
+					try
+					{
+						Thread.sleep(slow);
+					}
+					catch (InterruptedException e)
+					{
+						Thread.currentThread().interrupt();
+						return;
+					}
+				}
+			}
+			reporter.info((_fight ? "fighter" : "watcher") + ": " + _npcs + " NpcInfo, target "
+					+ (_target == 0 ? "none" : Integer.toString(_target)) + ", " + _packets + " packets at " + _where + ", system messages "
+					+ _messages + ", opcodes " + _opcodes);
+		}
+
+		private static byte[] command(int opcode, int objectId)
+		{
+			return new PacketWriter().writeC(opcode).writeD(objectId).writeD(0).writeD(0).writeD(0).writeC(0)
+					.toByteArray();
 		}
 	}
 }

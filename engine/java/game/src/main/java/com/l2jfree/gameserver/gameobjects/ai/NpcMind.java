@@ -144,14 +144,19 @@ final class NpcMind
 	{
 		// The number is taken here, in the order the events came, not in the order the thoughts finish.
 		final int generation = ai.nextDecisionGeneration();
-		Holder.EXECUTOR.execute(() -> plan(ai, generation));
+		final long queued = System.nanoTime();
+		Holder.EXECUTOR.execute(() -> plan(ai, generation, queued));
 	}
 	
-	private static void plan(AbstractAI ai, int generation)
+	private static void plan(AbstractAI ai, int generation, long queued)
 	{
+		com.l2jfree.gameserver.util.WorldTimings.note("queue-wait", System.nanoTime() - queued);
 		// a think that a later one has already replaced would only repeat its side effects and lose its decision
 		if (!ai.isCurrentGeneration(generation))
+		{
+			com.l2jfree.gameserver.util.WorldTimings.event("think.stale");
 			return;
+		}
 		
 		final Draft draft = new Draft(ai);
 		DRAFT.set(draft);
@@ -176,7 +181,10 @@ final class NpcMind
 		
 		try
 		{
-			ThreadPoolManager.getInstance().runOnWorld(() -> ai.apply(decision));
+			ThreadPoolManager.getInstance().runOnWorld(() -> {
+				com.l2jfree.gameserver.util.WorldTimings.note("submit-to-apply", System.nanoTime() - queued);
+				ai.apply(decision);
+			});
 		}
 		catch (RuntimeException | Error e)
 		{
