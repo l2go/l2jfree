@@ -15,7 +15,4 @@
 /**
  * The connection pool of the login schema and its migration.
  */
-@NullMarked
 package com.l2jfree.loginserver.db;
-
-import org.jspecify.annotations.NullMarked;

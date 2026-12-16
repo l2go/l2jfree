@@ -1097,7 +1097,7 @@ jobs:
             maven-${{ runner.os }}-${{ github.job }}-
 
       - name: Mutate the login, the network core and the contract
-        run: ./mvnw -B -ntp -Pmutation -pl login,network,contract -am -Dl2jfree.build.revision=${{ github.sha }} test-compile org.pitest:pitest-maven:mutationCoverage
+        run: ./mvnw -B -ntp -Pmutation -pl :l2jfree-login,:l2jfree-network,:l2jfree-contract -am -Dl2jfree.build.revision=${{ github.sha }} test-compile org.pitest:pitest-maven:mutationCoverage
 
       - name: Score the mutations
         if: always()

@@ -15,7 +15,4 @@
 /**
  * The password hashes of the accounts.
  */
-@NullMarked
 package com.l2jfree.loginserver.security;
-
-import org.jspecify.annotations.NullMarked;
