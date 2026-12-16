@@ -26,6 +26,7 @@ import java.security.spec.RSAKeyGenParameterSpec;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 import javax.crypto.Cipher;
 
@@ -38,7 +39,6 @@ import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.contract.WorldStatus;
 import com.l2jfree.loginserver.LoginConfig;
-import com.l2jfree.loginserver.LoginModule;
 import com.l2jfree.loginserver.beans.Accounts;
 import com.l2jfree.loginserver.beans.FailedLoginAttempt;
 import com.l2jfree.loginserver.network.L2Client;
@@ -72,16 +72,6 @@ public class LoginManager
 	private static final Logger _logLoginTries = LoggerFactory.getLogger("login.try");
 	private static final Logger _logLoginFailed = LoggerFactory.getLogger("login.failed");
 	
-	private static final class SingletonHolder
-	{
-		private static final LoginManager INSTANCE = new LoginManager();
-	}
-	
-	public static LoginManager getInstance()
-	{
-		return SingletonHolder.INSTANCE;
-	}
-	
 	/** Authed Clients on LoginServer*/
 	protected Map<String, L2Client> _loginServerClients = new ConcurrentHashMap<String, L2Client>();
 
@@ -108,6 +98,11 @@ public class LoginManager
 	
 	private AccountsServices _service = null;
 	
+	private BanManager _bans;
+	
+	/** The world the login module is started with; yields null until then. */
+	private Supplier<WorldPort> _world;
+	
 	public static enum AuthLoginResult
 	{
 		INVALID_PASSWORD,
@@ -119,11 +114,15 @@ public class LoginManager
 	}
 	
 	/**
-	 * Private constructor to avoid direct instantiation.
 	 * Initialize a key generator.
+	 *
+	 * @param bans  the banned and restricted addresses
+	 * @param world the world the module is started with, null while there is none
 	 */
-	private LoginManager()
+	public LoginManager(BanManager bans, Supplier<WorldPort> world)
 	{
+		_bans = bans;
+		_world = world;
 		try
 		{
 			_log.info("LoginManager: initializing.");
@@ -179,6 +178,8 @@ public class LoginManager
 		_hackProtection = new ConcurrentHashMap<InetAddress, FailedLoginAttempt>();
 		_keyPairs = new ScrambledKeyPair[0];
 		_service = service;
+		_bans = new BanManager();
+		_world = () -> null;
 		_blowfishKeys = new byte[0][];
 	}
 	
@@ -423,7 +424,7 @@ public class LoginManager
 	 */
 	public WorldAdmission admission(int age, int access)
 	{
-		WorldPort world = LoginModule.currentWorld();
+		WorldPort world = world();
 		if (world == null)
 			return new WorldAdmission.UnderMaintenance();
 		
@@ -431,11 +432,19 @@ public class LoginManager
 	}
 	
 	/**
+	 * @return the world the module is started with, or null when there is none
+	 */
+	public WorldPort world()
+	{
+		return _world == null ? null : _world.get();
+	}
+	
+	/**
 	 * @return online player count of the world, 0 when there is no world
 	 */
 	public int getOnlinePlayerCount()
 	{
-		WorldPort world = LoginModule.currentWorld();
+		WorldPort world = world();
 		return world == null ? 0 : world.status().onlinePlayers();
 	}
 	
@@ -444,7 +453,7 @@ public class LoginManager
 	 */
 	public int getMaxAllowedOnlinePlayers()
 	{
-		WorldPort world = LoginModule.currentWorld();
+		WorldPort world = world();
 		return world == null ? 0 : world.status().maxPlayers();
 	}
 	
@@ -535,10 +544,10 @@ public class LoginManager
 			AccountWrongPasswordException, IPRestrictedException
 	{
 		InetAddress address = client.getInetAddress();
-		if (BanManager.getInstance().isRestrictedAddress(address))
+		if (_bans.isRestrictedAddress(address))
 			throw new IPRestrictedException();
-		else if (BanManager.getInstance().isBannedAddress(address))
-			throw new IPRestrictedException(BanManager.getInstance().getBanExpiry(address));
+		else if (_bans.isBannedAddress(address))
+			throw new IPRestrictedException(_bans.getBanExpiry(address));
 		// player disconnected meanwhile
 		if (address == null)
 			return false;
@@ -669,7 +678,7 @@ public class LoginManager
 			{
 				_log.info("Temporary auto-ban for " + address.getHostAddress() + " (" + LoginConfig.LOGIN_BLOCK_AFTER_BAN
 						+ " seconds, " + failedCount + " login tries)");
-				BanManager.getInstance().addBanForAddress(address, LoginConfig.LOGIN_BLOCK_AFTER_BAN * 1000);
+				_bans.addBanForAddress(address, LoginConfig.LOGIN_BLOCK_AFTER_BAN * 1000);
 			}
 		}
 	}

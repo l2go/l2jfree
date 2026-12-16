@@ -19,7 +19,6 @@ import java.net.UnknownHostException;
 
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.contract.WorldStatus;
-import com.l2jfree.loginserver.LoginModule;
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.packets.L2ServerPacket;
 
@@ -97,7 +96,7 @@ public final class ServerList extends L2ServerPacket
 	
 	public ServerList(L2Client client)
 	{
-		this(LoginModule.currentWorld(), client);
+		this(client.logins().world(), client);
 	}
 	
 	/** @param world the world of the platform, or null while the login module has none */

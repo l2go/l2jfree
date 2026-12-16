@@ -17,8 +17,6 @@ package com.l2jfree.loginserver.network.packets.client;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.loginserver.LoginConfig;
-import com.l2jfree.loginserver.LoginModule;
-import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
@@ -100,7 +98,7 @@ public class RequestServerLogin extends L2ClientPacket
 		
 		if (!LoginConfig.SHOW_LICENCE || client.hasLoginPair(_skey1, _skey2))
 		{
-			WorldPort world = LoginModule.currentWorld();
+			WorldPort world = client.logins().world();
 			boolean chosenWorldExists = world != null && world.status().serverId() == _serverId;
 			if (chosenWorldExists)
 			{
@@ -109,7 +107,7 @@ public class RequestServerLogin extends L2ClientPacket
 			}
 			// a server id that is not the id of the world is refused like a world under maintenance
 			WorldAdmission admission = chosenWorldExists
-					? LoginManager.getInstance().admission(client.getAge(), client.getAccessLevel())
+					? client.logins().admission(client.getAge(), client.getAccessLevel())
 					: new WorldAdmission.UnderMaintenance();
 			switch (admission)
 			{
@@ -117,7 +115,7 @@ public class RequestServerLogin extends L2ClientPacket
 				{
 					client.setJoinedGS(true);
 					client.sendPacket(new PlayOk(sk));
-					LoginManager.getInstance().setAccountLastServerId(client.getAccount(), _serverId);
+					client.logins().setAccountLastServerId(client.getAccount(), _serverId);
 				}
 				case WorldAdmission.Full full -> client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
 				case WorldAdmission.UnderMaintenance maintenance ->

@@ -20,7 +20,6 @@ import javax.crypto.Cipher;
 
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.loginserver.LoginConfig;
-import com.l2jfree.loginserver.LoginModule;
 import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.manager.LoginManager.AuthLoginResult;
 import com.l2jfree.loginserver.network.L2Client;
@@ -108,8 +107,8 @@ public class RequestAuthLogin extends L2ClientPacket
 		_ncotp |= decrypted[0x7e] << 16;
 		_ncotp |= decrypted[0x7f] << 24;
 		
-		LoginManager lc = LoginManager.getInstance();
 		L2Client client = getClient();
+		LoginManager lc = client.logins();
 		try
 		{
 			AuthLoginResult result = lc.tryAuthLogin(_user, _password, client);
@@ -149,7 +148,7 @@ public class RequestAuthLogin extends L2ClientPacket
 						client.closeLogin(LoginFail.REASON_ALREADY_IN_USE);
 						
 						// kick from there
-						WorldPort world = LoginModule.currentWorld();
+						WorldPort world = lc.world();
 						if (world != null)
 							world.kick(_user);
 					}

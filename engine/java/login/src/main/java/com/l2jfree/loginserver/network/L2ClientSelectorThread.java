@@ -25,11 +25,12 @@ import io.netty.channel.Channel;
 import com.l2jfree.loginserver.LoginConfig;
 import com.l2jfree.loginserver.manager.BanManager;
 import com.l2jfree.loginserver.manager.LoginManager;
+import com.l2jfree.loginserver.manager.BanManager;
+import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.L2ServerPacket;
 import com.l2jfree.loginserver.network.packets.server.Init;
 import com.l2jfree.network.FloodManager.ErrorMode;
-import com.l2jfree.network.PacketHandler;
 import com.l2jfree.network.NetworkConfig;
 import com.l2jfree.network.NetworkServer;
 import com.l2jfree.tools.util.HexUtil;
@@ -39,36 +40,26 @@ import com.l2jfree.util.concurrent.VirtualTaskExecutor;
 public final class L2ClientSelectorThread extends
 		NetworkServer<L2Client, L2ClientPacket, L2ServerPacket>
 {
-	private static final class SingletonHolder
+	private final LoginManager _logins;
+	private final BanManager _bans;
+	
+	/**
+	 * @param logins the accounts, the keys and the sessions of the clients
+	 * @param bans   the addresses that may not connect
+	 * @throws IOException when the selector cannot be opened
+	 */
+	public L2ClientSelectorThread(LoginManager logins, BanManager bans) throws IOException
 	{
-		private static final L2ClientSelectorThread INSTANCE;
-		
-		static
-		{
-			final NetworkConfig sc = new NetworkConfig().setAcceptLimits(LoginConfig.ACCEPT_WARN,
-					LoginConfig.ACCEPT_REJECT, LoginConfig.ACCEPT_SECONDS, LoginConfig.ACCEPT_WARN_LONG,
-					LoginConfig.ACCEPT_REJECT_LONG, LoginConfig.ACCEPT_SECONDS_LONG);
-			
-			try
-			{
-				INSTANCE = new L2ClientSelectorThread(sc, new L2ClientPacketHandler());
-			}
-			catch (Exception e)
-			{
-				throw new Error(e);
-			}
-		}
+		super(new NetworkConfig().setAcceptLimits(LoginConfig.ACCEPT_WARN, LoginConfig.ACCEPT_REJECT,
+				LoginConfig.ACCEPT_SECONDS, LoginConfig.ACCEPT_WARN_LONG, LoginConfig.ACCEPT_REJECT_LONG,
+				LoginConfig.ACCEPT_SECONDS_LONG), new L2ClientPacketHandler());
+		_logins = logins;
+		_bans = bans;
 	}
 	
-	public static L2ClientSelectorThread getInstance()
+	LoginManager logins()
 	{
-		return SingletonHolder.INSTANCE;
-	}
-	
-	private L2ClientSelectorThread(NetworkConfig sc,
-			PacketHandler<L2Client, L2ClientPacket, L2ServerPacket> packetHandler) throws IOException
-	{
-		super(sc, packetHandler);
+		return _logins;
 	}
 	
 	public void printDebug(ByteBuffer buf, L2Client client, int opcode)
@@ -116,7 +107,7 @@ public final class L2ClientSelectorThread extends
 			return false;
 		
 		// Ignore permabanned IPs
-		if (BanManager.getInstance().isRestrictedAddress(address))
+		if (_bans.isRestrictedAddress(address))
 			return false;
 		
 		return true;
