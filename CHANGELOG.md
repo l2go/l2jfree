@@ -4,6 +4,10 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Changed
+
+- The think of an attackable, a siege guard, a fortress siege guard, a controllable mob and a walker NPC runs on the world thread again, as one task with its application: the think records what the NPC is asked to do and the world applies it step by step, stopping when the NPC is dead or gone, or when a step changed its intention. A think that is asked for meanwhile, of the same NPC or of another, is the next task of the world, once however often it is asked for. The thread `l2jfree-npc` and the walker's rollback of a dropped move are gone.
+
 ### Removed
 
 - The Elayne remote administration, the geodata editor connection, the Faenor script loader with its data, and the telnet status server, with `elayne.properties`, `telnet.properties` and the `AcceptGeoeditorConn` key. A file of an operator volume that still holds these keys is not read and does not stop the start.

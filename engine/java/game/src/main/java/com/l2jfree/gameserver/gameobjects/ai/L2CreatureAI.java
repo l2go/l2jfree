@@ -1116,9 +1116,9 @@ public class L2CreatureAI extends AbstractAI
 		protected boolean cannotMoveOnLand = false;
 		protected L2Skill[] generalSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] buffSkills = L2Skill.EMPTY_ARRAY;
-		protected volatile int lastBuffTick = 0;
+		protected int lastBuffTick = 0;
 		protected L2Skill[] debuffSkills = L2Skill.EMPTY_ARRAY;
-		protected volatile int lastDebuffTick = 0;
+		protected int lastDebuffTick = 0;
 		protected L2Skill[] cancelSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] healSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] trickSkills = L2Skill.EMPTY_ARRAY;
@@ -1319,7 +1319,7 @@ public class L2CreatureAI extends AbstractAI
 		protected boolean isBalanced;
 		protected boolean isArcher;
 		protected boolean isFighter;
-		protected volatile boolean isCanceled;
+		protected boolean isCanceled;
 		protected boolean isSlower;
 		protected boolean isMagicResistant;
 		

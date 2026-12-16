@@ -87,13 +87,13 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 	private static final int MAX_ATTACK_TIMEOUT = 300; // int ticks, i.e. 30 seconds
 	
 	/** The delay after which the attacked is stopped */
-	private volatile int _attackTimeout;
+	private int _attackTimeout;
 	
 	/** The L2Attackable aggro counter */
 	private int _globalAggro;
 	
 	/** The flag used to indicate that a thinking action is in progress */
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	
 	/** For attack AI, analysis of mob and its targets */
 	private final SelfAnalysis _selfAnalysis = new SelfAnalysis();

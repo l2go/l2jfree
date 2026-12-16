@@ -82,7 +82,7 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 	private int _globalAggro;
 	
 	/** The flag used to indicate that a thinking action is in progress */
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	
 	private final int _attackRange;
 	

@@ -19,56 +19,85 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.lang.reflect.Field;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
+import java.util.Queue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiPredicate;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.gameserver.gameobjects.L2Creature;
-import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
-import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.gameobjects.instance.L2NpcWalkerInstance;
-import com.l2jfree.gameserver.model.L2NpcWalkerNode;
-import com.l2jfree.gameserver.model.quest.Quest;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
- * The think of an NPC is prepared on {@code l2jfree-npc} and applied on {@code l2jfree-world}. No geodata is raised:
- * the sight rule goes through the seam of {@link AbstractAI}.
+ * The think of an NPC runs on the world thread as a draft that is applied right after, step by step. The world here is a
+ * queue that the test drains by hand, so no thread is involved. No geodata is raised: the sight rule goes through the
+ * seam of {@link AbstractAI}.
  */
 class NpcMindTest
 {
-	private static final String NPC = "l2jfree-npc";
-	private static final String WORLD = "l2jfree-world";
-	private static final long SECONDS = 5;
+	/** The tasks the world was asked to run later; the test is the world thread and runs them when it says so. */
+	private static final class ManualWorld implements NpcMind.World
+	{
+		final Queue<Runnable> tasks = new ArrayDeque<>();
+		boolean onWorldThread = true;
 
-	/** One actor with an accessor that records where and what it was asked to move. */
+		@Override
+		public boolean onWorldThread()
+		{
+			return onWorldThread;
+		}
+
+		@Override
+		public void later(Runnable task)
+		{
+			tasks.add(task);
+		}
+
+		void runTasks()
+		{
+			while (!tasks.isEmpty())
+				tasks.poll().run();
+		}
+	}
+
+	private final ManualWorld world = new ManualWorld();
+	private NpcMind.World before;
+
+	@BeforeEach
+	void useTheManualWorld()
+	{
+		before = NpcMind.useWorld(world);
+	}
+
+	@AfterEach
+	void putTheWorldBack()
+	{
+		NpcMind.useWorld(before);
+	}
+
+	/** One actor with an accessor that records what it was asked to do, in order. */
 	private static final class Stage
 	{
 		final L2Creature actor = mock(L2Creature.class);
 		final L2Creature.AIAccessor accessor = mock(L2Creature.AIAccessor.class);
 		final AtomicBoolean visible = new AtomicBoolean(true);
 		final AtomicBoolean dead = new AtomicBoolean();
-		final List<String> movedOn = new CopyOnWriteArrayList<>();
-		/** What the accessor was asked, in order: move, attack, cast. */
-		final List<String> order = new CopyOnWriteArrayList<>();
-		final List<String> attackedOn = new CopyOnWriteArrayList<>();
-		final List<String> castOn = new CopyOnWriteArrayList<>();
-		final List<List<Integer>> moved = new CopyOnWriteArrayList<>();
-		final Semaphore seen = new Semaphore(0);
+		/** What the accessor was asked: move, attack, cast. */
+		final List<String> order = new ArrayList<>();
+		final List<List<Integer>> moved = new ArrayList<>();
+		/** What runs when the accessor is asked to attack; a step of the application that does something to the actor. */
+		Runnable onAttack = () -> {};
 
 		Stage()
 		{
@@ -77,40 +106,28 @@ class NpcMindTest
 			when(actor.hasAI()).thenReturn(true);
 			when(accessor.getActor()).thenReturn(actor);
 			doAnswer(invocation -> {
-				movedOn.add(Thread.currentThread().getName());
 				order.add("move");
 				moved.add(List.<Integer> of(invocation.getArgument(0), invocation.getArgument(1),
 						invocation.getArgument(2)));
-				seen.release();
 				return null;
 			}).when(accessor).moveTo(anyInt(), anyInt(), anyInt());
 			doAnswer(invocation -> {
-				attackedOn.add(Thread.currentThread().getName());
 				order.add("attack");
-				seen.release();
+				onAttack.run();
 				return null;
 			}).when(accessor).doAttack(any(L2Creature.class));
 			doAnswer(invocation -> {
-				castOn.add(Thread.currentThread().getName());
 				order.add("cast");
-				seen.release();
 				return null;
 			}).when(accessor).doCast(any(L2Skill.class));
-		}
-
-		void awaitMoves(int count) throws InterruptedException
-		{
-			assertThat(seen.tryAcquire(count, SECONDS, TimeUnit.SECONDS)).isTrue();
 		}
 	}
 
 	/** An AI that proposes apart and thinks whatever the test says. */
 	private static final class ThoughtAI extends L2CreatureAI
 	{
-		volatile Runnable thought = () -> {};
-		final List<String> thoughtOn = new CopyOnWriteArrayList<>();
-		final List<String> attackedOn = new CopyOnWriteArrayList<>();
-		final AtomicInteger dropped = new AtomicInteger();
+		Runnable thought = () -> {};
+		int thoughts;
 
 		ThoughtAI(L2Creature.AIAccessor accessor)
 		{
@@ -126,25 +143,18 @@ class NpcMindTest
 		@Override
 		protected void onEvtThink()
 		{
-			thoughtOn.add(Thread.currentThread().getName());
+			thoughts++;
 			thought.run();
 		}
 
 		@Override
 		protected void onEvtAttacked(L2Creature attacker)
 		{
-			attackedOn.add(Thread.currentThread().getName());
 		}
 
 		@Override
 		protected void onIntentionIdle()
 		{
-		}
-
-		@Override
-		void onDecisionDropped()
-		{
-			dropped.incrementAndGet();
 		}
 
 		void attack(L2Creature victim)
@@ -190,7 +200,7 @@ class NpcMindTest
 
 	private static final class PlayerThoughtAI extends L2PlayerAI
 	{
-		final List<String> thoughtOn = new CopyOnWriteArrayList<>();
+		int thoughts;
 
 		PlayerThoughtAI(L2Creature.AIAccessor accessor)
 		{
@@ -200,51 +210,7 @@ class NpcMindTest
 		@Override
 		protected void onEvtThink()
 		{
-			thoughtOn.add(Thread.currentThread().getName());
-		}
-	}
-
-	private static final class RecordingQuest extends Quest
-	{
-		final List<String> seenOn = new CopyOnWriteArrayList<>();
-
-		RecordingQuest()
-		{
-			super(0, "NpcMindTestQuest", "a quest that records the thread it ran on");
-		}
-
-		@Override
-		public String onAdvEvent(String event, L2Npc npc, L2Player player)
-		{
-			seenOn.add(Thread.currentThread().getName());
-			return null;
-		}
-	}
-
-	/**
-	 * Waits until every think queued so far has been prepared and applied. The NPC thread is one thread, so a think of
-	 * another AI starts only after the earlier ones, and their application, are over.
-	 */
-	private static void drain() throws InterruptedException
-	{
-		Stage other = new Stage();
-		ThoughtAI ai = new ThoughtAI(other.accessor);
-		CountDownLatch done = new CountDownLatch(1);
-		ai.thought = done::countDown;
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		assertThat(done.await(SECONDS, TimeUnit.SECONDS)).isTrue();
-	}
-
-	private static void await(CountDownLatch latch)
-	{
-		try
-		{
-			assertThat(latch.await(SECONDS, TimeUnit.SECONDS)).isTrue();
-		}
-		catch (InterruptedException e)
-		{
-			Thread.currentThread().interrupt();
-			throw new IllegalStateException(e);
+			thoughts++;
 		}
 	}
 
@@ -256,7 +222,7 @@ class NpcMindTest
 	}
 
 	/** Runs {@code body} with {@code rule} as the sight rule and puts the previous one back. */
-	private static void withSight(BiPredicate<L2Creature, L2Object> rule, ThrowingBody body) throws Exception
+	private static void withSight(BiPredicate<L2Creature, L2Object> rule, Runnable body)
 	{
 		BiPredicate<L2Creature, L2Object> before = AbstractAI.sight;
 		AbstractAI.sight = rule;
@@ -270,28 +236,22 @@ class NpcMindTest
 		}
 	}
 
-	private interface ThrowingBody
-	{
-		void run() throws Exception;
-	}
-
 	@Test
-	void aThoughtIsPreparedOnTheNpcThreadAndAppliedOnTheWorldThread() throws Exception
+	void aThoughtIsAppliedAtOnceInTheSameTask()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
 		ai.thought = () -> ai.toPoint(1, 2, 3);
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
 
-		assertThat(ai.thoughtOn).containsExactly(NPC);
-		assertThat(stage.movedOn).containsExactly(WORLD);
+		assertThat(ai.thoughts).isEqualTo(1);
 		assertThat(stage.moved).containsExactly(List.of(1, 2, 3));
+		assertThat(world.tasks).isEmpty();
 	}
 
 	@Test
-	void theThreadThatPreparesNeverMovesTheActor() throws Exception
+	void theThoughtDoesNotMoveTheActorWhileItThinks()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -302,14 +262,28 @@ class NpcMindTest
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
 
 		assertThat(movedDuringThought).isFalse();
-		assertThat(stage.movedOn).doesNotContain(NPC);
+		assertThat(stage.moved).containsExactly(List.of(4, 5, 6));
 	}
 
 	@Test
-	void aDeadActorDoesNotMove() throws Exception
+	void aThoughtThatMovesTwiceMovesToTheLastPointOnly()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		ai.thought = () -> {
+			ai.toPoint(1, 1, 1);
+			ai.toPoint(2, 2, 2);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+
+		assertThat(stage.moved).containsExactly(List.of(2, 2, 2));
+	}
+
+	@Test
+	void aDeadActorDoesNotMove()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -319,13 +293,12 @@ class NpcMindTest
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		drain();
 
 		assertThat(stage.moved).isEmpty();
 	}
 
 	@Test
-	void anActorThatLeftTheWorldDoesNotMove() throws Exception
+	void anActorThatLeftTheWorldDoesNotMove()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -335,13 +308,12 @@ class NpcMindTest
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		drain();
 
 		assertThat(stage.moved).isEmpty();
 	}
 
 	@Test
-	void aTargetThatIsNotVisibleAnyMoreIsNotFollowed() throws Exception
+	void aTargetThatIsNotVisibleAnyMoreIsNotFollowed()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -349,7 +321,6 @@ class NpcMindTest
 		AtomicBoolean visible = new AtomicBoolean(true);
 		when(target.isVisible()).thenAnswer(invocation -> visible.get());
 		AtomicInteger asked = new AtomicInteger();
-
 		withSight((actor, seen) -> {
 			asked.incrementAndGet();
 			return true;
@@ -359,7 +330,6 @@ class NpcMindTest
 				visible.set(false);
 			};
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			drain();
 		});
 
 		assertThat(stage.moved).isEmpty();
@@ -367,36 +337,32 @@ class NpcMindTest
 	}
 
 	@Test
-	void aTargetTheSightRuleHidesIsNotFollowed() throws Exception
+	void aTargetTheSightRuleHidesIsNotFollowed()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
 		L2Creature target = visibleTarget();
 		AtomicInteger asked = new AtomicInteger();
-
 		withSight((actor, seen) -> {
 			asked.incrementAndGet();
 			return false;
 		}, () -> {
 			ai.thought = () -> ai.toPawn(target, 40);
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			drain();
 		});
 
 		assertThat(asked).hasValue(1);
 		assertThat(stage.moved).isEmpty();
-		assertThat(stage.movedOn).isEmpty();
 	}
 
 	@Test
-	void aMoveToAPointAsksNoSightButStillDropsADeadActor() throws Exception
+	void aMoveToAPointAsksNoSightButStillDropsADeadActor()
 	{
 		Stage alive = new Stage();
 		ThoughtAI aliveAi = new ThoughtAI(alive.accessor);
 		Stage dead = new Stage();
 		ThoughtAI deadAi = new ThoughtAI(dead.accessor);
 		AtomicInteger asked = new AtomicInteger();
-
 		withSight((actor, seen) -> {
 			asked.incrementAndGet();
 			return false;
@@ -408,8 +374,6 @@ class NpcMindTest
 			};
 			aliveAi.notifyEvent(CtrlEvent.EVT_THINK);
 			deadAi.notifyEvent(CtrlEvent.EVT_THINK);
-			alive.awaitMoves(1);
-			drain();
 		});
 
 		assertThat(alive.moved).containsExactly(List.of(7, 8, 9));
@@ -418,96 +382,58 @@ class NpcMindTest
 	}
 
 	@Test
-	void aPlayersThoughtRunsOnTheThreadThatCalled() throws Exception
+	void aPlayersThoughtRunsAtOnceOnTheCaller()
 	{
-		L2Player player = mock(L2Player.class);
-		when(player.isVisible()).thenReturn(true);
-		when(player.hasAI()).thenReturn(true);
-		L2Creature.AIAccessor accessor = mock(L2Creature.AIAccessor.class);
-		when(accessor.getActor()).thenReturn(player);
-		PlayerThoughtAI ai = new PlayerThoughtAI(accessor);
+		Stage stage = new Stage();
+		PlayerThoughtAI ai = new PlayerThoughtAI(stage.accessor);
+		world.onWorldThread = false;
 
-		Thread caller = new Thread(() -> ai.notifyEvent(CtrlEvent.EVT_THINK), "somebody-else");
-		caller.start();
-		caller.join(SECONDS * 1000);
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
 
-		assertThat(ai.thoughtOn).containsExactly("somebody-else");
-		assertThat(ai.proposesApart()).isFalse();
+		assertThat(ai.thoughts).isEqualTo(1);
+		assertThat(world.tasks).isEmpty();
 	}
 
 	@Test
-	void anEventThatIsNotAThoughtStaysOnTheThreadThatCalled() throws Exception
+	void anNpcThoughtAskedFromAnotherThreadIsATaskOfTheWorld()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		ai.thought = () -> ai.toPoint(1, 2, 3);
+		world.onWorldThread = false;
 
-		Thread caller = new Thread(() -> ai.notifyEvent(CtrlEvent.EVT_ATTACKED, mock(L2Creature.class)), "somebody-else");
-		caller.start();
-		caller.join(SECONDS * 1000);
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(ai.thoughts).isZero();
+		assertThat(world.tasks).hasSize(1);
 
-		assertThat(ai.attackedOn).containsExactly("somebody-else");
+		world.onWorldThread = true;
+		world.runTasks();
+
+		assertThat(ai.thoughts).isEqualTo(1);
+		assertThat(stage.moved).containsExactly(List.of(1, 2, 3));
 	}
 
 	@Test
-	void twoThoughtsInARowApplyOnlyTheLaterPoint() throws Exception
-	{
-		Stage stage = new Stage();
-		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		CountDownLatch firstStarted = new CountDownLatch(1);
-		CountDownLatch release = new CountDownLatch(1);
-		AtomicInteger calls = new AtomicInteger();
-		ai.thought = () -> {
-			if (calls.incrementAndGet() == 1)
-			{
-				firstStarted.countDown();
-				await(release);
-				ai.toPoint(1, 1, 1);
-			}
-			else
-				ai.toPoint(2, 2, 2);
-		};
-
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		await(firstStarted);
-		// the first think is still running; the second is queued behind it
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		release.countDown();
-		stage.awaitMoves(1);
-		drain();
-
-		assertThat(stage.moved).containsExactly(List.of(2, 2, 2));
-		assertThat(ai.dropped).hasValue(1);
-	}
-
-	@Test
-	void anAttackAndACastAreAppliedOnTheWorldThreadInTheOrderAsked() throws Exception
+	void anAttackAndACastAreAppliedInTheOrderAsked()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
 		L2Creature victim = visibleTarget();
-		L2Skill skill = mock(L2Skill.class);
-		AtomicBoolean actedDuringThought = new AtomicBoolean();
 
 		withSight((actor, seen) -> true, () -> {
 			ai.thought = () -> {
 				ai.toPoint(1, 1, 1);
 				ai.attack(victim);
-				ai.cast(skill);
-				actedDuringThought.set(!stage.order.isEmpty());
+				ai.cast(mock(L2Skill.class));
 			};
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			stage.awaitMoves(3);
 		});
 
-		assertThat(actedDuringThought).isFalse();
 		assertThat(stage.order).containsExactly("move", "attack", "cast");
-		assertThat(stage.attackedOn).containsExactly(WORLD);
-		assertThat(stage.castOn).containsExactly(WORLD);
-		assertThat(ai.dropped).hasValue(0);
 	}
 
 	@Test
-	void aVictimTheSightRuleHidesIsNotHitButTheMoveStays() throws Exception
+	void aVictimTheSightRuleHidesIsNotHitButTheMoveStays()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -519,16 +445,13 @@ class NpcMindTest
 				ai.toPoint(3, 3, 3);
 			};
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			stage.awaitMoves(1);
-			drain();
 		});
 
 		assertThat(stage.order).containsExactly("move");
-		assertThat(ai.dropped).hasValue(1);
 	}
 
 	@Test
-	void aMoveTowardAPawnThatIsRefusedLeavesTheMoveBeforeIt() throws Exception
+	void aMoveTowardAPawnThatIsRefusedLeavesTheMoveBeforeIt()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -540,15 +463,13 @@ class NpcMindTest
 				ai.toPawn(pawn, 20);
 			};
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			stage.awaitMoves(1);
-			drain();
 		});
 
 		assertThat(stage.moved).containsExactly(List.of(4, 4, 4));
 	}
 
 	@Test
-	void anActorThatDiedDoesNotHitOrCast() throws Exception
+	void anActorThatDiedDoesNotHitOrCast()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -561,192 +482,299 @@ class NpcMindTest
 				stage.dead.set(true);
 			};
 			ai.notifyEvent(CtrlEvent.EVT_THINK);
-			drain();
 		});
 
 		assertThat(stage.order).isEmpty();
-		assertThat(ai.dropped).hasValue(1);
 	}
 
+	// rule 1 of the application: the actor is alive and in the world before every step, and its intention is the one the
+	// think began with
+
 	@Test
-	void anActionIsHeldForTheWorldThreadAndKeepsItsPlaceInTheOrder() throws Exception
+	void anApplicationStopsWhenTheActorDiesBetweenTwoSteps()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		List<String> actedOn = new CopyOnWriteArrayList<>();
-		AtomicBoolean actedDuringThought = new AtomicBoolean();
+		L2Creature victim = visibleTarget();
+		stage.onAttack = () -> stage.dead.set(true);
+
+		withSight((actor, seen) -> true, () -> {
+			ai.thought = () -> {
+				ai.attack(victim);
+				ai.toPoint(1, 1, 1);
+				ai.cast(mock(L2Skill.class));
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+		});
+
+		assertThat(stage.order).containsExactly("attack");
+	}
+
+	@Test
+	void anApplicationStopsWhenTheActorLeavesTheWorldBetweenTwoSteps()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature victim = visibleTarget();
+		stage.onAttack = () -> stage.visible.set(false);
+
+		withSight((actor, seen) -> true, () -> {
+			ai.thought = () -> {
+				ai.attack(victim);
+				ai.toPoint(1, 1, 1);
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+		});
+
+		assertThat(stage.order).containsExactly("attack");
+	}
+
+	@Test
+	void aThoughtThatChangesItsOwnMindKeepsItsDecision()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
 		ai.thought = () -> {
 			ai.toPoint(1, 1, 1);
-			ai.act(() -> {
-				stage.order.add("act");
-				actedOn.add(Thread.currentThread().getName());
-				stage.seen.release();
-			});
-			ai.toPoint(2, 2, 2);
-			actedDuringThought.set(stage.order.contains("act"));
+			ai.setIntention(CtrlIntention.AI_INTENTION_IDLE);
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(3);
 
-		assertThat(actedDuringThought).isFalse();
-		assertThat(stage.order).containsExactly("move", "act", "move");
-		assertThat(actedOn).containsExactly(WORLD);
+		assertThat(stage.moved).containsExactly(List.of(1, 1, 1));
+	}
+
+	// rule 2: a step that changes the intention of the actor at once ends the application
+
+	@Test
+	void anApplicationStopsWhenAStepChangesTheIntention()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		L2Creature victim = visibleTarget();
+		stage.onAttack = () -> ai.setIntention(CtrlIntention.AI_INTENTION_IDLE);
+
+		withSight((actor, seen) -> true, () -> {
+			ai.thought = () -> {
+				ai.attack(victim);
+				ai.toPoint(2, 2, 2);
+				ai.cast(mock(L2Skill.class));
+			};
+			ai.notifyEvent(CtrlEvent.EVT_THINK);
+		});
+
+		assertThat(stage.order).containsExactly("attack");
 	}
 
 	@Test
-	void anActionOfAnActorThatDiedIsNotRun() throws Exception
+	void anActionThatChangesTheIntentionEndsTheApplicationToo()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
 		ai.thought = () -> {
-			ai.act(() -> stage.order.add("act"));
+			ai.act(() -> ai.setIntention(CtrlIntention.AI_INTENTION_IDLE));
+			ai.toPoint(2, 2, 2);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+
+		assertThat(stage.moved).isEmpty();
+	}
+
+	// rule 3: a think of the same NPC that is asked for during its think or its application is one think, the next task
+
+	@Test
+	void manyRequestsOfOneNpcDuringItsThoughtMakeOneLaterThought()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		AtomicInteger calls = new AtomicInteger();
+		ai.thought = () -> {
+			if (calls.incrementAndGet() == 1)
+			{
+				ai.notifyEvent(CtrlEvent.EVT_THINK);
+				ai.notifyEvent(CtrlEvent.EVT_THINK);
+				ai.notifyEvent(CtrlEvent.EVT_THINK);
+				assertThat(ai.thoughts).as("not nested").isEqualTo(1);
+			}
+			ai.toPoint(calls.get(), 0, 0);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(world.tasks).hasSize(1);
+		world.runTasks();
+
+		assertThat(ai.thoughts).isEqualTo(2);
+		assertThat(stage.moved).containsExactly(List.of(1, 0, 0), List.of(2, 0, 0));
+	}
+
+	@Test
+	void aRequestOfOneNpcDuringItsApplicationIsTheNextTaskToo()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		AtomicBoolean asked = new AtomicBoolean();
+		ai.thought = () -> {
+			if (!asked.getAndSet(true))
+				ai.act(() -> {
+					ai.notifyEvent(CtrlEvent.EVT_THINK);
+					ai.notifyEvent(CtrlEvent.EVT_THINK);
+				});
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(ai.thoughts).isEqualTo(1);
+		assertThat(world.tasks).hasSize(1);
+		world.runTasks();
+
+		assertThat(ai.thoughts).isEqualTo(2);
+	}
+
+	@Test
+	void aThoughtThatWasQueuedAndIsAskedForAgainRunsOnce()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		world.onWorldThread = false;
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(world.tasks).hasSize(1);
+
+		world.onWorldThread = true;
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		world.runTasks();
+
+		assertThat(ai.thoughts).isEqualTo(1);
+	}
+
+	// rule 4: a think of another NPC that a think or an application asks for (a faction call, a quest) is the next task
+
+	@Test
+	void aThoughtOfAnotherNpcIsTheNextTaskOfTheWorld()
+	{
+		Stage first = new Stage();
+		Stage second = new Stage();
+		ThoughtAI a = new ThoughtAI(first.accessor);
+		ThoughtAI b = new ThoughtAI(second.accessor);
+		a.thought = () -> {
+			a.toPoint(1, 1, 1);
+			b.notifyEvent(CtrlEvent.EVT_THINK);
+			assertThat(b.thoughts).as("not nested").isZero();
+		};
+		b.thought = () -> b.toPoint(2, 2, 2);
+
+		a.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(first.moved).containsExactly(List.of(1, 1, 1));
+		assertThat(second.moved).isEmpty();
+		assertThat(world.tasks).hasSize(1);
+		world.runTasks();
+
+		assertThat(second.moved).containsExactly(List.of(2, 2, 2));
+	}
+
+	@Test
+	void aThoughtOfAnotherNpcAskedByAnApplicationIsTheNextTaskOfTheWorld()
+	{
+		Stage first = new Stage();
+		Stage second = new Stage();
+		ThoughtAI a = new ThoughtAI(first.accessor);
+		ThoughtAI b = new ThoughtAI(second.accessor);
+		a.thought = () -> a.act(() -> b.notifyEvent(CtrlEvent.EVT_THINK));
+		b.thought = () -> b.toPoint(2, 2, 2);
+
+		a.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(b.thoughts).isZero();
+		world.runTasks();
+
+		assertThat(second.moved).containsExactly(List.of(2, 2, 2));
+	}
+
+	@Test
+	void aThoughtOfAnotherNpcReachedFromAThoughtKeepsItsOwnDecision()
+	{
+		Stage first = new Stage();
+		Stage second = new Stage();
+		ThoughtAI a = new ThoughtAI(first.accessor);
+		ThoughtAI b = new ThoughtAI(second.accessor);
+		a.thought = () -> {
+			b.toPoint(9, 9, 9);
+			a.toPoint(1, 1, 1);
+		};
+
+		a.notifyEvent(CtrlEvent.EVT_THINK);
+
+		assertThat(first.moved).containsExactly(List.of(1, 1, 1));
+		// what is not the draft of the thinking AI goes straight to its accessor
+		assertThat(second.moved).containsExactly(List.of(9, 9, 9));
+	}
+
+	@Test
+	void aThoughtThatFailsLeavesNoDecisionBehindAndTheNextOneRuns()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		AtomicBoolean fail = new AtomicBoolean(true);
+		ai.thought = () -> {
+			ai.toPoint(1, 1, 1);
+			if (fail.getAndSet(false))
+				throw new IllegalStateException("a think that fails");
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(stage.moved).isEmpty();
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+		assertThat(stage.moved).containsExactly(List.of(1, 1, 1));
+	}
+
+	@Test
+	void anActionIsHeldForTheApplicationAndKeepsItsPlaceInTheOrder()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		List<String> order = new ArrayList<>();
+		ai.thought = () -> {
+			ai.toPoint(1, 1, 1);
+			ai.act(() -> order.add("action after " + stage.order));
+			ai.toPoint(2, 2, 2);
+		};
+
+		ai.notifyEvent(CtrlEvent.EVT_THINK);
+
+		assertThat(order).containsExactly("action after [move]");
+		assertThat(stage.order).containsExactly("move", "move");
+	}
+
+	@Test
+	void anActionOfAnActorThatDiedIsNotRun()
+	{
+		Stage stage = new Stage();
+		ThoughtAI ai = new ThoughtAI(stage.accessor);
+		AtomicInteger ran = new AtomicInteger();
+		ai.thought = () -> {
+			ai.act(ran::incrementAndGet);
 			stage.dead.set(true);
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		drain();
 
-		assertThat(stage.order).isEmpty();
+		assertThat(ran).hasValue(0);
 	}
 
 	@Test
-	void anActionOutsideAThoughtRunsAtOnceOnTheCaller()
-	{
-		ThoughtAI ai = new ThoughtAI(new Stage().accessor);
-		List<String> ranOn = new CopyOnWriteArrayList<>();
-
-		ai.act(() -> ranOn.add(Thread.currentThread().getName()));
-
-		assertThat(ranOn).containsExactly(Thread.currentThread().getName());
-	}
-
-	@Test
-	void aChangeOfIntentionFromOutsideDropsTheDecisionOnItsWay() throws Exception
+	void anActionOutsideAThoughtRunsAtOnce()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		CountDownLatch started = new CountDownLatch(1);
-		CountDownLatch release = new CountDownLatch(1);
-		ai.thought = () -> {
-			started.countDown();
-			await(release);
-			ai.toPoint(1, 1, 1);
-		};
+		AtomicInteger ran = new AtomicInteger();
 
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		await(started);
-		ai.setIntention(CtrlIntention.AI_INTENTION_IDLE);
-		release.countDown();
-		drain();
+		ai.act(ran::incrementAndGet);
 
-		assertThat(stage.moved).isEmpty();
-		assertThat(ai.dropped).hasValue(1);
+		assertThat(ran).hasValue(1);
 	}
 
 	@Test
-	void aWalkerWhoseMoveWasDroppedGoesBackOneNodeAndTriesAgain() throws Exception
-	{
-		L2NpcWalkerAI walker = mock(L2NpcWalkerAI.class, CALLS_REAL_METHODS);
-		L2NpcWalkerInstance actor = mock(L2NpcWalkerInstance.class);
-		when(actor.isMoving()).thenReturn(false);
-		doReturn(actor).when(walker).getActor();
-		set(walker, "_route", new L2NpcWalkerNode[3]);
-		set(walker, "_currentPos", 0);
-		set(walker, "_walkingToNextPoint", true);
-
-		walker.onDecisionDropped();
-
-		assertThat(walker.isWalkingToNextPoint()).isFalse();
-		assertThat(get(walker, "_currentPos")).isEqualTo(2);
-	}
-
-	/** The walker is a mock without its constructor, so its private state is set where the class keeps it. */
-	private static void set(Object target, String field, Object value) throws Exception
-	{
-		Field f = L2NpcWalkerAI.class.getDeclaredField(field);
-		f.setAccessible(true);
-		f.set(target, value);
-	}
-
-	private static Object get(Object target, String field) throws Exception
-	{
-		Field f = L2NpcWalkerAI.class.getDeclaredField(field);
-		f.setAccessible(true);
-		return f.get(target);
-	}
-
-	@Test
-	void aThoughtThatFailsLeavesNoDecisionBehind() throws Exception
-	{
-		Stage stage = new Stage();
-		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		ai.thought = () -> {
-			ai.toPoint(1, 1, 1);
-			throw new IllegalStateException("a think that fails half way");
-		};
-
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		drain();
-		assertThat(stage.moved).isEmpty();
-
-		// the next think starts from an empty draft
-		ai.thought = () -> ai.toPoint(5, 5, 5);
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
-
-		assertThat(stage.moved).containsExactly(List.of(5, 5, 5));
-	}
-
-	@Test
-	void aThoughtThatEntersAgainJoinsTheRunningOne() throws Exception
-	{
-		Stage stage = new Stage();
-		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		AtomicInteger depth = new AtomicInteger();
-		ai.thought = () -> {
-			if (depth.incrementAndGet() == 1)
-			{
-				ai.toPoint(1, 1, 1);
-				ai.notifyEvent(CtrlEvent.EVT_THINK);
-			}
-			else
-				ai.toPoint(7, 7, 7);
-		};
-
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
-		drain();
-
-		assertThat(ai.thoughtOn).containsExactly(NPC, NPC);
-		assertThat(stage.moved).containsExactly(List.of(7, 7, 7));
-	}
-
-	@Test
-	void aThoughtOfAnotherAiReachedFromAThoughtKeepsItsOwnDecision() throws Exception
-	{
-		Stage first = new Stage();
-		Stage second = new Stage();
-		ThoughtAI ai = new ThoughtAI(first.accessor);
-		ThoughtAI other = new ThoughtAI(second.accessor);
-		other.thought = () -> other.toPoint(9, 9, 9);
-		ai.thought = () -> {
-			ai.toPoint(1, 1, 1);
-			other.notifyEvent(CtrlEvent.EVT_THINK);
-		};
-
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		first.awaitMoves(1);
-		second.awaitMoves(1);
-		drain();
-
-		assertThat(first.moved).containsExactly(List.of(1, 1, 1));
-		assertThat(second.moved).containsExactly(List.of(9, 9, 9));
-		assertThat(other.thoughtOn).containsExactly(NPC);
-	}
-
-	@Test
-	void aCastIsMadeOnTheTargetTheThoughtAskedForAndTheOldTargetComesBack() throws Exception
+	void aCastIsMadeOnTheTargetTheThoughtAskedForAndTheOldTargetComesBack()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
@@ -755,16 +783,13 @@ class NpcMindTest
 		when(ally.isVisible()).thenReturn(true);
 		AtomicReference<L2Object> target = new AtomicReference<>(old);
 		when(stage.actor.getTarget()).thenAnswer(invocation -> target.get());
-		List<String> targetSetOn = new CopyOnWriteArrayList<>();
 		doAnswer(invocation -> {
-			targetSetOn.add(Thread.currentThread().getName());
 			target.set(invocation.getArgument(0));
 			return null;
 		}).when(stage.actor).setTarget(any());
-		List<L2Object> castAt = new CopyOnWriteArrayList<>();
+		List<L2Object> castAt = new ArrayList<>();
 		doAnswer(invocation -> {
 			castAt.add(target.get());
-			stage.seen.release();
 			return null;
 		}).when(stage.accessor).doCast(any(L2Skill.class));
 		ai.thought = () -> {
@@ -777,74 +802,38 @@ class NpcMindTest
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
-		drain();
 
 		assertThat(castAt).containsExactly(ally);
 		assertThat(target.get()).isSameAs(old);
-		// the actor's target is written by the world thread only, in the order the think wrote it
-		assertThat(targetSetOn).containsOnly(WORLD);
 	}
 
 	@Test
-	void whatACastChangesHappensOnTheWorldThreadJustBeforeTheCast() throws Exception
+	void whatACastChangesHappensJustBeforeTheCast()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		ai.thought = () -> ai.castThen(mock(L2Skill.class), () -> {
-			stage.order.add("tick on " + Thread.currentThread().getName());
-		});
+		ai.thought = () -> ai.castThen(mock(L2Skill.class), () -> stage.order.add("tick"));
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		stage.awaitMoves(1);
-		drain();
 
-		assertThat(stage.order).containsExactly("tick on " + WORLD, "cast");
+		assertThat(stage.order).containsExactly("tick", "cast");
 	}
 
 	@Test
-	void whatACastChangesIsNotChangedWhenTheCastIsDropped() throws Exception
+	void whatACastChangesIsNotChangedWhenTheCastIsDropped()
 	{
 		Stage stage = new Stage();
 		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		CountDownLatch firstStarted = new CountDownLatch(1);
-		CountDownLatch release = new CountDownLatch(1);
-		AtomicInteger calls = new AtomicInteger();
 		AtomicInteger ticks = new AtomicInteger();
 		ai.thought = () -> {
-			if (calls.incrementAndGet() == 1)
-			{
-				firstStarted.countDown();
-				await(release);
-				ai.castThen(mock(L2Skill.class), ticks::incrementAndGet);
-			}
-			else
-				ai.toPoint(2, 2, 2);
+			ai.castThen(mock(L2Skill.class), ticks::incrementAndGet);
+			stage.dead.set(true);
 		};
 
 		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		await(firstStarted);
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		release.countDown();
-		stage.awaitMoves(1);
-		drain();
 
-		assertThat(stage.castOn).isEmpty();
+		assertThat(stage.order).isEmpty();
 		assertThat(ticks).hasValue(0);
-	}
-
-	@Test
-	void aQuestCalledFromAThoughtSeesTheNpcThread() throws Exception
-	{
-		Stage stage = new Stage();
-		ThoughtAI ai = new ThoughtAI(stage.accessor);
-		RecordingQuest quest = new RecordingQuest();
-		ai.thought = () -> quest.notifyEvent("event", null, null);
-
-		ai.notifyEvent(CtrlEvent.EVT_THINK);
-		drain();
-
-		assertThat(quest.seenOn).containsExactly(NPC);
 	}
 
 	@Test
