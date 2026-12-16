@@ -19,7 +19,6 @@ import java.nio.BufferUnderflowException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -91,9 +90,6 @@ public abstract class L2ClientPacket extends ReceivablePacket<L2Client, L2Client
 	
 	protected final long readCompQ()
 	{
-		if (Config.PACKET_FINAL)
-			return readQ();
-		else
-			return readD();
+		return readQ();
 	}
 }

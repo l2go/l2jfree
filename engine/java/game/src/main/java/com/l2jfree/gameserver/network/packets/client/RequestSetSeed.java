@@ -52,8 +52,7 @@ public class RequestSetSeed extends L2ClientPacket
 {
 	private static final String _C__D0_0A_REQUESTSETSEED = "[C] D0:0A RequestSetSeed";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 20;
+	private static final int BATCH_LENGTH = 20;
 	
 	private int _manorId;
 	
@@ -65,7 +64,7 @@ public class RequestSetSeed extends L2ClientPacket
 		_manorId = readD();
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

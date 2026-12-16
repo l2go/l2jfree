@@ -44,6 +44,7 @@ import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.model.Location;
+import com.l2jfree.gameserver.network.PacketFinalKey;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.lang.management.StartupManager;
@@ -132,7 +133,6 @@ public final class Config
 	public static int MIN_PROTOCOL_REVISION; // protocol revision
 	public static int MAX_PROTOCOL_REVISION;
 	public static File DATAPACK_ROOT; // Datapack root directory
-	public static boolean PACKET_FINAL;
 	public static boolean STRICT_FINAL;
 	public static boolean CONNECTION_FILTERING;
 	// not to be loaded from file
@@ -235,7 +235,7 @@ public final class Config
 					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisablePcIteraction", "False"));
 			SAFE_REBOOT_DISABLE_NPC_ITERACTION =
 					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableNpcIteraction", "False"));
-			PACKET_FINAL = Boolean.parseBoolean(serverSettings.getProperty("PacketFinal", "True"));
+			PacketFinalKey.check(serverSettings.getProperty("PacketFinal"));
 			STRICT_FINAL = Boolean.parseBoolean(serverSettings.getProperty("StrictFinal", "False"));
 			CONNECTION_FILTERING = Boolean.parseBoolean(serverSettings.getProperty("ConnectionFiltering", "True"));
 			

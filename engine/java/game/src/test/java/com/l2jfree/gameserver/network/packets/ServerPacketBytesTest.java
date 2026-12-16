@@ -43,7 +43,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.network.PacketBuffers;
@@ -73,50 +72,41 @@ class ServerPacketBytesTest
 	@Test
 	void everyRecordedPacketKeepsItsBytes() throws Exception
 	{
-		boolean packetFinal = Config.PACKET_FINAL;
-		Config.PACKET_FINAL = true;
-		try
+		Map<String, String> now = build();
+		assertThat(now).as("packets that can be built here").hasSizeGreaterThan(50);
+		
+		if (Files.exists(DIRECTORY.resolve("RECORD")))
 		{
-			Map<String, String> now = build();
-			assertThat(now).as("packets that can be built here").hasSizeGreaterThan(50);
-			
-			if (Files.exists(DIRECTORY.resolve("RECORD")))
+			for (Map.Entry<String, String> entry : now.entrySet())
 			{
-				for (Map.Entry<String, String> entry : now.entrySet())
-				{
-					Path file = RECORDED.resolve(entry.getKey() + ".hex");
-					Files.createDirectories(file.getParent());
-					Files.writeString(file, entry.getValue() + "\n", StandardCharsets.UTF_8);
-				}
-				fail("recorded " + now.size() + " cases, commit " + RECORDED.toAbsolutePath());
+				Path file = RECORDED.resolve(entry.getKey() + ".hex");
+				Files.createDirectories(file.getParent());
+				Files.writeString(file, entry.getValue() + "\n", StandardCharsets.UTF_8);
 			}
-			
-			Path server = DIRECTORY.resolve("server");
-			assertThat(server).as("golden/server (add a RECORD file to golden/ to record it)").isDirectory();
-			List<String> different = new ArrayList<>();
-			List<String> missing = new ArrayList<>();
-			try (Stream<Path> files = Files.walk(server))
-			{
-				for (Path file : (Iterable<Path>)files.filter(f -> f.toString().endsWith(".hex")).sorted()::iterator)
-				{
-					String key = server.relativize(file).toString().replace('\\', '/');
-					key = key.substring(0, key.length() - ".hex".length());
-					String recorded = Files.readString(file, StandardCharsets.UTF_8).strip();
-					String actual = now.get(key);
-					if (actual == null)
-						missing.add(key);
-					else if (!actual.equals(recorded))
-						different.add(key + "\n  recorded " + recorded + "\n  now      " + actual);
-				}
-			}
-			
-			assertThat(missing).as("recorded cases that can no longer be built").isEmpty();
-			assertThat(different).as("cases whose bytes changed").isEmpty();
+			fail("recorded " + now.size() + " cases, commit " + RECORDED.toAbsolutePath());
 		}
-		finally
+		
+		Path server = DIRECTORY.resolve("server");
+		assertThat(server).as("golden/server (add a RECORD file to golden/ to record it)").isDirectory();
+		List<String> different = new ArrayList<>();
+		List<String> missing = new ArrayList<>();
+		try (Stream<Path> files = Files.walk(server))
 		{
-			Config.PACKET_FINAL = packetFinal;
+			for (Path file : (Iterable<Path>)files.filter(f -> f.toString().endsWith(".hex")).sorted()::iterator)
+			{
+				String key = server.relativize(file).toString().replace('\\', '/');
+				key = key.substring(0, key.length() - ".hex".length());
+				String recorded = Files.readString(file, StandardCharsets.UTF_8).strip();
+				String actual = now.get(key);
+				if (actual == null)
+					missing.add(key);
+				else if (!actual.equals(recorded))
+					different.add(key + "\n  recorded " + recorded + "\n  now      " + actual);
+			}
 		}
+		
+		assertThat(missing).as("recorded cases that can no longer be built").isEmpty();
+		assertThat(different).as("cases whose bytes changed").isEmpty();
 	}
 	
 	/** The case name of every packet that builds and writes the same bytes twice, with its hex. */

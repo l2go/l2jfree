@@ -661,6 +661,7 @@ jobs:
         env:
           L2JFREE_IMAGE: l2jfree:ci
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          PACKET_FINAL_FALSE: stops
         run: tools/ci/old-operator-config.sh "${{ matrix.arch }}" "$HEAD_SHA"
 
       - name: Keep the old operator volume check

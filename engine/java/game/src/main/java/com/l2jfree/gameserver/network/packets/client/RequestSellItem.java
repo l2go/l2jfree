@@ -44,8 +44,7 @@ public class RequestSellItem extends L2ClientPacket
 {
 	private static final String _C__1E_REQUESTSELLITEM = "[C] 1E RequestSellItem";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 16;
+	private static final int BATCH_LENGTH = 16;
 	
 	private int _listId;
 	private Item[] _items = null;
@@ -76,7 +75,7 @@ public class RequestSellItem extends L2ClientPacket
 		_listId = readD();
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

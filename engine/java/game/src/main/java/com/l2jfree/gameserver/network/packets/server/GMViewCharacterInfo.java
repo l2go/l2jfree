@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.appearance.PlayerAppearance;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -82,11 +81,8 @@ public final class GMViewCharacterInfo extends L2ServerPacket
 		writePaperdollObjectIds(_inv, true);
 		writePaperdollItemDisplayIds(_inv, true);
 		
-		if (Config.PACKET_FINAL)
-		{
-			writeD(0); // T3 Unknown
-			writeD(0); // T3 Unknown
-		}
+		writeD(0); // T3 Unknown
+		writeD(0); // T3 Unknown
 		
 		// c6 new h's
 		writeH(0x00);
@@ -142,8 +138,7 @@ public final class GMViewCharacterInfo extends L2ServerPacket
 		writeH(0x00);
 		writeH(0x00);
 		// end of T1 new h's
-		if (Config.PACKET_FINAL)
-			writeD(0x00); // T3 Unknown
+		writeD(0x00); // T3 Unknown
 			
 		writeD(view.getPAtk());
 		writeD(view.getPAtkSpd());
