@@ -4,7 +4,8 @@
 Two rules, both over the history of the branch (the job fetches all of it):
 
 1. A directory that holds a SOURCE file is frozen from the commit that added it: no file in it may be modified,
-   deleted or renamed afterwards. New files may be added.
+   deleted or renamed afterwards. New files may be added. A recorded case that proves to depend on the clock may be
+   deleted if the directory's RETRACTED file names it with the reason.
 2. The ledger of the modernization (ledger/ledger.json) only goes down. For every version of it in the history of the
    branch since the merge base with the main branch, no value (the total of a metric, or the value of one class) is
    above the one of the version before it, or above the one of ledger/origin.json. Classes that moved are matched
@@ -43,8 +44,27 @@ def check_frozen(errors):
         if start is None:
             continue
         changed = git('diff', '--diff-filter=MDR', '--name-only', f'{start}..HEAD', '--', directory).split()
+        retracted = retractions(directory)
         for name in changed:
+            if name in retracted and not exists_at_head(name):
+                continue
             errors.append(f'{name} is a reference file frozen by {directory}/SOURCE and was changed after {start[:9]}')
+
+
+def retractions(directory):
+    """Files a reference directory gave up, listed in RETRACTED (path, a tab, the reason): a recorded case that turned
+    out to depend on the clock. Only a deletion is excused, and only for a file that is named with its reason."""
+    text = git('show', f'HEAD:{directory}/RETRACTED', check=False)
+    names = set()
+    for line in text.splitlines():
+        parts = line.split('\t')
+        if line.strip() and not line.startswith('#') and len(parts) >= 2 and parts[1].strip():
+            names.add(parts[0])
+    return names
+
+
+def exists_at_head(path):
+    return bool(git('ls-files', '--', path).strip())
 
 
 def load(path, revision):

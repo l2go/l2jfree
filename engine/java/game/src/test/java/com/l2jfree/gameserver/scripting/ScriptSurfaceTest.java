@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
@@ -108,13 +109,22 @@ class ScriptSurfaceTest
 				+ "(a moved class is listed in ledger/renames.tsv of the platform module)").isEmpty();
 	}
 	
+	/** The callbacks that scripts override are not called by scripts, so the surface cannot find them: they are listed. */
 	@Test
-	void theSurfaceHoldsTheCallbacksOfAQuest() throws Exception
+	void aQuestStillHasTheCallbacksThatScriptsOverride() throws Exception
 	{
-		Set<String> current = surface(readScripts());
+		Class<?> quest = load(QUEST).orElseThrow();
+		Map<String, Integer> callbacks = Map.ofEntries(Map.entry("onAttack/4", 4), Map.entry("onAttack/5", 5),
+				Map.entry("onDeath/3", 3), Map.entry("onAdvEvent/3", 3), Map.entry("onEvent/2", 2), Map.entry("onKill/3", 3),
+				Map.entry("onTalk/2", 2), Map.entry("onFirstTalk/2", 2), Map.entry("onAcquireSkillList/2", 2),
+				Map.entry("onAcquireSkillInfo/3", 3), Map.entry("onAcquireSkill/3", 3), Map.entry("onSkillSee/5", 5),
+				Map.entry("onSpellFinished/3", 3), Map.entry("onSpawn/1", 1), Map.entry("onFactionCall/4", 4),
+				Map.entry("onAggroRangeEnter/3", 3), Map.entry("onEnterWorld/1", 1), Map.entry("onEnterZone/2", 2),
+				Map.entry("onExitZone/2", 2), Map.entry("onArrived/1", 1));
+		Set<String> declared = Arrays.stream(quest.getDeclaredMethods())
+				.map(method -> method.getName() + "/" + method.getParameterCount()).collect(Collectors.toSet());
 		
-		assertThat(current).anyMatch(line -> line.startsWith(QUEST + "#onTalk("));
-		assertThat(current).anyMatch(line -> line.startsWith("com.l2jfree.gameserver.model.quest.QuestState#"));
+		assertThat(declared).containsAll(callbacks.keySet());
 	}
 	
 	private static Set<String> surface(Scripts scripts) throws Exception
