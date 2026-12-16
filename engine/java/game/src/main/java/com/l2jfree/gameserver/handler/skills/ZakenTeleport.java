@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
 import com.l2jfree.gameserver.handler.ISkillHandler;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author hex1r0
@@ -67,9 +67,9 @@ public class ZakenTeleport implements ISkillHandler
 			target.abortAttack();
 			target.setTarget(null);
 			
-			int location = Rnd.get(14);
-			int x = Rnd.get(-400, 400);
-			int y = Rnd.get(-400, 400);
+			int location = WorldRandom.current().get(14);
+			int x = WorldRandom.current().get(-400, 400);
+			int y = WorldRandom.current().get(-400, 400);
 			target.teleToLocation(loc[location][0] + x, loc[location][1] + y, loc[location][2]);
 		}
 	}

@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.gameobjects.instance;
 import java.util.Iterator;
 import java.util.Set;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -788,13 +789,13 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 			player.sendPacket(SystemMessageId.CANNOT_DISSOLVE_WHILE_IN_SIEGE);
 			return;
 		}
-		if (clan.getDissolvingExpiryTime() > System.currentTimeMillis())
+		if (clan.getDissolvingExpiryTime() > WorldClock.current().millis())
 		{
 			player.sendPacket(SystemMessageId.DISSOLUTION_IN_PROGRESS);
 			return;
 		}
 		
-		clan.setDissolvingExpiryTime(System.currentTimeMillis() + Config.ALT_CLAN_DISSOLVE_DAYS * 86400000L); //24*60*60*1000 = 86400000
+		clan.setDissolvingExpiryTime(WorldClock.current().millis() + Config.ALT_CLAN_DISSOLVE_DAYS * 86400000L); //24*60*60*1000 = 86400000
 		clan.updateClanInDB();
 		
 		ClanTable.getInstance().scheduleRemoveClan(clan.getClanId());

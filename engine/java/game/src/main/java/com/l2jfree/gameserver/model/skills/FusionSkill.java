@@ -53,7 +53,7 @@ public final class FusionSkill implements Runnable
 		else
 			skill.getFusionTriggeredSkill().getEffects(_caster, _target);
 		
-		_geoCheckTask = ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(this, 1000, 1000);
+		_geoCheckTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(this, 1000, 1000);
 	}
 	
 	private EffectFusion getFusionTriggeredEffect()

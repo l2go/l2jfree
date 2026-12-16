@@ -24,6 +24,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -50,7 +51,6 @@ import com.l2jfree.gameserver.network.packets.server.TutorialCloseHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialEnableClientEvent;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Luis Arias
@@ -746,13 +746,13 @@ public final class QuestState
 			return true;
 		
 		long itemCount = 0;
-		int random = Rnd.get(L2DropData.MAX_CHANCE);
+		int random = WorldRandom.current().get(L2DropData.MAX_CHANCE);
 		
 		while (random < dropChance)
 		{
 			// Get the item quantity dropped
 			if (minCount < maxCount)
-				itemCount += Rnd.get(minCount, maxCount);
+				itemCount += WorldRandom.current().get(minCount, maxCount);
 			else if (minCount == maxCount)
 				itemCount += minCount;
 			else
@@ -875,7 +875,7 @@ public final class QuestState
 	 */
 	public int getRandom(int max)
 	{
-		return Rnd.get(max);
+		return WorldRandom.current().get(max);
 	}
 	
 	/**

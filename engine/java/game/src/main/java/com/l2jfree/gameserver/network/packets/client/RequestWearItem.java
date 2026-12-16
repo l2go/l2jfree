@@ -262,7 +262,7 @@ public class RequestWearItem extends L2ClientPacket
 		if (_removeWearItemsTask == null)
 			_removeWearItemsTask =
 					ThreadPoolManager.getInstance()
-							.scheduleGeneral(new RemoveWearItemsTask(), Config.WEAR_DELAY * 1000);
+							.schedule(new RemoveWearItemsTask(), Config.WEAR_DELAY * 1000);
 		
 		sendAF();
 	}

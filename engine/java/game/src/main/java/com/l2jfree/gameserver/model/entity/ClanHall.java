@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -139,11 +140,11 @@ public class ClanHall extends Siegeable<CCHSiege>
 		{
 			if (_isFree)
 				return;
-			long currentTime = System.currentTimeMillis();
+			long currentTime = WorldClock.current().millis();
 			if (_endDate > currentTime)
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), _endDate - currentTime);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), _endDate - currentTime);
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), 0);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), 0);
 		}
 		
 		private class FunctionTask implements Runnable
@@ -174,7 +175,7 @@ public class ClanHall extends Siegeable<CCHSiege>
 						}
 						else
 							newfc = false;
-						setEndTime(System.currentTimeMillis() + getRate());
+						setEndTime(WorldClock.current().millis() + getRate());
 						dbSave(newfc);
 						if (_cwh)
 						{
@@ -184,7 +185,7 @@ public class ClanHall extends Siegeable<CCHSiege>
 								_log.warn("deducted " + fee + " adena from " + getName()
 										+ " owner's cwh for function id : " + getType());
 						}
-						ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(true), getRate());
+						ThreadPoolManager.getInstance().schedule(new FunctionTask(true), getRate());
 					}
 					else
 						removeFunction(getType());
@@ -401,7 +402,7 @@ public class ClanHall extends Siegeable<CCHSiege>
 			clan.setHasHideout(getId());
 		}
 		else
-			_paidUntil = System.currentTimeMillis();
+			_paidUntil = WorldClock.current().millis();
 		initializeTask(true);
 		// Announce to Online member new ClanHall
 		clan.broadcastToOnlineMembers(new PledgeShowInfoUpdate(clan));
@@ -621,21 +622,21 @@ public class ClanHall extends Siegeable<CCHSiege>
 	/** Initialyze Fee Task */
 	private void initializeTask(boolean forced)
 	{
-		long currentTime = System.currentTimeMillis();
+		long currentTime = WorldClock.current().millis();
 		if (_paidUntil > currentTime)
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(), _paidUntil - currentTime);
+			ThreadPoolManager.getInstance().schedule(new FeeTask(), _paidUntil - currentTime);
 		}
 		else if (!_paid && !forced)
 		{
-			if (System.currentTimeMillis() + (1000 * 60 * 60 * 24) <= _paidUntil + _chRate)
-				ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(), 1000 * 60 * 60 * 24);
+			if (WorldClock.current().millis() + (1000 * 60 * 60 * 24) <= _paidUntil + _chRate)
+				ThreadPoolManager.getInstance().schedule(new FeeTask(), 1000 * 60 * 60 * 24);
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(),
-						(_paidUntil + _chRate) - System.currentTimeMillis());
+				ThreadPoolManager.getInstance().schedule(new FeeTask(),
+						(_paidUntil + _chRate) - WorldClock.current().millis());
 		}
 		else
-			ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(), 0);
+			ThreadPoolManager.getInstance().schedule(new FeeTask(), 0);
 	}
 	
 	/** Fee Task */
@@ -657,26 +658,26 @@ public class ClanHall extends Siegeable<CCHSiege>
 				{
 					if (_paidUntil != 0)
 					{
-						while (_paidUntil < System.currentTimeMillis())
+						while (_paidUntil < WorldClock.current().millis())
 							_paidUntil += _chRate;
 					}
 					else
-						_paidUntil = System.currentTimeMillis() + _chRate;
+						_paidUntil = WorldClock.current().millis() + _chRate;
 					
 					getOwnerClan().getWarehouse().destroyItemByItemId("CH_rental_fee", PlayerInventory.ADENA_ID,
 							getLease(), null, null);
 					if (_log.isDebugEnabled())
 						_log.warn("deducted " + getLease() + " adena from " + getName()
 								+ " owner's cwh for ClanHall _paidUntil" + _paidUntil);
-					ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(),
-							_paidUntil - System.currentTimeMillis());
+					ThreadPoolManager.getInstance().schedule(new FeeTask(),
+							_paidUntil - WorldClock.current().millis());
 					_paid = true;
 					updateDb();
 				}
 				else
 				{
 					_paid = false;
-					if (System.currentTimeMillis() > _paidUntil + _chRate)
+					if (WorldClock.current().millis() > _paidUntil + _chRate)
 					{
 						if (ClanHallManager.loaded())
 						{
@@ -685,7 +686,7 @@ public class ClanHall extends Siegeable<CCHSiege>
 							Clan.broadcastToOnlineMembers(SystemMessageId.CLAN_HALL_PAYMENT_OVERDUE.getSystemMessage());
 						}
 						else
-							ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(), 3000);
+							ThreadPoolManager.getInstance().schedule(new FeeTask(), 3000);
 					}
 					else
 					{
@@ -693,11 +694,11 @@ public class ClanHall extends Siegeable<CCHSiege>
 						// TODO: fix this...
 						Clan.broadcastToOnlineMembers(new SystemMessage(
 								SystemMessageId.MAKE_CLAN_HALL_PAYMENT_BY_S1_TOMORROW).addNumber(12));
-						if (System.currentTimeMillis() + (1000 * 60 * 60 * 24) <= _paidUntil + _chRate)
-							ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(), 1000 * 60 * 60 * 24);
+						if (WorldClock.current().millis() + (1000 * 60 * 60 * 24) <= _paidUntil + _chRate)
+							ThreadPoolManager.getInstance().schedule(new FeeTask(), 1000 * 60 * 60 * 24);
 						else
-							ThreadPoolManager.getInstance().scheduleGeneral(new FeeTask(),
-									(_paidUntil + _chRate) - System.currentTimeMillis());
+							ThreadPoolManager.getInstance().schedule(new FeeTask(),
+									(_paidUntil + _chRate) - WorldClock.current().millis());
 					}
 				}
 			}

@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.gameobjects.shot;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author NB4L1
@@ -100,7 +100,7 @@ public final class NpcShots extends CreatureShots
 		if (_shouldRecalculateSoulshot)
 		{
 			_shouldRecalculateSoulshot = false;
-			_soulshotRandom = (byte)Rnd.get(100);
+			_soulshotRandom = (byte)WorldRandom.current().get(100);
 		}
 		
 		super.chargeSoulshot(consume);
@@ -112,7 +112,7 @@ public final class NpcShots extends CreatureShots
 		if (_shouldRecalculateBlessedSpiritshot)
 		{
 			_shouldRecalculateBlessedSpiritshot = false;
-			_blessedSpiritshotRandom = (byte)Rnd.get(100);
+			_blessedSpiritshotRandom = (byte)WorldRandom.current().get(100);
 		}
 		
 		super.chargeBlessedSpiritshot(consume);

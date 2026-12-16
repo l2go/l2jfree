@@ -40,13 +40,13 @@ public class OnlinePlayers
 			else
 				Announcements.getInstance().announceToAll(
 						"There are " + L2World.getInstance().getAllPlayers().size() + " online players.");
-			ThreadPoolManager.getInstance().scheduleGeneral(new AnnounceOnline(),
+			ThreadPoolManager.getInstance().schedule(new AnnounceOnline(),
 					Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL);
 		}
 	}
 	
 	private OnlinePlayers()
 	{
-		ThreadPoolManager.getInstance().scheduleGeneral(new AnnounceOnline(), Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL);
+		ThreadPoolManager.getInstance().schedule(new AnnounceOnline(), Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL);
 	}
 }

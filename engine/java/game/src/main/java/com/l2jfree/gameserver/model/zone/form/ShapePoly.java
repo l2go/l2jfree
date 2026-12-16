@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.model.zone.form;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Crion
@@ -149,8 +149,8 @@ public class ShapePoly extends Shape
 		int x, y;
 		do
 		{
-			x = Rnd.get(_xMin, _xMax);
-			y = Rnd.get(_yMin, _yMax);
+			x = WorldRandom.current().get(_xMin, _xMax);
+			y = WorldRandom.current().get(_yMin, _yMax);
 		}
 		while (!contains(x, y));
 		

@@ -30,6 +30,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -953,7 +954,7 @@ public class MercTicketManager
 			player.sendPacket(SystemMessageId.MERC_CAN_BE_ASSIGNED);
 			return;
 		}
-		else if (c.getSiege().getSiegeDate().getTimeInMillis() > System.currentTimeMillis() + WEEK)
+		else if (c.getSiege().getSiegeDate().getTimeInMillis() > WorldClock.current().millis() + WEEK)
 		{
 			player.sendPacket(SystemMessageId.MERC_CAN_BE_ASSIGNED);
 			return;
@@ -1041,7 +1042,7 @@ public class MercTicketManager
 			merc.setDecayed(false);
 			merc.spawnMe(x, y, (z + 20));
 			AutoChatManager.getInstance().registerChat(merc, MercTicketManager.MESSAGES, 0);
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{
@@ -1146,7 +1147,7 @@ public class MercTicketManager
 			}
 		}
 		else if (_update == null)
-			ThreadPoolManager.getInstance().scheduleGeneral(new PostSaver(), Config.MERCENARY_SAVING_DELAY);
+			ThreadPoolManager.getInstance().schedule(new PostSaver(), Config.MERCENARY_SAVING_DELAY);
 	}
 	
 	/**

@@ -50,7 +50,7 @@ import com.l2jfree.util.concurrent.VirtualTaskExecutor;
  *
  * @author -Wooden-, NB4L1
  */
-public final class ThreadPoolManager
+public final class ThreadPoolManager implements WorldScheduler
 {
 	private static final Logger _log = LoggerFactory.getLogger(ThreadPoolManager.class);
 	
@@ -146,6 +146,7 @@ public final class ThreadPoolManager
 	
 	// ===========================================================================================
 	
+	@Override
 	public final ScheduledFuture<?> schedule(Runnable r, long delay)
 	{
 		r = new ThreadPoolExecuteWrapper(r);
@@ -154,23 +155,9 @@ public final class ThreadPoolManager
 		return new ScheduledFutureWrapper(_world.schedule(r, delay, TimeUnit.MILLISECONDS));
 	}
 	
-	public final ScheduledFuture<?> scheduleEffect(Runnable r, long delay)
-	{
-		return schedule(r, delay);
-	}
-	
-	public final ScheduledFuture<?> scheduleGeneral(Runnable r, long delay)
-	{
-		return schedule(r, delay);
-	}
-	
-	public final ScheduledFuture<?> scheduleAi(Runnable r, long delay)
-	{
-		return schedule(r, delay);
-	}
-	
 	// ===========================================================================================
 	
+	@Override
 	public final ScheduledFuture<?> scheduleAtFixedRate(Runnable r, long delay, long period)
 	{
 		r = new ThreadPoolExecuteWrapper(r);
@@ -180,33 +167,14 @@ public final class ThreadPoolManager
 		return new ScheduledFutureWrapper(_world.scheduleAtFixedRate(r, delay, period, TimeUnit.MILLISECONDS));
 	}
 	
-	public final ScheduledFuture<?> scheduleEffectAtFixedRate(Runnable r, long delay, long period)
-	{
-		return scheduleAtFixedRate(r, delay, period);
-	}
-	
-	public final ScheduledFuture<?> scheduleGeneralAtFixedRate(Runnable r, long delay, long period)
-	{
-		return scheduleAtFixedRate(r, delay, period);
-	}
-	
-	public final ScheduledFuture<?> scheduleAiAtFixedRate(Runnable r, long delay, long period)
-	{
-		return scheduleAtFixedRate(r, delay, period);
-	}
-	
 	// ===========================================================================================
 	
+	@Override
 	public final void execute(Runnable r)
 	{
 		r = new ThreadPoolExecuteWrapper(r);
 		
 		_world.execute(r);
-	}
-	
-	public final void executeTask(Runnable r)
-	{
-		execute(r);
 	}
 	
 	public final void executeLongRunning(Runnable r)
@@ -216,6 +184,7 @@ public final class ThreadPoolManager
 		_longRunningPool.execute(r);
 	}
 	
+	@Override
 	public boolean isWorldThread()
 	{
 		return Thread.currentThread() == _worldThread;
@@ -414,9 +383,9 @@ public final class ThreadPoolManager
 	
 	private boolean awaitTermination(long timeoutInMillisec) throws InterruptedException
 	{
-		final long begin = System.currentTimeMillis();
+		final long begin = WorldClock.current().millis();
 		
-		while (System.currentTimeMillis() - begin < timeoutInMillisec)
+		while (WorldClock.current().millis() - begin < timeoutInMillisec)
 		{
 			if (!_world.awaitTermination(10, TimeUnit.MILLISECONDS) && _world.getActiveCount() > 0)
 				continue;
@@ -437,7 +406,7 @@ public final class ThreadPoolManager
 	
 	public void shutdown()
 	{
-		final long begin = System.currentTimeMillis();
+		final long begin = WorldClock.current().millis();
 		
 		_log.info("ThreadPoolManager: Shutting down.");
 		_log.info("\t... executing " + getTaskCount(_world) + " world tasks.");
@@ -461,11 +430,11 @@ public final class ThreadPoolManager
 			_log.error("shutdown failed", e);
 		}
 		
-		_log.info("\t... success: " + success + " in " + (System.currentTimeMillis() - begin) + " msec.");
+		_log.info("\t... success: " + success + " in " + (WorldClock.current().millis() - begin) + " msec.");
 		_log.info("\t... " + getTaskCount(_world) + " world tasks left.");
 		_log.info("\t... " + _longRunningPool.getActiveCount() + " long running tasks left.");
 		
-		if (TimeUnit.HOURS.toMillis(12) < (System.currentTimeMillis() - GameServer.getStartedTime().getTimeInMillis()))
+		if (TimeUnit.HOURS.toMillis(12) < (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis()))
 			RunnableStatsManager.dumpClassStats(SortBy.TOTAL);
 	}
 	

@@ -27,6 +27,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.model.L2TradeList;
@@ -90,7 +91,7 @@ public class TradeListTable
 		{
 			restoreCount(timer);
 			dataTimerSave(timer);
-			ThreadPoolManager.getInstance().scheduleGeneral(new RestoreCount(timer), (long)timer * 1000);
+			ThreadPoolManager.getInstance().schedule(new RestoreCount(timer), (long)timer * 1000);
 		}
 	}
 	
@@ -211,7 +212,7 @@ public class TradeListTable
 			{
 				int time = 0;
 				long savetimer = 0;
-				long currentMillis = System.currentTimeMillis();
+				long currentMillis = WorldClock.current().millis();
 				PreparedStatement statement2 = con.prepareStatement(custom ? SELECT_CUSTOM_RESTOCKS : SELECT_RESTOCKS);
 				ResultSet rset2 = statement2.executeQuery();
 				while (rset2.next())
@@ -221,10 +222,10 @@ public class TradeListTable
 					Timestamp nextRestock = rset2.getTimestamp("next_restock_at");
 					savetimer = nextRestock == null ? 0 : nextRestock.getTime();
 					if (savetimer - currentMillis > 0)
-						ThreadPoolManager.getInstance().scheduleGeneral(new RestoreCount(time),
-								savetimer - System.currentTimeMillis());
+						ThreadPoolManager.getInstance().schedule(new RestoreCount(time),
+								savetimer - WorldClock.current().millis());
 					else
-						ThreadPoolManager.getInstance().scheduleGeneral(new RestoreCount(time), 0);
+						ThreadPoolManager.getInstance().schedule(new RestoreCount(time), 0);
 				}
 				rset2.close();
 				statement2.close();
@@ -293,7 +294,7 @@ public class TradeListTable
 	
 	protected void dataTimerSave(int time)
 	{
-		long timerSave = System.currentTimeMillis() + (long)time * 1000;
+		long timerSave = WorldClock.current().millis() + (long)time * 1000;
 		Connection con = null;
 		try
 		{

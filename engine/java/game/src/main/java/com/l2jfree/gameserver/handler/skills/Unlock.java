@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.instance.L2ChestInstance;
@@ -25,7 +26,6 @@ import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
-import com.l2jfree.tools.random.Rnd;
 
 public class Unlock implements ISkillHandler
 {
@@ -136,7 +136,7 @@ public class Unlock implements ISkillHandler
 						chestTrapLimit = 80;
 						break;
 				}
-				if (Rnd.get(100) <= chestChance)
+				if (WorldRandom.current().get(100) <= chestChance)
 				{
 					activeChar.broadcastPacket(new SocialAction(activeChar.getObjectId(), 3));
 					chest.setSpecialDrop();
@@ -147,7 +147,7 @@ public class Unlock implements ISkillHandler
 				else
 				{
 					activeChar.broadcastPacket(new SocialAction(activeChar.getObjectId(), 13));
-					if (Rnd.get(100) < chestTrapLimit)
+					if (WorldRandom.current().get(100) < chestTrapLimit)
 						chest.chestTrap(activeChar);
 					chest.setInteracted();
 					chest.addDamageHate(activeChar, 0, 1);

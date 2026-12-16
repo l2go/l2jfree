@@ -31,6 +31,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -426,7 +427,7 @@ public final class ObjectRestrictions
 		private final AvailableRestriction _restriction;
 		private final long _delay;
 		private final String _message;
-		private final long _starttime = System.currentTimeMillis();
+		private final long _starttime = WorldClock.current().millis();
 		private final ScheduledFuture<?> _task;
 		
 		private TimedRestrictionAction(Integer objId, AvailableRestriction restriction, long delay, String message)
@@ -488,7 +489,7 @@ public final class ObjectRestrictions
 		
 		private long getRemainingTime()
 		{
-			return getDelay() - (System.currentTimeMillis() - _starttime);
+			return getDelay() - (WorldClock.current().millis() - _starttime);
 		}
 		
 		private ScheduledFuture<?> getTask()

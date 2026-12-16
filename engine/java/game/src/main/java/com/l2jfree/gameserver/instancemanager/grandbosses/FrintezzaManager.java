@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -51,7 +52,6 @@ import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.tools.geometry.Point3D;
-import com.l2jfree.tools.random.Rnd;
 
 /** *************************- main class + global class values -*********************************** */
 
@@ -260,7 +260,7 @@ public class FrintezzaManager extends BossLair
 		if (_state.getState().equals(GrandBossState.StateEnum.NOTSPAWN) && _monsterSpawnTask == null)
 		{
 			_monsterSpawnTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(1), _appTimeOfBoss);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(1), _appTimeOfBoss);
 		}
 	}
 	
@@ -394,7 +394,7 @@ public class FrintezzaManager extends BossLair
 					teleportToStart();
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(2), 1000);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(2), 1000);
 					
 					break;
 				
@@ -403,7 +403,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(frintezza, 1000, 90, 30, 0, 5000, 0);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(200), 3000);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(200), 3000);
 					
 					break;
 				
@@ -412,7 +412,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(frintezza, 1000, 90, 30, 0, 5000, 0);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(3), 3000);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(3), 3000);
 					break;
 				
 				case 3:
@@ -420,7 +420,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(frintezza, 140, 90, 0, 6000, 6000, 2);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(5), 5990);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(5), 5990);
 					
 					break;
 				
@@ -429,7 +429,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(frintezza, 240, 90, 3, 22000, 6000, 3);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(6), 5800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(6), 5800);
 					
 					break;
 				
@@ -440,7 +440,7 @@ public class FrintezzaManager extends BossLair
 							_intervalOfFrintezzaSongs, 0), 360000/* 600 */);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(7), 5800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(7), 5800);
 					
 					weakScarlet = (L2GrandBossInstance)scarletSpawnWeak.doSpawn();
 					weakScarlet.setIsImmobilized(true);
@@ -480,25 +480,25 @@ public class FrintezzaManager extends BossLair
 				case 7:
 					
 					showSocialActionMovie(demon1, 140, 0, 3, 22000, 3000, 1);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(8), 2800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(8), 2800);
 					break;
 				
 				case 8:
 					
 					showSocialActionMovie(demon2, 140, 0, 3, 22000, 3000, 1);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(9), 2800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(9), 2800);
 					break;
 				
 				case 9:
 					
 					showSocialActionMovie(demon3, 140, 180, 3, 22000, 3000, 1);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(10), 2800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(10), 2800);
 					break;
 				
 				case 10:
 					
 					showSocialActionMovie(demon4, 140, 180, 3, 22000, 3000, 1);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(17), 2800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(17), 2800);
 					
 					weakScarlet.broadcastPacket(new SocialAction(weakScarlet.getObjectId(), 2));
 					break;
@@ -524,7 +524,7 @@ public class FrintezzaManager extends BossLair
 					}
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(18), 3800);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(18), 3800);
 					
 					break;
 				
@@ -533,7 +533,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(weakScarlet, 1500, 270, -70, 6000, 7000, 2);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(19), 6900);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(19), 6900);
 					
 					break;
 				
@@ -542,7 +542,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(weakScarlet, 1500, 0, -60, 0, 5000, 2);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(20), 4900);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(20), 4900);
 					
 					break;
 				
@@ -551,7 +551,7 @@ public class FrintezzaManager extends BossLair
 					showSocialActionMovie(weakScarlet, 1220, 90, -70, 300, 2000, 0);
 					
 					// set next task.
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(21), 1900);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(21), 1900);
 					
 					break;
 				
@@ -560,20 +560,20 @@ public class FrintezzaManager extends BossLair
 					weakScarlet.abortCast();
 					weakScarlet.enableAllSkills();
 					
-					ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(weakScarlet), 16);
+					ThreadPoolManager.getInstance().schedule(new SetMobilised(weakScarlet), 16);
 					
 					// L2CharPosition pos = new L2CharPosition(174234, -88015, -5116, 48028);
 					weakScarlet.teleToLocation(174234, -88015, -5116, false);
 					
 					showSocialActionMovie(weakScarlet, 1000, 270, 19, 300, 3000, 2);
 					
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScarletWeakSpawn(32), 3100);
+					ThreadPoolManager.getInstance().schedule(new ScarletWeakSpawn(32), 3100);
 					
 					teleportToFinish();
 					
 					// set delete task.
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(), _activityTimeOfBoss);
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(), _activityTimeOfBoss);
 					
 					break;
 				
@@ -592,31 +592,31 @@ public class FrintezzaManager extends BossLair
 					L2Skill skill = SkillTable.getInstance().getInfo(1086, 1);
 					
 					demon1.setIsImmobilized(false);
-					ThreadPoolManager.getInstance().scheduleGeneral(
+					ThreadPoolManager.getInstance().schedule(
 							new doSkill(demon1, skill, _intervalOfFrintezzaSongs, 1000), 4000);
 					
 					demon2.setIsImmobilized(false);
-					ThreadPoolManager.getInstance().scheduleGeneral(
+					ThreadPoolManager.getInstance().schedule(
 							new doSkill(demon2, skill, _intervalOfFrintezzaSongs, 1000), 4100);
 					
 					demon3.setIsImmobilized(false);
-					ThreadPoolManager.getInstance().scheduleGeneral(
+					ThreadPoolManager.getInstance().schedule(
 							new doSkill(demon3, skill, _intervalOfFrintezzaSongs, 1000), 4200);
 					
 					demon4.setIsImmobilized(false);
-					ThreadPoolManager.getInstance().scheduleGeneral(
+					ThreadPoolManager.getInstance().schedule(
 							new doSkill(demon4, skill, _intervalOfFrintezzaSongs, 1000), 4300);
 					
-					ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(frintezza), 16);
+					ThreadPoolManager.getInstance().schedule(new SetMobilised(frintezza), 16);
 					
 					// Start random attacks on players for Frintezza
-					ThreadPoolManager.getInstance().scheduleGeneral(new ReTarget(frintezza), _intervalOfRetarget);
+					ThreadPoolManager.getInstance().schedule(new ReTarget(frintezza), _intervalOfRetarget);
 					
 					// Start random attacks on players for Scarlet
 					ThreadPoolManager.getInstance()
-							.scheduleGeneral(new ReTarget(weakScarlet), _intervalOfRetarget + 16);
+							.schedule(new ReTarget(weakScarlet), _intervalOfRetarget + 16);
 					
-					ThreadPoolManager.getInstance().scheduleGeneral(new Music(), Rnd.get(_intervalOfFrintezzaSongs));
+					ThreadPoolManager.getInstance().schedule(new Music(), WorldRandom.current().get(_intervalOfFrintezzaSongs));
 					
 					startAttackListeners();
 					
@@ -664,11 +664,11 @@ public class FrintezzaManager extends BossLair
 			int currentHp = (int)frintezza.getStatus().getCurrentHp();
 			
 			// Launch the song's effects (they start about 10 seconds after he starts to play)
-			ThreadPoolManager.getInstance().scheduleGeneral(
+			ThreadPoolManager.getInstance().schedule(
 					new SongEffectLaunched(getSongTargets(song), song, currentHp, 10000), 10000);
 			
 			// Schedule a new song to be played in 30-40 seconds...
-			ThreadPoolManager.getInstance().scheduleGeneral(new Music(), _intervalOfFrintezzaSongs + Rnd.get(10000));
+			ThreadPoolManager.getInstance().schedule(new Music(), _intervalOfFrintezzaSongs + WorldRandom.current().get(10000));
 		}
 		
 		/**
@@ -745,8 +745,8 @@ public class FrintezzaManager extends BossLair
 			if (minionsNeedHeal())
 				return 1;
 			else if (minionsAreDead())
-				return Rnd.get(4, 6);
-			return Rnd.get(2, 6);
+				return WorldRandom.current().get(4, 6);
+			return WorldRandom.current().get(2, 6);
 		}
 		
 		/**
@@ -808,7 +808,7 @@ public class FrintezzaManager extends BossLair
 				
 				returnValue = true;
 			
-			if (returnValue && Rnd.get(100) > 40) // 40% to heal minions when needed.
+			if (returnValue && WorldRandom.current().get(100) > 40) // 40% to heal minions when needed.
 				return false;
 			
 			return returnValue;
@@ -860,7 +860,7 @@ public class FrintezzaManager extends BossLair
 			SongEffectLaunched songLaunched =
 					new SongEffectLaunched(_targets, _song, (int)frintezza.getStatus().getCurrentHp(), _currentTime
 							+ _intervalOfFrintezzaSongs / 10);
-			ThreadPoolManager.getInstance().scheduleGeneral(songLaunched, _intervalOfFrintezzaSongs / 10);
+			ThreadPoolManager.getInstance().schedule(songLaunched, _intervalOfFrintezzaSongs / 10);
 			
 			// If Frintezza got injured harder than his regen rate, do not launch the song.
 			if (_previousHp > frintezza.getStatus().getCurrentHp())
@@ -924,7 +924,7 @@ public class FrintezzaManager extends BossLair
 					
 					case 4: // Offensive Skill: Decreases the effect of HP reg. on the players
 						
-						if (Rnd.get(100) < 80) // 80% success not considering m.def + p.def ???
+						if (WorldRandom.current().get(100) < 80) // 80% success not considering m.def + p.def ???
 						{
 							// Launch the skill on the target to decrease it's HP
 							decreaseEffectOfHpReg(target);
@@ -933,7 +933,7 @@ public class FrintezzaManager extends BossLair
 					
 					case 5: // Offensive Skill: Immoblizes - dance+stun. Player is immoblized
 						skill = SkillTable.getInstance().getInfo(5008, 5);
-						if (Rnd.get(100) < 80) // 80% success not considering m.def + p.def ???
+						if (WorldRandom.current().get(100) < 80) // 80% success not considering m.def + p.def ???
 						{
 							new startStunDanceEffect(target, skill).run();
 						}
@@ -968,7 +968,7 @@ public class FrintezzaManager extends BossLair
 		target.addStatFunc(getDecreaseRegHpFunc());
 		
 		// Set exit timer for these stats
-		ThreadPoolManager.getInstance().scheduleGeneral(new exitDecreaseRegHp(target), getDebuffPeriod(skill, target));
+		ThreadPoolManager.getInstance().schedule(new exitDecreaseRegHp(target), getDebuffPeriod(skill, target));
 	}
 	
 	/**
@@ -1106,7 +1106,7 @@ public class FrintezzaManager extends BossLair
 							new SystemMessage(SystemMessageId.YOU_FEEL_S1_EFFECT).addSkillName(_skill.getId()));
 				
 				// set the cancel task for this effect
-				ThreadPoolManager.getInstance().scheduleGeneral(new exitStunDanceEffect(_effected),
+				ThreadPoolManager.getInstance().schedule(new exitStunDanceEffect(_effected),
 						getDebuffPeriod(_skill, _effected));
 			}
 			catch (RuntimeException e)
@@ -1164,28 +1164,28 @@ public class FrintezzaManager extends BossLair
 	private void startAttackListeners()
 	{
 		// Set listeners for the Demons.
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(demon1, 1), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(demon1, 1), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(demon2, 1), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(demon2, 1), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(demon3, 1), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(demon3, 1), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(demon4, 1), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(demon4, 1), WorldRandom.current().get(2000));
 		
 		// Set listeners for the Portraits.
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(portrait1, 50), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(portrait1, 50), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(portrait2, 50), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(portrait2, 50), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(portrait3, 50), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(portrait3, 50), WorldRandom.current().get(2000));
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(portrait4, 50), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(portrait4, 50), WorldRandom.current().get(2000));
 		
 		// Set a listener for Frintezza.
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(frintezza, 200), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(frintezza, 200), WorldRandom.current().get(2000));
 		
 		// Set a listener for the weaker version of Scarlet Van Halisha.
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(weakScarlet, 100), Rnd.get(2000));
+		ThreadPoolManager.getInstance().schedule(new attackerListener(weakScarlet, 100), WorldRandom.current().get(2000));
 		
 		// Note that Scarlet's strong version isn't spawned yet. An attack listener for it will
 		// be added when and if he's spawned.
@@ -1218,8 +1218,8 @@ public class FrintezzaManager extends BossLair
 				return;
 			
 			// Set next listener.
-			ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(_mob, _aggroDamage),
-					_callForHelpInterval + Rnd.get(500));
+			ThreadPoolManager.getInstance().schedule(new attackerListener(_mob, _aggroDamage),
+					_callForHelpInterval + WorldRandom.current().get(500));
 			
 			// If the mob is dead, we do nothing until next respawn
 			if (_mob.isDead())
@@ -1462,7 +1462,7 @@ public class FrintezzaManager extends BossLair
 			_respawningDemon4 = true;
 		}
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new respawnDemon(mob), _intervalOfDemons);
+		ThreadPoolManager.getInstance().schedule(new respawnDemon(mob), _intervalOfDemons);
 		return -1;
 	}
 	
@@ -1620,17 +1620,17 @@ public class FrintezzaManager extends BossLair
 		weakScarlet = null;
 		
 		// add Attack Listener
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(strongScarlet, 150), Rnd.get(4000) + 1000);
+		ThreadPoolManager.getInstance().schedule(new attackerListener(strongScarlet, 150), WorldRandom.current().get(4000) + 1000);
 		
 		// add retarget Listener
-		ThreadPoolManager.getInstance().scheduleGeneral(new ReTarget(strongScarlet), _intervalOfRetarget);
+		ThreadPoolManager.getInstance().schedule(new ReTarget(strongScarlet), _intervalOfRetarget);
 		
 		// mobilize Strong Scarlet
-		ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(strongScarlet), 4000);
+		ThreadPoolManager.getInstance().schedule(new SetMobilised(strongScarlet), 4000);
 		
 		// set teleport speed
 		L2Skill skill = SkillTable.getInstance().getInfo(1086, 1);
-		ThreadPoolManager.getInstance().scheduleGeneral(new doSkill(strongScarlet, skill, _intervalOfRetarget, 300),
+		ThreadPoolManager.getInstance().schedule(new doSkill(strongScarlet, skill, _intervalOfRetarget, 300),
 				4016);
 	}
 	
@@ -1736,19 +1736,19 @@ public class FrintezzaManager extends BossLair
 		
 		
 		// add a NEW Attack Listener
-		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(weakScarlet, 125), Rnd.get(4000) + 1000);
+		ThreadPoolManager.getInstance().schedule(new attackerListener(weakScarlet, 125), WorldRandom.current().get(4000) + 1000);
 		
 		// add a NEW retarget Listener
-		ThreadPoolManager.getInstance().scheduleGeneral(new ReTarget(weakScarlet), _intervalOfRetarget * 2 / 3);
+		ThreadPoolManager.getInstance().schedule(new ReTarget(weakScarlet), _intervalOfRetarget * 2 / 3);
 		
 		// start teleporting fast
 		L2Skill skill = SkillTable.getInstance().getInfo(1086, 1);
-		ThreadPoolManager.getInstance().scheduleGeneral(new doSkill(weakScarlet, skill, _intervalOfRetarget, 200), 50);
+		ThreadPoolManager.getInstance().schedule(new doSkill(weakScarlet, skill, _intervalOfRetarget, 200), 50);
 		
 		skill = SkillTable.getInstance().getInfo(1068, 3);
 		weakScarlet.callSkill(skill, weakScarlet);
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(weakScarlet), 1100);
+		ThreadPoolManager.getInstance().schedule(new SetMobilised(weakScarlet), 1100);
 		
 		// reset camera.
 		for (L2Player pc : getPlayersInside())
@@ -1806,8 +1806,8 @@ public class FrintezzaManager extends BossLair
 				if (tempTarget == null || !(tempTarget instanceof L2Creature))
 					tempTarget = _caster;
 				
-				int x = tempTarget.getX() + Rnd.get(_range) - _range / 2, y =
-						tempTarget.getY() + Rnd.get(_range) - _range / 2, z = tempTarget.getZ();
+				int x = tempTarget.getX() + WorldRandom.current().get(_range) - _range / 2, y =
+						tempTarget.getY() + WorldRandom.current().get(_range) - _range / 2, z = tempTarget.getZ();
 				
 				if (!_caster.isInsideRadius(x, y, _range, false) && tempTarget instanceof L2Player
 						&& checkIfInZone((L2Player)tempTarget))
@@ -1833,8 +1833,8 @@ public class FrintezzaManager extends BossLair
 				_log.warn("", e);
 			}
 			
-			ThreadPoolManager.getInstance().scheduleGeneral(new doSkill(_caster, _skill, _interval, _range),
-					_interval + Rnd.get(500));
+			ThreadPoolManager.getInstance().schedule(new doSkill(_caster, _skill, _interval, _range),
+					_interval + WorldRandom.current().get(500));
 		}
 	}
 	
@@ -1865,9 +1865,9 @@ public class FrintezzaManager extends BossLair
 			_mob.setTarget(getRandomPlayer());
 			
 			if (_mob.getTarget() == null)
-				ThreadPoolManager.getInstance().scheduleGeneral(new ReTarget(_mob), 1000);
+				ThreadPoolManager.getInstance().schedule(new ReTarget(_mob), 1000);
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new ReTarget(_mob), _intervalOfRetarget);
+				ThreadPoolManager.getInstance().schedule(new ReTarget(_mob), _intervalOfRetarget);
 		}
 	}
 	
@@ -1878,7 +1878,7 @@ public class FrintezzaManager extends BossLair
 	 */
 	private void doUnspawn()
 	{
-		ThreadPoolManager.getInstance().scheduleGeneral(new Unspawn(), 20000);
+		ThreadPoolManager.getInstance().schedule(new Unspawn(), 20000);
 	}
 	
 	/**
@@ -2041,7 +2041,7 @@ public class FrintezzaManager extends BossLair
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
-		_intervalEndTask = ThreadPoolManager.getInstance().scheduleGeneral(new IntervalEnd(), _state.getInterval());
+		_intervalEndTask = ThreadPoolManager.getInstance().schedule(new IntervalEnd(), _state.getInterval());
 	}
 	
 	/**

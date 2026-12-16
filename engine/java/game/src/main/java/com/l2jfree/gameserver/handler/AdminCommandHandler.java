@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler;
 
 import java.util.function.Consumer;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -244,7 +245,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 			@Override
 			public void run()
 			{
-				final long begin = System.currentTimeMillis();
+				final long begin = WorldClock.current().millis();
 				try
 				{
 					ThreadPoolManager.getInstance().runOnWorld(() -> runAs(activeChar::sendMessage,
@@ -258,7 +259,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 				}
 				finally
 				{
-					final long runtime = System.currentTimeMillis() - begin;
+					final long runtime = WorldClock.current().millis() - begin;
 					
 					if (runtime < ThreadPoolManager.MAXIMUM_RUNTIME_IN_MILLISEC_WITHOUT_WARNING)
 						return;

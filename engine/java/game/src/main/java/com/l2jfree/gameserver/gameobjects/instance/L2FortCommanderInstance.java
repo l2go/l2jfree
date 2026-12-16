@@ -137,7 +137,7 @@ public class L2FortCommanderInstance extends L2FortSiegeGuardInstance
 					{
 						broadcastPacket(new NpcSay(getObjectId(), 1, getNpcId(), text));
 						setCanTalk(false);
-						ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleTalkTask(), 10000);
+						ThreadPoolManager.getInstance().schedule(new ScheduleTalkTask(), 10000);
 					}
 				}
 			}

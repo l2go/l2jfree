@@ -24,6 +24,7 @@ import java.util.Calendar;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -70,7 +71,7 @@ public final class RecommendationManager
 			update.add(Calendar.DAY_OF_MONTH, 1);
 		update.set(Calendar.HOUR_OF_DAY, 13);
 		nextUpdate = update.getTimeInMillis();
-		ThreadPoolManager.getInstance().schedule(new RecommendationUpdater(), nextUpdate - System.currentTimeMillis());
+		ThreadPoolManager.getInstance().schedule(new RecommendationUpdater(), nextUpdate - WorldClock.current().millis());
 		_log.info("RecommendationManager: initialized.");
 	}
 	
@@ -361,7 +362,7 @@ public final class RecommendationManager
 				update.add(Calendar.DAY_OF_MONTH, 1);
 			update.set(Calendar.HOUR_OF_DAY, 13);
 			nextUpdate = update.getTimeInMillis();
-			ThreadPoolManager.getInstance().schedule(this, nextUpdate - System.currentTimeMillis());
+			ThreadPoolManager.getInstance().schedule(this, nextUpdate - WorldClock.current().millis());
 		}
 	}
 	

@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages all chest.
@@ -98,7 +98,7 @@ public final class L2ChestInstance extends L2MonsterInstance
 	public void chestTrap(L2Creature player)
 	{
 		int trapSkillId = 0;
-		int rnd = Rnd.get(120);
+		int rnd = WorldRandom.current().get(120);
 		
 		if (getTemplate().getLevel() >= 61)
 		{

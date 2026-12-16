@@ -21,6 +21,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -48,7 +49,7 @@ public final class WarehouseCacheManager implements Runnable
 	
 	public synchronized void add(L2Player player)
 	{
-		_cache.put(player, System.currentTimeMillis());
+		_cache.put(player, WorldClock.current().millis());
 	}
 	
 	public synchronized void remove(L2Player player)
@@ -62,7 +63,7 @@ public final class WarehouseCacheManager implements Runnable
 		for (Iterator<Map.Entry<L2Player, Long>> it = _cache.entrySet().iterator(); it.hasNext();)
 		{
 			final Map.Entry<L2Player, Long> entry = it.next();
-			if (System.currentTimeMillis() > entry.getValue() + Config.WAREHOUSE_CACHE_TIME * 60000L)
+			if (WorldClock.current().millis() > entry.getValue() + Config.WAREHOUSE_CACHE_TIME * 60000L)
 			{
 				final L2Player player = entry.getKey();
 				

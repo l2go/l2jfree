@@ -17,9 +17,9 @@ package com.l2jfree.gameserver.model.drop;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  *
@@ -117,7 +117,7 @@ public class L2DropCategory
 		}
 		
 		// among the results choose one.
-		int randomIndex = Rnd.get(subCatChance);
+		int randomIndex = WorldRandom.current().get(subCatChance);
 		int sum = 0;
 		for (L2DropData drop : drops)
 		{
@@ -163,7 +163,7 @@ public class L2DropCategory
 	*/
 	public synchronized L2DropData dropOne()
 	{
-		int randomIndex = Rnd.get(getCategoryBalancedChance());
+		int randomIndex = WorldRandom.current().get(getCategoryBalancedChance());
 		int sum = 0;
 		for (L2DropData drop : getAllDrops())
 		{

@@ -18,6 +18,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_A
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_ATTACK;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -36,7 +37,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages AI of L2Attackable.<BR><BR>
@@ -434,7 +434,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 								continue;
 							
 							int chance = 5;
-							if (chance >= Rnd.get(100)) // chance
+							if (chance >= WorldRandom.current().get(100)) // chance
 								continue;
 							if (!GeoData.getInstance().canSeeTarget(_actor, cha))
 								break;
@@ -484,7 +484,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							continue;
 						
 						int chance = 4;
-						if (chance >= Rnd.get(100)) // chance
+						if (chance >= WorldRandom.current().get(100)) // chance
 							continue;
 						if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 							break;
@@ -668,7 +668,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 			
 			// check for close combat skills && heal/buff skills
-			if (!_actor.isMuted() && Rnd.nextInt(100) <= 5)
+			if (!_actor.isMuted() && WorldRandom.current().nextInt(100) <= 5)
 			{
 				for (L2Skill sk : skills)
 				{

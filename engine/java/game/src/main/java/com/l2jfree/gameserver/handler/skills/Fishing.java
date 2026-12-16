@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -31,7 +32,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 public class Fishing implements ISkillHandler
 {
@@ -80,7 +80,7 @@ public class Fishing implements ISkillHandler
 		}
 		
 		// Calculate point of a float
-		int d = Rnd.get(50) + 150;
+		int d = WorldRandom.current().get(50) + 150;
 		double angle = Util.convertHeadingToDegree(player.getHeading());
 		double radian = Math.toRadians(angle);
 		

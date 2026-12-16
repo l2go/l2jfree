@@ -292,7 +292,7 @@ public class AdminEditChar implements IAdminCommandHandler
 					
 					// Quickly transform them to force the client to reload the character textures
 					TransformationManager.getInstance().transformPlayer(105, player);
-					ThreadPoolManager.getInstance().scheduleGeneral(new Untransform(player), 200);
+					ThreadPoolManager.getInstance().schedule(new Untransform(player), 200);
 				}
 				else
 					activeChar.sendMessage("Usage: //setclass <valid_new_classid>");
@@ -415,7 +415,7 @@ public class AdminEditChar implements IAdminCommandHandler
 			
 			// Quickly transform them to force the client to reload the character textures
 			TransformationManager.getInstance().transformPlayer(105, player);
-			ThreadPoolManager.getInstance().scheduleGeneral(new Untransform(player), 200);
+			ThreadPoolManager.getInstance().schedule(new Untransform(player), 200);
 		}
 		else if (command.startsWith("admin_setcolor"))
 		{

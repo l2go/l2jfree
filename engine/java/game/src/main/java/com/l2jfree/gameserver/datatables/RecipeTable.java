@@ -34,6 +34,7 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -59,7 +60,6 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.templates.StatsSet;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 public class RecipeTable
 {
@@ -176,7 +176,7 @@ public class RecipeTable
 			if (Config.ALT_GAME_CREATION)
 			{
 				_activeMakers.put(manufacturer, maker);
-				ThreadPoolManager.getInstance().scheduleGeneral(maker, 100);
+				ThreadPoolManager.getInstance().schedule(maker, 100);
 			}
 			else
 				maker.run();
@@ -225,7 +225,7 @@ public class RecipeTable
 			if (Config.ALT_GAME_CREATION)
 			{
 				_activeMakers.put(player, maker);
-				ThreadPoolManager.getInstance().scheduleGeneral(maker, 100);
+				ThreadPoolManager.getInstance().schedule(maker, 100);
 			}
 			else
 				maker.run();
@@ -598,7 +598,7 @@ public class RecipeTable
 					_player.broadcastPacket(msk);
 					
 					_player.sendPacket(new SetupGauge(0, _delay));
-					ThreadPoolManager.getInstance().scheduleGeneral(this, 100 + _delay);
+					ThreadPoolManager.getInstance().schedule(this, 100 + _delay);
 				}
 				else
 				{
@@ -643,7 +643,7 @@ public class RecipeTable
 			{ // handle possible cheaters here
 				// (they click craft then try to get rid of items in order to get free craft)
 			}
-			else if (_recipeList.getSuccessRate() == 100 || Rnd.get(100) < _recipeList.getSuccessRate())
+			else if (_recipeList.getSuccessRate() == 100 || WorldRandom.current().get(100) < _recipeList.getSuccessRate())
 			{
 				rewardPlayer(_price); // and immediately puts created item in its place
 				success = true;
@@ -763,7 +763,7 @@ public class RecipeTable
 						if (Config.ALT_GAME_CREATION && isWait)
 						{
 							_player.sendPacket(new SetupGauge(0, _delay));
-							ThreadPoolManager.getInstance().scheduleGeneral(this, 100 + _delay);
+							ThreadPoolManager.getInstance().schedule(this, 100 + _delay);
 						}
 						else
 						// no rest - report no hp
@@ -784,7 +784,7 @@ public class RecipeTable
 						if (Config.ALT_GAME_CREATION && isWait)
 						{
 							_player.sendPacket(new SetupGauge(0, _delay));
-							ThreadPoolManager.getInstance().scheduleGeneral(this, 100 + _delay);
+							ThreadPoolManager.getInstance().schedule(this, 100 + _delay);
 						}
 						else
 						// no rest - report no mana
@@ -944,7 +944,7 @@ public class RecipeTable
 			{
 				if (Config.ALLOW_MASTERWORK)
 				{
-					if (rareProdId > 0 && Rnd.get(100) < Config.RATE_MASTERWORK)
+					if (rareProdId > 0 && WorldRandom.current().get(100) < Config.RATE_MASTERWORK)
 					{
 						itemId = rareProdId;
 					}
@@ -952,7 +952,7 @@ public class RecipeTable
 				
 				if (Config.ALLOW_CRITICAL_CRAFT && _recipeList.isCriticalAffected())
 				{
-					if (Rnd.get(100) < Config.RATE_CRITICAL_CRAFT_CHANCE)
+					if (WorldRandom.current().get(100) < Config.RATE_CRITICAL_CRAFT_CHANCE)
 					{
 						itemCount = itemCount * Config.RATE_CRITICAL_CRAFT_MULTIPLIER;
 					}
@@ -962,7 +962,7 @@ public class RecipeTable
 			{
 				if (rareProdId > 0 && Config.ALLOW_MASTERWORK)
 				{
-					if (Rnd.get(100) < _recipeList.getRarity())
+					if (WorldRandom.current().get(100) < _recipeList.getRarity())
 					{
 						itemId = rareProdId;
 						if (Config.ALLOW_CRITICAL_CRAFT)

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -142,11 +143,11 @@ public class Fort extends Siegeable<FortSiege>
 		{
 			if (getOwnerClan() == null)
 				return;
-			long currentTime = System.currentTimeMillis();
+			long currentTime = WorldClock.current().millis();
 			if (_endDate > currentTime)
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), _endDate - currentTime);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), _endDate - currentTime);
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), 0);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), 0);
 		}
 		
 		private class FunctionTask implements Runnable
@@ -175,7 +176,7 @@ public class Fort extends Siegeable<FortSiege>
 					}
 					else
 						newfc = false;
-					setEndTime(System.currentTimeMillis() + getRate());
+					setEndTime(WorldClock.current().millis() + getRate());
 					dbSave(newfc);
 					if (_cwh)
 					{
@@ -185,7 +186,7 @@ public class Fort extends Siegeable<FortSiege>
 							_log.warn("deducted " + fee + " adena from " + getName()
 									+ " owner's cwh for function id : " + getType());
 					}
-					ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(true), getRate());
+					ThreadPoolManager.getInstance().schedule(new FunctionTask(true), getRate());
 				}
 				else
 					removeFunction(getType());
@@ -302,7 +303,7 @@ public class Fort extends Siegeable<FortSiege>
 	
 	public void endOfSiege(L2Clan clan)
 	{
-		ThreadPoolManager.getInstance().scheduleGeneral(new endFortressSiege(this, clan), 1000);
+		ThreadPoolManager.getInstance().schedule(new endFortressSiege(this, clan), 1000);
 		
 	}
 	
@@ -386,7 +387,7 @@ public class Fort extends Siegeable<FortSiege>
 		else
 		{
 			getSpawnManager().spawnSpecialEnvoys();
-			ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleSpecialEnvoysDeSpawn(this), 1 * 60 * 60 * 1000); // Prepare 1hr task for special envoys despawn
+			ThreadPoolManager.getInstance().schedule(new ScheduleSpecialEnvoysDeSpawn(this), 1 * 60 * 60 * 1000); // Prepare 1hr task for special envoys despawn
 			if (clan != null && clan.getHasFort() > 0)
 				FortManager.getInstance().getFortByOwner(clan).removeOwner(true);
 			
@@ -535,12 +536,12 @@ public class Fort extends Siegeable<FortSiege>
 				setOwnerClan(clan);
 				clan.setHasFort(getFortId());
 				int runCount = getOwnedTime() / (Config.FS_BLOOD_OATH_FRQ * 60);
-				long initial = System.currentTimeMillis() - _lastOwnedTime;
+				long initial = WorldClock.current().millis() - _lastOwnedTime;
 				while (initial > (Config.FS_BLOOD_OATH_FRQ * 60000))
 					initial -= (Config.FS_BLOOD_OATH_FRQ * 60000);
 				initial = (Config.FS_BLOOD_OATH_FRQ * 60000) - initial;
 				_fortUpdater =
-						ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(
 								new FortUpdater(this, clan, runCount), initial, Config.FS_BLOOD_OATH_FRQ * 60000); // Schedule owner tasks to start running
 			}
 			else
@@ -816,7 +817,7 @@ public class Fort extends Siegeable<FortSiege>
 		if (clan != null)
 		{
 			clanId = clan.getClanId();
-			_lastOwnedTime = System.currentTimeMillis();
+			_lastOwnedTime = WorldClock.current().millis();
 		}
 		else
 			_lastOwnedTime = 0;
@@ -858,13 +859,13 @@ public class Fort extends Siegeable<FortSiege>
 				clan.broadcastToOnlineMembers(new PledgeShowInfoUpdate(clan));
 				clan.broadcastToOnlineMembers(new PlaySound(1, "Siege_Victory"));
 				int runCount = getOwnedTime() / (Config.FS_BLOOD_OATH_FRQ * 60);
-				long initial = System.currentTimeMillis() - _lastOwnedTime;
+				long initial = WorldClock.current().millis() - _lastOwnedTime;
 				while (initial > (Config.FS_BLOOD_OATH_FRQ * 60000))
 					initial -= (Config.FS_BLOOD_OATH_FRQ * 60000);
 				if (_fortUpdater != null)
 					_fortUpdater.cancel(false);
 				_fortUpdater =
-						ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(
 								new FortUpdater(this, clan, runCount), initial, Config.FS_BLOOD_OATH_FRQ * 60000); // Schedule owner tasks to start running
 			}
 			else
@@ -948,7 +949,7 @@ public class Fort extends Siegeable<FortSiege>
 		if (_lastOwnedTime == 0)
 			return 0;
 		
-		return (int)((System.currentTimeMillis() - _lastOwnedTime) / 1000);
+		return (int)((WorldClock.current().millis() - _lastOwnedTime) / 1000);
 	}
 	
 	public void updateClansReputation(L2Clan owner, boolean removePoints)

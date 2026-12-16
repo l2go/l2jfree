@@ -20,6 +20,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -38,7 +39,6 @@ import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.Location;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages the spawn and respawn of a group of L2Npc that are in the same are and have the same type.
@@ -452,7 +452,7 @@ public class L2Spawn
 			_scheduledCount++;
 			
 			// Create a new SpawnTask to launch after the respawn Delay
-			ThreadPoolManager.getInstance().scheduleGeneral(new SpawnTask(oldNpc), _respawnDelay);
+			ThreadPoolManager.getInstance().schedule(new SpawnTask(oldNpc), _respawnDelay);
 		}
 	}
 	
@@ -620,7 +620,7 @@ public class L2Spawn
 		// Set the heading of the L2Npc (random heading if not defined)
 		if (getHeading() == -1)
 		{
-			mob.setHeading(Rnd.nextInt(61794));
+			mob.setHeading(WorldRandom.current().nextInt(61794));
 		}
 		else
 		{

@@ -31,6 +31,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -54,7 +55,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcQuestHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.PlaySound;
 import com.l2jfree.gameserver.scripting.ManagedScript;
 import com.l2jfree.gameserver.scripting.ScriptManager;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Luis Arias
@@ -1372,7 +1372,7 @@ public class Quest extends ManagedScript
 		if ((player.getParty() == null) || (player.getParty().getPartyMembers().size() == 0))
 			return player;
 		L2Party party = player.getParty();
-		return party.getPartyMembers().get(Rnd.get(party.getPartyMembers().size()));
+		return party.getPartyMembers().get(WorldRandom.current().get(party.getPartyMembers().size()));
 	}
 	
 	/**
@@ -1442,7 +1442,7 @@ public class Quest extends ManagedScript
 		if (candidates.size() == 0)
 			return null;
 		
-		return candidates.get(Rnd.get(candidates.size()));
+		return candidates.get(WorldRandom.current().get(candidates.size()));
 	}
 	
 	/**
@@ -1489,7 +1489,7 @@ public class Quest extends ManagedScript
 		if (candidates.size() == 0)
 			return null;
 		
-		return candidates.get(Rnd.get(candidates.size()));
+		return candidates.get(WorldRandom.current().get(candidates.size()));
 	}
 	
 	/**
@@ -1617,20 +1617,20 @@ public class Quest extends ManagedScript
 				{
 					int offset;
 					
-					offset = Rnd.get(2); // Get the direction of the offset
+					offset = WorldRandom.current().get(2); // Get the direction of the offset
 					if (offset == 0)
 					{
 						offset = -1;
 					} // make offset negative
-					offset *= Rnd.get(50, 100);
+					offset *= WorldRandom.current().get(50, 100);
 					x += offset;
 					
-					offset = Rnd.get(2); // Get the direction of the offset
+					offset = WorldRandom.current().get(2); // Get the direction of the offset
 					if (offset == 0)
 					{
 						offset = -1;
 					} // make offset negative
-					offset *= Rnd.get(50, 100);
+					offset *= WorldRandom.current().get(50, 100);
 					y += offset;
 				}
 				L2Spawn spawn = new L2Spawn(template);
@@ -1645,7 +1645,7 @@ public class Quest extends ManagedScript
 				SpawnTable.getInstance().addNewSpawn(spawn, false);
 				
 				if (result != null && despawnDelay > 0)
-					ThreadPoolManager.getInstance().scheduleGeneral(new DeSpawnScheduleTimerTask(result), despawnDelay);
+					ThreadPoolManager.getInstance().schedule(new DeSpawnScheduleTimerTask(result), despawnDelay);
 				
 				return result;
 			}

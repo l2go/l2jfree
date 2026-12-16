@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
@@ -23,7 +24,6 @@ import com.l2jfree.gameserver.instancemanager.RaidPointsManager;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public abstract class L2Boss extends L2MonsterInstance
 {
@@ -69,7 +69,7 @@ public abstract class L2Boss extends L2MonsterInstance
 	
 	private void rewardRaidPoints(L2Player player)
 	{
-		int points = (getLevel() / 2) + Rnd.get(-5, 5);
+		int points = (getLevel() / 2) + WorldRandom.current().get(-5, 5);
 		RaidPointsManager.addPoints(player, getNpcId(), points);
 		SystemMessage sm = new SystemMessage(SystemMessageId.EARNED_S1_RAID_POINTS);
 		sm.addNumber(points);
@@ -119,7 +119,7 @@ public abstract class L2Boss extends L2MonsterInstance
 				if (_minionList != null)
 					_minionList.maintainMinions();
 			}
-		}, 60000, getMaintenanceInterval() + Rnd.get(5000));
+		}, 60000, getMaintenanceInterval() + WorldRandom.current().get(5000));
 	}
 	
 	protected void checkAndReturnToSpawn()

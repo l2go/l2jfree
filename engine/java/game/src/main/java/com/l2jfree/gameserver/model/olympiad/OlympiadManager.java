@@ -20,9 +20,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.olympiad.Olympiad.COMP_TYPE;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author GodKratos
@@ -373,7 +373,7 @@ class OlympiadManager implements Runnable
 		if (list == null || classList == null || list.size() == 0 || classList.size() == 0)
 			return null;
 		
-		return list.get(classList.get(Rnd.nextInt(classList.size())));
+		return list.get(classList.get(WorldRandom.current().nextInt(classList.size())));
 	}
 	
 	protected List<L2Player> nextOpponents(List<L2Player> list)
@@ -395,11 +395,11 @@ class OlympiadManager implements Runnable
 			if (list.size() < 2)
 				return opponents;
 			
-			first = Rnd.nextInt(list.size());
+			first = WorldRandom.current().nextInt(list.size());
 			opponents.add(list.get(first));
 			list.remove(first);
 			
-			second = Rnd.nextInt(list.size());
+			second = WorldRandom.current().nextInt(list.size());
 			opponents.add(list.get(second));
 			list.remove(second);
 		}

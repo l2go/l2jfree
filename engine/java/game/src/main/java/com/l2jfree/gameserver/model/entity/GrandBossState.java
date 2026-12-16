@@ -22,6 +22,7 @@ import java.sql.Timestamp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 
 /**
@@ -79,7 +80,7 @@ public class GrandBossState
 	
 	public void setRespawnDate(long interval)
 	{
-		_respawnDate = interval + System.currentTimeMillis();
+		_respawnDate = interval + WorldClock.current().millis();
 	}
 	
 	public GrandBossState()
@@ -117,7 +118,7 @@ public class GrandBossState
 				Timestamp respawnAt = rset.getTimestamp("respawn_at");
 				_respawnDate = respawnAt == null ? 0L : respawnAt.getTime();
 				
-				if (_respawnDate - System.currentTimeMillis() <= 0)
+				if (_respawnDate - WorldClock.current().millis() <= 0)
 				{
 					_state = StateEnum.NOTSPAWN;
 				}
@@ -208,7 +209,7 @@ public class GrandBossState
 	
 	public long getInterval()
 	{
-		long interval = _respawnDate - System.currentTimeMillis();
+		long interval = _respawnDate - WorldClock.current().millis();
 		
 		if (interval < 0)
 			return 0;

@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -48,7 +49,7 @@ public class ItemsOnGroundManager
 		_items = new CopyOnWriteArrayList<L2ItemInstance>();
 		load();
 		if (Config.SAVE_DROPPED_ITEM_INTERVAL > 0)
-			ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new StoreInDb(),
+			ThreadPoolManager.getInstance().scheduleAtFixedRate(new StoreInDb(),
 					Config.SAVE_DROPPED_ITEM_INTERVAL, Config.SAVE_DROPPED_ITEM_INTERVAL);
 	}
 	
@@ -71,7 +72,7 @@ public class ItemsOnGroundManager
 			try
 			{
 				// Recycle misc. items only, or all items including equipable
-				ItemRepository.getInstance().recycleProtectedGroundItems(System.currentTimeMillis(),
+				ItemRepository.getInstance().recycleProtectedGroundItems(WorldClock.current().millis(),
 						Config.DESTROY_EQUIPABLE_PLAYER_ITEM);
 			}
 			catch (Exception e)

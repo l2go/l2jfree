@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -22,7 +23,6 @@ import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Kerberos
@@ -68,7 +68,7 @@ public class L2TownPetInstance extends L2Npc
 		_spawnY = getY();
 		_spawnZ = getZ();
 		if (Config.ALLOW_PET_WALKERS)
-			ThreadPoolManager.getInstance().scheduleAiAtFixedRate(new RandomWalkTask(), 2000, 4000);
+			ThreadPoolManager.getInstance().scheduleAtFixedRate(new RandomWalkTask(), 2000, 4000);
 	}
 	
 	public class RandomWalkTask implements Runnable
@@ -79,8 +79,8 @@ public class L2TownPetInstance extends L2Npc
 			if (!isInActiveRegion())
 				return; // but rather the AI should be turned off completely
 				
-			int randomX = _spawnX + Rnd.get(-1, 1) * 50;
-			int randomY = _spawnY + Rnd.get(-1, 1) * 50;
+			int randomX = _spawnX + WorldRandom.current().get(-1, 1) * 50;
+			int randomY = _spawnY + WorldRandom.current().get(-1, 1) * 50;
 			
 			if (randomX != getX() || randomY != getY())
 				getAI().setIntention(CtrlIntention.AI_INTENTION_MOVE_TO,

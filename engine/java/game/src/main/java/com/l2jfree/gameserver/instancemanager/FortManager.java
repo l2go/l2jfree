@@ -82,7 +82,7 @@ public class FortManager implements InstanceListManager
 		if (_fort.getOwnerClan() != null && _fort.getFortState() == 0)
 		{
 			spawnSpecialEnvoys();
-			ThreadPoolManager.getInstance().scheduleGeneral(_fort.new ScheduleSpecialEnvoysDeSpawn(_fort),
+			ThreadPoolManager.getInstance().schedule(_fort.new ScheduleSpecialEnvoysDeSpawn(_fort),
 					1 * 60 * 60 * 1000); // Prepare 1hr task for special envoys despawn
 		}
 	}

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -29,7 +30,6 @@ import com.l2jfree.gameserver.instancemanager.QuestManager;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.quest.Quest;
 import com.l2jfree.gameserver.model.quest.QuestState;
-import com.l2jfree.tools.random.Rnd;
 
 /**
 * Thanks to L2Fortress and balancer.ru - kombat
@@ -250,7 +250,7 @@ public class DimensionalRift
 		if (_choosenRoom == -1)
 		{ //Do not tp in the same room a second time
 			do
-				_choosenRoom = (byte)Rnd.get(1, 9);
+				_choosenRoom = (byte)WorldRandom.current().get(1, 9);
 			while (_completedRooms.contains(_choosenRoom));
 		}
 		
@@ -327,7 +327,7 @@ public class DimensionalRift
 	
 	private long calcTimeToNextJump()
 	{
-		int time = Rnd.get(Config.ALT_RIFT_AUTO_JUMPS_TIME_MIN, Config.ALT_RIFT_AUTO_JUMPS_TIME_MAX) * 1000;
+		int time = WorldRandom.current().get(Config.ALT_RIFT_AUTO_JUMPS_TIME_MIN, Config.ALT_RIFT_AUTO_JUMPS_TIME_MAX) * 1000;
 		
 		if (isBossRoom)
 			return (long)(time * Config.ALT_RIFT_BOSS_ROOM_TIME_MUTIPLY);
@@ -342,7 +342,7 @@ public class DimensionalRift
 		
 		if (_party.getMemberCount() == deadPlayers.size())
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{
@@ -371,7 +371,7 @@ public class DimensionalRift
 		
 		if (_party.getMemberCount() - revivedInWaitingRoom.size() < Config.ALT_RIFT_MIN_PARTY_SIZE)
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{

@@ -709,7 +709,7 @@ public final class ItemTable
 				delay = 15000;
 			}
 			
-			item.setItemLootShedule(ThreadPoolManager.getInstance().scheduleGeneral(new ResetOwner(item), delay));
+			item.setItemLootShedule(ThreadPoolManager.getInstance().schedule(new ResetOwner(item), delay));
 		}
 		
 		if (_log.isDebugEnabled())

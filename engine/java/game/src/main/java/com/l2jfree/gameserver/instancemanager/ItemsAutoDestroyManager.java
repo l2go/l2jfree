@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
@@ -35,7 +36,7 @@ public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTask
 	@Override
 	public void startTask(L2ItemInstance item)
 	{
-		item.setDropTime(System.currentTimeMillis());
+		item.setDropTime(WorldClock.current().millis());
 		
 		super.startTask(item);
 	}
@@ -53,7 +54,7 @@ public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTask
 		{
 			stopTask(item);
 		}
-		else if (System.currentTimeMillis() - item.getDropTime() > getDestroyTime(item))
+		else if (WorldClock.current().millis() - item.getDropTime() > getDestroyTime(item))
 		{
 			L2World.getInstance().removeVisibleObject(item, item.getWorldRegion());
 			L2World.getInstance().removeObject(item);

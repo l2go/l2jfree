@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -45,7 +47,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class ...
@@ -177,30 +178,30 @@ public class FourSepulchersManager extends BossLair
 	protected void timeSelector()
 	{
 		timeCalculator();
-		long currentTime = System.currentTimeMillis();
+		long currentTime = WorldClock.current().millis();
 		// If current time >= time of entry beginning and if current time < time of entry beginning + time of entry end
 		if (currentTime >= _coolDownTimeEnd && currentTime < _entryTimeEnd) // Entry time check
 		{
 			cleanUp();
-			_changeEntryTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeEntryTime(), 0);
+			_changeEntryTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeEntryTime(), 0);
 			_log.info("FourSepulchersManager: Beginning in Entry time");
 		}
 		else if (currentTime >= _entryTimeEnd && currentTime < _warmUpTimeEnd) // Warmup time check
 		{
 			cleanUp();
-			_changeWarmUpTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeWarmUpTime(), 0);
+			_changeWarmUpTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeWarmUpTime(), 0);
 			_log.info("FourSepulchersManager: Beginning in WarmUp time");
 		}
 		else if (currentTime >= _warmUpTimeEnd && currentTime < _attackTimeEnd) // Attack time check
 		{
 			cleanUp();
-			_changeAttackTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeAttackTime(), 0);
+			_changeAttackTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeAttackTime(), 0);
 			_log.info("FourSepulchersManager: Beginning in Attack time");
 		}
 		else
 		// Else cooldown time and without cleanup because it's already implemented
 		{
-			_changeCoolDownTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeCoolDownTime(), 0);
+			_changeCoolDownTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeCoolDownTime(), 0);
 			_log.info("FourSepulchersManager: Beginning in Cooldown time");
 		}
 	}
@@ -755,7 +756,7 @@ public class FourSepulchersManager extends BossLair
 	
 	protected void initLocationShadowSpawns()
 	{
-		int locNo = Rnd.get(4);
+		int locNo = WorldRandom.current().get(4);
 		final int[] gateKeeper = { 31929, 31934, 31939, 31944 };
 		
 		L2Spawn spawnDat;
@@ -980,8 +981,8 @@ public class FourSepulchersManager extends BossLair
 			
 			for (L2Player mem : members)
 			{
-				driftx = Rnd.get(-80, 80);
-				drifty = Rnd.get(-80, 80);
+				driftx = WorldRandom.current().get(-80, 80);
+				drifty = WorldRandom.current().get(-80, 80);
 				mem.teleToLocation(Location[0] + driftx, Location[1] + drifty, Location[2]);
 				mem.destroyItemByItemId("Quest", ENTRANCE_PASS, 1, mem, true);
 				if (mem.getInventory().getItemByItemId(ANTIQUE_BROOCH) == null)
@@ -1011,8 +1012,8 @@ public class FourSepulchersManager extends BossLair
 			
 			for (L2Player mem : members)
 			{
-				driftx = Rnd.get(-80, 80);
-				drifty = Rnd.get(-80, 80);
+				driftx = WorldRandom.current().get(-80, 80);
+				drifty = WorldRandom.current().get(-80, 80);
 				mem.teleToLocation(Location[0] + driftx, Location[1] + drifty, Location[2]);
 				mem.destroyItemByItemId("Quest", ENTRANCE_PASS, 1, mem, true);
 				if (mem.getInventory().getItemByItemId(ANTIQUE_BROOCH) == null)
@@ -1031,8 +1032,8 @@ public class FourSepulchersManager extends BossLair
 		}
 		else
 		{
-			driftx = Rnd.get(-80, 80);
-			drifty = Rnd.get(-80, 80);
+			driftx = WorldRandom.current().get(-80, 80);
+			drifty = WorldRandom.current().get(-80, 80);
 			player.teleToLocation(Location[0] + driftx, Location[1] + drifty, Location[2]);
 			player.destroyItemByItemId("Quest", ENTRANCE_PASS, 1, player, true);
 			if (player.getInventory().getItemByItemId(ANTIQUE_BROOCH) == null)
@@ -1072,7 +1073,7 @@ public class FourSepulchersManager extends BossLair
 		List<L2SepulcherMonsterInstance> mobs = new ArrayList<L2SepulcherMonsterInstance>();
 		L2Spawn keyBoxMobSpawn;
 		
-		if (Rnd.get(2) == 0)
+		if (WorldRandom.current().get(2) == 0)
 		{
 			monsterList = (List<L2Spawn>)_physicalMonsters.get(npcId);
 		}
@@ -1100,7 +1101,7 @@ public class FourSepulchersManager extends BossLair
 						case 31474:
 						case 31479:
 						case 31484:
-							if (Rnd.get(48) == 0)
+							if (WorldRandom.current().get(48) == 0)
 							{
 								spawnKeyBoxMob = true;
 							}
@@ -1305,7 +1306,7 @@ public class FourSepulchersManager extends BossLair
 	
 	protected void locationShadowSpawns()
 	{
-		int locNo = Rnd.get(4);
+		int locNo = WorldRandom.current().get(4);
 		final int[] gateKeeper = { 31929, 31934, 31939, 31944 };
 		
 		L2Spawn spawnDat;
@@ -1345,7 +1346,7 @@ public class FourSepulchersManager extends BossLair
 	{
 		if (isPlayersAnnihilated())
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{
@@ -1363,15 +1364,15 @@ public class FourSepulchersManager extends BossLair
 			{
 				if (!mem.isDead())
 					break;
-				int driftX = Rnd.get(-80, 80);
-				int driftY = Rnd.get(-80, 80);
+				int driftX = WorldRandom.current().get(-80, 80);
+				int driftY = WorldRandom.current().get(-80, 80);
 				mem.teleToLocation(169589 + driftX, -90493 + driftY, -2914);
 			}
 		}
 		else
 		{
-			int driftX = Rnd.get(-80, 80);
-			int driftY = Rnd.get(-80, 80);
+			int driftX = WorldRandom.current().get(-80, 80);
+			int driftY = WorldRandom.current().get(-80, 80);
 			player.teleToLocation(169589 + driftX, -90493 + driftY, -2914);
 		}
 	}
@@ -1503,11 +1504,11 @@ public class FourSepulchersManager extends BossLair
 			if (_inAttackTime)
 			{
 				Calendar tmp = Calendar.getInstance();
-				tmp.setTimeInMillis(System.currentTimeMillis() - _warmUpTimeEnd);
+				tmp.setTimeInMillis(WorldClock.current().millis() - _warmUpTimeEnd);
 				if (tmp.get(Calendar.MINUTE) + 5 < Config.ALT_FS_TIME_ATTACK)
 				{
 					managerSay((byte)tmp.get(Calendar.MINUTE)); // Byte because minute cannot be more than 59
-					ThreadPoolManager.getInstance().scheduleGeneral(new ManagerSay(), 5 * 60000);
+					ThreadPoolManager.getInstance().schedule(new ManagerSay(), 5 * 60000);
 				}
 				// Attack time ending chat
 				else if (tmp.get(Calendar.MINUTE) + 5 >= Config.ALT_FS_TIME_ATTACK)
@@ -1535,12 +1536,12 @@ public class FourSepulchersManager extends BossLair
 			// Counting difference between time when entry time ends and current time
 			// and then launching change time task
 			if (_firstTimeRun)
-				interval = _entryTimeEnd - System.currentTimeMillis();
+				interval = _entryTimeEnd - WorldClock.current().millis();
 			else
 				interval = Config.ALT_FS_TIME_ENTRY * 60000; // else use stupid method
 			// Launching saying process...
-			ThreadPoolManager.getInstance().executeTask(new ManagerSay());
-			_changeWarmUpTimeTask = ThreadPoolManager.getInstance().scheduleEffect(new ChangeWarmUpTime(), interval);
+			ThreadPoolManager.getInstance().execute(new ManagerSay());
+			_changeWarmUpTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeWarmUpTime(), interval);
 			if (_changeEntryTimeTask != null)
 			{
 				_changeEntryTimeTask.cancel(true);
@@ -1564,10 +1565,10 @@ public class FourSepulchersManager extends BossLair
 			// Counting difference between time when warmup time ends and current time
 			// and then launching change time task
 			if (_firstTimeRun)
-				interval = _warmUpTimeEnd - System.currentTimeMillis();
+				interval = _warmUpTimeEnd - WorldClock.current().millis();
 			else
 				interval = Config.ALT_FS_TIME_WARMUP * 60000;
-			_changeAttackTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeAttackTime(), interval);
+			_changeAttackTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeAttackTime(), interval);
 			
 			if (_changeWarmUpTimeTask != null)
 			{
@@ -1595,7 +1596,7 @@ public class FourSepulchersManager extends BossLair
 			spawnMysteriousBox(31924);
 			
 			if (!_firstTimeRun)
-				_warmUpTimeEnd = System.currentTimeMillis();
+				_warmUpTimeEnd = WorldClock.current().millis();
 			
 			long interval = 0;
 			// Say task
@@ -1610,23 +1611,23 @@ public class FourSepulchersManager extends BossLair
 								+ " minute of this hour.");
 						Calendar inter = Calendar.getInstance();
 						inter.set(Calendar.MINUTE, (int)min);
-						ThreadPoolManager.getInstance().scheduleGeneral(new ManagerSay(),
-								inter.getTimeInMillis() - System.currentTimeMillis());
+						ThreadPoolManager.getInstance().schedule(new ManagerSay(),
+								inter.getTimeInMillis() - WorldClock.current().millis());
 						break;
 					}
 				}
 			}
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new ManagerSay(), 5 * 60400);
+				ThreadPoolManager.getInstance().schedule(new ManagerSay(), 5 * 60400);
 			// Searching time when attack time will be ended:
 			// Counting difference between time when attack time ends and current time
 			// and then launching change time task
 			if (_firstTimeRun)
-				interval = _attackTimeEnd - System.currentTimeMillis();
+				interval = _attackTimeEnd - WorldClock.current().millis();
 			else
 				interval = Config.ALT_FS_TIME_ATTACK * 60000;
 			_changeCoolDownTimeTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new ChangeCoolDownTime(), interval);
+					ThreadPoolManager.getInstance().schedule(new ChangeCoolDownTime(), interval);
 			
 			if (_changeAttackTimeTask != null)
 			{
@@ -1657,8 +1658,8 @@ public class FourSepulchersManager extends BossLair
 			if (_firstTimeRun)
 				_firstTimeRun = false; // Cooldown phase ends event hour, so it will be not first run
 				
-			long interval = time.getTimeInMillis() - System.currentTimeMillis();
-			_changeEntryTimeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChangeEntryTime(), interval);
+			long interval = time.getTimeInMillis() - WorldClock.current().millis();
+			_changeEntryTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeEntryTime(), interval);
 			
 			if (_changeCoolDownTimeTask != null)
 			{

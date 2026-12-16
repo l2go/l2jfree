@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.taskmanager;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
@@ -68,7 +69,7 @@ public final class AttackStanceTaskManager extends AbstractPeriodicTaskManager
 					if (cubic.getId() != L2CubicInstance.LIFE_CUBIC)
 						cubic.doAction();
 			
-			_attackStanceTasks.put(actor, System.currentTimeMillis() + COMBAT_TIME);
+			_attackStanceTasks.put(actor, WorldClock.current().millis() + COMBAT_TIME);
 		}
 		finally
 		{
@@ -100,7 +101,7 @@ public final class AttackStanceTaskManager extends AbstractPeriodicTaskManager
 		{
 			for (Map.Entry<L2Creature, Long> entry : _attackStanceTasks.entrySet())
 			{
-				if (System.currentTimeMillis() > entry.getValue())
+				if (WorldClock.current().millis() > entry.getValue())
 				{
 					final L2Creature actor = entry.getKey();
 					

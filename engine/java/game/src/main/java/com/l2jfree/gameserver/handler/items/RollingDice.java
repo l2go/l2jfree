@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IItemHandler;
@@ -25,7 +26,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.util.Broadcast;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class ...
@@ -83,7 +83,7 @@ public class RollingDice implements IItemHandler
 		// Check if the dice is ready
 		if (!FloodProtector.tryPerformAction(player, Protected.ROLLDICE))
 			return 0;
-		return Rnd.get(1, 6);
+		return WorldRandom.current().get(1, 6);
 	}
 	
 	@Override

@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects.ai;
 
 import java.util.ArrayList;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcWalkerRoutesTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -132,7 +133,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 			return;
 		}
 		
-		if (_nextMoveTime < System.currentTimeMillis())
+		if (_nextMoveTime < WorldClock.current().millis())
 			walkToLocation();
 	}
 	
@@ -183,7 +184,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 				delay = DEFAULT_MOVE_DELAY;
 			}
 			
-			_nextMoveTime = System.currentTimeMillis() + delay;
+			_nextMoveTime = WorldClock.current().millis() + delay;
 			
 			setWalkingToNextPoint(false);
 		}

@@ -24,6 +24,7 @@ import java.util.concurrent.ConcurrentSkipListMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -82,7 +83,7 @@ public final class PetitionManager
 	
 	private class Petition
 	{
-		private final long _submitTime = System.currentTimeMillis();
+		private final long _submitTime = WorldClock.current().millis();
 		//		private long					_endTime	= -1;
 		
 		private final int _id;

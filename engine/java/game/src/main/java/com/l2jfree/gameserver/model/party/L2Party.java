@@ -20,6 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -57,7 +58,6 @@ import com.l2jfree.gameserver.network.packets.server.PartySmallWindowDelete;
 import com.l2jfree.gameserver.network.packets.server.PartySmallWindowDeleteAll;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.ArrayBunch;
 
 /**
@@ -182,7 +182,7 @@ public class L2Party
 				availableMembers.add(member);
 		}
 		if (!availableMembers.isEmpty())
-			return availableMembers.get(Rnd.get(availableMembers.size()));
+			return availableMembers.get(WorldRandom.current().get(availableMembers.size()));
 		
 		return null;
 	}

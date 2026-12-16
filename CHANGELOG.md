@@ -7,6 +7,7 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 ### Changed
 
 - The think of an attackable, a siege guard, a fortress siege guard, a controllable mob and a walker NPC runs on the world thread again, as one task with its application: the think records what the NPC is asked to do and the world applies it step by step, stopping when the NPC is dead or gone, or when a step changed its intention. A think that is asked for meanwhile, of the same NPC or of another, is the next task of the world, once however often it is asked for. The thread `l2jfree-npc` and the walker's rollback of a dropped move are gone.
+- The world reads time and dice through `WorldClock.current()` and `WorldRandom.current()`, and its tasks run on a `WorldScheduler` (`ThreadPoolManager` is the one that runs on the clock). `scheduleGeneral`, `scheduleEffect`, `scheduleAi`, their fixed-rate forms and `executeTask` are gone: `schedule`, `scheduleAtFixedRate` and `execute` remain. A test brings a scheduler it advances by hand, a clock that stands still and dice with a seed.
 
 ### Removed
 

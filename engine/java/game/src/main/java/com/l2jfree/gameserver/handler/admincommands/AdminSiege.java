@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.handler.admincommands;
 import java.util.Calendar;
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -175,7 +176,7 @@ public class AdminSiege implements IAdminCommandHandler
 					else if (val.equalsIgnoreCase("min"))
 						newAdminSiegeDate.set(Calendar.MINUTE, Integer.parseInt(st.nextToken()));
 					
-					if (newAdminSiegeDate.getTimeInMillis() < System.currentTimeMillis())
+					if (newAdminSiegeDate.getTimeInMillis() < WorldClock.current().millis())
 					{
 						activeChar.sendMessage("Unable to change Siege Date");
 					}

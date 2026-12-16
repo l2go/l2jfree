@@ -90,7 +90,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
 			
-			ThreadPoolManager.getInstance().scheduleGeneral(new RunRace(codes, activeChar), 5000);
+			ThreadPoolManager.getInstance().schedule(new RunRace(codes, activeChar), 5000);
 		}
 		
 	}
@@ -128,7 +128,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 							.getInstance().getSpeeds());
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
-			ThreadPoolManager.getInstance().scheduleGeneral(new RunEnd(activeChar), 30000);
+			ThreadPoolManager.getInstance().schedule(new RunEnd(activeChar), 30000);
 		}
 	}
 	

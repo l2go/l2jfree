@@ -141,7 +141,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 			}
 			else
 				_chatReEnable.cancel(true);
-			_chatReEnable = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			_chatReEnable = ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{

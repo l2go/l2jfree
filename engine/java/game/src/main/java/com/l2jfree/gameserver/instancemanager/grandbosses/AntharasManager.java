@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -37,7 +38,6 @@ import com.l2jfree.gameserver.model.entity.GrandBossState;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
@@ -224,7 +224,7 @@ public class AntharasManager extends BossLair
 		if (_monsterSpawnTask == null)
 		{
 			_monsterSpawnTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(1, null),
+					ThreadPoolManager.getInstance().schedule(new AntharasSpawn(1, null),
 							Config.FWA_APPTIMEOFANTHARAS);
 		}
 	}
@@ -271,7 +271,7 @@ public class AntharasManager extends BossLair
 					_antharas.setIsImmobilized(true);
 					_antharas.setIsInSocialAction(true);
 					
-					_state.setRespawnDate(Rnd.get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
+					_state.setRespawnDate(WorldRandom.current().get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
 							+ Config.FWA_RANDOMINTERVALOFANTHARAS)
 							+ Config.FWA_ACTIVITYTIMEOFANTHARAS);
 					_state.setState(GrandBossState.StateEnum.ALIVE);
@@ -304,12 +304,12 @@ public class AntharasManager extends BossLair
 						
 						// Spawn Behemoth.
 						_behemothSpawnTask =
-								ThreadPoolManager.getInstance().scheduleGeneral(new BehemothSpawn(intervalOfBehemoth),
+								ThreadPoolManager.getInstance().schedule(new BehemothSpawn(intervalOfBehemoth),
 										30000);
 						
 						// Spawn Bomber.
 						_bomberSpawnTask =
-								ThreadPoolManager.getInstance().scheduleGeneral(new BomberSpawn(intervalOfBomber),
+								ThreadPoolManager.getInstance().schedule(new BomberSpawn(intervalOfBomber),
 										30000);
 					}
 					
@@ -319,7 +319,7 @@ public class AntharasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(2, _antharas), 16);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new AntharasSpawn(2, _antharas), 16);
 					
 					break;
 				
@@ -345,7 +345,7 @@ public class AntharasManager extends BossLair
 						_socialTask = null;
 					}
 					_socialTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(3, _antharas), 3000);
+							ThreadPoolManager.getInstance().schedule(new AntharasSpawn(3, _antharas), 3000);
 					
 					break;
 				
@@ -375,7 +375,7 @@ public class AntharasManager extends BossLair
 						_socialTask = null;
 					}
 					_socialTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(4, _antharas), 10000);
+							ThreadPoolManager.getInstance().schedule(new AntharasSpawn(4, _antharas), 10000);
 					
 					break;
 				
@@ -400,7 +400,7 @@ public class AntharasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(5, _antharas), 200);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new AntharasSpawn(5, _antharas), 200);
 					
 					break;
 				
@@ -430,7 +430,7 @@ public class AntharasManager extends BossLair
 						_socialTask = null;
 					}
 					_socialTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(6, _antharas), 10800);
+							ThreadPoolManager.getInstance().schedule(new AntharasSpawn(6, _antharas), 10800);
 					
 					break;
 				
@@ -456,7 +456,7 @@ public class AntharasManager extends BossLair
 						_socialTask = null;
 					}
 					_socialTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new AntharasSpawn(7, _antharas), 1900);
+							ThreadPoolManager.getInstance().schedule(new AntharasSpawn(7, _antharas), 1900);
 					
 					break;
 				
@@ -468,20 +468,20 @@ public class AntharasManager extends BossLair
 						pc.leaveMovieMode();
 					}
 					
-					_mobiliseTask = ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(_antharas), 16);
+					_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(_antharas), 16);
 					
 					// Move at random.
 					if (Config.FWA_MOVEATRANDOM)
 					{
 						L2CharPosition pos =
-								new L2CharPosition(Rnd.get(175000, 178500), Rnd.get(112400, 116000), -7707, 0);
+								new L2CharPosition(WorldRandom.current().get(175000, 178500), WorldRandom.current().get(112400, 116000), -7707, 0);
 						_moveAtRandomTask =
-								ThreadPoolManager.getInstance().scheduleGeneral(new MoveAtRandom(_antharas, pos), 32);
+								ThreadPoolManager.getInstance().schedule(new MoveAtRandom(_antharas, pos), 32);
 					}
 					
 					// Set delete task.
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(),
 									Config.FWA_ACTIVITYTIMEOFANTHARAS);
 					
 					if (_socialTask != null)
@@ -516,8 +516,8 @@ public class AntharasManager extends BossLair
 				template1 = NpcTable.getInstance().getTemplate(29069);
 				tempSpawn = new L2Spawn(template1);
 				// allocates it at random in the lair of Antharas.
-				tempSpawn.setLocx(Rnd.get(175000, 179900));
-				tempSpawn.setLocy(Rnd.get(112400, 116000));
+				tempSpawn.setLocx(WorldRandom.current().get(175000, 179900));
+				tempSpawn.setLocy(WorldRandom.current().get(112400, 116000));
 				tempSpawn.setLocz(-7709);
 				tempSpawn.setHeading(0);
 				tempSpawn.setAmount(1);
@@ -542,7 +542,7 @@ public class AntharasManager extends BossLair
 			
 			// Repeat.
 			_behemothSpawnTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new BehemothSpawn(_interval), _interval);
+					ThreadPoolManager.getInstance().schedule(new BehemothSpawn(_interval), _interval);
 		}
 	}
 	
@@ -559,7 +559,7 @@ public class AntharasManager extends BossLair
 		@Override
 		public void run()
 		{
-			int npcId = Rnd.get(29070, 29076);
+			int npcId = WorldRandom.current().get(29070, 29076);
 			L2NpcTemplate template1;
 			L2Spawn tempSpawn;
 			L2Npc bomber = null;
@@ -570,8 +570,8 @@ public class AntharasManager extends BossLair
 				template1 = NpcTable.getInstance().getTemplate(npcId);
 				tempSpawn = new L2Spawn(template1);
 				// Allocates it at random in the lair of Antharas.
-				tempSpawn.setLocx(Rnd.get(175000, 179900));
-				tempSpawn.setLocy(Rnd.get(112400, 116000));
+				tempSpawn.setLocx(WorldRandom.current().get(175000, 179900));
+				tempSpawn.setLocy(WorldRandom.current().get(112400, 116000));
 				tempSpawn.setLocz(-7709);
 				tempSpawn.setHeading(0);
 				tempSpawn.setAmount(1);
@@ -591,7 +591,7 @@ public class AntharasManager extends BossLair
 			if (bomber != null)
 			{
 				_selfDestructionTask =
-						ThreadPoolManager.getInstance().scheduleGeneral(new SelfDestructionOfBomber(bomber), 1000);
+						ThreadPoolManager.getInstance().schedule(new SelfDestructionOfBomber(bomber), 1000);
 			}
 			
 			if (_bomberSpawnTask != null)
@@ -601,7 +601,7 @@ public class AntharasManager extends BossLair
 			}
 			
 			// Repeat.
-			_bomberSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new BomberSpawn(_interval), _interval);
+			_bomberSpawnTask = ThreadPoolManager.getInstance().schedule(new BomberSpawn(_interval), _interval);
 		}
 	}
 	
@@ -732,13 +732,13 @@ public class AntharasManager extends BossLair
 		//init state of Antharas's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(Rnd.get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
+			_state.setRespawnDate(WorldRandom.current().get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
 					+ Config.FWA_RANDOMINTERVALOFANTHARAS));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
 		
-		_intervalEndTask = ThreadPoolManager.getInstance().scheduleGeneral(new IntervalEnd(), _state.getInterval());
+		_intervalEndTask = ThreadPoolManager.getInstance().schedule(new IntervalEnd(), _state.getInterval());
 	}
 	
 	// At end of interval.
@@ -758,7 +758,7 @@ public class AntharasManager extends BossLair
 		_state.setState(GrandBossState.StateEnum.DEAD);
 		_state.update();
 		
-		_cubeSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new CubeSpawn(), 10000);
+		_cubeSpawnTask = ThreadPoolManager.getInstance().schedule(new CubeSpawn(), 10000);
 	}
 	
 	// Do spawn teleport cube.

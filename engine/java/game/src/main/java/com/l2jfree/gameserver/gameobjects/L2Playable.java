@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.instance.L2NpcInstance;
@@ -33,7 +34,6 @@ import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.taskmanager.MovementController;
 import com.l2jfree.gameserver.taskmanager.PacketBroadcaster.BroadcastMode;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class represents all Playable characters in the world.<BR><BR>
@@ -158,7 +158,7 @@ public abstract class L2Playable extends L2Creature
 				// Soul Mastery skill
 				final L2Skill skill = getKnownSkill(L2Skill.SKILL_SOUL_MASTERY);
 				
-				if (skill != null && Rnd.get(100) < skill.getCritChance())
+				if (skill != null && WorldRandom.current().get(100) < skill.getCritChance())
 					attOwner.absorbSoulFromNpc(skill, target);
 			}
 		}

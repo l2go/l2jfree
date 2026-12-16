@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
@@ -41,7 +42,6 @@ import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 import com.l2jfree.gameserver.network.packets.server.ShortBuffStatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.threadmanager.FIFORunnableQueue;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.L2Arrays;
 
 public abstract class L2Effect implements FuncOwner, Runnable
@@ -444,7 +444,7 @@ public abstract class L2Effect implements FuncOwner, Runnable
 	
 	public final boolean tryNegateDebuff(int chanceInPercent)
 	{
-		if (canBeNegatedAsDebuff() && Rnd.get(100) < chanceInPercent)
+		if (canBeNegatedAsDebuff() && WorldRandom.current().get(100) < chanceInPercent)
 		{
 			exit();
 			return true;

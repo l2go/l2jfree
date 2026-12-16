@@ -26,6 +26,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -530,7 +531,7 @@ public final class CCHSiege extends AbstractSiege
 	
 	public void correctSiegeDateTime()
 	{
-		if (getSiegeDate().getTimeInMillis() < System.currentTimeMillis())
+		if (getSiegeDate().getTimeInMillis() < WorldClock.current().millis())
 		{
 			// Since siege has past reschedule it to the next one
 			// This is usually caused by server being down
@@ -654,7 +655,7 @@ public final class CCHSiege extends AbstractSiege
 	
 	private void setNextSiegeDate()
 	{
-		while (getSiegeDate().getTimeInMillis() < System.currentTimeMillis())
+		while (getSiegeDate().getTimeInMillis() < WorldClock.current().millis())
 		{
 			if (getSiegeDate().get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY
 					&& getSiegeDate().get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY)
@@ -795,7 +796,7 @@ public final class CCHSiege extends AbstractSiege
 				return;
 			}
 			
-			final long timeRemaining = _siegeEndDate.getTimeInMillis() - System.currentTimeMillis();
+			final long timeRemaining = _siegeEndDate.getTimeInMillis() - WorldClock.current().millis();
 			
 			if (timeRemaining <= 0)
 			{
@@ -847,7 +848,7 @@ public final class CCHSiege extends AbstractSiege
 			
 			if (!getIsTimeRegistrationOver())
 			{
-				long regTimeRemaining = getTimeRegistrationOverDate().getTimeInMillis() - System.currentTimeMillis();
+				long regTimeRemaining = getTimeRegistrationOverDate().getTimeInMillis() - WorldClock.current().millis();
 				
 				if (regTimeRemaining > 0)
 				{
@@ -858,7 +859,7 @@ public final class CCHSiege extends AbstractSiege
 				endTimeRegistration(true);
 			}
 			
-			final long timeRemaining = getSiegeDate().getTimeInMillis() - System.currentTimeMillis();
+			final long timeRemaining = getSiegeDate().getTimeInMillis() - WorldClock.current().millis();
 			
 			if (timeRemaining <= 0)
 			{

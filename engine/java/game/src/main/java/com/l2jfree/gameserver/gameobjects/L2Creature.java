@@ -32,6 +32,8 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
@@ -126,7 +128,6 @@ import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.gameserver.util.Util.Direction;
 import com.l2jfree.lang.L2System;
 import com.l2jfree.tools.geometry.Point3D;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.L2Arrays;
 import com.l2jfree.util.LazyFastSet;
 
@@ -606,8 +607,8 @@ public abstract class L2Creature extends L2Object
 		
 		if (Config.RESPAWN_RANDOM_ENABLED && allowRandomOffset)
 		{
-			x += Rnd.get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
-			y += Rnd.get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
+			x += WorldRandom.current().get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
+			y += WorldRandom.current().get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
 		}
 		
 		z += 5;
@@ -706,7 +707,7 @@ public abstract class L2Creature extends L2Object
 			
 			// Call this function for further checks in the short future (next time we either keep falling, or finalize the fall)
 			// This "next time" check is a rough estimate on how much time is needed to calculate the next check, and it is based on the current fall height.
-			ThreadPoolManager.getInstance().scheduleGeneral(new CheckFalling(fallHeight), Math.min(1200, moveChangeZ));
+			ThreadPoolManager.getInstance().schedule(new CheckFalling(fallHeight), Math.min(1200, moveChangeZ));
 			
 			// Value returned but not currently used. Maybe useful for future features.
 			return fallHeight;
@@ -769,7 +770,7 @@ public abstract class L2Creature extends L2Object
 		broadcastPacket(new ChangeWaitType(this, ChangeWaitType.WT_START_FAKEDEATH));
 		disableAllSkills();
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -1208,7 +1209,7 @@ public abstract class L2Creature extends L2Object
 		}
 		
 		// Create a new hit task with Medium priority
-		ThreadPoolManager.getInstance().scheduleAi(new HitTask(target, damage1, crit1, miss1), sAtk);
+		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage1, crit1, miss1), sAtk);
 		
 		// Add this hit to the Server-Client packet Attack
 		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1));
@@ -1277,7 +1278,7 @@ public abstract class L2Creature extends L2Object
 		}
 		
 		// Create a new hit task with Medium priority
-		ThreadPoolManager.getInstance().scheduleAi(new HitTask(target, damage1, crit1, miss1), sAtk);
+		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage1, crit1, miss1), sAtk);
 		
 		// Add this hit to the Server-Client packet Attack
 		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1));
@@ -1348,10 +1349,10 @@ public abstract class L2Creature extends L2Object
 		}
 		
 		// Create a new hit task with Medium priority for hit 1
-		ThreadPoolManager.getInstance().scheduleAi(new HitTask(target, damage1, crit1, miss1), sAtk / 2);
+		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage1, crit1, miss1), sAtk / 2);
 		
 		// Create a new hit task with Medium priority for hit 2 with a higher delay
-		ThreadPoolManager.getInstance().scheduleAi(new HitTask(target, damage2, crit2, miss2), sAtk);
+		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage2, crit2, miss2), sAtk);
 		
 		// Add those hits to the Server-Client packet Attack
 		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1),
@@ -1468,7 +1469,7 @@ public abstract class L2Creature extends L2Object
 		HitTask hitTask = doAttackHitSimple(attack, target, 1.0);
 		
 		// Create a new hit task with Medium priority
-		ThreadPoolManager.getInstance().scheduleAi(hitTask, sAtk);
+		ThreadPoolManager.getInstance().schedule(hitTask, sAtk);
 		
 		// Return true if hit isn't missed
 		return !hitTask._miss;
@@ -1532,7 +1533,7 @@ public abstract class L2Creature extends L2Object
 		// queue herbs and potions
 		if (isCastingSimultaneouslyNow())
 		{
-			ThreadPoolManager.getInstance().scheduleAi(new UsePotionTask(skill), 100);
+			ThreadPoolManager.getInstance().schedule(new UsePotionTask(skill), 100);
 			return;
 		}
 		
@@ -1693,7 +1694,7 @@ public abstract class L2Creature extends L2Object
 			if (reuseDelay < protTime)
 				protTime /= 2;
 			
-			((L2Playable)this).setSkillQueueProtectionTime(System.currentTimeMillis() + protTime);
+			((L2Playable)this).setSkillQueueProtectionTime(WorldClock.current().millis() + protTime);
 		}
 		
 		// Send a system message USE_S1 to the L2Creature
@@ -3018,29 +3019,29 @@ public abstract class L2Creature extends L2Object
 				case 3:
 				case 4:
 				case 5:
-					if (Rnd.nextInt(100) >= 95) // fails at 5%.
+					if (WorldRandom.current().nextInt(100) >= 95) // fails at 5%.
 						setIsFakeDeath(false);
 					break;
 				case 6:
-					if (Rnd.nextInt(100) >= 90) // fails at 10%.
+					if (WorldRandom.current().nextInt(100) >= 90) // fails at 10%.
 						setIsFakeDeath(false);
 					break;
 				case 7:
-					if (Rnd.nextInt(100) >= 85) // fails at 15%.
+					if (WorldRandom.current().nextInt(100) >= 85) // fails at 15%.
 						setIsFakeDeath(false);
 					break;
 				case 8:
-					if (Rnd.nextInt(100) >= 80) // fails at 20%.
+					if (WorldRandom.current().nextInt(100) >= 80) // fails at 20%.
 						setIsFakeDeath(false);
 					break;
 				case 9:
-					if (Rnd.nextInt(100) >= 75) // fails at 25%.
+					if (WorldRandom.current().nextInt(100) >= 75) // fails at 25%.
 						setIsFakeDeath(false);
 					break;
 				default:
 					if (_diff > 9)
 					{
-						if (Rnd.nextInt(100) >= 50) // fails at 50%.
+						if (WorldRandom.current().nextInt(100) >= 50) // fails at 50%.
 							setIsFakeDeath(false);
 					}
 					else
@@ -3057,7 +3058,7 @@ public abstract class L2Creature extends L2Object
 			else
 			// attacked from aggressive monster
 			{
-				if (Rnd.nextInt(100) >= 75) // fails at 25%.
+				if (WorldRandom.current().nextInt(100) >= 75) // fails at 25%.
 					setIsFakeDeath(false);
 			}
 		}
@@ -5164,7 +5165,7 @@ public abstract class L2Creature extends L2Object
 				enemy.getAI().clientStartAutoAttack();
 				
 				// Check if shield is efficient
-				/*if (shld && 100 - Config.ALT_PERFECT_SHLD_BLOCK < Rnd.get(100))
+				/*if (shld && 100 - Config.ALT_PERFECT_SHLD_BLOCK < WorldRandom.current().get(100))
 					enemy.sendPacket(SystemMessageId.SHIELD_DEFENCE_SUCCESSFULL);
 				// enemy.sendMessage("You hit the target's armor.");*/
 			}
@@ -5983,9 +5984,9 @@ public abstract class L2Creature extends L2Object
 		else
 		{
 			if (simultaneously)
-				_skillCast2 = ThreadPoolManager.getInstance().scheduleEffect(new MagicFinalizer(magicEnv), coolTime);
+				_skillCast2 = ThreadPoolManager.getInstance().schedule(new MagicFinalizer(magicEnv), coolTime);
 			else
-				_skillCast = ThreadPoolManager.getInstance().scheduleEffect(new MagicFinalizer(magicEnv), coolTime);
+				_skillCast = ThreadPoolManager.getInstance().schedule(new MagicFinalizer(magicEnv), coolTime);
 		}
 	}
 	

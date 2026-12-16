@@ -50,10 +50,10 @@ public class L2DecoyInstance extends L2Decoy
 		int skilllevel = getTemplate().getIdTemplate() - 13070;
 		_timeRemaining = _totalLifeTime;
 		_DecoyLifeTask =
-				ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new DecoyLifetime(getOwner(), this), delay,
+				ThreadPoolManager.getInstance().scheduleAtFixedRate(new DecoyLifetime(getOwner(), this), delay,
 						delay);
 		_HateSpam =
-				ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(
+				ThreadPoolManager.getInstance().scheduleAtFixedRate(
 						new HateSpam(this, SkillTable.getInstance().getInfo(5272, skilllevel)), 2000, 5000);
 	}
 	

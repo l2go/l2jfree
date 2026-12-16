@@ -22,6 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.instance.L2MinionInstance;
@@ -30,7 +32,6 @@ import com.l2jfree.gameserver.gameobjects.instance.OrfenInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.L2MinionData;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.L2FastSet;
 
 /**
@@ -100,7 +101,7 @@ public final class MinionList
 	{
 		minionReferences.remove(minion);
 		
-		_respawnTasks.put(minion, System.currentTimeMillis());
+		_respawnTasks.put(minion, WorldClock.current().millis());
 	}
 	
 	public void clearRespawnList()
@@ -116,7 +117,7 @@ public final class MinionList
 		if (master.isAlikeDead())
 			return;
 		
-		long current = System.currentTimeMillis();
+		long current = WorldClock.current().millis();
 		
 		for (Map.Entry<L2MinionInstance, Long> entry : _respawnTasks.entrySet())
 		{
@@ -216,15 +217,15 @@ public final class MinionList
 		int spawnConstant;
 		int randSpawnLim = 170;
 		int randPlusMin = 1;
-		spawnConstant = Rnd.nextInt(randSpawnLim);
+		spawnConstant = WorldRandom.current().nextInt(randSpawnLim);
 		//randomize +/-
-		randPlusMin = Rnd.nextInt(2);
+		randPlusMin = WorldRandom.current().nextInt(2);
 		if (randPlusMin == 1)
 			spawnConstant *= -1;
 		int newX = master.getX() + Math.round(spawnConstant);
-		spawnConstant = Rnd.nextInt(randSpawnLim);
+		spawnConstant = WorldRandom.current().nextInt(randSpawnLim);
 		//randomize +/-
-		randPlusMin = Rnd.nextInt(2);
+		randPlusMin = WorldRandom.current().nextInt(2);
 		if (randPlusMin == 1)
 			spawnConstant *= -1;
 		int newY = master.getY() + Math.round(spawnConstant);

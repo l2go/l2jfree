@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.handler.skills;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ExtractableSkillsData;
 import com.l2jfree.gameserver.datatables.ItemTable;
@@ -30,7 +31,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public class Extractable implements ISkillHandler
 {
@@ -58,7 +58,7 @@ public class Extractable implements ISkillHandler
 		if (exitem == null)
 			return;
 		
-		int rndNum = Rnd.get(100), chanceFrom = 0;
+		int rndNum = WorldRandom.current().get(100), chanceFrom = 0;
 		int[] createItemID = new int[20];
 		int[] createAmount = new int[20];
 		

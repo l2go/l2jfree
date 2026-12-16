@@ -14,8 +14,8 @@
  */
 package com.l2jfree.gameserver.model.skills.conditions;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.model.skills.Env;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Advi
@@ -32,6 +32,6 @@ class ConditionGameChance extends Condition
 	@Override
 	public boolean testImpl(Env env)
 	{
-		return Rnd.get(100) < _chance;
+		return WorldRandom.current().get(100) < _chance;
 	}
 }

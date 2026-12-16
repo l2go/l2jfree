@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Guard;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -28,7 +29,6 @@ import com.l2jfree.gameserver.model.world.L2WorldRegion;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages all Guards in the world. It inherits all methods from L2Attackable and adds some more such as
@@ -248,7 +248,7 @@ public final class L2GuardInstance extends L2Guard
 				{
 					// Send a Server->Client packet SocialAction to the all L2Player on the _knownPlayer of the L2NpcInstance
 					// to display a social action of the L2GuardInstance on their client
-					SocialAction sa = new SocialAction(getObjectId(), Rnd.nextInt(8));
+					SocialAction sa = new SocialAction(getObjectId(), WorldRandom.current().nextInt(8));
 					broadcastPacket(sa);
 					
 					// Open a chat window on client with the text of the L2GuardInstance

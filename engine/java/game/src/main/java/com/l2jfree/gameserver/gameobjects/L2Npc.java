@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
@@ -115,7 +117,6 @@ import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.util.StringUtil;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class represents a Non-Player-Character in the world. It can be a monster or a friendly character.
@@ -216,26 +217,26 @@ public class L2Npc extends L2Creature
 		if (isMob() && getAI().getIntention() != AI_INTENTION_ACTIVE)
 			return false;
 		
-		if (_lastRandomAnimation + RandomAnimationTaskManager.MIN_SOCIAL_INTERVAL < System.currentTimeMillis()
+		if (_lastRandomAnimation + RandomAnimationTaskManager.MIN_SOCIAL_INTERVAL < WorldClock.current().millis()
 				&& !getKnownList().getKnownPlayers().isEmpty())
 		{
-			if (force || _lastRandomAnimation + _randomAnimationDelay < System.currentTimeMillis())
+			if (force || _lastRandomAnimation + _randomAnimationDelay < WorldClock.current().millis())
 			{
 				if (!isDead() && !isStunned() && !isSleeping() && !isParalyzed())
 				{
 					SocialAction sa;
 					if (force) // on talk/interact
-						sa = new SocialAction(getObjectId(), Rnd.get(8));
+						sa = new SocialAction(getObjectId(), WorldRandom.current().get(8));
 					else
 						// periodic
-						sa = new SocialAction(getObjectId(), Rnd.get(2, 3));
+						sa = new SocialAction(getObjectId(), WorldRandom.current().get(2, 3));
 					broadcastPacket(sa);
 					
 					int minWait = isMob() ? Config.MIN_MONSTER_ANIMATION : Config.MIN_NPC_ANIMATION;
 					int maxWait = isMob() ? Config.MAX_MONSTER_ANIMATION : Config.MAX_NPC_ANIMATION;
 					
-					_lastRandomAnimation = System.currentTimeMillis();
-					_randomAnimationDelay = Rnd.get(minWait, maxWait) * 1000;
+					_lastRandomAnimation = WorldClock.current().millis();
+					_randomAnimationDelay = WorldRandom.current().get(minWait, maxWait) * 1000;
 				}
 			}
 		}
@@ -1054,9 +1055,9 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().broadcastPacket(
 									new MagicSkillUse(spawn.getLastSpawn(), summon, 1034, 1, 1, 1));
 							
-							if (Rnd.nextInt(100) < chance)
+							if (WorldRandom.current().nextInt(100) < chance)
 							{
-								ThreadPoolManager.getInstance().scheduleGeneral(
+								ThreadPoolManager.getInstance().schedule(
 										new DestroyTemporalSummon(summon, player), 6000);
 								player.addItem("PetUpdate", exchangeItem, 1, player, true, true);
 								
@@ -1071,7 +1072,7 @@ public class L2Npc extends L2Creature
 							{
 								summon.reduceCurrentHp(summon.getStatus().getCurrentHp(), player);
 							}
-							ThreadPoolManager.getInstance().scheduleGeneral(new DestroyTemporalNPC(spawn), 15000);
+							ThreadPoolManager.getInstance().schedule(new DestroyTemporalNPC(spawn), 15000);
 							
 							ItemList il = new ItemList(player, true);
 							player.sendPacket(il);
@@ -1150,9 +1151,9 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().broadcastPacket(
 									new MagicSkillUse(spawn.getLastSpawn(), summon, 1034, 1, 1, 1));
 							
-							if (Rnd.nextInt(100) < chance)
+							if (WorldRandom.current().nextInt(100) < chance)
 							{
-								ThreadPoolManager.getInstance().scheduleGeneral(
+								ThreadPoolManager.getInstance().schedule(
 										new DestroyTemporalSummon(summon, player), 6000);
 								player.addItem("PetUpdate", exchangeItem, 1, player, true, true);
 								NpcHtmlMessage adminReply = new NpcHtmlMessage(getObjectId());
@@ -1169,7 +1170,7 @@ public class L2Npc extends L2Creature
 								summon.reduceCurrentHp(summon.getStatus().getCurrentHp(), player);
 							}
 							
-							ThreadPoolManager.getInstance().scheduleGeneral(new DestroyTemporalNPC(spawn), 15000);
+							ThreadPoolManager.getInstance().schedule(new DestroyTemporalNPC(spawn), 15000);
 							ItemList il = new ItemList(player, true);
 							player.sendPacket(il);
 						}

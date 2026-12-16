@@ -35,6 +35,7 @@ import javax.xml.stream.XMLStreamReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.L2DatabaseFactory;
@@ -153,7 +154,7 @@ public class InstanceManager
 			{
 				int id = rset.getInt("instance_template_id");
 				long time = rset.getTimestamp("reenter_at").getTime();
-				if (time < System.currentTimeMillis())
+				if (time < WorldClock.current().millis())
 					deleteInstanceTime(playerObjId, id);
 				else
 					_playerInstanceTimes.get(playerObjId).put(id, time);

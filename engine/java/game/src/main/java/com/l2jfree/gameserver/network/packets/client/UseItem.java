@@ -338,7 +338,7 @@ public final class UseItem extends L2ClientPacket
 			/*
 			if (activeChar.isAttackingNow())
 			{
-				ThreadPoolManager.getInstance().scheduleGeneral(new WeaponEquipTask(item, activeChar),
+				ThreadPoolManager.getInstance().schedule(new WeaponEquipTask(item, activeChar),
 					activeChar.getAttackEndTime() - L2System.milliTime());
 				return;
 			}

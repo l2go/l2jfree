@@ -24,6 +24,7 @@ import java.util.function.BiPredicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -53,6 +54,10 @@ import com.l2jfree.lang.L2System;
 
 /**
  * Mother class of all objects AI in the world.<BR>
+ * <p>
+ * The think of an NPC and its application run on the world thread, one at a time (see {@link NpcMind}). The monitors of
+ * this class stay: the intention of a player is also changed from the Olympiad threads and from the admin commands that
+ * run on the long-running pool (a teleport, a revive), and those threads do not wait for the world.
  */
 public abstract class AbstractAI implements Ctrl
 {
@@ -473,7 +478,7 @@ public abstract class AbstractAI implements Ctrl
 	private final void saveNextIntention(CtrlIntention intention, Object arg0, Object arg1)
 	{
 		if (_actor instanceof L2Playable)
-			if (((L2Playable)_actor).getSkillQueueProtectionTime() > System.currentTimeMillis())
+			if (((L2Playable)_actor).getSkillQueueProtectionTime() > WorldClock.current().millis())
 				if (intention == AI_INTENTION_CAST)
 					if (L2System.equals(intention, _intention))
 						if (L2System.equals(arg0, _intentionArg0))

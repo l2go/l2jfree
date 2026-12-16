@@ -30,6 +30,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -119,50 +120,50 @@ public class FortSiege extends AbstractSiege
 				if (_time == 3600) // 1hr remains
 				{
 					ThreadPoolManager.getInstance()
-							.scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 600), 3000000); // Prepare task for 10 minutes left.
+							.schedule(new ScheduleStartSiegeTask(_fortInst, 600), 3000000); // Prepare task for 10 minutes left.
 				}
 				else if (_time == 600) // 10min remains
 				{
 					getFort().getSpawnManager().despawnSuspiciousMerchant();
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_MINUTES_UNTIL_THE_FORTRESS_BATTLE_STARTS),
 							10, false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 300), 300000); // Prepare task for 5 minutes left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 300), 300000); // Prepare task for 5 minutes left.
 				}
 				else if (_time == 300) // 5min remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_MINUTES_UNTIL_THE_FORTRESS_BATTLE_STARTS), 5,
 							false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 60), 240000); // Prepare task for 1 minute left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 60), 240000); // Prepare task for 1 minute left.
 				}
 				else if (_time == 60) // 1min remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_MINUTES_UNTIL_THE_FORTRESS_BATTLE_STARTS), 1,
 							false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 30), 30000); // Prepare task for 30 seconds left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 30), 30000); // Prepare task for 30 seconds left.
 				}
 				else if (_time == 30) // 30seconds remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_SECONDS_UNTIL_THE_FORTRESS_BATTLE_STARTS),
 							30, false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 10), 20000); // Prepare task for 10 seconds left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 10), 20000); // Prepare task for 10 seconds left.
 				}
 				else if (_time == 10) // 10seconds remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_SECONDS_UNTIL_THE_FORTRESS_BATTLE_STARTS),
 							10, false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 5), 5000); // Prepare task for 5 seconds left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 5), 5000); // Prepare task for 5 seconds left.
 				}
 				else if (_time == 5) // 5seconds remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_SECONDS_UNTIL_THE_FORTRESS_BATTLE_STARTS), 5,
 							false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 1), 4000); // Prepare task for 1 seconds left.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 1), 4000); // Prepare task for 1 seconds left.
 				}
 				else if (_time == 1) // 1seconds remains
 				{
 					announceToPlayer(new SystemMessage(SystemMessageId.S1_SECONDS_UNTIL_THE_FORTRESS_BATTLE_STARTS), 1,
 							false);
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartSiegeTask(_fortInst, 0), 1000); // Prepare task start siege.
+					ThreadPoolManager.getInstance().schedule(new ScheduleStartSiegeTask(_fortInst, 0), 1000); // Prepare task start siege.
 				}
 				else if (_time == 0)// start siege
 				{
@@ -287,7 +288,7 @@ public class FortSiege extends AbstractSiege
 			getSiegeGuardManager().unspawnSiegeGuard(); // Remove all spawned siege guard from this fort
 			getFort().resetDoors(); // Respawn door to fort
 			updatePlayerSiegeStateFlags(true);
-			ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleSuspicoiusMerchantSpawn(getFort()),
+			ThreadPoolManager.getInstance().schedule(new ScheduleSuspicoiusMerchantSpawn(getFort()),
 					Config.FORTSIEGE_MERCHANT_DELAY * 60 * 1000); // Prepare 3hr task for suspicious merchant respawn
 			if (_siegeEnd != null)
 				_siegeEnd.cancel(false);
@@ -328,7 +329,7 @@ public class FortSiege extends AbstractSiege
 			
 			// Schedule a task to prepare auto siege end
 			_siegeEnd =
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleEndSiegeTask(getFort()),
+					ThreadPoolManager.getInstance().schedule(new ScheduleEndSiegeTask(getFort()),
 							Config.FORTSIEGE_LENGTH_MINUTES * 60 * 1000); // Prepare auto end task
 			
 			announceToPlayer(new SystemMessage(SystemMessageId.THE_FORTRESS_BATTLE_S1_HAS_BEGUN),
@@ -488,7 +489,7 @@ public class FortSiege extends AbstractSiege
 			{
 				_siegeStartTask.cancel(true);
 				_siegeStartTask = null;
-				ThreadPoolManager.getInstance().executeTask(new ScheduleSuspicoiusMerchantSpawn(getFort()));
+				ThreadPoolManager.getInstance().execute(new ScheduleSuspicoiusMerchantSpawn(getFort()));
 			}
 		}
 		catch (Exception e)
@@ -611,7 +612,7 @@ public class FortSiege extends AbstractSiege
 				{
 					getFort().getSiege().announceToPlayer(SystemMessageId.SEIZED_BARRACKS.getSystemMessage(), 0, false);
 					_siegeRestore =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleSiegeRestore(getFort()),
+							ThreadPoolManager.getInstance().schedule(new ScheduleSiegeRestore(getFort()),
 									Config.FORTSIEGE_COUNTDOWN_LENGTH * 60 * 1000);
 				}
 				else
@@ -692,7 +693,7 @@ public class FortSiege extends AbstractSiege
 				{
 					_siegeStartTask.cancel(true);
 					_siegeStartTask = null;
-					ThreadPoolManager.getInstance().executeTask(new ScheduleSuspicoiusMerchantSpawn(getFort()));
+					ThreadPoolManager.getInstance().execute(new ScheduleSuspicoiusMerchantSpawn(getFort()));
 				}
 			}
 		}
@@ -733,7 +734,7 @@ public class FortSiege extends AbstractSiege
 	 */
 	public void checkAutoTask()
 	{
-		if (getFort().getSiegeDate().getTimeInMillis() < System.currentTimeMillis())
+		if (getFort().getSiegeDate().getTimeInMillis() < WorldClock.current().millis())
 		{
 			clearSiegeDate();
 			saveSiegeDate();
@@ -761,7 +762,7 @@ public class FortSiege extends AbstractSiege
 		loadSiegeClan();
 		// Execute siege auto start
 		_siegeStartTask =
-				ThreadPoolManager.getInstance().scheduleGeneral(new FortSiege.ScheduleStartSiegeTask(getFort(), 3600),
+				ThreadPoolManager.getInstance().schedule(new FortSiege.ScheduleStartSiegeTask(getFort(), 3600),
 						0);
 	}
 	

@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.model.zone.form;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author  Crion
@@ -98,8 +98,8 @@ public class ShapeExCylinder extends Shape
 	@Override
 	public Location getRandomLocation()
 	{
-		int angle = Rnd.get(360); // 0-359
-		int range = Rnd.get(_innerRad, _outerRad);
+		int angle = WorldRandom.current().get(360); // 0-359
+		int range = WorldRandom.current().get(_innerRad, _outerRad);
 		int x = _x + (int)(Math.sin(angle) * range);
 		int y = _y + (int)(Math.cos(angle) * range);
 		return new Location(x, y, _zMin);

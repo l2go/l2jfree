@@ -236,7 +236,7 @@ public class SummonItems implements IItemHandler
 			_item.setEnchantLevel(petSummon.getLevel());
 			
 			if (petSummon.getCurrentFed() <= 0)
-				ThreadPoolManager.getInstance().scheduleGeneral(new PetSummonFeedWait(_activeChar, petSummon), 60000);
+				ThreadPoolManager.getInstance().schedule(new PetSummonFeedWait(_activeChar, petSummon), 60000);
 			else
 				petSummon.startFeed();
 			

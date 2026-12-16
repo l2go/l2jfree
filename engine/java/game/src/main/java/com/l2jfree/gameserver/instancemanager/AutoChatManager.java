@@ -27,6 +27,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -38,7 +39,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.model.world.spawn.SpawnListener;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Auto Chat Handler
@@ -628,7 +628,7 @@ public class AutoChatManager implements SpawnListener
 			{
 				AutoChatRunner acr = new AutoChatRunner(_npcId, -1);
 				_chatTask =
-						ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(acr, _defaultDelay, _defaultDelay);
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(acr, _defaultDelay, _defaultDelay);
 			}
 			else
 			{
@@ -735,7 +735,7 @@ public class AutoChatManager implements SpawnListener
 				{
 					AutoChatRunner acr = new AutoChatRunner(_npcId, _npcInstance.getObjectId());
 					_chatTask =
-							ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(acr, getChatDelay(),
+							ThreadPoolManager.getInstance().scheduleAtFixedRate(acr, getChatDelay(),
 									getChatDelay());
 				}
 				else
@@ -804,7 +804,7 @@ public class AutoChatManager implements SpawnListener
 								nearbyPlayers.add((L2Player)player);
 						
 						int maxIndex = chatDef.getChatTexts().length;
-						int lastIndex = Rnd.nextInt(maxIndex);
+						int lastIndex = WorldRandom.current().nextInt(maxIndex);
 						
 						String creatureName = chatNpc.getName();
 						String text;
@@ -855,25 +855,25 @@ public class AutoChatManager implements SpawnListener
 								
 								if (text.indexOf("%player_random%") > -1)
 								{
-									int randomPlayerIndex = Rnd.nextInt(nearbyPlayers.size());
+									int randomPlayerIndex = WorldRandom.current().nextInt(nearbyPlayers.size());
 									L2Player randomPlayer = nearbyPlayers.get(randomPlayerIndex);
 									text = text.replaceAll("%player_random%", randomPlayer.getName());
 								}
 								else if (text.indexOf("%player_killer%") > -1 && !karmaPlayers.isEmpty())
 								{
-									int randomPlayerIndex = karmaPlayers.get(Rnd.nextInt(karmaPlayers.size()));
+									int randomPlayerIndex = karmaPlayers.get(WorldRandom.current().nextInt(karmaPlayers.size()));
 									L2Player randomPlayer = nearbyPlayers.get(randomPlayerIndex);
 									text = text.replaceAll("%player_killer%", randomPlayer.getName());
 								}
 								else if (text.indexOf("%player_cabal_winner%") > -1 && !winningCabals.isEmpty())
 								{
-									int randomPlayerIndex = winningCabals.get(Rnd.nextInt(winningCabals.size()));
+									int randomPlayerIndex = winningCabals.get(WorldRandom.current().nextInt(winningCabals.size()));
 									L2Player randomPlayer = nearbyPlayers.get(randomPlayerIndex);
 									text = text.replaceAll("%player_cabal_winner%", randomPlayer.getName());
 								}
 								else if (text.indexOf("%player_cabal_loser%") > -1 && !losingCabals.isEmpty())
 								{
-									int randomPlayerIndex = losingCabals.get(Rnd.nextInt(losingCabals.size()));
+									int randomPlayerIndex = losingCabals.get(WorldRandom.current().nextInt(losingCabals.size()));
 									L2Player randomPlayer = nearbyPlayers.get(randomPlayerIndex);
 									text = text.replaceAll("%player_cabal_loser%", randomPlayer.getName());
 								}

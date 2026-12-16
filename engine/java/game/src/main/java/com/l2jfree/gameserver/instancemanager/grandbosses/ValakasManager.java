@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -35,7 +36,6 @@ import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.entity.GrandBossState;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
@@ -195,7 +195,7 @@ public class ValakasManager extends BossLair
 		if (_monsterSpawnTask == null)
 		{
 			_monsterSpawnTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(1, null),
+					ThreadPoolManager.getInstance().schedule(new ValakasSpawn(1, null),
 							Config.FWV_APPTIMEOFVALAKAS);
 		}
 	}
@@ -230,7 +230,7 @@ public class ValakasManager extends BossLair
 					_valakas.setIsImmobilized(true);
 					_valakas.setIsInSocialAction(true);
 					
-					_state.setRespawnDate(Rnd.get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
+					_state.setRespawnDate(WorldRandom.current().get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
 							+ Config.FWV_RANDOMINTERVALOFVALAKAS)
 							+ Config.FWV_ACTIVITYTIMEOFVALAKAS);
 					_state.setState(GrandBossState.StateEnum.ALIVE);
@@ -242,7 +242,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(2, _valakas), 16);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(2, _valakas), 16);
 					
 					break;
 				
@@ -271,7 +271,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(3, _valakas), 1500);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(3, _valakas), 1500);
 					
 					break;
 				
@@ -296,7 +296,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(4, _valakas), 3300);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(4, _valakas), 3300);
 					
 					break;
 				
@@ -321,7 +321,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(5, _valakas), 1300);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(5, _valakas), 1300);
 					
 					break;
 				
@@ -346,7 +346,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(6, _valakas), 1600);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(6, _valakas), 1600);
 					
 					break;
 				
@@ -371,7 +371,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(7, _valakas), 200);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(7, _valakas), 200);
 					
 					break;
 				
@@ -396,7 +396,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(8, _valakas), 5700);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(8, _valakas), 5700);
 					
 					break;
 				
@@ -421,7 +421,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(9, _valakas), 1400);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(9, _valakas), 1400);
 					
 					break;
 				
@@ -446,7 +446,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(10, _valakas), 6700);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(10, _valakas), 6700);
 					
 					break;
 				
@@ -471,7 +471,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(11, _valakas), 3700);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(11, _valakas), 3700);
 					
 					break;
 				
@@ -496,7 +496,7 @@ public class ValakasManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(12, _valakas), 2000);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(12, _valakas), 2000);
 					
 					break;
 				
@@ -507,20 +507,20 @@ public class ValakasManager extends BossLair
 						pc.leaveMovieMode();
 					}
 					
-					_mobiliseTask = ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(_valakas), 16);
+					_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(_valakas), 16);
 					
 					// Move at random.
 					if (Config.FWV_MOVEATRANDOM)
 					{
 						L2CharPosition pos =
-								new L2CharPosition(Rnd.get(211080, 214909), Rnd.get(-115841, -112822), -1662, 0);
+								new L2CharPosition(WorldRandom.current().get(211080, 214909), WorldRandom.current().get(-115841, -112822), -1662, 0);
 						_moveAtRandomTask =
-								ThreadPoolManager.getInstance().scheduleGeneral(new MoveAtRandom(_valakas, pos), 32);
+								ThreadPoolManager.getInstance().schedule(new MoveAtRandom(_valakas, pos), 32);
 					}
 					
 					// Set delete task.
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(),
 									Config.FWV_ACTIVITYTIMEOFVALAKAS);
 					
 					break;
@@ -613,13 +613,13 @@ public class ValakasManager extends BossLair
 		//init state of Valakas's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(Rnd.get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
+			_state.setRespawnDate(WorldRandom.current().get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
 					+ Config.FWV_RANDOMINTERVALOFVALAKAS));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
 		
-		_intervalEndTask = ThreadPoolManager.getInstance().scheduleGeneral(new IntervalEnd(), _state.getInterval());
+		_intervalEndTask = ThreadPoolManager.getInstance().schedule(new IntervalEnd(), _state.getInterval());
 	}
 	
 	// At end of interval.
@@ -640,7 +640,7 @@ public class ValakasManager extends BossLair
 		_state.setState(GrandBossState.StateEnum.DEAD);
 		_state.update();
 		
-		_cubeSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new CubeSpawn(), 10000);
+		_cubeSpawnTask = ThreadPoolManager.getInstance().schedule(new CubeSpawn(), 10000);
 	}
 	
 	// Do spawn teleport cube.
@@ -712,7 +712,7 @@ public class ValakasManager extends BossLair
 			_respawnValakasTask = null;
 		}
 		_respawnValakasTask =
-				ThreadPoolManager.getInstance().scheduleGeneral(new RestartValakas(valakas),
+				ThreadPoolManager.getInstance().schedule(new RestartValakas(valakas),
 						Config.ALT_TIMELIMITOFINVADE + 1000);
 	}
 	
@@ -737,7 +737,7 @@ public class ValakasManager extends BossLair
 				_monsterSpawnTask.cancel(true);
 				_monsterSpawnTask = null;
 			}
-			_monsterSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new ValakasSpawn(1, null), 15000);
+			_monsterSpawnTask = ThreadPoolManager.getInstance().schedule(new ValakasSpawn(1, null), 15000);
 		}
 	}
 }

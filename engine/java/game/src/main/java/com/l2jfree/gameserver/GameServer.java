@@ -171,7 +171,7 @@ public final class GameServer extends L2AutoInitialization
 	{
 		CoreInfo.showStartupInfo();
 		
-		long serverLoadStart = System.currentTimeMillis();
+		long serverLoadStart = WorldClock.current().millis();
 		
 		Config.load();
 		
@@ -447,7 +447,7 @@ public final class GameServer extends L2AutoInitialization
 			_log.info(line);
 		
 		_log.info("Maximum number of connected players: " + Config.MAXIMUM_ONLINE_USERS);
-		_log.info("Server loaded in " + ((System.currentTimeMillis() - serverLoadStart) / 1000) + " seconds.");
+		_log.info("Server loaded in " + ((WorldClock.current().millis() - serverLoadStart) / 1000) + " seconds.");
 		
 		StartupManager.onStartup();
 		

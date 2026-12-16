@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler.admincommands;
 
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -26,7 +27,6 @@ import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.skills.Formulas;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class handles following admin commands: - gm = turns gm mode on/off
@@ -222,7 +222,7 @@ public class AdminFightCalculator implements IAdminCommandHandler
 				crit1++;
 			
 			double _patk1 = npc1.getPAtk(npc2);
-			_patk1 += Rnd.nextDouble() * npc1.getRandomDamage(npc2);
+			_patk1 += WorldRandom.current().nextDouble() * npc1.getRandomDamage(npc2);
 			patk1 += _patk1;
 			
 			double _pdef1 = npc1.getPDef(npc2);
@@ -250,7 +250,7 @@ public class AdminFightCalculator implements IAdminCommandHandler
 				crit2++;
 			
 			double _patk2 = npc2.getPAtk(npc1);
-			_patk2 += Rnd.nextDouble() * npc2.getRandomDamage(npc1);
+			_patk2 += WorldRandom.current().nextDouble() * npc2.getRandomDamage(npc1);
 			patk2 += _patk2;
 			
 			double _pdef2 = npc2.getPDef(npc1);

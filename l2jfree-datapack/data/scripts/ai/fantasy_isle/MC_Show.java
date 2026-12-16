@@ -221,7 +221,7 @@ public class MC_Show extends Quest
 			_log.info("Fantasy Isle: MC show script starting at " + format.format(System.currentTimeMillis() + diff)
 					+ " and is scheduled each next 4 hours.");
 		}
-		ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new StartMCShow(), diff, 14400000L);
+		ThreadPoolManager.getInstance().scheduleAtFixedRate(new StartMCShow(), diff, 14400000L);
 		
 	}
 	

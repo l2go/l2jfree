@@ -24,6 +24,7 @@ import java.sql.Timestamp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 
@@ -176,7 +177,7 @@ public abstract class IdFactory
 			for (String line : TIMESTAMPS_CLEAN)
 			{
 				stmt = con.prepareStatement(line);
-				stmt.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
+				stmt.setTimestamp(1, new Timestamp(WorldClock.current().millis()));
 				cleanCount += stmt.executeUpdate();
 				stmt.close();
 			}

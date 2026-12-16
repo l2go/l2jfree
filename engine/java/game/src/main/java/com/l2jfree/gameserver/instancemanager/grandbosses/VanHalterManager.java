@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -46,7 +47,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class ...
@@ -228,12 +228,12 @@ public class VanHalterManager extends BossLair
 		// Set time up.
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
 		
 		// Set bleeding to players.
 		if (_setBleedTask != null)
 			_setBleedTask.cancel(false);
-		_setBleedTask = ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new Bleeding(), 2000, 2000);
+		_setBleedTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new Bleeding(), 2000, 2000);
 		
 		// Check state of High Priestess van Halter.
 		_log.info("VanHalterManager : State of High Priestess van Halter is " + _state.getState() + ".");
@@ -895,7 +895,7 @@ public class VanHalterManager extends BossLair
 		if (_lockUpDoorOfAltarTask == null && !_isLocked && _isCaptainSpawned)
 		{
 			_lockUpDoorOfAltarTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new LockUpDoorOfAltar(),
+					ThreadPoolManager.getInstance().schedule(new LockUpDoorOfAltar(),
 							Config.HPH_TIMEOFLOCKUPDOOROFALTAR);
 		}
 	}
@@ -935,7 +935,7 @@ public class VanHalterManager extends BossLair
 				_closeDoorOfAltarTask.cancel(false);
 			_closeDoorOfAltarTask = null;
 			_closeDoorOfAltarTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new CloseDoorOfAltar(),
+					ThreadPoolManager.getInstance().schedule(new CloseDoorOfAltar(),
 							Config.HPH_INTERVALOFDOOROFALTER);
 		}
 		else
@@ -968,7 +968,7 @@ public class VanHalterManager extends BossLair
 				_openDoorOfAltarTask.cancel(false);
 			_openDoorOfAltarTask = null;
 			_openDoorOfAltarTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new OpenDoorOfAltar(),
+					ThreadPoolManager.getInstance().schedule(new OpenDoorOfAltar(),
 							Config.HPH_INTERVALOFDOOROFALTER);
 		}
 		else
@@ -1065,7 +1065,7 @@ public class VanHalterManager extends BossLair
 			_timeUpTask.cancel(false);
 		_timeUpTask = null;
 		
-		_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(1), Config.HPH_APPTIMEOFHALTER);
+		_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(1), Config.HPH_APPTIMEOFHALTER);
 	}
 	
 	// Start fight against High Priestess van Halter.
@@ -1073,7 +1073,7 @@ public class VanHalterManager extends BossLair
 	{
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new TimeUp(), Config.HPH_FIGHTTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_FIGHTTIMEOFHALTER);
 		
 		Map<Integer, L2Player> _targets = new LinkedHashMap<Integer, L2Player>();
 		int i = 0;
@@ -1084,7 +1084,7 @@ public class VanHalterManager extends BossLair
 			_targets.put(i, pc);
 		}
 		
-		_vanHalter.reduceCurrentHp(1, _targets.get(Rnd.get(1, i)));
+		_vanHalter.reduceCurrentHp(1, _targets.get(WorldRandom.current().get(1, i)));
 	}
 	
 	// Call Royal Guard Helper and escape from player.
@@ -1093,9 +1093,9 @@ public class VanHalterManager extends BossLair
 		if (!_isHelperCalled)
 		{
 			_isHelperCalled = true;
-			_halterEscapeTask = ThreadPoolManager.getInstance().scheduleGeneral(new HalterEscape(), 500);
+			_halterEscapeTask = ThreadPoolManager.getInstance().schedule(new HalterEscape(), 500);
 			_callRoyalGuardHelperTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new CallRoyalGuardHelper(), 1000);
+					ThreadPoolManager.getInstance().schedule(new CallRoyalGuardHelper(), 1000);
 		}
 	}
 	
@@ -1111,7 +1111,7 @@ public class VanHalterManager extends BossLair
 				if (_callRoyalGuardHelperTask != null)
 					_callRoyalGuardHelperTask.cancel(false);
 				_callRoyalGuardHelperTask =
-						ThreadPoolManager.getInstance().scheduleGeneral(new CallRoyalGuardHelper(),
+						ThreadPoolManager.getInstance().schedule(new CallRoyalGuardHelper(),
 								Config.HPH_CALLROYALGUARDHELPERINTERVAL);
 			}
 			else
@@ -1162,7 +1162,7 @@ public class VanHalterManager extends BossLair
 				}
 				if (_halterEscapeTask != null)
 					_halterEscapeTask.cancel(false);
-				_halterEscapeTask = ThreadPoolManager.getInstance().scheduleGeneral(new HalterEscape(), 5000);
+				_halterEscapeTask = ThreadPoolManager.getInstance().schedule(new HalterEscape(), 5000);
 			}
 			else
 			{
@@ -1281,14 +1281,14 @@ public class VanHalterManager extends BossLair
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
 			int interval =
-					Rnd.get(Config.HPH_FIXINTERVALOFHALTER, Config.HPH_FIXINTERVALOFHALTER
+					WorldRandom.current().get(Config.HPH_FIXINTERVALOFHALTER, Config.HPH_FIXINTERVALOFHALTER
 							+ Config.HPH_RANDOMINTERVALOFHALTER);
 			_state.setRespawnDate(interval);
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
 		
-		_intervalTask = ThreadPoolManager.getInstance().scheduleGeneral(new Interval(), _state.getInterval());
+		_intervalTask = ThreadPoolManager.getInstance().schedule(new Interval(), _state.getInterval());
 	}
 	
 	// Interval.
@@ -1370,7 +1370,7 @@ public class VanHalterManager extends BossLair
 		// Set time up.
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
 	}
 	
 	// Time up.
@@ -1425,7 +1425,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(2), 16);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(2), 16);
 					
 					break;
 				
@@ -1448,7 +1448,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(3), 1);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(3), 1);
 					
 					break;
 				
@@ -1471,7 +1471,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(4), 1500);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(4), 1500);
 					
 					break;
 				
@@ -1494,7 +1494,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(5), 1);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(5), 1);
 					
 					break;
 				
@@ -1517,7 +1517,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(6), 1500);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(6), 1500);
 					
 					break;
 				
@@ -1540,7 +1540,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(7), 1);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(7), 1);
 					
 					break;
 				
@@ -1563,7 +1563,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(8), 1500);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(8), 1500);
 					
 					break;
 				
@@ -1586,7 +1586,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(9), 1);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(9), 1);
 					
 					break;
 				
@@ -1609,7 +1609,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(10), 1500);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(10), 1500);
 					
 					break;
 				
@@ -1632,7 +1632,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(11), 1);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(11), 1);
 					
 					break;
 				
@@ -1655,7 +1655,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(12), 2000);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(12), 2000);
 					
 					break;
 				
@@ -1678,7 +1678,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(13), 1000);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(13), 1000);
 					
 					break;
 				
@@ -1695,7 +1695,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(14), 4700);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(14), 4700);
 					
 					break;
 				
@@ -1707,7 +1707,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(15), 4300);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(15), 4300);
 					
 					break;
 				
@@ -1733,7 +1733,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(16), 2000);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(16), 2000);
 					
 					break;
 				
@@ -1756,7 +1756,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(17), 6000);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(17), 6000);
 					
 					break;
 				
@@ -1774,7 +1774,7 @@ public class VanHalterManager extends BossLair
 					if (_movieTask != null)
 						_movieTask.cancel(false);
 					_movieTask = null;
-					_movieTask = ThreadPoolManager.getInstance().scheduleGeneral(new Movie(18), 1000);
+					_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(18), 1000);
 					
 					break;
 				
