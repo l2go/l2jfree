@@ -1065,6 +1065,51 @@ jobs:
 
   # The line coverage of all the tests, unit and database, reported on request. It gates nothing: the numbers show
   # which packages no test reaches, so that tests are added where the code is least covered.
+  # Mutation testing of the login, the network core and the contract. The score of a module may not fall below the
+  # threshold in engine/java/pit-thresholds.properties; without the file the job only records the scores.
+  mutation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+
+      - name: Set up Microsoft Build of OpenJDK 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+
+      - name: Cache the Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/pom.xml', '.mvn/maven.config', '.mvn/settings.xml', '.mvn/wrapper/maven-wrapper.properties', '.github/workflows/build.yml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ github.job }}-
+
+      - name: Mutate the login, the network core and the contract
+        run: ./mvnw -B -ntp -Pmutation -pl login,network,contract -am -Dl2jfree.build.revision=${{ github.sha }} test-compile org.pitest:pitest-maven:mutationCoverage
+
+      - name: Score the mutations
+        if: always()
+        run: python3 tools/ci/pit-scores.py --root engine/java --thresholds engine/java/pit-thresholds.properties --out target/references/pit
+
+      - name: Keep the scores
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2jfree-pit
+          if-no-files-found: ignore
+          path: |
+            target/references/pit
+            engine/java/*/target/pit-reports
+
   coverage:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04

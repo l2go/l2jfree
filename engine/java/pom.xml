@@ -355,6 +355,50 @@
 		<module>platform</module>
 	</modules>
 	<profiles>
+		<!-- Mutation testing of the modules that carry the protocol and the login: ./mvnw -Pmutation -pl login,network,contract -am test-compile org.pitest:pitest-maven:mutationCoverage -->
+		<profile>
+			<id>mutation</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-maven</artifactId>
+						<version>1.20.4</version>
+						<configuration>
+							<targetClasses>
+								<param>com.l2jfree.loginserver.*</param>
+								<param>com.l2jfree.network.*</param>
+								<param>com.l2jfree.contract.*</param>
+							</targetClasses>
+							<targetTests>
+								<param>com.l2jfree.loginserver.*</param>
+								<param>com.l2jfree.network.*</param>
+								<param>com.l2jfree.contract.*</param>
+							</targetTests>
+							<excludedGroups>
+								<param>integration</param>
+							</excludedGroups>
+							<jvmArgs>
+								<arg>-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar</arg>
+							</jvmArgs>
+							<outputFormats>
+								<param>XML</param>
+							</outputFormats>
+							<timestampedReports>false</timestampedReports>
+							<failWhenNoMutations>false</failWhenNoMutations>
+							<threads>2</threads>
+						</configuration>
+						<dependencies>
+							<dependency>
+								<groupId>org.pitest</groupId>
+								<artifactId>pitest-junit5-plugin</artifactId>
+								<version>1.2.3</version>
+							</dependency>
+						</dependencies>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 		<!-- Coverage of the tests, reported and never enforced: ./mvnw -Pcoverage -Dsurefire.excludedGroups= verify -->
 		<profile>
 			<id>coverage</id>
