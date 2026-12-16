@@ -135,10 +135,7 @@ public class AdminKill implements IAdminCommandHandler
 		{
 			if (target.isInvul())
 				target.setIsInvul(false);
-			if (target.isChampion())
-				target.reduceCurrentHp(target.getMaxHp() * Config.CHAMPION_HP + 1, activeChar);
-			else
-				target.reduceCurrentHp(target.getMaxHp() + 1, activeChar);
+			target.reduceCurrentHp(target.getMaxHp() + 1, activeChar);
 		}
 		
 		if (_log.isDebugEnabled())

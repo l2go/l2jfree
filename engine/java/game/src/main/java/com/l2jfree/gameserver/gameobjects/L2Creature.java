@@ -6692,12 +6692,6 @@ public abstract class L2Creature extends L2Object
 		getStatus().reduceMp(i);
 	}
 	
-	// =========================================================
-	public boolean isChampion()
-	{
-		return false;
-	}
-	
 	/**
 	 * Check player max buff count
 	 * @return max buff count

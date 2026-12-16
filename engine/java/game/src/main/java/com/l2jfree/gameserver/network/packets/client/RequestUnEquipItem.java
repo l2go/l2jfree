@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.model.entity.events.CTF.CTFPlayerInfo;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -53,13 +52,6 @@ public class RequestUnEquipItem extends L2ClientPacket
 		
 		if (_log.isDebugEnabled())
 			_log.debug("request unequip slot " + _slot);
-		
-		if (activeChar.isInEvent(CTFPlayerInfo.class) && activeChar.as(CTFPlayerInfo.class)._haveFlagCTF)
-		{
-			activeChar.sendMessage("You can't unequip a CTF flag.");
-			sendAF();
-			return;
-		}
 		
 		L2ItemInstance item = activeChar.getInventory().getPaperdollItemByL2ItemId(_slot);
 		if (item == null

@@ -526,11 +526,6 @@ public class L2Attackable extends L2Npc
 			}
 			long xp = getMustRewardExpSP() ? getExpReward() : 0;
 			int sp = getMustRewardExpSP() ? getSpReward() : 0;
-			if (isChampion())
-			{
-				xp *= Config.CHAMPION_EXP_SP;
-				sp *= Config.CHAMPION_EXP_SP;
-			}
 			if (isMagicBottled())
 			{
 				xp = Math.round(xp * _hpWhenBottled / 100);
@@ -711,8 +706,6 @@ public class L2Attackable extends L2Npc
 			_log.error("", e);
 		}
 		
-		setChampion(false);
-		
 		return true;
 	}
 	
@@ -890,12 +883,6 @@ public class L2Attackable extends L2Npc
 							}
 							
 							// Distribute the Exp and SP between the L2Player and its L2Summon
-							if (isChampion())
-							{
-								exp *= Config.CHAMPION_EXP_SP;
-								sp *= Config.CHAMPION_EXP_SP;
-							}
-							
 							if (isMagicBottled())
 							{
 								exp = Math.round(exp / 100 * _hpWhenBottled);
@@ -1040,13 +1027,6 @@ public class L2Attackable extends L2Npc
 								player.sendPacket(SystemMessageId.OVER_HIT);
 								exp += calculateOverhitExp(exp);
 							}
-						}
-						
-						// champion xp/sp :)
-						if (isChampion())
-						{
-							exp *= Config.CHAMPION_EXP_SP;
-							sp *= Config.CHAMPION_EXP_SP;
 						}
 						
 						if (isMagicBottled())
@@ -1411,16 +1391,6 @@ public class L2Attackable extends L2Npc
 				chance *= Config.RATE_DROP_ITEMS;
 		}
 		
-		if (isChampion())
-		{
-			if (drop != null && drop.getItemId() == PlayerInventory.ADENA_ID)
-				chance *= Config.CHAMPION_ADENA;
-			else if (drop != null && ItemTable.isSealStone(drop.getItemId()))
-				chance *= Config.CHAMPION_SEALSTONE;
-			else
-				chance *= Config.CHAMPION_REWARDS;
-		}
-		
 		if (shouldPunishDeepBlueDrops())
 		{
 			if (levelModifier > 0)
@@ -1674,21 +1644,6 @@ public class L2Attackable extends L2Npc
 					}
 				}
 			}
-		}
-		
-		// Apply Special Item drop with rnd qty for champions
-		if (player != null && isChampion() && Math.abs(getLevel() - player.getLevel()) <= Config.CHAMPION_SPCL_LVL_DIFF
-				&& Config.CHAMPION_SPCL_CHANCE > 0 && Rnd.get(100) < Config.CHAMPION_SPCL_CHANCE)
-		{
-			int champqty = Rnd.get(Config.CHAMPION_SPCL_QTY) + 1; //quantity should actually vary between 1 and whatever admin specified as max, inclusive.
-			
-			// Give this or these Item(s) to the L2Player that has killed the L2Attackable
-			RewardItem item = new RewardItem(Config.CHAMPION_SPCL_ITEM, champqty);
-			
-			if (huntDrops == null)
-				player.doAutoLoot(this, item);
-			else
-				huntDrops.add(item);
 		}
 		
 		//Instant Item Drop :>
@@ -2758,9 +2713,6 @@ public class L2Attackable extends L2Npc
 	 */
 	public boolean useVitalityRate()
 	{
-		if (isChampion() && !Config.ENABLE_VITALITY_CHAMPION)
-			return false;
-		
 		return true;
 	}
 	

@@ -48,7 +48,7 @@ public class NpcStat extends CreatureStat
 	@Override
 	public final int getMaxHp()
 	{
-		return super.getMaxHp() * (getActiveChar().isChampion() ? Config.CHAMPION_HP : 1);
+		return super.getMaxHp();
 	}
 	
 	@Override

@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.network.packets.client;
 import java.util.StringTokenizer;
 
 import com.l2jfree.Config;
-import com.l2jfree.gameserver.communitybbs.CommunityBoard;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -166,12 +165,6 @@ public class RequestBypassToServer extends L2ClientPacket
 			if (object instanceof L2Npc)
 				((L2Npc)object).onBypassFeedback(activeChar, _command);
 		}
-		else if (_command.startsWith("bbs_"))
-			CommunityBoard.handleCommands(getClient(), _command);
-		else if (_command.startsWith("_bbs"))
-			CommunityBoard.handleCommands(getClient(), _command);
-		else if (_command.startsWith("_maillist_0_1_0_"))
-			CommunityBoard.handleCommands(getClient(), _command);
 		else if (_command.startsWith("Quest "))
 		{
 			activeChar.validateBypass(_command);

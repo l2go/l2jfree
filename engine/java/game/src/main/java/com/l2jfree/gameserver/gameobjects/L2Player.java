@@ -51,10 +51,6 @@ import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.cache.WarehouseCacheManager;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
-import com.l2jfree.gameserver.communitybbs.bb.Forum;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -174,9 +170,6 @@ import com.l2jfree.gameserver.model.entity.FortSiege;
 import com.l2jfree.gameserver.model.entity.GrandBossState;
 import com.l2jfree.gameserver.model.entity.Instance;
 import com.l2jfree.gameserver.model.entity.Siege;
-import com.l2jfree.gameserver.model.entity.events.AbstractFunEventPlayerInfo;
-import com.l2jfree.gameserver.model.entity.events.AutomatedTvT;
-import com.l2jfree.gameserver.model.entity.events.CTF.CTFPlayerInfo;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.manufacture.L2ManufactureList;
 import com.l2jfree.gameserver.model.items.recipe.L2RecipeList;
@@ -644,14 +637,10 @@ public final class L2Player extends L2Playable
 	private int _obsZ;
 	private boolean _observerMode = false;
 	
-	/** TvT Instanced Engine parameters */
-	public int _originalNameColorTvTi, _originalKarmaTvTi, _countTvTiKills = 0, _countTvTITeamKills = 0;
-	public boolean _inEventTvTi = false, _isSitForcedTvTi = false, _joiningTvTi = false;
 	
 	public int _telemode = 0;
 	
 	/** new loto ticket **/
-	private final int _loto[] = new int[5];
 	/** new race ticket **/
 	private final int _race[] = new int[2];
 	
@@ -733,8 +722,6 @@ public final class L2Player extends L2Playable
 	private List<String> _validBypass;
 	private List<String> _validBypass2;
 	
-	private Forum _forumMail;
-	private Forum _forumMemo;
 	
 	private L2Fishing _fishCombat;
 	
@@ -759,12 +746,6 @@ public final class L2Player extends L2Playable
 	
 	private boolean _inJail = false;
 	private long _jailTimer = 0;
-	
-	private boolean _maried = false;
-	private int _partnerId = 0;
-	private int _coupleId = 0;
-	private boolean _maryrequest = false;
-	private boolean _maryaccepted = false;
 	
 	private int _clientRevision = 0;
 	
@@ -1884,7 +1865,6 @@ public final class L2Player extends L2Playable
 		}
 		_karma = karma;
 		broadcastKarma();
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.KARMA_OWNER);
 	}
 	
 	/**
@@ -3534,7 +3514,7 @@ public final class L2Player extends L2Playable
 	 */
 	public void setProtection(boolean protect)
 	{
-		int proTime = AutomatedTvT.isPlaying(this) ? Config.AUTO_TVT_SPAWN_PROTECT : Config.PLAYER_SPAWN_PROTECTION;
+		int proTime = Config.PLAYER_SPAWN_PROTECTION;
 		if (protect && (proTime == 0 || isInOlympiadMode()))
 			return;
 		
@@ -3767,14 +3747,6 @@ public final class L2Player extends L2Playable
 				AdminEditChar.gatherCharacterInfo(gm, this, "charinfo.htm");
 			}
 		}
-	}
-	
-	@Override
-	public boolean isInFunEvent()
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		return (info != null ? info.isInFunEvent() : false) || _inEventTvTi;
 	}
 	
 	/**
@@ -6061,12 +6033,6 @@ public final class L2Player extends L2Playable
 				sendMessage("Your Wolf needs minimum level " + Config.GREAT_WOLF_MOUNT_LEVEL);
 				return false;
 			}
-			else if (isInEvent(CTFPlayerInfo.class) && as(CTFPlayerInfo.class)._haveFlagCTF)
-			{
-				// You cannot mount a steed while holding a flag.
-				sendPacket(SystemMessageId.YOU_CANNOT_MOUNT_A_STEED_WHILE_HOLDING_A_FLAG);
-				return false;
-			}
 			else if (isParalyzed())
 			{
 				// You cannot mount a steed while petrified.
@@ -6794,64 +6760,6 @@ public final class L2Player extends L2Playable
 		}
 		
 		return player;
-	}
-	
-	/**
-	 * @return
-	 */
-	public Forum getMail()
-	{
-		if (_forumMail == null)
-		{
-			setMail(ForumsBBSManager.getInstance().getForumByName("MailRoot").getChildByName(getName()));
-			
-			if (_forumMail == null)
-			{
-				ForumsBBSManager.getInstance().createNewForum(getName(),
-						ForumsBBSManager.getInstance().getForumByName("MailRoot"), Forum.MAIL, Forum.OWNERONLY,
-						getObjectId());
-				setMail(ForumsBBSManager.getInstance().getForumByName("MailRoot").getChildByName(getName()));
-			}
-		}
-		
-		return _forumMail;
-	}
-	
-	/**
-	 * @param forum
-	 */
-	public void setMail(Forum forum)
-	{
-		_forumMail = forum;
-	}
-	
-	/**
-	 * @return
-	 */
-	public Forum getMemo()
-	{
-		if (_forumMemo == null)
-		{
-			setMemo(ForumsBBSManager.getInstance().getForumByName("MemoRoot").getChildByName(_accountName));
-			
-			if (_forumMemo == null)
-			{
-				ForumsBBSManager.getInstance().createNewForum(_accountName,
-						ForumsBBSManager.getInstance().getForumByName("MemoRoot"), Forum.MEMO, Forum.OWNERONLY,
-						getObjectId());
-				setMemo(ForumsBBSManager.getInstance().getForumByName("MemoRoot").getChildByName(_accountName));
-			}
-		}
-		
-		return _forumMemo;
-	}
-	
-	/**
-	 * @param forum
-	 */
-	public void setMemo(Forum forum)
-	{
-		_forumMemo = forum;
 	}
 	
 	/**
@@ -8823,16 +8731,6 @@ public final class L2Player extends L2Playable
 	public void setTeleMode(int mode)
 	{
 		_telemode = mode;
-	}
-	
-	public void setLoto(int i, int val)
-	{
-		_loto[i] = val;
-	}
-	
-	public int getLoto(int i)
-	{
-		return _loto[i];
 	}
 	
 	public void setRace(int i, int val)
@@ -11223,8 +11121,6 @@ public final class L2Player extends L2Playable
 			_log.error("deleteMe()", e);
 		}
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.NONE);
-		
 		LeakTaskManager.getInstance().add(this);
 		
 		SQLQueue.getInstance().run();
@@ -11281,12 +11177,6 @@ public final class L2Player extends L2Playable
 		if (summon != null && summon instanceof L2PetInstance && !summon.isBetrayed() && summon.isAttackingNow())
 		{
 			sendPacket(SystemMessageId.PET_CANNOT_SENT_BACK_DURING_BATTLE);
-			return false;
-		}
-		
-		if (isInFunEvent())
-		{
-			sendMessage("A superior power doesn't allow you to leave the event.");
 			return false;
 		}
 		
@@ -11773,56 +11663,6 @@ public final class L2Player extends L2Playable
 		return pet == null ? null : pet.getCurrentSkill();
 	}
 	
-	public boolean isMaried()
-	{
-		return _maried;
-	}
-	
-	public void setMaried(boolean state)
-	{
-		_maried = state;
-	}
-	
-	public void setMaryRequest(boolean state)
-	{
-		_maryrequest = state;
-	}
-	
-	public boolean isMary()
-	{
-		return _maryrequest;
-	}
-	
-	public void setMaryAccepted(boolean state)
-	{
-		_maryaccepted = state;
-	}
-	
-	public boolean isMaryAccepted()
-	{
-		return _maryaccepted;
-	}
-	
-	public int getPartnerId()
-	{
-		return _partnerId;
-	}
-	
-	public void setPartnerId(int partnerid)
-	{
-		_partnerId = partnerid;
-	}
-	
-	public int getCoupleId()
-	{
-		return _coupleId;
-	}
-	
-	public void setCoupleId(int coupleId)
-	{
-		_coupleId = coupleId;
-	}
-	
 	public void setClientRevision(int clientrev)
 	{
 		_clientRevision = clientrev;
@@ -11893,7 +11733,6 @@ public final class L2Player extends L2Playable
 		// Store in database
 		storePlayerData();
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.IN_JAIL);
 	}
 	
 	public long getJailTimer()
@@ -11996,7 +11835,6 @@ public final class L2Player extends L2Playable
 	{
 		_cursedWeaponEquippedId = value;
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.CURSED_WEAPON_OWNER);
 	}
 	
 	public int getCursedWeaponEquippedId()
@@ -12396,7 +12234,7 @@ public final class L2Player extends L2Playable
 			return;
 		
 		if (!(killer instanceof L2Playable) && !isGM() && !(getCharmOfLuck() && killer.isRaid()) && !isPhoenixBlessed()
-				&& !isInFunEvent() && (getKarma() > 0 || Rnd.get(100) < Config.DEATH_PENALTY_CHANCE))
+				&& (getKarma() > 0 || Rnd.get(100) < Config.DEATH_PENALTY_CHANCE))
 			increaseDeathPenaltyBuffLevel();
 	}
 	
@@ -13646,7 +13484,6 @@ public final class L2Player extends L2Playable
 		
 		new Disconnection(this).store().close(false);
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.OFFLINE);
 		return true;
 	}
 	
@@ -13758,41 +13595,6 @@ public final class L2Player extends L2Playable
 	public long[] getFloodProtectors()
 	{
 		return _floodProtectors;
-	}
-	
-	private AbstractFunEventPlayerInfo _playerInfoForEvents;
-	
-	public <T extends AbstractFunEventPlayerInfo> void setPlayerInfo(T info)
-	{
-		if (_playerInfoForEvents != null && info != null)
-			throw new IllegalStateException();
-		
-		_playerInfoForEvents = info;
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> T getPlayerInfo(Class<T> clazz)
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		if (clazz.isInstance(info))
-			return clazz.cast(info);
-		else
-			return null;
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> boolean isInEvent(Class<T> clazz)
-	{
-		return clazz.isInstance(_playerInfoForEvents);
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> T as(Class<T> clazz)
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		if (clazz.isInstance(info))
-			return clazz.cast(info);
-		else
-			throw new IllegalStateException();
 	}
 	
 	private final void restoreNameTitleColors()

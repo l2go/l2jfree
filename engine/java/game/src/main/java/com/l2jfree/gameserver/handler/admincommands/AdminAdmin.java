@@ -54,7 +54,7 @@ import com.l2jfree.gameserver.util.Util;
 
 /**
  * This class handles following admin commands:
- * - admin|admin1/admin2/admin3/admin4/admin5 = slots for the 5 starting admin menus
+ * - admin|admin1/admin2/admin3/admin4 = slots for the 4 starting admin menus
  * - gmliston/gmlistoff = includes/excludes active character from /gmlist results
  * - silence = toggles private messages acceptance mode
  * - diet = toggles weight penalty mode
@@ -68,7 +68,7 @@ public class AdminAdmin implements IAdminCommandHandler
 	private final static Logger _log = LoggerFactory.getLogger(AdminAdmin.class);
 	
 	private static final String[] ADMIN_COMMANDS = { "admin_admin", "admin_admin1", "admin_admin2", "admin_admin3",
-			"admin_admin4", "admin_admin5", "admin_gmliston", "admin_gmlistoff", "admin_silence", "admin_diet",
+			"admin_admin4", "admin_gmliston", "admin_gmlistoff", "admin_silence", "admin_diet",
 			"admin_tradeoff", "admin_reload", "admin_set", "admin_set_menu", "admin_set_mod", "admin_saveolymp",
 			"admin_endolympiad",
 			// L2J-FREE
@@ -413,8 +413,6 @@ public class AdminAdmin implements IAdminCommandHandler
 				{
 					if (cmd[2].equalsIgnoreCase("menu"))
 						AdminHelpPage.showHelpPage(activeChar, "settings.htm");
-					else if (cmd[2].equalsIgnoreCase("mod"))
-						AdminHelpPage.showHelpPage(activeChar, "mods_menu.htm");
 				}
 			}
 		}
@@ -459,9 +457,6 @@ public class AdminAdmin implements IAdminCommandHandler
 				break;
 			case 4:
 				filename = "server";
-				break;
-			case 5:
-				filename = "mods";
 				break;
 			default:
 				if (Config.GM_ADMIN_MENU_STYLE.equals("modern"))

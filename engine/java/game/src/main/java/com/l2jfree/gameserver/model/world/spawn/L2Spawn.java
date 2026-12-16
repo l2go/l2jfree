@@ -608,19 +608,6 @@ public class L2Spawn
 		
 		mob.stopAllEffects();
 		
-		// setting up champion mobs
-		if (mob.canBeChampion())
-		{
-			if (Rnd.get(100000) <= Config.CHAMPION_FREQUENCY)
-			{
-				mob.setChampion(true);
-			}
-		}
-		else
-		{
-			mob.setChampion(false);
-		}
-		
 		if (mob.getNpcId() >= 22349 && mob.getNpcId() <= 22353)
 			mob.setQuestDropable(false);
 		

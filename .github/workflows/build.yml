@@ -562,10 +562,14 @@ jobs:
         env:
           NEW_IMAGE: l2jfree:ci
           OLD_IMAGE: ghcr.io/l2go/l2jfree:edge
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           proof="$RUNNER_TEMP/update-rehearsal.txt"
+          # the commit that was rehearsed, as the run of a pull request names it; release.yml reads only update-rehearsal.txt
+          proof_head="$RUNNER_TEMP/update-rehearsal-head.txt"
           echo not-rehearsed > "$proof"
+          echo not-rehearsed > "$proof_head"
           compose="docker compose -f deploy/compose.yaml"
           if ! docker pull "$OLD_IMAGE"; then
             echo "::warning::$OLD_IMAGE cannot be pulled; rerun this image job after edge exists, before releasing"
@@ -583,6 +587,7 @@ jobs:
           python3 deploy/probe/login_init.py --host 127.0.0.1 --port 2106 --timeout 60
           java -jar dist/l2jfree-smoke.jar --host 127.0.0.1 --timeout-seconds 240 --account smokeupdate --password "$password" --existing-characters 1
           echo "$GITHUB_SHA" > "$proof"
+          echo "$HEAD_SHA" > "$proof_head"
           echo '### Update rehearsal completed: the account and character survived the image replacement.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Keep the update rehearsal result
@@ -590,7 +595,26 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: update-rehearsal-${{ matrix.arch }}
-          path: ${{ runner.temp }}/update-rehearsal.txt
+          path: |
+            ${{ runner.temp }}/update-rehearsal.txt
+            ${{ runner.temp }}/update-rehearsal-head.txt
+          if-no-files-found: warn
+          overwrite: true
+
+      # The migration that drops the tables of the removed features, on the volumes of a stack of the release 3.3.3 with a
+      # row in every table that goes. The old image is pinned by digest, so the rehearsal does not depend on edge.
+      - name: Rehearse the migration that drops the removed tables
+        env:
+          L2JFREE_IMAGE: l2jfree:ci
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: tools/ci/migration-rehearsal.sh "${{ matrix.arch }}" "$HEAD_SHA"
+
+      - name: Keep the migration rehearsal
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: migration-rehearsal-${{ matrix.arch }}
+          path: migration-rehearsal/
           if-no-files-found: warn
           overwrite: true
 

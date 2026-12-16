@@ -23,8 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.Config;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
-import com.l2jfree.gameserver.communitybbs.bb.Forum;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -104,7 +102,6 @@ public class L2Clan
 	
 	private boolean _hasCrestLarge;
 	
-	private Forum _forum;
 	
 	private final List<L2Skill> _skillList = new ArrayList<L2Skill>();
 	
@@ -809,23 +806,6 @@ public class L2Clan
 	public void setLevel(int level)
 	{
 		_level = level;
-		if (_level >= 2 && _forum == null && Config.COMMUNITY_TYPE > 0)
-		{
-			Forum forum = ForumsBBSManager.getInstance().getForumByName("ClanRoot");
-			
-			if (forum != null)
-			{
-				_forum = forum.getChildByName(_name);
-				
-				if (_forum == null)
-				{
-					_forum =
-							ForumsBBSManager.getInstance().createNewForum(_name,
-									ForumsBBSManager.getInstance().getForumByName("ClanRoot"), Forum.CLAN,
-									Forum.CLANMEMBERONLY, getClanId());
-				}
-			}
-		}
 	}
 	
 	/**

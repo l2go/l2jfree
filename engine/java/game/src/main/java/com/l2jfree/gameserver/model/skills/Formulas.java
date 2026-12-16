@@ -1062,9 +1062,6 @@ public final class Formulas
 		else
 			hpRegenMultiplier = Config.NPC_HP_REGEN_MULTIPLIER;
 		
-		if (cha.isChampion())
-			hpRegenMultiplier *= Config.CHAMPION_HP_REGEN;
-		
 		// The recovery power of Zaken decreases under sunlight.
 		// The recovery power of Zaken increases during night.
 		if (cha instanceof L2GrandBossInstance)

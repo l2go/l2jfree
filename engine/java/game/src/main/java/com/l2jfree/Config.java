@@ -44,7 +44,6 @@ import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.model.Location;
-import com.l2jfree.gameserver.model.entity.events.AutomatedTvT;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.lang.management.StartupManager;
@@ -66,19 +65,16 @@ public final class Config
 		System.setProperty("python.home", ".");
 		
 		registerConfig(new AltConfig());
-		registerConfig(new AutoEventConfig());
 		registerConfig(new BossConfig());
 		registerConfig(new CastleConfig());
-		registerConfig(new ChampionsConfig());
 		registerConfig(new ClanHallConfig());
 		registerConfig(new ClansConfig());
+		registerConfig(new FunEnginesConfig());
 		registerConfig(new CommandPrivilegesConfig());
 		registerConfig(new EnchantConfig());
 		registerConfig(new FortSiegeConfig());
-		registerConfig(new FunEnginesConfig());
 		registerConfig(new GMAccessConfig());
 		registerConfig(new GeoConfig());
-		registerConfig(new LotteryConfig());
 		registerConfig(new OptionsConfig());
 		registerConfig(new OtherConfig());
 		registerConfig(new PvPConfig());
@@ -87,7 +83,6 @@ public final class Config
 		registerConfig(new SevenSignsConfig());
 		registerConfig(new SiegeConfig());
 		registerConfig(new VitalityConfig());
-		registerConfig(new WeddingConfig());
 		registerConfig(new CustomConfig());
 	}
 	
@@ -362,6 +357,40 @@ public final class Config
 	public static int CLAN_LEVEL_11_COST;
 	
 	// *******************************************************************************************
+	/** The arena and fishing leaderboards, from fun_engines.properties. */
+	public static boolean ARENA_ENABLED;
+	public static int ARENA_INTERVAL;
+	public static int ARENA_REWARD_ID;
+	public static int ARENA_REWARD_COUNT;
+	public static boolean FISHERMAN_ENABLED;
+	public static int FISHERMAN_INTERVAL;
+	public static int FISHERMAN_REWARD_ID;
+	public static int FISHERMAN_REWARD_COUNT;
+	
+	private static final class FunEnginesConfig extends ConfigPropertiesLoader
+	{
+		@Override
+		protected String getName()
+		{
+			return "fun_engines";
+		}
+		
+		@Override
+		protected void loadImpl(L2Properties funEnginesSettings)
+		{
+			ARENA_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("ArenaEnabled", "false"));
+			ARENA_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("ArenaInterval", "60"));
+			ARENA_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardId", "57"));
+			ARENA_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardCount", "100"));
+			
+			FISHERMAN_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("FishermanEnabled", "false"));
+			FISHERMAN_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("FishermanInterval", "60"));
+			FISHERMAN_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardId", "57"));
+			FISHERMAN_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardCount", "100"));
+		}
+	}
+	
+	// *******************************************************************************************
 	private static final class ClansConfig extends ConfigPropertiesLoader
 	{
 		@Override
@@ -438,141 +467,6 @@ public final class Config
 		}
 	}
 	
-	// *******************************************************************************************
-	public static final String CHAMPIONS_FILE = "./config/champions.properties";
-	// *******************************************************************************************
-	public static int CHAMPION_FREQUENCY; // Frequency of spawn
-	public static boolean CHAMPION_PASSIVE;
-	public static String CHAMPION_TITLE;
-	public static int CHAMPION_HP; // Hp multiplier
-	public static float CHAMPION_HP_REGEN; // Hp.reg multiplier
-	public static float CHAMPION_ATK; // P.Atk & M.Atk multiplier
-	public static float CHAMPION_SPD_ATK; // Attack speed multiplier
-	public static int CHAMPION_SEALSTONE;
-	public static int CHAMPION_ADENA; // Adena/Sealstone reward multiplier
-	public static int CHAMPION_REWARDS; // Drop/Spoil reward multiplier
-	public static int CHAMPION_EXP_SP; // Exp/Sp reward multiplier
-	public static boolean CHAMPION_BOSS; // Bosses can be champions
-	public static int CHAMPION_MIN_LEVEL; // Champion Minimum Level
-	public static int CHAMPION_MAX_LEVEL; // Champion Maximum Level
-	public static boolean CHAMPION_MINIONS; // set Minions to champions when leader champion
-	public static int CHAMPION_SPCL_LVL_DIFF; // level diff with mob level is more this value - don't drop an special reward
-	// item.
-	public static int CHAMPION_SPCL_CHANCE; // Chance in % to drop an special reward item.
-	public static int CHAMPION_SPCL_ITEM; // Item ID that drops from Champs.
-	public static int CHAMPION_SPCL_QTY; // Amount of special champ drop items.
-	
-	// *******************************************************************************************
-	private static final class ChampionsConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "champions";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties championsSettings)
-		{
-			CHAMPION_FREQUENCY = Integer.parseInt(championsSettings.getProperty("ChampionFrequency", "0"));
-			CHAMPION_PASSIVE = Boolean.parseBoolean(championsSettings.getProperty("ChampionPassive", "false"));
-			CHAMPION_TITLE = championsSettings.getProperty("ChampionTitle", "Champion").trim();
-			CHAMPION_HP = Integer.parseInt(championsSettings.getProperty("ChampionHp", "7"));
-			CHAMPION_HP_REGEN = Float.parseFloat(championsSettings.getProperty("ChampionHpRegen", "1."));
-			CHAMPION_REWARDS = Integer.parseInt(championsSettings.getProperty("ChampionRewards", "8"));
-			CHAMPION_SEALSTONE = Integer.parseInt(championsSettings.getProperty("ChampionSealStoneRewards", "1"));
-			CHAMPION_ADENA = Integer.parseInt(championsSettings.getProperty("ChampionAdenasRewards", "1"));
-			CHAMPION_ATK = Float.parseFloat(championsSettings.getProperty("ChampionAtk", "1."));
-			CHAMPION_SPD_ATK = Float.parseFloat(championsSettings.getProperty("ChampionSpdAtk", "1."));
-			CHAMPION_EXP_SP = Integer.parseInt(championsSettings.getProperty("ChampionExpSp", "8"));
-			CHAMPION_BOSS = Boolean.parseBoolean(championsSettings.getProperty("ChampionBoss", "false"));
-			CHAMPION_MIN_LEVEL = Integer.parseInt(championsSettings.getProperty("ChampionMinLevel", "20"));
-			CHAMPION_MAX_LEVEL = Integer.parseInt(championsSettings.getProperty("ChampionMaxLevel", "60"));
-			CHAMPION_MINIONS = Boolean.parseBoolean(championsSettings.getProperty("ChampionMinions", "false"));
-			CHAMPION_SPCL_LVL_DIFF =
-					Integer.parseInt(championsSettings.getProperty("ChampionSpecialItemLevelDiff", "0"));
-			CHAMPION_SPCL_CHANCE = Integer.parseInt(championsSettings.getProperty("ChampionSpecialItemChance", "0"));
-			CHAMPION_SPCL_ITEM = Integer.parseInt(championsSettings.getProperty("ChampionSpecialItemID", "6393"));
-			CHAMPION_SPCL_QTY = Integer.parseInt(championsSettings.getProperty("ChampionSpecialItemAmount", "1"));
-		}
-	}
-	
-	// *******************************************************************************************
-	public static final String LOTTERY_FILE = "./config/lottery.properties";
-	// *******************************************************************************************
-	public static long ALT_LOTTERY_PRIZE; // Initial Lottery prize
-	public static long ALT_LOTTERY_TICKET_PRICE; // Lottery Ticket Price
-	public static float ALT_LOTTERY_5_NUMBER_RATE; // What part of jackpot amount should receive characters who pick 5 wining
-	// numbers
-	public static float ALT_LOTTERY_4_NUMBER_RATE; // What part of jackpot amount should receive characters who pick 4 wining
-	// numbers
-	public static float ALT_LOTTERY_3_NUMBER_RATE; // What part of jackpot amount should receive characters who pick 3 wining
-	// numbers
-	public static long ALT_LOTTERY_2_AND_1_NUMBER_PRIZE; // How much adena receive characters who pick two or less of the winning
-	
-	// number
-	
-	// *******************************************************************************************
-	private static final class LotteryConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "lottery";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties lotterySettings)
-		{
-			ALT_LOTTERY_PRIZE = Long.parseLong(lotterySettings.getProperty("AltLotteryPrize", "50000"));
-			ALT_LOTTERY_TICKET_PRICE = Long.parseLong(lotterySettings.getProperty("AltLotteryTicketPrice", "2000"));
-			ALT_LOTTERY_5_NUMBER_RATE = Float.parseFloat(lotterySettings.getProperty("AltLottery5NumberRate", "0.6"));
-			ALT_LOTTERY_4_NUMBER_RATE = Float.parseFloat(lotterySettings.getProperty("AltLottery4NumberRate", "0.2"));
-			ALT_LOTTERY_3_NUMBER_RATE = Float.parseFloat(lotterySettings.getProperty("AltLottery3NumberRate", "0.2"));
-			ALT_LOTTERY_2_AND_1_NUMBER_PRIZE =
-					Long.parseLong(lotterySettings.getProperty("AltLottery2and1NumberPrize", "200"));
-		}
-	}
-	
-	// *******************************************************************************************
-	public static final String WEDDING_FILE = "./config/wedding.properties";
-	// *******************************************************************************************
-	public static int WEDDING_PRICE;
-	public static boolean WEDDING_PUNISH_INFIDELITY;
-	public static boolean WEDDING_TELEPORT;
-	public static int WEDDING_TELEPORT_PRICE;
-	public static int WEDDING_TELEPORT_INTERVAL;
-	public static boolean WEDDING_SAMESEX;
-	public static boolean WEDDING_FORMALWEAR;
-	public static boolean WEDDING_GIVE_CUPID_BOW;
-	public static boolean WEDDING_HONEYMOON_PORT;
-	public static int WEDDING_DIVORCE_COSTS;
-	
-	// *******************************************************************************************
-	private static final class WeddingConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "wedding";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties weddingSettings)
-		{
-			WEDDING_PRICE = Integer.parseInt(weddingSettings.getProperty("WeddingPrice", "500000"));
-			WEDDING_PUNISH_INFIDELITY =
-					Boolean.parseBoolean(weddingSettings.getProperty("WeddingPunishInfidelity", "true"));
-			WEDDING_TELEPORT = Boolean.parseBoolean(weddingSettings.getProperty("WeddingTeleport", "true"));
-			WEDDING_TELEPORT_PRICE = Integer.parseInt(weddingSettings.getProperty("WeddingTeleportPrice", "500000"));
-			WEDDING_TELEPORT_INTERVAL = Integer.parseInt(weddingSettings.getProperty("WeddingTeleportInterval", "120"));
-			WEDDING_SAMESEX = Boolean.parseBoolean(weddingSettings.getProperty("WeddingAllowSameSex", "true"));
-			WEDDING_FORMALWEAR = Boolean.parseBoolean(weddingSettings.getProperty("WeddingFormalWear", "true"));
-			WEDDING_DIVORCE_COSTS = Integer.parseInt(weddingSettings.getProperty("WeddingDivorceCosts", "20"));
-			WEDDING_GIVE_CUPID_BOW = Boolean.parseBoolean(weddingSettings.getProperty("WeddingGiveBow", "true"));
-			WEDDING_HONEYMOON_PORT = Boolean.parseBoolean(weddingSettings.getProperty("WeddingHoneyMoon", "false"));
-		}
-	}
 	
 	// *******************************************************************************************
 	public static final String RATES_CONFIG_FILE = "./config/rates.properties";
@@ -1199,7 +1093,6 @@ public final class Config
 	public static boolean ASSERT; // Enable/disable assertions
 	public static boolean DEVELOPER; // Enable/disable DEVELOPER TREATMENT
 	public static boolean TEST_KNOWNLIST = false; // Internal properties for developers tests only
-	public static boolean ALLOW_WEDDING;
 	public static boolean SERVER_PVP; // Is PvP combat enabled? [NO CORE SUPPORT]
 	public static int SERVER_AGE_LIM; // Server age limitation
 	public static boolean SERVER_GMONLY; // Set the server as GM only at startup?
@@ -1259,7 +1152,6 @@ public final class Config
 	public static boolean ALLOW_WEAR;
 	public static int WEAR_DELAY;
 	public static int WEAR_PRICE;
-	public static boolean ALLOW_LOTTERY;
 	// public static boolean ALLOW_RACE;
 	public static boolean ALLOW_WATER;
 	public static boolean ALLOW_RENTPET;
@@ -1287,19 +1179,6 @@ public final class Config
 	public static int DEFAULT_PUNISH; // Default punishment for illegal actions
 	public static int DEFAULT_PUNISH_PARAM; // Parameter for default punishment
 	public static boolean GM_AUDIT;
-	public static int COMMUNITY_TYPE; // Community Board
-	public static boolean BBS_SHOW_PLAYERLIST;
-	public static String BBS_DEFAULT;
-	public static boolean SHOW_LEVEL_COMMUNITYBOARD;
-	public static boolean SHOW_STATUS_COMMUNITYBOARD;
-	public static int NAME_PAGE_SIZE_COMMUNITYBOARD;
-	public static int NAME_PER_ROW_COMMUNITYBOARD;
-	public static boolean SHOW_LEGEND;
-	public static boolean SHOW_CLAN_LEADER;
-	public static int SHOW_CLAN_LEADER_CLAN_LEVEL;
-	public static boolean SHOW_CURSED_WEAPON_OWNER; // Show Owner(s) of Cursed Weapons in CB ?
-	public static boolean SHOW_KARMA_PLAYERS; // Show Player(s) with karma in CB ?
-	public static boolean SHOW_JAILED_PLAYERS; // Show player(s) in jail in CB ?
 	public static int ZONE_TOWN; // Zone Setting
 	public static int MIN_NPC_ANIMATION; // random animation interval
 	public static int MAX_NPC_ANIMATION;
@@ -1333,12 +1212,6 @@ public final class Config
 	public static boolean SERVER_LIST_CLOCK; // Displays a clock next to the server name ?
 	public static boolean SERVER_LIST_TESTSERVER; // Display test server in the list of servers ?
 	
-	public static int AUCTION_SPECIAL_CURRENCY;
-	public static String AUCTION_SPECIAL_CURRENCY_ICON;
-	public static String AUCTION_EXCLUDED_ITEMS;
-	public static final Set<Integer> AUCTION_EXCLUDED_ITEMS_LIST = new L2FastSet<Integer>();
-	public static String AUCTION_INCLUDED_ITEMS;
-	public static final Set<Integer> AUCTION_INCLUDED_ITEMS_LIST = new L2FastSet<Integer>();
 	
 	// *******************************************************************************************
 	// offline trade
@@ -1440,7 +1313,6 @@ public final class Config
 			ALLOW_WEAR = Boolean.parseBoolean(optionsSettings.getProperty("AllowWear", "False"));
 			WEAR_DELAY = Integer.parseInt(optionsSettings.getProperty("WearDelay", "5"));
 			WEAR_PRICE = Integer.parseInt(optionsSettings.getProperty("WearPrice", "10"));
-			ALLOW_LOTTERY = Boolean.parseBoolean(optionsSettings.getProperty("AllowLottery", "False"));
 			ALLOW_WATER = Boolean.parseBoolean(optionsSettings.getProperty("AllowWater", "True"));
 			ALLOW_RENTPET = Boolean.parseBoolean(optionsSettings.getProperty("AllowRentPet", "False"));
 			ALLOW_DISCARDITEM = Boolean.parseBoolean(optionsSettings.getProperty("AllowDiscardItem", "True"));
@@ -1450,7 +1322,6 @@ public final class Config
 			ALLOW_NPC_WALKERS = Boolean.parseBoolean(optionsSettings.getProperty("AllowNpcWalkers", "True"));
 			ALLOW_PET_WALKERS = Boolean.parseBoolean(optionsSettings.getProperty("AllowPetWalkers", "False"));
 			ALLOW_CURSED_WEAPONS = Boolean.parseBoolean(optionsSettings.getProperty("AllowCursedWeapons", "False"));
-			ALLOW_WEDDING = Boolean.parseBoolean(optionsSettings.getProperty("AllowWedding", "False"));
 			ALLOW_GUARDS = Boolean.parseBoolean(optionsSettings.getProperty("AllowGuards", "False"));
 			
 			DEFAULT_GLOBAL_CHAT = ChatMode.valueOf(optionsSettings.getProperty("GlobalChat", "REGION").toUpperCase());
@@ -1466,29 +1337,6 @@ public final class Config
 			
 			GM_AUDIT = Boolean.parseBoolean(optionsSettings.getProperty("GMAudit", "False"));
 			
-			COMMUNITY_TYPE = Integer.parseInt(optionsSettings.getProperty("CommunityType", "1"));
-			BBS_SHOW_PLAYERLIST = Boolean.parseBoolean(optionsSettings.getProperty("BBSShowPlayerList", "false"));
-			BBS_DEFAULT = optionsSettings.getProperty("BBSDefault", "_bbshome");
-			SHOW_LEVEL_COMMUNITYBOARD =
-					Boolean.parseBoolean(optionsSettings.getProperty("ShowLevelOnCommunityBoard", "False"));
-			SHOW_STATUS_COMMUNITYBOARD =
-					Boolean.parseBoolean(optionsSettings.getProperty("ShowStatusOnCommunityBoard", "True"));
-			NAME_PAGE_SIZE_COMMUNITYBOARD =
-					Integer.parseInt(optionsSettings.getProperty("NamePageSizeOnCommunityBoard", "50"));
-			if (NAME_PAGE_SIZE_COMMUNITYBOARD > 70)
-				NAME_PAGE_SIZE_COMMUNITYBOARD = 70; //can be displayed more then 70 but for best window showup limited to 70
-			NAME_PER_ROW_COMMUNITYBOARD =
-					Integer.parseInt(optionsSettings.getProperty("NamePerRowOnCommunityBoard", "5"));
-			if (NAME_PER_ROW_COMMUNITYBOARD > 5)
-				NAME_PER_ROW_COMMUNITYBOARD = 5;
-			SHOW_LEGEND = Boolean.parseBoolean(optionsSettings.getProperty("ShowLegend", "False"));
-			SHOW_CLAN_LEADER = Boolean.parseBoolean(optionsSettings.getProperty("ShowClanLeader", "False"));
-			SHOW_CLAN_LEADER_CLAN_LEVEL =
-					Integer.parseInt(optionsSettings.getProperty("ShowClanLeaderAtClanLevel", "3"));
-			SHOW_CURSED_WEAPON_OWNER =
-					Boolean.parseBoolean(optionsSettings.getProperty("ShowCursedWeaponOwner", "False"));
-			SHOW_KARMA_PLAYERS = Boolean.parseBoolean(optionsSettings.getProperty("ShowKarmaPlayers", "False"));
-			SHOW_JAILED_PLAYERS = Boolean.parseBoolean(optionsSettings.getProperty("ShowJailedPlayers", "False"));
 			
 			ZONE_TOWN = Integer.parseInt(optionsSettings.getProperty("ZoneTown", "0"));
 			
@@ -1561,23 +1409,6 @@ public final class Config
 			ALLOW_MASTERWORK = Boolean.parseBoolean(optionsSettings.getProperty("AllowMasterwork", "False"));
 			ALLOW_CRITICAL_CRAFT = Boolean.parseBoolean(optionsSettings.getProperty("AllowCriticalCraft", "False"));
 			BAN_CLIENT_EMULATORS = Boolean.parseBoolean(optionsSettings.getProperty("AutoBanClientEmulators", "True"));
-			
-			AUCTION_SPECIAL_CURRENCY = Integer.parseInt(optionsSettings.getProperty("AuctionSpecialCurrency", "8575"));
-			AUCTION_SPECIAL_CURRENCY_ICON =
-					optionsSettings.getProperty("AuctionSpecialCurrencyIcon", "etc_box_of_adventure_3_i00");
-			AUCTION_EXCLUDED_ITEMS = optionsSettings.getProperty("AuctionExcludedItems", "57,5575");
-			AUCTION_EXCLUDED_ITEMS_LIST.clear();
-			for (String id : AUCTION_EXCLUDED_ITEMS.trim().split(","))
-			{
-				AUCTION_EXCLUDED_ITEMS_LIST.add(Integer.parseInt(id.trim()));
-			}
-			
-			AUCTION_INCLUDED_ITEMS = optionsSettings.getProperty("AuctionIncludedItems", "8575");
-			AUCTION_INCLUDED_ITEMS_LIST.clear();
-			for (String id : AUCTION_INCLUDED_ITEMS.trim().split(","))
-			{
-				AUCTION_INCLUDED_ITEMS_LIST.add(Integer.parseInt(id.trim()));
-			}
 			
 			// *******************************************************************************************
 			// offline trade
@@ -2907,185 +2738,8 @@ public final class Config
 	// *******************************************************************************************
 	public static final String FUN_ENGINES_FILE = "./config/fun_engines.properties";
 	// *******************************************************************************************
-	public static String CTF_EVEN_TEAMS;
-	public static boolean CTF_ALLOW_INTERFERENCE;
-	public static boolean CTF_ALLOW_POTIONS;
-	public static boolean CTF_ALLOW_SUMMON;
-	public static boolean CTF_ON_START_REMOVE_ALL_EFFECTS;
-	public static boolean CTF_ON_START_UNSUMMON_PET;
-	public static boolean CTF_ANNOUNCE_TEAM_STATS;
-	public static boolean CTF_ANNOUNCE_REWARD;
-	public static boolean CTF_JOIN_CURSED;
-	public static boolean CTF_REVIVE_RECOVERY;
-	public static long CTF_REVIVE_DELAY;
-	public static String TVT_EVEN_TEAMS;
-	public static boolean TVT_ALLOW_INTERFERENCE;
-	public static boolean TVT_ALLOW_POTIONS;
-	public static boolean TVT_ALLOW_SUMMON;
-	public static boolean TVT_ON_START_REMOVE_ALL_EFFECTS;
-	public static boolean TVT_ON_START_UNSUMMON_PET;
-	public static boolean TVT_REVIVE_RECOVERY;
-	public static boolean TVT_ANNOUNCE_TEAM_STATS;
-	public static boolean TVT_ANNOUNCE_REWARD;
-	public static boolean TVT_PRICE_NO_KILLS;
-	public static boolean TVT_JOIN_CURSED;
-	public static long TVT_REVIVE_DELAY;
-	public static boolean DM_ALLOW_INTERFERENCE;
-	public static boolean DM_ALLOW_POTIONS;
-	public static boolean DM_ALLOW_SUMMON;
-	public static boolean DM_ON_START_REMOVE_ALL_EFFECTS;
-	public static boolean DM_ON_START_UNSUMMON_PET;
-	public static long DM_REVIVE_DELAY;
-	public static boolean VIP_ALLOW_INTERFERENCE;
-	public static boolean VIP_ALLOW_POTIONS;
-	public static boolean VIP_ON_START_REMOVE_ALL_EFFECTS;
-	public static int VIP_MIN_LEVEL;
-	public static int VIP_MAX_LEVEL;
-	public static int VIP_MIN_PARTICIPANTS;
-	public static boolean ARENA_ENABLED;
-	public static int ARENA_INTERVAL;
-	public static int ARENA_REWARD_ID;
-	public static int ARENA_REWARD_COUNT;
-	public static boolean FISHERMAN_ENABLED;
-	public static int FISHERMAN_INTERVAL;
-	public static int FISHERMAN_REWARD_ID;
-	public static int FISHERMAN_REWARD_COUNT;
-	public static String TVTI_INSTANCE_XML;
-	public static boolean TVTI_ALLOW_TIE;
-	public static boolean TVTI_CHECK_WEIGHT_AND_INVENTORY;
-	public static boolean TVTI_ALLOW_INTERFERENCE;
-	public static boolean TVTI_ALLOW_POTIONS;
-	public static boolean TVTI_ALLOW_SUMMON;
-	public static boolean TVTI_ON_START_REMOVE_ALL_EFFECTS;
-	public static boolean TVTI_ON_START_UNSUMMON_PET;
-	public static boolean TVTI_REVIVE_RECOVERY;
-	public static boolean TVTI_ANNOUNCE_TEAM_STATS;
-	public static boolean TVTI_ANNOUNCE_REWARD;
-	public static boolean TVTI_PRICE_NO_KILLS;
-	public static boolean TVTI_JOIN_CURSED;
-	public static boolean TVTI_SHOW_STATS_PAGE;
-	public static int TVTI_SORT_TEAMS;
-	public static int TVTI_JOIN_NPC_SKILL;
-	public static long TVTI_REVIVE_DELAY;
-	public static long TVTI_JOIN_NPC_DO_SKILL_AGAIN;
 	
 	// *******************************************************************************************
-	// *******************************************************************************************
-	private static final class FunEnginesConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "fun_engines";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties funEnginesSettings)
-		{
-			CTF_EVEN_TEAMS = funEnginesSettings.getProperty("CTFEvenTeams", "BALANCE");
-			CTF_ALLOW_INTERFERENCE =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("CTFAllowInterference", "false"));
-			CTF_ALLOW_POTIONS = Boolean.parseBoolean(funEnginesSettings.getProperty("CTFAllowPotions", "false"));
-			CTF_ALLOW_SUMMON = Boolean.parseBoolean(funEnginesSettings.getProperty("CTFAllowSummon", "false"));
-			CTF_ON_START_REMOVE_ALL_EFFECTS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("CTFOnStartRemoveAllEffects", "true"));
-			CTF_ON_START_UNSUMMON_PET =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("CTFOnStartUnsummonPet", "true"));
-			CTF_ANNOUNCE_TEAM_STATS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("CTFAnnounceTeamStats", "false"));
-			CTF_ANNOUNCE_REWARD = Boolean.parseBoolean(funEnginesSettings.getProperty("CTFAnnounceReward", "false"));
-			CTF_JOIN_CURSED = Boolean.parseBoolean(funEnginesSettings.getProperty("CTFJoinWithCursedWeapon", "true"));
-			CTF_REVIVE_RECOVERY = Boolean.parseBoolean(funEnginesSettings.getProperty("CTFReviveRecovery", "false"));
-			CTF_REVIVE_DELAY = Long.parseLong(funEnginesSettings.getProperty("CTFReviveDelay", "20000"));
-			if (CTF_REVIVE_DELAY < 1000)
-				CTF_REVIVE_DELAY = 1000; //can't be set less then 1 second
-				
-			TVT_EVEN_TEAMS = funEnginesSettings.getProperty("TvTEvenTeams", "BALANCE");
-			TVT_ALLOW_INTERFERENCE =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTAllowInterference", "false"));
-			TVT_ALLOW_POTIONS = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTAllowPotions", "false"));
-			TVT_ALLOW_SUMMON = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTAllowSummon", "false"));
-			TVT_ON_START_REMOVE_ALL_EFFECTS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTOnStartRemoveAllEffects", "true"));
-			TVT_ON_START_UNSUMMON_PET =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTOnStartUnsummonPet", "true"));
-			TVT_REVIVE_RECOVERY = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTReviveRecovery", "false"));
-			TVT_ANNOUNCE_TEAM_STATS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTAnnounceTeamStats", "false"));
-			TVT_ANNOUNCE_REWARD = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTAnnounceReward", "false"));
-			TVT_PRICE_NO_KILLS = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTPriceNoKills", "false"));
-			TVT_JOIN_CURSED = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTJoinWithCursedWeapon", "true"));
-			TVT_REVIVE_DELAY = Long.parseLong(funEnginesSettings.getProperty("TVTReviveDelay", "20000"));
-			if (TVT_REVIVE_DELAY < 1000)
-				TVT_REVIVE_DELAY = 1000; //can't be set less then 1 second
-				
-			DM_ALLOW_INTERFERENCE =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("DMAllowInterference", "false"));
-			DM_ALLOW_POTIONS = Boolean.parseBoolean(funEnginesSettings.getProperty("DMAllowPotions", "false"));
-			DM_ALLOW_SUMMON = Boolean.parseBoolean(funEnginesSettings.getProperty("DMAllowSummon", "false"));
-			DM_ON_START_REMOVE_ALL_EFFECTS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("DMOnStartRemoveAllEffects", "true"));
-			DM_ON_START_UNSUMMON_PET =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("DMOnStartUnsummonPet", "true"));
-			DM_REVIVE_DELAY = Long.parseLong(funEnginesSettings.getProperty("DMReviveDelay", "20000"));
-			if (DM_REVIVE_DELAY < 1000)
-				DM_REVIVE_DELAY = 1000; //can't be set less then 1 second
-				
-			VIP_ALLOW_INTERFERENCE =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("VIPAllowInterference", "false"));
-			VIP_ALLOW_POTIONS = Boolean.parseBoolean(funEnginesSettings.getProperty("VIPAllowPotions", "false"));
-			VIP_ON_START_REMOVE_ALL_EFFECTS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("VIPOnStartRemoveAllEffects", "true"));
-			VIP_MIN_LEVEL = Integer.parseInt(funEnginesSettings.getProperty("VIPMinLevel", "1"));
-			if (VIP_MIN_LEVEL < 1)
-				VIP_MIN_LEVEL = 1; //can't be set less then lvl 1
-			VIP_MAX_LEVEL = Integer.parseInt(funEnginesSettings.getProperty("VIPMaxLevel", "85"));
-			if (VIP_MAX_LEVEL < VIP_MIN_LEVEL)
-				VIP_MAX_LEVEL = VIP_MIN_LEVEL + 1; //can't be set less then Min Level
-			VIP_MIN_PARTICIPANTS = Integer.parseInt(funEnginesSettings.getProperty("VIPMinParticipants", "10"));
-			if (VIP_MIN_PARTICIPANTS < 10)
-				VIP_MIN_PARTICIPANTS = 10; //can't be set less then lvl 10
-				
-			ARENA_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("ArenaEnabled", "false"));
-			ARENA_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("ArenaInterval", "60"));
-			ARENA_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardId", "57"));
-			ARENA_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardCount", "100"));
-			
-			FISHERMAN_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("FishermanEnabled", "false"));
-			FISHERMAN_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("FishermanInterval", "60"));
-			FISHERMAN_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardId", "57"));
-			FISHERMAN_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardCount", "100"));
-			
-			TVTI_INSTANCE_XML = funEnginesSettings.getProperty("TvTIInstanceXML", "TvTI.xml");
-			TVTI_ALLOW_TIE = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAllowTie", "false"));
-			TVTI_CHECK_WEIGHT_AND_INVENTORY =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTICheckWeightAndInventory", "true"));
-			TVTI_ALLOW_INTERFERENCE =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAllowInterference", "false"));
-			TVTI_ALLOW_POTIONS = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAllowPotions", "false"));
-			TVTI_ALLOW_SUMMON = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAllowSummon", "false"));
-			TVTI_ON_START_REMOVE_ALL_EFFECTS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIOnStartRemoveAllEffects", "true"));
-			TVTI_ON_START_UNSUMMON_PET =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIOnStartUnsummonPet", "true"));
-			TVTI_REVIVE_RECOVERY = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIReviveRecovery", "false"));
-			TVTI_ANNOUNCE_TEAM_STATS =
-					Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAnnounceTeamStats", "false"));
-			TVTI_ANNOUNCE_REWARD = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIAnnounceReward", "false"));
-			TVTI_PRICE_NO_KILLS = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIPriceNoKills", "false"));
-			TVTI_JOIN_CURSED = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIJoinWithCursedWeapon", "true"));
-			TVTI_SHOW_STATS_PAGE = Boolean.parseBoolean(funEnginesSettings.getProperty("TvTIShowStatistics", "true"));
-			TVTI_SORT_TEAMS = Integer.parseInt(funEnginesSettings.getProperty("TvTISortTeams", "0"));
-			TVTI_JOIN_NPC_SKILL = Integer.parseInt(funEnginesSettings.getProperty("TvTIJoinNpcSkill", "1034"));
-			TVTI_REVIVE_DELAY = Long.parseLong(funEnginesSettings.getProperty("TvTIReviveDelay", "20000"));
-			if (TVTI_REVIVE_DELAY < 1000)
-				TVTI_REVIVE_DELAY = 1000; //can't be set less then 1 second
-			TVTI_JOIN_NPC_DO_SKILL_AGAIN =
-					Long.parseLong(funEnginesSettings.getProperty("TvTIJoinNpcDoSkillAgain", "0"));
-			if (TVTI_JOIN_NPC_DO_SKILL_AGAIN < 1000 && TVTI_JOIN_NPC_DO_SKILL_AGAIN != 0)
-				TVTI_JOIN_NPC_DO_SKILL_AGAIN = 1000; //can't be set less then 1 second
-		}
-	}
 	
 	// *******************************************************************************************
 	public static final String BOSS_FILE = "./config/boss.properties";
@@ -3494,7 +3148,6 @@ public final class Config
 	// *******************************************************************************************
 	public static boolean ENABLE_VITALITY;
 	public static boolean RECOVER_VITALITY_ON_RECONNECT;
-	public static boolean ENABLE_VITALITY_CHAMPION;
 	public static boolean ENABLE_DROP_VITALITY_HERBS;
 	public static float RATE_VITALITY_LEVEL_1;
 	public static float RATE_VITALITY_LEVEL_2;
@@ -3521,8 +3174,6 @@ public final class Config
 			ENABLE_VITALITY = Boolean.parseBoolean(vitalitySettings.getProperty("EnableVitality", "False"));
 			RECOVER_VITALITY_ON_RECONNECT =
 					Boolean.parseBoolean(vitalitySettings.getProperty("RecoverVitalityOnReconnect", "True"));
-			ENABLE_VITALITY_CHAMPION =
-					Boolean.parseBoolean(vitalitySettings.getProperty("EnableVitalityOnChampion", "False"));
 			ENABLE_DROP_VITALITY_HERBS =
 					Boolean.parseBoolean(vitalitySettings.getProperty("EnableVitalityHerbs", "True"));
 			RATE_VITALITY_LEVEL_1 = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLevel1", "1.5"));
@@ -3539,196 +3190,7 @@ public final class Config
 		}
 	}
 	
-	public static boolean AUTO_TVT_ENABLED;
-	public static Location[] AUTO_TVT_TEAM_LOCATIONS;
-	public static boolean AUTO_TVT_TEAM_COLORS_RANDOM;
-	public static int[] AUTO_TVT_TEAM_COLORS;
-	public static boolean AUTO_TVT_OVERRIDE_TELE_BACK;
-	public static Location AUTO_TVT_DEFAULT_TELE_BACK;
-	public static int AUTO_TVT_REWARD_MIN_POINTS;
-	public static int[] AUTO_TVT_REWARD_IDS;
-	public static int[] AUTO_TVT_REWARD_COUNT;
-	public static int AUTO_TVT_LEVEL_MAX;
-	public static int AUTO_TVT_LEVEL_MIN;
-	public static int AUTO_TVT_PARTICIPANTS_MAX;
-	public static int AUTO_TVT_PARTICIPANTS_MIN;
-	public static long AUTO_TVT_DELAY_INITIAL_REGISTRATION;
-	public static long AUTO_TVT_DELAY_BETWEEN_EVENTS;
-	public static long AUTO_TVT_PERIOD_LENGHT_REGISTRATION;
-	public static long AUTO_TVT_PERIOD_LENGHT_PREPARATION;
-	public static long AUTO_TVT_PERIOD_LENGHT_EVENT;
-	public static long AUTO_TVT_PERIOD_LENGHT_REWARDS;
-	public static int AUTO_TVT_REGISTRATION_ANNOUNCEMENT_COUNT;
-	public static boolean AUTO_TVT_REGISTER_CURSED;
-	public static boolean AUTO_TVT_REGISTER_HERO;
-	public static boolean AUTO_TVT_REGISTER_CANCEL;
-	public static boolean AUTO_TVT_REGISTER_AFTER_RELOG;
-	public static int[] AUTO_TVT_DISALLOWED_ITEMS;
-	public static boolean AUTO_TVT_START_CANCEL_BUFFS;
-	public static boolean AUTO_TVT_START_CANCEL_CUBICS;
-	public static boolean AUTO_TVT_START_CANCEL_SERVITORS;
-	public static boolean AUTO_TVT_START_CANCEL_TRANSFORMATION;
-	public static boolean AUTO_TVT_START_CANCEL_PARTY;
-	public static boolean AUTO_TVT_START_RECOVER;
-	public static boolean AUTO_TVT_GODLIKE_SYSTEM;
-	public static boolean AUTO_TVT_GODLIKE_ANNOUNCE;
-	public static int AUTO_TVT_GODLIKE_MIN_KILLS;
-	public static int AUTO_TVT_GODLIKE_POINT_MULTIPLIER;
-	public static String AUTO_TVT_GODLIKE_TITLE;
-	public static boolean AUTO_TVT_TK_PUNISH;
-	public static boolean AUTO_TVT_TK_PUNISH_CANCEL;
-	public static boolean AUTO_TVT_TK_RESET_GODLIKE;
-	public static int AUTO_TVT_TK_PUNISH_POINTS_LOST;
-	public static L2Skill[] AUTO_TVT_TK_PUNISH_EFFECTS;
-	public static boolean AUTO_TVT_REVIVE_SELF;
-	public static boolean AUTO_TVT_REVIVE_RECOVER;
-	public static long AUTO_TVT_REVIVE_DELAY;
-	public static int AUTO_TVT_SPAWN_PROTECT;
 	
-	private static final class AutoEventConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "autoevent";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties properties)
-		{
-			AUTO_TVT_ENABLED = Boolean.parseBoolean(properties.getProperty("EnableAutoTvT", "false"));
-			
-			if (AUTO_TVT_ENABLED)
-				AutomatedTvT.startIfNecessary();
-			StringTokenizer coords;
-			StringTokenizer locations = new StringTokenizer(properties.getProperty("TvTTeamLocations", ""), ";");
-			AUTO_TVT_TEAM_LOCATIONS = new Location[locations.countTokens()];
-			for (int i = 0; i < AUTO_TVT_TEAM_LOCATIONS.length; i++)
-			{
-				coords = new StringTokenizer(locations.nextToken(), ",");
-				if (coords.countTokens() == 3)
-				{
-					int x = Integer.parseInt(coords.nextToken());
-					int y = Integer.parseInt(coords.nextToken());
-					int z = Integer.parseInt(coords.nextToken());
-					
-					AUTO_TVT_TEAM_LOCATIONS[i] = new Location(x, y, z);
-				}
-				else
-					throw new IllegalArgumentException("Cannot parse TvTTeamLocations!");
-			}
-			AUTO_TVT_TEAM_COLORS_RANDOM = Boolean.parseBoolean(properties.getProperty("TvTTeamColorsRandom", "true"));
-			AUTO_TVT_TEAM_COLORS = new int[AUTO_TVT_TEAM_LOCATIONS.length];
-			if (!AUTO_TVT_TEAM_COLORS_RANDOM)
-			{
-				coords = new StringTokenizer(properties.getProperty("TvTTeamColors", ""), ",");
-				if (coords.countTokens() == AUTO_TVT_TEAM_COLORS.length)
-				{
-					for (int i = 0; i < AUTO_TVT_TEAM_COLORS.length; i++)
-						AUTO_TVT_TEAM_COLORS[i] = Integer.decode("0x" + coords.nextToken());
-				}
-				else
-					throw new IllegalArgumentException("Cannot parse TvTTeamColors!");
-			}
-			AUTO_TVT_OVERRIDE_TELE_BACK =
-					Boolean.parseBoolean(properties.getProperty("TvTTeleportAfterEventSpecial", "false"));
-			coords = new StringTokenizer(properties.getProperty("TvTTeleportSpecialLocation", ""), ",");
-			if (coords.countTokens() == 3)
-			{
-				int x = Integer.parseInt(coords.nextToken());
-				int y = Integer.parseInt(coords.nextToken());
-				int z = Integer.parseInt(coords.nextToken());
-				
-				AUTO_TVT_DEFAULT_TELE_BACK = new Location(x, y, z);
-			}
-			else
-				throw new IllegalArgumentException("Cannot parse TvTTeleportSpecialLocation!");
-			AUTO_TVT_REWARD_MIN_POINTS = Integer.parseInt(properties.getProperty("TvTRewardedMinScore", "1"));
-			locations = new StringTokenizer(properties.getProperty("TvTRewards", ""), ";");
-			AUTO_TVT_REWARD_IDS = new int[locations.countTokens()];
-			AUTO_TVT_REWARD_COUNT = new int[locations.countTokens()];
-			for (int i = 0; i < AUTO_TVT_REWARD_IDS.length; i++)
-			{
-				coords = new StringTokenizer(locations.nextToken(), ",");
-				if (coords.countTokens() == 2)
-				{
-					AUTO_TVT_REWARD_IDS[i] = Integer.parseInt(coords.nextToken());
-					AUTO_TVT_REWARD_COUNT[i] = Integer.parseInt(coords.nextToken());
-				}
-				else
-					throw new IllegalArgumentException("Cannot parse TvTRewards!");
-			}
-			AUTO_TVT_LEVEL_MAX = Integer.parseInt(properties.getProperty("TvTMaxLevel", "85"));
-			AUTO_TVT_LEVEL_MIN = Integer.parseInt(properties.getProperty("TvTMinLevel", "1"));
-			AUTO_TVT_PARTICIPANTS_MAX = Integer.parseInt(properties.getProperty("TvTMaxParticipants", "25"));
-			AUTO_TVT_PARTICIPANTS_MIN = Integer.parseInt(properties.getProperty("TvTMinParticipants", "6"));
-			AUTO_TVT_DELAY_INITIAL_REGISTRATION = Long.parseLong(properties.getProperty("TvTDelayInitial", "900000"));
-			AUTO_TVT_DELAY_BETWEEN_EVENTS = Long.parseLong(properties.getProperty("TvTDelayBetweenEvents", "900000"));
-			AUTO_TVT_PERIOD_LENGHT_REGISTRATION =
-					Long.parseLong(properties.getProperty("TvTLengthRegistration", "300000"));
-			AUTO_TVT_PERIOD_LENGHT_PREPARATION =
-					Long.parseLong(properties.getProperty("TvTLengthPreparation", "50000"));
-			AUTO_TVT_PERIOD_LENGHT_EVENT = Long.parseLong(properties.getProperty("TvTLengthCombat", "240000"));
-			AUTO_TVT_PERIOD_LENGHT_REWARDS = Long.parseLong(properties.getProperty("TvTLengthRewards", "15000"));
-			AUTO_TVT_REGISTRATION_ANNOUNCEMENT_COUNT =
-					Integer.parseInt(properties.getProperty("TvTAnnounceRegistration", "3"));
-			AUTO_TVT_REGISTER_CURSED =
-					Boolean.parseBoolean(properties.getProperty("TvTRegisterCursedWeaponOwner", "false"));
-			AUTO_TVT_REGISTER_HERO = Boolean.parseBoolean(properties.getProperty("TvTRegisterHero", "true"));
-			AUTO_TVT_REGISTER_CANCEL =
-					Boolean.parseBoolean(properties.getProperty("TvTCanCancelRegistration", "false"));
-			AUTO_TVT_REGISTER_AFTER_RELOG =
-					Boolean.parseBoolean(properties.getProperty("TvTRegisterOnRelogin", "true"));
-			coords = new StringTokenizer(properties.getProperty("TvTItemsNotAllowed", ""), ",");
-			AUTO_TVT_DISALLOWED_ITEMS = new int[coords.countTokens()];
-			for (int i = 0; i < AUTO_TVT_DISALLOWED_ITEMS.length; i++)
-				AUTO_TVT_DISALLOWED_ITEMS[i] = Integer.parseInt(coords.nextToken());
-			AUTO_TVT_START_CANCEL_BUFFS =
-					Boolean.parseBoolean(properties.getProperty("TvTOnStartCancelBuffs", "false"));
-			AUTO_TVT_START_CANCEL_CUBICS =
-					Boolean.parseBoolean(properties.getProperty("TvTOnStartCancelCubics", "false"));
-			AUTO_TVT_START_CANCEL_SERVITORS =
-					Boolean.parseBoolean(properties.getProperty("TvTOnStartCancelServitors", "true"));
-			AUTO_TVT_START_CANCEL_TRANSFORMATION =
-					Boolean.parseBoolean(properties.getProperty("TvTOnStartCancelTransformation", "true"));
-			AUTO_TVT_START_CANCEL_PARTY =
-					Boolean.parseBoolean(properties.getProperty("TvTOnStartDisbandParty", "true"));
-			AUTO_TVT_START_RECOVER = Boolean.parseBoolean(properties.getProperty("TvTOnStartRecover", "true"));
-			AUTO_TVT_GODLIKE_SYSTEM = Boolean.parseBoolean(properties.getProperty("TvTGodlikeSystem", "true"));
-			AUTO_TVT_GODLIKE_ANNOUNCE = Boolean.parseBoolean(properties.getProperty("TvTGodlikeAnnounce", "true"));
-			AUTO_TVT_GODLIKE_MIN_KILLS = Integer.parseInt(properties.getProperty("TvTGodlikeMinKills", "5"));
-			AUTO_TVT_GODLIKE_POINT_MULTIPLIER = Integer.parseInt(properties.getProperty("TvTGodlikeKillPoints", "3"));
-			AUTO_TVT_GODLIKE_TITLE = properties.getProperty("TvTGodlikeTitle", "God-like").trim();
-			AUTO_TVT_TK_PUNISH = Boolean.parseBoolean(properties.getProperty("TvTPunishTeamKillers", "true"));
-			AUTO_TVT_TK_PUNISH_CANCEL = Boolean.parseBoolean(properties.getProperty("TvTPunishTKCancelBuffs", "true"));
-			AUTO_TVT_TK_RESET_GODLIKE = Boolean.parseBoolean(properties.getProperty("TvTPunishTKResetGodlike", "true"));
-			AUTO_TVT_TK_PUNISH_POINTS_LOST = Integer.parseInt(properties.getProperty("TvTPunishTKDecreaseScore", "5"));
-			final StringTokenizer skills = new StringTokenizer(properties.getProperty("TvTPunishTKDebuff", ""), ";");
-			AUTO_TVT_TK_PUNISH_EFFECTS = new L2Skill[skills.countTokens()];
-			StartupManager.addStartupHook(new StartupHook() {
-				@Override
-				public void onStartup()
-				{
-					for (int i = 0; i < AUTO_TVT_TK_PUNISH_EFFECTS.length; i++)
-					{
-						StringTokenizer skill = new StringTokenizer(skills.nextToken(), ",");
-						if (skill.countTokens() == 2)
-						{
-							AUTO_TVT_TK_PUNISH_EFFECTS[i] =
-									SkillTable.getInstance().getInfo(Integer.parseInt(skill.nextToken()),
-											Integer.parseInt(skill.nextToken()));
-						}
-						else
-							throw new IllegalArgumentException("Cannot parse TvTPunishTKDebuff!");
-					}
-				}
-			});
-			AUTO_TVT_REVIVE_SELF = Boolean.parseBoolean(properties.getProperty("TvTReviveSelf", "false"));
-			AUTO_TVT_REVIVE_RECOVER = Boolean.parseBoolean(properties.getProperty("TvTReviveRecover", "true"));
-			AUTO_TVT_REVIVE_DELAY = Long.parseLong(properties.getProperty("TvTReviveDelay", "5000"));
-			AUTO_TVT_SPAWN_PROTECT = Integer.parseInt(properties.getProperty("TvTSpawnProtection", "0"));
-		}
-	}
 	
 	// *******************************************************************************************
 	public static final String CUSTOM_FILE = "./config/custom.properties";
@@ -3964,38 +3426,6 @@ public final class Config
 			ALT_CHANCE_LEVEL = Integer.parseInt(pValue);
 		else if (pName.equalsIgnoreCase("AllowDiscardItem"))
 			ALLOW_DISCARDITEM = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ChampionFrequency"))
-			CHAMPION_FREQUENCY = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionHp"))
-			CHAMPION_HP = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionHpRegen"))
-			CHAMPION_HP_REGEN = Float.parseFloat(pValue);
-		else if (pName.equalsIgnoreCase("ChampionAtk"))
-			CHAMPION_ATK = Float.parseFloat(pValue);
-		else if (pName.equalsIgnoreCase("ChampionSpdAtk"))
-			CHAMPION_SPD_ATK = Float.parseFloat(pValue);
-		else if (pName.equalsIgnoreCase("ChampionRewards"))
-			CHAMPION_REWARDS = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionAdenasRewards"))
-			CHAMPION_ADENA = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionExpSp"))
-			CHAMPION_EXP_SP = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionBoss"))
-			CHAMPION_BOSS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ChampionMinLevel"))
-			CHAMPION_MIN_LEVEL = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionMaxLevel"))
-			CHAMPION_MAX_LEVEL = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionMinions"))
-			CHAMPION_MINIONS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ChampionSpecialItemLevelDiff"))
-			CHAMPION_SPCL_LVL_DIFF = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionSpecialItemChance"))
-			CHAMPION_SPCL_CHANCE = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionSpecialItemID"))
-			CHAMPION_SPCL_ITEM = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ChampionSpecialItemAmount"))
-			CHAMPION_SPCL_QTY = Integer.parseInt(pValue);
 		
 		else if (pName.equalsIgnoreCase("AllowFreight"))
 			ALLOW_FREIGHT = Boolean.parseBoolean(pValue);
@@ -4011,12 +3441,6 @@ public final class Config
 			ALLOW_WATER = Boolean.parseBoolean(pValue);
 		else if (pName.equalsIgnoreCase("AllowRentPet"))
 			ALLOW_RENTPET = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CommunityType"))
-			COMMUNITY_TYPE = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("BBSShowPlayerList"))
-			BBS_SHOW_PLAYERLIST = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("BBSDefault"))
-			BBS_DEFAULT = pValue;
 		else if (pName.equalsIgnoreCase("AllowBoat"))
 			ALLOW_BOAT = Boolean.parseBoolean(pValue);
 		else if (pName.equalsIgnoreCase("AllowCursedWeapons"))
@@ -4026,16 +3450,6 @@ public final class Config
 		else if (pName.equalsIgnoreCase("AllowPetWalkers"))
 			ALLOW_PET_WALKERS = Boolean.parseBoolean(pValue);
 		
-		else if (pName.equalsIgnoreCase("ShowLevelOnCommunityBoard"))
-			SHOW_LEVEL_COMMUNITYBOARD = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ShowStatusOnCommunityBoard"))
-			SHOW_STATUS_COMMUNITYBOARD = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("NamePageSizeOnCommunityBoard"))
-			NAME_PAGE_SIZE_COMMUNITYBOARD = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("NamePerRowOnCommunityBoard"))
-			NAME_PER_ROW_COMMUNITYBOARD = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("ShowCursedWeaponOwner"))
-			SHOW_CURSED_WEAPON_OWNER = Boolean.parseBoolean(pValue);
 		
 		else if (pName.equalsIgnoreCase("ShowNpcLevel"))
 			SHOW_NPC_LVL = Boolean.parseBoolean(pValue);
@@ -4373,61 +3787,9 @@ public final class Config
 		else if (pName.equalsIgnoreCase("GMAdminMenuStyle"))
 			GM_ADMIN_MENU_STYLE = pValue;
 		
-		else if (pName.equalsIgnoreCase("VIPAllowInterference"))
-			VIP_ALLOW_INTERFERENCE = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("VIPAllowPotions"))
-			VIP_ALLOW_POTIONS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("VIPOnStartRemoveAllEffects"))
-			VIP_ON_START_REMOVE_ALL_EFFECTS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("VIPMinLevel"))
-			VIP_MIN_LEVEL = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("VIPMaxLevel"))
-			VIP_MAX_LEVEL = Integer.parseInt(pValue);
-		else if (pName.equalsIgnoreCase("VIPMinParticipants"))
-			VIP_MIN_PARTICIPANTS = Integer.parseInt(pValue);
 		
-		else if (pName.equalsIgnoreCase("CTFEvenTeams"))
-			CTF_EVEN_TEAMS = pValue;
-		else if (pName.equalsIgnoreCase("CTFAllowInterference"))
-			CTF_ALLOW_INTERFERENCE = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CTFAllowPotions"))
-			CTF_ALLOW_POTIONS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CTFAllowSummon"))
-			CTF_ALLOW_SUMMON = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CTFOnStartRemoveAllEffects"))
-			CTF_ON_START_REMOVE_ALL_EFFECTS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CTFOnStartUnsummonPet"))
-			CTF_ON_START_UNSUMMON_PET = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("CTFReviveDelay"))
-			CTF_REVIVE_DELAY = Long.parseLong(pValue);
 		
-		else if (pName.equalsIgnoreCase("TvTEvenTeams"))
-			TVT_EVEN_TEAMS = pValue;
-		else if (pName.equalsIgnoreCase("TvTAllowInterference"))
-			TVT_ALLOW_INTERFERENCE = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("TvTAllowPotions"))
-			TVT_ALLOW_POTIONS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("TvTAllowSummon"))
-			TVT_ALLOW_SUMMON = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("TvTOnStartRemoveAllEffects"))
-			TVT_ON_START_REMOVE_ALL_EFFECTS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("TvTOnStartUnsummonPet"))
-			TVT_ON_START_UNSUMMON_PET = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("TVTReviveDelay"))
-			TVT_REVIVE_DELAY = Long.parseLong(pValue);
 		
-		else if (pName.equalsIgnoreCase("DMAllowInterference"))
-			DM_ALLOW_INTERFERENCE = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("DMAllowPotions"))
-			DM_ALLOW_POTIONS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("DMAllowSummon"))
-			DM_ALLOW_SUMMON = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("DMOnStartRemoveAllEffects"))
-			DM_ON_START_REMOVE_ALL_EFFECTS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("DMOnStartUnsummonPet"))
-			DM_ON_START_UNSUMMON_PET = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("DMReviveDelay"))
-			DM_REVIVE_DELAY = Long.parseLong(pValue);
 		
 		else if (pName.equalsIgnoreCase("AltFlyingWyvernInSiege"))
 			ALT_FLYING_WYVERN_IN_SIEGE = Boolean.parseBoolean(pValue);
@@ -4541,12 +3903,6 @@ public final class Config
 		// Options
 		else if (pName.equalsIgnoreCase("ShowHTMLGm"))
 			SHOW_HTML_GM = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ShowLegend"))
-			SHOW_LEGEND = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ShowKarmaPlayers"))
-			SHOW_KARMA_PLAYERS = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("ShowJailedPlayers"))
-			SHOW_JAILED_PLAYERS = Boolean.parseBoolean(pValue);
 		
 		else if (pName.equalsIgnoreCase("MaxPersonalFamePoints"))
 			MAX_PERSONAL_FAME_POINTS = Integer.parseInt(pValue);

@@ -29,8 +29,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -382,7 +380,6 @@ public class AdminEditChar implements IAdminCommandHandler
 						player.getClan().broadcastClanStatus();
 					}
 					
-					RegionBBSManager.changeCommunityBoard(player, PlayerStateOnCommunity.NONE);
 				}
 				else if (target instanceof L2Npc)
 				{

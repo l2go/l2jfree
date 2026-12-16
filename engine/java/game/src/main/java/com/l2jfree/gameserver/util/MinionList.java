@@ -202,9 +202,6 @@ public final class MinionList
 		// Create and Init the Minion and generate its Identifier
 		L2MinionInstance monster = new L2MinionInstance(IdFactory.getInstance().getNextId(), minionTemplate);
 		
-		if (Config.CHAMPION_MINIONS && master.isChampion())
-			monster.setChampion(true);
-		
 		// Set the Minion HP, MP and Heading
 		monster.getStatus().setCurrentHpMp(monster.getMaxHp(), monster.getMaxMp());
 		monster.setHeading(master.getHeading());

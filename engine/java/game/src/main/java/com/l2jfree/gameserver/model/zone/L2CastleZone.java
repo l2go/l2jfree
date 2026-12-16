@@ -82,8 +82,6 @@ public class L2CastleZone extends SiegeableEntityZone
 			return;
 		else if (character.isInInstance())
 			return;
-		else if (character.isInFunEvent())
-			return;
 		else if (character instanceof L2Player)
 		{
 			if (((L2Player)character).isGM())

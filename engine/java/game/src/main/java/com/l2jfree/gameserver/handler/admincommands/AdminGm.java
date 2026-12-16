@@ -17,8 +17,6 @@ package com.l2jfree.gameserver.handler.admincommands;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
@@ -74,6 +72,5 @@ public class AdminGm implements IAdminCommandHandler
 				_log.debug("GM: " + activeChar.getName() + "(" + activeChar.getObjectId() + ") turned his GM status on");
 		}
 		
-		RegionBBSManager.changeCommunityBoard(activeChar, PlayerStateOnCommunity.GM);
 	}
 }

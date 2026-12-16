@@ -29,7 +29,6 @@ import com.l2jfree.contract.WorldPort;
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.cache.WarehouseCacheManager;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
 import com.l2jfree.gameserver.datatables.ArmorSetsTable;
 import com.l2jfree.gameserver.datatables.AugmentationData;
 import com.l2jfree.gameserver.datatables.BuffTemplateTable;
@@ -86,7 +85,6 @@ import com.l2jfree.gameserver.instancemanager.CCHManager;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager;
 import com.l2jfree.gameserver.instancemanager.ClanHallManager;
-import com.l2jfree.gameserver.instancemanager.CoupleManager;
 import com.l2jfree.gameserver.instancemanager.CrownManager;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
 import com.l2jfree.gameserver.instancemanager.DayNightSpawnManager;
@@ -130,7 +128,6 @@ import com.l2jfree.gameserver.model.entity.CCHSiege;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.entity.Fort;
 import com.l2jfree.gameserver.model.entity.Hero;
-import com.l2jfree.gameserver.model.entity.events.AutomatedTvT;
 import com.l2jfree.gameserver.model.olympiad.Olympiad;
 import com.l2jfree.gameserver.model.restriction.ObjectRestrictions;
 import com.l2jfree.gameserver.model.sevensigns.SevenSigns;
@@ -259,15 +256,7 @@ public final class GameServer extends L2AutoInitialization
 		LevelUpData.getInstance();
 		HennaTable.getInstance();
 		HennaTreeTable.getInstance();
-		if (Config.ALLOW_WEDDING)
-		{
-			CoupleManager.getInstance();
-		}
 		CursedWeaponsManager.getInstance();
-		
-		// forums must be loaded before clan data, because of last forum id used should have also memo included
-		if (Config.COMMUNITY_TYPE > 0)
-			ForumsBBSManager.getInstance().initRoot();
 		
 		ClanTable.getInstance();
 		CrestCache.getInstance();
@@ -409,7 +398,6 @@ public final class GameServer extends L2AutoInitialization
 		{
 			_log.warn("DynamicExtension could not be loaded and initialized", ex);
 		}
-		AutomatedTvT.getInstance();
 		Util.printSection("Handlers");
 		ItemHandler.getInstance();
 		SkillHandler.getInstance();

@@ -210,10 +210,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			if (me.getFactionId() == "beleth" && player.isTransformed() && player.getTransformationId() == 101)
 				return false;
 			
-			//event playere are also ignored
-			if (player.isInFunEvent())
-				return false;
-			
 			// check if the target is within the grace period for JUST getting up from fake death
 			if (player.isRecentFakeDeath())
 				return false;
@@ -274,9 +270,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			// depending on config, do not allow mobs to attack _new_ players in peacezones,
 			// unless they are already following those players from outside the peacezone.
 			if (!Config.ALT_MOB_AGGRO_IN_PEACEZONE && target.isInsideZone(L2Zone.FLAG_PEACE))
-				return false;
-			
-			if (me.isChampion() && Config.CHAMPION_PASSIVE)
 				return false;
 			
 			// Check if the actor is Aggressive

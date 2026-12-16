@@ -560,12 +560,6 @@ public abstract class L2Object implements L2Entity<Integer>
 		return (obj == null ? null : obj.getActingSummon());
 	}
 	
-	public boolean isInFunEvent()
-	{
-		L2Player player = getActingPlayer();
-		return (player != null && player.isInFunEvent());
-	}
-	
 	public Location getLoc()
 	{
 		return new Location(getX(), getY(), getZ(), 0);

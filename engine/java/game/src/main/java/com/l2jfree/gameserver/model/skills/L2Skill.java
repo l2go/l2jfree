@@ -39,12 +39,10 @@ import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2SummonInstance;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.handler.SkillTargetHandler;
-import com.l2jfree.gameserver.instancemanager.CoupleManager;
 import com.l2jfree.gameserver.instancemanager.FourSepulchersManager;
 import com.l2jfree.gameserver.instancemanager.SiegeManager;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.model.entity.Couple;
 import com.l2jfree.gameserver.model.entity.Siege;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
@@ -1698,18 +1696,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 				}
 				case TARGET_COUPLE:
 				{
-					if (target != null && target instanceof L2Player)
-					{
-						int _chaid = activeChar.getObjectId();
-						int targetId = target.getObjectId();
-						for (Couple cl : CoupleManager.getInstance().getCouples())
-						{
-							if ((cl.getPlayer1Id() == _chaid && cl.getPlayer2Id() == targetId)
-									|| (cl.getPlayer2Id() == _chaid && cl.getPlayer1Id() == targetId))
-								return new L2Creature[] { target };
-						}
-					}
-					
+					// couples are gone with the wedding; nobody is anyone's partner
 					return null;
 				}
 				case TARGET_PET:

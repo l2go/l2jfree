@@ -253,12 +253,8 @@ public class CreatureStat
 	 */
 	public int getMAtk(L2Creature target, L2Skill skill)
 	{
-		float bonusAtk = 1;
-		if (_activeChar.isChampion())
-			bonusAtk = Config.CHAMPION_ATK;
-		
 		// Get the base MAtk of the L2Creature
-		double attack = _activeChar.getTemplate().getBaseMAtk() * bonusAtk;
+		double attack = _activeChar.getTemplate().getBaseMAtk();
 		
 		// Get the skill type to calculate its effect in function of base stats
 		// of the L2Creature target
@@ -298,13 +294,7 @@ public class CreatureStat
 	 */
 	public int getMAtkSpd()
 	{
-		float bonusSpdAtk = 1;
-		if (_activeChar.isChampion())
-			bonusSpdAtk = Config.CHAMPION_SPD_ATK;
-		
-		int val =
-				(int)calcStat(Stats.MAGIC_ATTACK_SPEED, _activeChar.getTemplate().getBaseMAtkSpd() * bonusSpdAtk, null,
-						null);
+		int val = (int)calcStat(Stats.MAGIC_ATTACK_SPEED, _activeChar.getTemplate().getBaseMAtkSpd(), null, null);
 		
 		return val;
 	}
@@ -395,11 +385,7 @@ public class CreatureStat
 	/** Return the PAtk (base+modifier) of the L2Creature. */
 	public int getPAtk(L2Creature target)
 	{
-		float bonusAtk = 1;
-		if (_activeChar.isChampion())
-			bonusAtk = Config.CHAMPION_ATK;
-		
-		return (int)calcStat(Stats.POWER_ATTACK, _activeChar.getTemplate().getBasePAtk() * bonusAtk, target, null);
+		return (int)calcStat(Stats.POWER_ATTACK, _activeChar.getTemplate().getBasePAtk(), target, null);
 	}
 	
 	public final double getMul(Stats stat, L2Creature target)
@@ -413,13 +399,7 @@ public class CreatureStat
 	 */
 	public int getPAtkSpd()
 	{
-		float bonusSpdAtk = 1;
-		if (_activeChar.isChampion())
-			bonusSpdAtk = Config.CHAMPION_SPD_ATK;
-		
-		int val =
-				(int)(calcStat(Stats.POWER_ATTACK_SPEED, _activeChar.getTemplate().getBasePAtkSpd() * bonusSpdAtk,
-						null, null));
+		int val = (int)(calcStat(Stats.POWER_ATTACK_SPEED, _activeChar.getTemplate().getBasePAtkSpd(), null, null));
 		
 		return val;
 	}

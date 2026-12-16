@@ -29,7 +29,6 @@ final class PersistedObjectIds
 		"SELECT id FROM clan",
 		"SELECT item_id FROM pet",
 		"SELECT id FROM ground_item",
-		"SELECT id FROM couple",
 		"SELECT crest_id FROM clan",
 		"SELECT large_crest_id FROM clan",
 		"SELECT alliance_crest_id FROM clan",

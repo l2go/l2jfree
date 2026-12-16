@@ -7,6 +7,9 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 ### Removed
 
 - The Elayne remote administration, the geodata editor connection, the Faenor script loader with its data, and the telnet status server, with `elayne.properties`, `telnet.properties` and the `AcceptGeoeditorConn` key. A file of an operator volume that still holds these keys is not read and does not stop the start.
+- The custom gameplay: the Capture the Flag, Team versus Team, Deathmatch, VIP escort and Scavenger Hunt events with their admin commands, the wedding, the adena lottery and its ticket sellers, the champion monsters. Their settings files (`autoevent.properties`, `wedding.properties`, `lottery.properties`, `champions.properties`) and the keys that only they used are gone; a key that is still in an old file is reported as unknown.
+- The community board, with its forums, mail and auction, the `.mail` and `.auction` commands, the admin "Mods" menu and `CommunityType`, `BBSDefault` and the other board keys of `options.properties`. The community board button of the client answers that the board is offline.
+- The migration `V1_11` of the world schema drops the tables of the removed features: `forum`, `forum_topic`, `forum_post`, `player_mail`, `changelog_entry`, `couple`, `lottery_round`, `ctf_event`, `ctf_event_team`, `tvt_event`, `tvt_event_team`, `dm_event` and `vip_event_route`. Their rows are not kept.
 
 ## [3.3.3] - 2026-12-14
 

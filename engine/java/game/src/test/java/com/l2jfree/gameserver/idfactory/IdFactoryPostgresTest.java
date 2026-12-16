@@ -32,7 +32,6 @@ class IdFactoryPostgresTest
 	private static final int CLAN_CREST = 1_951_000_102;
 	private static final int LARGE_CREST = 1_951_000_103;
 	private static final int ALLIANCE_CREST = 1_951_000_104;
-	private static final int COUPLE = 1_951_000_201;
 	private static final int ITEM = 1_951_000_301;
 	private static final int CONTROL_ITEM = 1_951_000_302;
 	private static final int GROUND_ITEM = 1_951_000_303;
@@ -51,7 +50,6 @@ class IdFactoryPostgresTest
 	{
 		update("DELETE FROM ground_item WHERE id BETWEEN 1951000301 AND 1951000399");
 		update("DELETE FROM item WHERE id BETWEEN 1951000301 AND 1951000399");
-		update("DELETE FROM couple WHERE id BETWEEN 1951000201 AND 1951000299");
 		update("DELETE FROM clan WHERE id BETWEEN 1951000101 AND 1951000199");
 		update("DELETE FROM crest WHERE id BETWEEN 1951000401 AND 1951000499");
 		update("DELETE FROM player WHERE id BETWEEN 1951000001 AND 1951000099");
@@ -64,8 +62,6 @@ class IdFactoryPostgresTest
 		insertPlayers();
 		update("INSERT INTO clan (id, name, leader_player_id, crest_id, large_crest_id, alliance_crest_id) VALUES (?, ?, ?, ?, ?, ?)",
 				CLAN, PREFIX + "clan", PLAYER_1, CLAN_CREST, LARGE_CREST, ALLIANCE_CREST);
-		update("INSERT INTO couple (id, player1_id, player2_id, engaged_at) VALUES (?, ?, ?, now())", COUPLE, PLAYER_1,
-				PLAYER_2);
 		insertItem(ITEM);
 		insertItem(CONTROL_ITEM);
 		update("INSERT INTO pet (item_id, level, current_hp, current_mp, exp, sp, current_feed) VALUES (?, 1, 1, 1, 0, 0, 0)",
@@ -75,7 +71,7 @@ class IdFactoryPostgresTest
 
 		int[] ids = read();
 
-		assertThat(ids).contains(PLAYER_1, PLAYER_2, CLAN, CLAN_CREST, LARGE_CREST, ALLIANCE_CREST, COUPLE, ITEM,
+		assertThat(ids).contains(PLAYER_1, PLAYER_2, CLAN, CLAN_CREST, LARGE_CREST, ALLIANCE_CREST, ITEM,
 				CONTROL_ITEM, GROUND_ITEM, STORED_CREST);
 		assertThat(ids).isSorted();
 	}
@@ -107,18 +103,17 @@ class IdFactoryPostgresTest
 		insertPlayers();
 		update("INSERT INTO clan (id, name, leader_player_id, crest_id) VALUES (?, ?, ?, ?)", CLAN, PREFIX + "clan",
 				PLAYER_1, CLAN_CREST);
-		update("INSERT INTO couple (id, player1_id, player2_id, engaged_at) VALUES (?, ?, ?, now())", COUPLE, PLAYER_1,
-				PLAYER_2);
 		insertItem(ITEM);
-		assertThat(read()).contains(CLAN_CREST, COUPLE, ITEM);
+		update("INSERT INTO ground_item (id, item_template_id, count, x, y, z) VALUES (?, 57, 1, 0, 0, 0)", GROUND_ITEM);
+		assertThat(read()).contains(CLAN_CREST, GROUND_ITEM, ITEM);
 
 		// NULL is "no crest"
 		update("UPDATE clan SET crest_id = NULL WHERE id = ?", CLAN);
-		update("DELETE FROM couple WHERE id = ?", COUPLE);
+		update("DELETE FROM ground_item WHERE id = ?", GROUND_ITEM);
 		update("DELETE FROM item WHERE id = ?", ITEM);
 
 		int[] ids = read();
-		assertThat(ids).contains(CLAN).doesNotContain(CLAN_CREST, COUPLE, ITEM);
+		assertThat(ids).contains(CLAN).doesNotContain(CLAN_CREST, GROUND_ITEM, ITEM);
 	}
 
 	@Test

@@ -93,11 +93,7 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			if (cha.getTemplate().isServerSideName())
 				_name = cha.getTemplate().getName(); // On every subclass
 				
-			if (cha.isChampion())
-			{
-				_title = Config.CHAMPION_TITLE; // On every subclass
-			}
-			else if (cha.getTemplate().isServerSideTitle())
+			if (cha.getTemplate().isServerSideTitle())
 			{
 				_title = cha.getTemplate().getTitle(); // On every subclass
 			}
@@ -110,10 +106,7 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			{
 				String t = "Lvl " + cha.getLevel();
 				if (cha.getAggroRange() > 0)
-				{
-					if (!cha.isChampion() || (cha.isChampion() && !Config.CHAMPION_PASSIVE))
-						t += "*";
-				}
+					t += "*";
 				
 				if (_title != null && !_title.isEmpty())
 					t += " " + _title;

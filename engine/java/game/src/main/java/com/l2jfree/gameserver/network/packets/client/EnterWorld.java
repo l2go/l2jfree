@@ -18,15 +18,12 @@ import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.CoreInfo;
 import com.l2jfree.gameserver.cache.HtmCache;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2ClassMasterInstance;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.handler.AdminCommandHandler;
-import com.l2jfree.gameserver.instancemanager.CoupleManager;
 import com.l2jfree.gameserver.instancemanager.CrownManager;
 import com.l2jfree.gameserver.instancemanager.DimensionalRiftManager;
 import com.l2jfree.gameserver.instancemanager.FortManager;
@@ -38,7 +35,6 @@ import com.l2jfree.gameserver.instancemanager.SiegeManager;
 import com.l2jfree.gameserver.model.L2ShortCut;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.model.entity.Couple;
 import com.l2jfree.gameserver.model.entity.Fort;
 import com.l2jfree.gameserver.model.entity.FortSiege;
 import com.l2jfree.gameserver.model.entity.Hero;
@@ -200,31 +196,6 @@ public class EnterWorld extends L2ClientPacket
 		if (activeChar.isAlikeDead()) // dead or fake dead
 			// no broadcast needed since the player will already spawn dead to others
 			sendPacket(new Die(activeChar));
-		
-		// engage and notify Partner
-		if (Config.ALLOW_WEDDING)
-		{
-			engage(activeChar);
-			notifyPartner(activeChar);
-			
-			// Check if player is married and remove if necessary Cupid's Bow
-			if (!activeChar.isMaried())
-			{
-				L2ItemInstance item = activeChar.getInventory().getItemByItemId(9140);
-				// Remove Cupid's Bow
-				if (item != null)
-				{
-					activeChar.destroyItem("Removing Cupid's Bow", item, activeChar, true);
-					
-					// No need to update every item in the inventory
-					
-					// Log it
-					if (_log.isDebugEnabled())
-						_log.debug("Character " + activeChar.getName() + " of account " + activeChar.getAccountName()
-								+ " got Cupid's Bow removed.");
-				}
-			}
-		}
 		
 		L2ItemInstance weapon = activeChar.getInventory().getPaperdollItem(Inventory.PAPERDOLL_LRHAND);
 		if (weapon == null)
@@ -440,8 +411,6 @@ public class EnterWorld extends L2ClientPacket
 			//activeChar.sendMessage("You have been teleported to the nearest town due to you being in siege zone"); - custom
 		}
 		
-		RegionBBSManager.changeCommunityBoard(activeChar, PlayerStateOnCommunity.NONE);
-		
 		if (!activeChar.isTransformed())
 			activeChar.regiveTemporarySkills();
 		
@@ -465,43 +434,6 @@ public class EnterWorld extends L2ClientPacket
 			sendPacket(new TutorialShowQuestionMark(1002));
 		
 		GlobalRestrictions.playerLoggedIn(activeChar);
-	}
-	
-	/**
-	 * @param activeChar
-	 */
-	private void engage(L2Player cha)
-	{
-		int _chaid = cha.getObjectId();
-		
-		for (Couple cl : CoupleManager.getInstance().getCouples())
-		{
-			if (cl.getPlayer1Id() == _chaid || cl.getPlayer2Id() == _chaid)
-			{
-				if (cl.getMaried())
-					cha.setMaried(true);
-				
-				cha.setCoupleId(cl.getId());
-				
-				if (cl.getPlayer1Id() == _chaid)
-					cha.setPartnerId(cl.getPlayer2Id());
-				else
-					cha.setPartnerId(cl.getPlayer1Id());
-			}
-		}
-	}
-	
-	/**
-	 * @param activeChar partnerid
-	 */
-	private void notifyPartner(L2Player cha)
-	{
-		if (cha.getPartnerId() != 0)
-		{
-			L2Player partner = L2World.getInstance().getPlayer(cha.getPartnerId());
-			if (partner != null)
-				partner.sendMessage("Your Partner " + cha.getName() + " has logged in.");
-		}
 	}
 	
 	/**

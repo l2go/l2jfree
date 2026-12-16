@@ -17,15 +17,12 @@ package com.l2jfree.gameserver.handler;
 import java.util.StringTokenizer;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.handler.voicedcommands.Auction;
 import com.l2jfree.gameserver.handler.voicedcommands.Banking;
 import com.l2jfree.gameserver.handler.voicedcommands.CastleDoors;
 import com.l2jfree.gameserver.handler.voicedcommands.Hellbound;
-import com.l2jfree.gameserver.handler.voicedcommands.Mail;
 import com.l2jfree.gameserver.handler.voicedcommands.Offline;
 import com.l2jfree.gameserver.handler.voicedcommands.Report;
 import com.l2jfree.gameserver.handler.voicedcommands.VersionInfo;
-import com.l2jfree.gameserver.handler.voicedcommands.Wedding;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.util.HandlerRegistry;
 
@@ -43,15 +40,12 @@ public final class VoicedCommandHandler extends HandlerRegistry<String, IVoicedC
 	
 	private VoicedCommandHandler()
 	{
-		registerVoicedCommandHandler(new Auction());
 		registerVoicedCommandHandler(new Banking());
 		registerVoicedCommandHandler(new CastleDoors());
 		registerVoicedCommandHandler(new Hellbound());
-		registerVoicedCommandHandler(new Mail());
 		registerVoicedCommandHandler(new Offline());
 		registerVoicedCommandHandler(new Report());
 		registerVoicedCommandHandler(new VersionInfo());
-		registerVoicedCommandHandler(new Wedding());
 		
 		_log.info("VoicedCommandHandler: Loaded " + size() + " handlers.");
 	}
