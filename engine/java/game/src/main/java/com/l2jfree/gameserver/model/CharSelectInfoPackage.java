@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
  * Used to Store data sent to Client for Character
  * Selection screen.
  * 
- * @version $Revision: 1.2.2.2.2.4 $ $Date: 2005/03/27 15:29:33 $
  */
 public class CharSelectInfoPackage
 {

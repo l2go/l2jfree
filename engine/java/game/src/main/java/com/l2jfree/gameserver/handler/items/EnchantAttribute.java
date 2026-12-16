@@ -47,7 +47,6 @@ public class EnchantAttribute implements IItemHandler
 			return;
 		}
 		
-		//activeChar.sendPacket(SystemMessageId.SELECT_ITEM_TO_ADD_ELEMENTAL_POWER);
 		activeChar.setActiveEnchantAttrItem(item);
 		activeChar.sendPacket(new ExChooseInventoryAttributeItem(item.getItemId()));
 	}

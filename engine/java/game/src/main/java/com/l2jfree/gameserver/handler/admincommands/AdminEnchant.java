@@ -29,7 +29,6 @@ import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
  * This class handles following admin commands:
  * - enchant_armor
  *
- * @version $Revision: 1.3.2.1.2.10 $ $Date: 2005/08/24 21:06:06 $
  */
 public class AdminEnchant implements IAdminCommandHandler
 {
@@ -155,7 +154,6 @@ public class AdminEnchant implements IAdminCommandHandler
 		}
 		else
 		{
-			// for bows/crossbows and double handed weapons
 			parmorInstance = player.getInventory().getPaperdollItem(Inventory.PAPERDOLL_LRHAND);
 			if (parmorInstance != null && parmorInstance.getLocationSlot() == Inventory.PAPERDOLL_LRHAND)
 				itemInstance = parmorInstance;

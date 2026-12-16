@@ -721,9 +721,6 @@ public class TvT
 			_playersShuffle = playersShuffleTemp;
 			playersShuffleTemp.clear();
 			
-			//  if (_playersShuffle.size() < (_teams.size()*2)){
-			//	  return false;
-			//  }
 		}
 		
 		return true;
@@ -1349,7 +1346,6 @@ public class TvT
 				if (player == null || player.isOnline() == 0)
 				{
 					_playersShuffle.remove(player);
-					//eventPlayer._inEventTvT = false;
 					continue;
 				}
 				else if (player == eventPlayer)

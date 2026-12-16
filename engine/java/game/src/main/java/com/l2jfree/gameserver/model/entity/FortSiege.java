@@ -256,7 +256,6 @@ public class FortSiege extends AbstractSiege
 	public FortSiege(Fort[] fort)
 	{
 		_fort = fort;
-		//_siegeGuardManager = new SiegeGuardManager(getFort());
 		
 		checkAutoTask();
 	}
@@ -483,10 +482,8 @@ public class FortSiege extends AbstractSiege
 			
 			getAttackerClans().clear();
 			
-			// if siege is in progress, end siege
 			if (getIsInProgress())
 				endSiege();
-			// if siege isnt in progress (1hr waiting time till siege starts), cancel waiting time and spawn Suspicious Merchant
 			if (_siegeStartTask != null)
 			{
 				_siegeStartTask.cancel(true);
@@ -649,7 +646,6 @@ public class FortSiege extends AbstractSiege
 		if (force || checkIfCanRegister(player))
 		{
 			saveSiegeClan(player.getClan()); // Save to database
-			// if the first registering we start the timer
 			if (getAttackerClans().size() == 1)
 			{
 				if (!force)
@@ -762,7 +758,6 @@ public class FortSiege extends AbstractSiege
 				member.sendPacket(SystemMessageId.A_FORTRESS_IS_UNDER_ATTACK.getSystemMessage());
 			}
 		}
-		//System.out.println("Siege of " + getFort().getName() + ": " + getFort().getSiegeDate().getTime());
 		loadSiegeClan();
 		// Execute siege auto start
 		_siegeStartTask =

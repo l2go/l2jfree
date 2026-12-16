@@ -225,7 +225,6 @@ public final class MultiSellChoose extends L2ClientPacket
 			// whenever they need to be applied.  Uniqueness of items is thus judged by item id AND enchantment level
 			for (MultiSellIngredient ex : _ingredientsList)
 			{
-				// if the item was already added in the list, merely increment the count
 				// this happens if 1 list entry has the same ingredient twice (example 2 swords = 1 dual)
 				if ((ex.getItemId() == e.getItemId()) && (ex.getEnchantmentLevel() == e.getEnchantmentLevel()))
 				{
@@ -242,7 +241,6 @@ public final class MultiSellChoose extends L2ClientPacket
 			}
 			if (newIng)
 			{
-				// if it's a new ingredient, just store its info directly (item id, count, enchantment)
 				_ingredientsList.add(new MultiSellIngredient(e));
 			}
 		}
@@ -288,7 +286,6 @@ public final class MultiSellChoose extends L2ClientPacket
 				}
 				default:
 				{
-					// if this is not a list that maintains enchantment, check the count of all items that have the given id.
 					// otherwise, check only the count of items with exactly the needed enchantment level
 					L2ItemInstance[] eligible = eligibleIngredients(inv.getAllItemsByItemId(e.getItemId()),
 							maintainEnchantment ? e.getEnchantmentLevel() : -1);
@@ -410,7 +407,6 @@ public final class MultiSellChoose extends L2ClientPacket
 				totalAdenaCount += newIngredient.getItemCount();
 				continue; // do not yet add this adena amount to the list as taxIngredient adena might be entered later (order not guaranteed)
 			}
-			// if it is an armor/weapon, modify the enchantment level appropriately, if necessary
 			// not used for clan reputation and fame
 			else if (maintainEnchantment && newIngredient.getItemId() > 0)
 			{
@@ -437,7 +433,6 @@ public final class MultiSellChoose extends L2ClientPacket
 			
 			if (maintainEnchantment && hasIngredient)
 			{
-				// if it is an armor/weapon, modify the enchantment level appropriately
 				// (note, if maintain enchantment is "false" this modification will result to a +0)
 				L2Item tempItem = ItemTable.getInstance().getTemplate(newIngredient.getItemId());
 				if ((tempItem instanceof L2Armor) || (tempItem instanceof L2Weapon))

@@ -585,7 +585,6 @@ public class RecipeTable
 				
 				grabSomeItems(); // grab (equip) some more items with a nice msg to player
 				
-				// if still not empty, schedule another pass
 				if (!_items.isEmpty())
 				{
 					// divided by RATE_CONSUMABLES_COST to remove craft time increase on higher consumables rates
@@ -603,7 +602,6 @@ public class RecipeTable
 				}
 				else
 				{
-					// for alt mode, sleep delay msec before finishing
 					_player.sendPacket(new SetupGauge(0, _delay));
 					
 					ThreadPoolManager.getInstance().schedule(new Runnable() {
@@ -887,7 +885,6 @@ public class RecipeTable
 				super();
 				_itemId = item.getItemId();
 				_quantity = quantity;
-				//				_ownerId = item.getOwnerId();
 				_itemName = item.getItem().getName();
 				_referencePrice = item.getReferencePrice();
 			}
@@ -925,9 +922,6 @@ public class RecipeTable
 			//			 * @return Returns the ownerId.
 			//			 */
 			//			public int getOwnerId()
-			//			{
-			//				return _ownerId;
-			//			}
 			
 			/**
 			 * @return Returns the itemName.

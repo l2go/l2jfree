@@ -244,7 +244,6 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 		_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 		
 		// Manage the Attack Intention : Stop current Attack (if necessary), Start a new Attack and Launch Think Event
-		//if (_actor.getTarget() != null)
 		super.onIntentionAttack(target);
 	}
 	
@@ -296,7 +295,6 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 			else
 				hated = npc.getMostHated();
 			
-			//_mostHatedAnalysis.Update(hated);
 			
 			// Order to the L2Attackable to attack the target
 			if (hated != null)
@@ -386,7 +384,6 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 			return;
 		
 		// Go through all L2Creature that belong to its faction
-		//for (L2Creature cha : _actor.getKnownList().getKnownCharactersInRadius(((L2Npc) _actor).getFactionRange()+_actor.getTemplate().getCollisionRadius()))
 		for (L2Creature cha : _actor.getKnownList().getKnownCharactersInRadius(1000))
 		{
 			if (cha == null)
@@ -500,7 +497,6 @@ public class L2SiegeGuardAI extends L2CreatureAI implements Runnable
 		}
 		else
 		{
-			//_log.warning("AttackableAI: Attack target is NULL.");
 			setActorTarget(null);
 			setIntention(AI_INTENTION_IDLE, null, null);
 			return;

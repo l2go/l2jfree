@@ -58,7 +58,6 @@ import com.l2jfree.gameserver.util.StringUtil;
 /**
  * This class ...
  * 
- * @version $Revision: 1.4.2.3.2.8 $ $Date: 2005/03/29 23:15:15 $
  */
 public final class L2VillageMasterInstance extends L2NpcInstance
 {

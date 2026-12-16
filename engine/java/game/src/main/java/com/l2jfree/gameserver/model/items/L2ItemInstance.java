@@ -71,7 +71,6 @@ import com.l2jfree.util.L2Arrays;
 /**
  * This class manages items.
  * 
- * @version $Revision: 1.4.2.1.2.11 $ $Date: 2005/03/31 16:07:50 $
  */
 public final class L2ItemInstance extends L2Object implements FuncOwner, ElementalOwner
 {
@@ -1514,7 +1513,6 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		if (inst.isShadowItem() && inst.isEquipped())
 		{
 			inst.decreaseMana(false);
-			// if player still not loaded and not found in the world - force task creation
 			inst.scheduleConsumeManaTask();
 		}
 		

@@ -44,7 +44,6 @@ import com.l2jfree.tools.random.Rnd;
  * 
  * This class ... control for sequence of fight against Baium.
  * 
- * @version $Revision: $ $Date: $
  * @author L2J_JP SANDMAN
  */
 public class BaiumManager extends BossLair

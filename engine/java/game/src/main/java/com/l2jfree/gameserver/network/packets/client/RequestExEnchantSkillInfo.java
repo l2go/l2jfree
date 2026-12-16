@@ -144,7 +144,6 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 				// get detail for next level
 				EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(_skillLvl + 1);
 				
-				// if it exists add it
 				if (esd != null)
 					asi.addEnchantSkillDetail(activeChar, esd);
 			}
@@ -221,7 +220,6 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 						// get detail for previous level
 						EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(_skillLvl - 1);
 						
-						// if it exists add it
 						if (esd != null)
 							asi.addEnchantSkillDetail(esd.getLevel(), 100, (currentLevelDetail.getSpCost() * 8) / 10,
 									currentLevelDetail.getExp());

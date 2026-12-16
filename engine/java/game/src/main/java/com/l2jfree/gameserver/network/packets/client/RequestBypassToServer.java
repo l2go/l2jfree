@@ -40,7 +40,6 @@ import com.l2jfree.network.InvalidPacketException;
  * This class represents a packet sent when player clicks a link in the chat dialog.
  * In HTML files it is <a action="bypass -h command"/>
  * 
- * @version $Revision: 1.12.4.5 $ $Date: 2005/04/11 10:06:11 $
  */
 public class RequestBypassToServer extends L2ClientPacket
 {

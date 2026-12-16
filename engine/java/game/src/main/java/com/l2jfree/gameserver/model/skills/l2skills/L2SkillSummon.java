@@ -42,7 +42,6 @@ public class L2SkillSummon extends L2Skill
 	// Activation chance for a cubic.
 	private final int _activationchance;
 	
-	// for summon spells:
 	// a) What is the total lifetime of summons (in millisecs)
 	private final int _summonTotalLifeTime;
 	// b) how much lifetime is lost per second of idleness (non-fighting)

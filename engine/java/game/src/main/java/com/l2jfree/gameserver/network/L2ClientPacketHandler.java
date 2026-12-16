@@ -237,7 +237,6 @@ public final class L2ClientPacketHandler implements PacketHandler<L2Client, L2Cl
 						msg = new SetPrivateStoreListSell();
 						break;
 					//                  case 0x32:
-					//                      msg = new RequestPrivateStoreManageCancel(data, _client);
 					//                      break;
 					case 0x34:
 						msg = new RequestSocialAction();
@@ -581,7 +580,6 @@ public final class L2ClientPacketHandler implements PacketHandler<L2Client, L2Cl
 						msg = new RequestRecipeItemMakeSelf();
 						break;
 					//case 0xb9:
-					//	msg = new RequestRecipeShopManageList(data, client);
 					//    break;
 					case 0xba:
 						msg = new RequestRecipeShopMessageSet();

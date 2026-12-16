@@ -195,7 +195,6 @@ public class L2BoatInstance extends L2Creature
 				_boat.getPosition().setHeading(Util.calculateHeadingFrom(cos, sin));
 				
 				_boat._vd = new VehicleDeparture(_boat, bp.speed1, bp.speed2, bp.x, bp.y, bp.z);
-				// _boat.getTemplate().baseRunSpd = bp.speed1;
 				boatSpeed = bp.speed1;
 				_boat.moveToLocation(bp.x, bp.y, bp.z, (float)bp.speed1);
 				if (bp.time == 0)
@@ -563,7 +562,6 @@ public class L2BoatInstance extends L2Creature
 				L2Player player = _inboat.get(i);
 				if (player != null && player.isInBoat() && player.getBoat() == this)
 				{
-					// player.getKnownList().addKnownObject(this);
 					player.getPosition().setXYZ(x, y, z);
 					player.revalidateZone(false);
 				}
@@ -747,7 +745,6 @@ public class L2BoatInstance extends L2Creature
 				for (L2Player player : knownPlayers)
 				{
 					player.sendPacket(sm);
-					// player.sendPacket(ps);
 				}
 				break;
 			case -1:

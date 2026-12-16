@@ -974,7 +974,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("storeTradeList failed", esql);
 		}
 		finally
 		{
@@ -1008,7 +1008,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("updateTradeList failed", esql);
 		}
 		finally
 		{
@@ -1031,7 +1031,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("deleteTradeList failed", esql);
 		}
 		finally
 		{
@@ -1060,7 +1060,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("findOrderTradeList failed", esql);
 		}
 		finally
 		{
@@ -1091,7 +1091,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("storeCustomTradeList failed", esql);
 		}
 		finally
 		{
@@ -1125,7 +1125,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("updateCustomTradeList failed", esql);
 		}
 		finally
 		{
@@ -1148,7 +1148,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("deleteCustomTradeList failed", esql);
 		}
 		finally
 		{
@@ -1177,7 +1177,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (SQLException esql)
 		{
-			esql.printStackTrace();
+			_log.error("findOrderCustomTradeList failed", esql);
 		}
 		finally
 		{
@@ -1646,7 +1646,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("updateDropData failed", e);
 		}
 		finally
 		{
@@ -1731,7 +1731,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("StringBuilder failed", e);
 		}
 		finally
 		{
@@ -1784,7 +1784,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("reLoadNpcDropList failed", e);
 		}
 		finally
 		{
@@ -1944,7 +1944,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("showNpcSkillEdit failed", e);
 		}
 		finally
 		{
@@ -2009,7 +2009,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("updateNpcSkillData failed", e);
 		}
 		finally
 		{
@@ -2097,7 +2097,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("StringBuffer failed", e);
 		}
 		finally
 		{
@@ -2140,7 +2140,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("deleteNpcSkillData failed", e);
 		}
 		finally
 		{
@@ -2185,7 +2185,7 @@ public class AdminEditNpc implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("reLoadNpcSkillList failed", e);
 		}
 		finally
 		{

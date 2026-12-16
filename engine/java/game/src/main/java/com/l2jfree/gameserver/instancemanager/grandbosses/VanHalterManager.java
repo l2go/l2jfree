@@ -51,7 +51,6 @@ import com.l2jfree.tools.random.Rnd;
 /**
  * This class ...
  * control for sequence of fight against "High Priestess van Halter".
- @version $Revision: $ $Date: $
  @author L2J_JP SANDMAN
 **/
 

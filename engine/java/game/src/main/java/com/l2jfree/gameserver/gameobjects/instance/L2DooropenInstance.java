@@ -98,7 +98,6 @@ public class L2DooropenInstance extends L2NpcInstance
 	
 	public void showMessageWindow(L2Player player)
 	{
-		//player.sendPacket(new ActionFailed());
 		String filename = "data/html/dooropen/" + getTemplate().getNpcId() + ".htm";
 		
 		NpcHtmlMessage html = new NpcHtmlMessage(1);

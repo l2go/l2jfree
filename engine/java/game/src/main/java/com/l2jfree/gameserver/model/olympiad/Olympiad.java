@@ -772,7 +772,6 @@ public final class Olympiad
 	
 	private void updateCompStatus()
 	{
-		// _compStarted = false;
 		
 		synchronized (this)
 		{
@@ -852,9 +851,7 @@ public final class Olympiad
 	
 	private long getMillisToOlympiadEnd()
 	{
-		// if (_olympiadEnd > System.currentTimeMillis())
 		return (_olympiadEnd - System.currentTimeMillis());
-		// return 10L;
 	}
 	
 	public void manualSelectHeroes()
@@ -929,9 +926,7 @@ public final class Olympiad
 	
 	protected long getMillisToCompEnd()
 	{
-		// if (_compEnd > System.currentTimeMillis())
 		return (_compEnd - System.currentTimeMillis());
-		// return 10L;
 	}
 	
 	private long getMillisToWeekChange()
@@ -1339,7 +1334,6 @@ public final class Olympiad
 	
 	public List<String> getClassLeaderBoard(int classId)
 	{
-		// if (_period != 1) return;
 		
 		List<String> names = new ArrayList<String>();
 		Connection con = null;

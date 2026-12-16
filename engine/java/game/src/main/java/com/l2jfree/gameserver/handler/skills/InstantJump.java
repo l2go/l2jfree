@@ -102,8 +102,6 @@ public class InstantJump extends ISkillConditionChecker
 			{
 				skill.getEffects(target, activeChar);
 				//SystemMessage sm = new SystemMessage(SystemMessageId.YOU_FEEL_S1_EFFECT);
-				//sm.addSkillName(skill);
-				//activeChar.sendPacket(sm);
 			}
 			else
 			{
@@ -114,8 +112,6 @@ public class InstantJump extends ISkillConditionChecker
 					skill.getEffects(activeChar, target);
 					
 					//SystemMessage sm = new SystemMessage(SystemMessageId.YOU_FEEL_S1_EFFECT);
-					//sm.addSkillName(skill);
-					//target.sendPacket(sm);
 				}
 				else
 					activeChar.sendResistedMyEffectMessage(target, skill);

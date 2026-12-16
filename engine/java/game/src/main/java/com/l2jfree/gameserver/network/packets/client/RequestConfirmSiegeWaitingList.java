@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.SiegeDefenderList;
  * This class represents a packet sent by the client when a player clicks the "Approve"
  * button in the siege defender list
  * 
- * @version $Revision: 1.3.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestConfirmSiegeWaitingList extends L2ClientPacket
 {

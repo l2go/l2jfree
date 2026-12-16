@@ -681,9 +681,6 @@ public class AutoChatManager implements SpawnListener
 			}
 			
 			//			protected AutoChatDefinition(AutoChatInstance chatInst, L2Npc npcInst)
-			//			{
-			//				this(chatInst, npcInst, null, -1);
-			//			}
 			
 			protected String[] getChatTexts()
 			{

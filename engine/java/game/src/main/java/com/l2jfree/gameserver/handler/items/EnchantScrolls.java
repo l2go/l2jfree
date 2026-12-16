@@ -62,7 +62,6 @@ public class EnchantScrolls implements IItemHandler
 		}
 		
 		activeChar.setActiveEnchantItem(item);
-		//activeChar.sendPacket(SystemMessageId.SELECT_ITEM_TO_ENCHANT);
 		
 		int itemId = item.getItemId();
 		

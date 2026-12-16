@@ -229,7 +229,6 @@ public class Instance
 		{
 			if (!player.isInMultiverse())
 				player.setInstanceId(0);
-			//player.sendPacket(SystemMessageId.INSTANCE_ZONE_DELETED_CANT_ACCESSED);
 			if (_tp == null)
 				player.teleToLocation(TeleportWhereType.Town);
 			else
@@ -374,7 +373,6 @@ public class Instance
 			factory.setIgnoringComments(true);
 			// Such validation will not find element 'instance'
 			//SchemaFactory sf = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
-			//factory.setSchema(sf.newSchema(new File(Config.DATAPACK_ROOT, "data/templates/instances.xsd")));
 			doc = factory.newDocumentBuilder().parse(xml);
 			
 			for (Node n = doc.getFirstChild(); n != null; n = n.getNextSibling())

@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.util.Broadcast;
 /**
  * This class ...
  * 
- * @version $Revision: 1.1.4.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class FinishRotating extends L2ClientPacket
 {

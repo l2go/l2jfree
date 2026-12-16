@@ -292,8 +292,6 @@ public class TvTIMain
 					replyMSG.append("<td><font color=\"LEVEL\">This TvT instance is full.</font></td>");
 				else if (i.isTeleport() || i.isStarted())
 					replyMSG.append("<td><font color=\"LEVEL\">This TvT instance has started.</font></td>");
-				// else if (!i.isSetUp())
-				// replyMSG.append("<td><font color=\"LEVEL\">This TvT instance is not setup.</font></td>");
 				else if (i.isJoining())
 					replyMSG.append("<td align=\"center\"><button value=\"Join\" action=\"bypass -h npc_" + objectId
 							+ "_tvti_player_join " + i.getInstanceId()

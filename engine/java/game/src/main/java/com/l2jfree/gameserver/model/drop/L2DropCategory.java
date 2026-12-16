@@ -44,15 +44,11 @@ public class L2DropCategory
 	{
 		if (drop.isQuestDrop())
 		{
-			//          if (_questDrops == null)
-			//              _questDrops = new ArrayList<L2DropData>(0);
-			//          _questDrops.add(drop);
 		}
 		else
 		{
 			_drops.add(drop);
 			_categoryChance += drop.getChance();
-			// for drop selection inside a category: max 100 % chance for getting an item, scaling all values to that.
 			_categoryBalancedChance += Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE);
 		}
 	}

@@ -74,7 +74,6 @@ public abstract class Node
 	@Override
 	public final int hashCode()
 	{
-		//return L2System.hash((getZ() << 24) + (getNodeX() << 12) + (getNodeY() << 0));
 		
 		final int prime = 31;
 		int result = 1;

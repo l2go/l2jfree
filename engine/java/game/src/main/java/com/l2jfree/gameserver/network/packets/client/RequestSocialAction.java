@@ -27,7 +27,6 @@ import com.l2jfree.gameserver.util.Util;
 /**
  * This class ...
  * 
- * @version $Revision: 1.6.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestSocialAction extends L2ClientPacket
 {

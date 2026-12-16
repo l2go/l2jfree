@@ -99,7 +99,6 @@ public class RequestServerLogin extends L2ClientPacket
 			return;
 		}
 		
-		// if we didn't show the license we can't check these values
 		if (!LoginConfig.SHOW_LICENCE || client.hasLoginPair(_skey1, _skey2))
 		{
 			WorldPort world = LoginModule.currentWorld();

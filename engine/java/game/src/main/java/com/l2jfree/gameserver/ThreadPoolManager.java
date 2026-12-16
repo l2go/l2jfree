@@ -439,9 +439,9 @@ public final class ThreadPoolManager
 	{
 		final long begin = System.currentTimeMillis();
 		
-		System.out.println("ThreadPoolManager: Shutting down.");
-		System.out.println("\t... executing " + getTaskCount(_world) + " world tasks.");
-		System.out.println("\t... executing " + _longRunningPool.getActiveCount() + " long running tasks.");
+		_log.info("ThreadPoolManager: Shutting down.");
+		_log.info("\t... executing " + getTaskCount(_world) + " world tasks.");
+		_log.info("\t... executing " + _longRunningPool.getActiveCount() + " long running tasks.");
 		
 		_world.shutdown();
 		_longRunningPool.shutdown();
@@ -458,12 +458,12 @@ public final class ThreadPoolManager
 		}
 		catch (InterruptedException e)
 		{
-			e.printStackTrace();
+			_log.error("shutdown failed", e);
 		}
 		
-		System.out.println("\t... success: " + success + " in " + (System.currentTimeMillis() - begin) + " msec.");
-		System.out.println("\t... " + getTaskCount(_world) + " world tasks left.");
-		System.out.println("\t... " + _longRunningPool.getActiveCount() + " long running tasks left.");
+		_log.info("\t... success: " + success + " in " + (System.currentTimeMillis() - begin) + " msec.");
+		_log.info("\t... " + getTaskCount(_world) + " world tasks left.");
+		_log.info("\t... " + _longRunningPool.getActiveCount() + " long running tasks left.");
 		
 		if (TimeUnit.HOURS.toMillis(12) < (System.currentTimeMillis() - GameServer.getStartedTime().getTimeInMillis()))
 			RunnableStatsManager.dumpClassStats(SortBy.TOTAL);

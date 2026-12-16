@@ -24,7 +24,6 @@ import com.l2jfree.gameserver.network.packets.server.RecipeShopItemInfo;
 /**
  * This class ...
  * cdd
- * @version $Revision: 1.1.2.1.2.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestRecipeShopMakeInfo extends L2ClientPacket
 {

@@ -437,7 +437,6 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			L2Creature p = env.player;
-			//[Square(DEX)]*6 + lvl + weapon hitbonus;
 			env.value += Math.sqrt(p.getStat().getDEX()) * 6;
 			env.value += p.getLevel();
 			if (p instanceof L2Summon)
@@ -467,7 +466,6 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			L2Creature p = env.player;
-			//[Square(DEX)]*6 + lvl;
 			env.value += Math.sqrt(p.getStat().getDEX()) * 6;
 			env.value += p.getLevel();
 			if (p.getLevel() > 77)
@@ -1006,14 +1004,8 @@ public final class Formulas
 			cha.addStatFunc(FuncMaxCpMul.getInstance());
 			cha.addStatFunc(FuncMaxMpAdd.getInstance());
 			cha.addStatFunc(FuncMaxMpMul.getInstance());
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_HP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_CP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_MP_RATE));
 			cha.addStatFunc(FuncBowAtkRange.getInstance());
 			cha.addStatFunc(FuncCrossBowAtkRange.getInstance());
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.POWER_ATTACK));
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.POWER_DEFENCE));
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.MAGIC_DEFENCE));
 			if (Config.LEVEL_ADD_LOAD)
 				cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.MAX_LOAD));
 			cha.addStatFunc(FuncPAtkMod.getInstance());
@@ -1045,8 +1037,6 @@ public final class Formulas
 		}
 		else if (cha instanceof L2Summon)
 		{
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_HP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_MP_RATE));
 			cha.addStatFunc(FuncAtkCritical.getInstance());
 			cha.addStatFunc(FuncMAtkCritical.getInstance());
 			cha.addStatFunc(FuncAtkAccuracy.getInstance());
@@ -1708,7 +1698,6 @@ public final class Formulas
 		//After got buff with CRIT_DAMAGE_EVASION increase (1.3 for exabple) Rnd.get(130) will generate 30% chance to evade crit hit.
 		
 		// little weird, but remember what CRIT_DAMAGE_EVASION > 1 increase chances to _evade_ crit hits
-		// return Rnd.get((int)target.getStat().calcStat(Stats.CRIT_DAMAGE_EVASION, 100, null, null)) < 100;
 	}
 	
 	private static boolean calcCrit(L2Creature attacker, L2Creature target, double rate)
@@ -1771,10 +1760,6 @@ public final class Formulas
 		int targetLvlmod = target.getLevel();
 		
 		// this was definitely overdrawn too
-		//if (attackerLvlmod > 75)
-		//	attackerLvlmod = 75 + (attackerLvlmod - 75) / 2;
-		//if (targetLvlmod > 75)
-		//	targetLvlmod = 75 + (targetLvlmod - 75) / 2;
 		
 		if (skill.getMagicLevel() > 0)
 			return (skill.getMagicLevel() + attackerLvlmod) / 2 - targetLvlmod;
@@ -2051,7 +2036,6 @@ public final class Formulas
 		if (skill != null && skill.ignoreShld())
 			return SHIELD_DEFENSE_FAILED;
 		
-		// if shield not exists
 		Inventory inv = target.getInventory();
 		if (inv != null && inv.getPaperdollItem(Inventory.PAPERDOLL_LHAND) == null)
 			return SHIELD_DEFENSE_FAILED;
@@ -2063,7 +2047,6 @@ public final class Formulas
 		if (shldRate == 0.0)
 			return SHIELD_DEFENSE_FAILED;
 		
-		// if attacker use bow and target wear shield, shield block rate is multiplied by 1.3 (30%)
 		L2Weapon weapon = attacker.getActiveWeaponItem();
 		if (weapon != null && weapon.getItemType().isBowType())
 			shldRate *= 1.3;
@@ -2321,7 +2304,6 @@ public final class Formulas
 	
 	public static boolean calcCubicSkillSuccess(L2CubicInstance attacker, L2Creature target, L2Skill skill, byte shld)
 	{
-		// if target reflect this skill then the effect will fail
 		if (calcSkillReflect(target, skill) != SKILL_REFLECT_FAILED)
 			return false;
 		
@@ -2371,10 +2353,6 @@ public final class Formulas
 		//
 		//int attackerLvlmod = attacker.getLevel();
 		//int targetLvlmod = target.getLevel();
-		//if (attackerLvlmod >= 70)
-		//	attackerLvlmod = ((attackerLvlmod - 69) * 2) + 70;
-		//if (targetLvlmod >= 70)
-		//	targetLvlmod = ((targetLvlmod - 69) * 2) + 70;
 		
 		double delta = getMagicLevelDifference(attacker, target, skill);
 		

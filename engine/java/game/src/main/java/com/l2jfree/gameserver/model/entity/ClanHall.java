@@ -268,7 +268,6 @@ public class ClanHall extends Siegeable<CCHSiege>
 		_paidUntil = paidUntil;
 		_grade = Grade;
 		_paid = paid;
-		//_doorDefault = new ArrayList<String>();
 		_functions = new LinkedHashMap<Integer, ClanHallFunction>();
 		if (ownerId != 0)
 		{

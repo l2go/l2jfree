@@ -33,7 +33,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.4 $ $Date: 2005/08/14 21:31:07 $
  */
 
 public class SoulCrystals implements IItemHandler

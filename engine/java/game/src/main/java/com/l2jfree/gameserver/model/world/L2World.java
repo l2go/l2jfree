@@ -40,7 +40,6 @@ import com.l2jfree.util.concurrent.SameInstance;
 /**
  * This class ...
  * 
- * @version $Revision: 1.21.2.5.2.7 $ $Date: 2005/03/27 15:29:32 $
  */
 public final class L2World
 {

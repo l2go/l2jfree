@@ -205,7 +205,6 @@ public class L2PetInstance extends L2Summon
 		 */
 		private int getFeedConsume()
 		{
-			// if pet is attacking
 			if (isInCombat())
 				return getPetData().getPetFeedBattle();
 			else
@@ -251,7 +250,6 @@ public class L2PetInstance extends L2Summon
 		_inventory.restore();
 		int npcId = template.getNpcId();
 		_mountable = PetDataTable.isMountable(npcId);
-		//_maxload = getPetData().getPetMaxLoad();
 	}
 	
 	@Override
@@ -1181,9 +1179,6 @@ public class L2PetInstance extends L2Summon
 	}
 	
 	//public final void setMaxLoad(int maxLoad)
-	//{
-	//	_maxload = maxLoad;
-	//}
 	
 	@Override
 	public final int getMaxLoad()

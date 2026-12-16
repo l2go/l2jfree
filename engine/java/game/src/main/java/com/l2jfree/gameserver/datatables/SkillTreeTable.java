@@ -621,12 +621,7 @@ public class SkillTreeTable
 	{
 		ArrayBunch<L2SkillLearn> result = new ArrayBunch<L2SkillLearn>();
 		
-		//if (skills == null)
-		//{
 		//    // the skilltree for this class is undefined, so we give an empty list
-		//    _log.warn("Skilltree for fishing is not defined !");
-		//    return new L2SkillLearn[0];
-		//}
 		
 		Iterable<L2SkillLearn> iterable =
 				cha.hasDwarvenCraft() ? L2Collections.concatenatedIterable(_fishingSkillTrees,
@@ -871,12 +866,7 @@ public class SkillTreeTable
 		
 		skills.addAll(_fishingSkillTrees);
 		
-		//if (skills == null)
-		//{
 		//    // the skilltree for this class is undefined, so we give an empty list
-		//    _log.warn("SkillTree for fishing is not defined !");
-		//    return minLevel;
-		//}
 		
 		if (cha.hasDwarvenCraft() && _expandDwarfCraftSkillTrees != null)
 		{

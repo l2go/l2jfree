@@ -118,7 +118,6 @@ public final class L2ClientPacketHandlerFinal implements
 								// most probably using L2NET
 								break;
 							case 0x3d: // client definitely sends it right now, enable if supposed to be
-								//msg = new RequestAllFortressInfo();
 								break;
 							case 0x5a:
 								int id3 = 0;

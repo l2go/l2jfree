@@ -219,7 +219,7 @@ public class InstanceManager
 		}
 		catch (XMLStreamException xppe)
 		{
-			xppe.printStackTrace();
+			_log.error("loadInstanceNames failed", xppe);
 		}
 		finally
 		{

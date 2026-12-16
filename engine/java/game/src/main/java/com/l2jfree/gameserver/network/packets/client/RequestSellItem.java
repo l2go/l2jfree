@@ -39,7 +39,6 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.2.1.2.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestSellItem extends L2ClientPacket
 {
@@ -241,7 +240,6 @@ public class RequestSellItem extends L2ClientPacket
 		public Item(int objId, int id, long num)
 		{
 			_objectId = objId;
-			//			_itemId = id;
 			_count = num;
 		}
 		
@@ -251,9 +249,6 @@ public class RequestSellItem extends L2ClientPacket
 		}
 		
 		//		public int getItemId()
-		//		{
-		//			return _itemId;
-		//		}
 		
 		public long getCount()
 		{

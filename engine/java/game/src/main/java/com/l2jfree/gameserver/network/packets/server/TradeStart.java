@@ -24,7 +24,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.4.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class TradeStart extends L2ServerPacket
 {
@@ -48,7 +47,6 @@ public class TradeStart extends L2ServerPacket
 		
 		writeC(0x14);
 		writeD(_activeChar.getActiveTradeList().getPartner().getObjectId());
-		//writeD((_char != null || _char.getTransactionRequester() != null)? _char.getTransactionRequester().getObjectId() : 0);
 		
 		writeH(_itemList.size());
 		for (L2ItemInstance item : _itemList)

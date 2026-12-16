@@ -35,7 +35,6 @@ public class ExFishingStart extends L2ServerPacket
 		_x = x;
 		_y = y;
 		_z = z;
-		//		_isNightLure = isNightLure;
 	}
 	
 	@Override

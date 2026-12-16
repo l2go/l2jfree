@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  * This class represents a packet that is sent by the client when the party leader
  * requests to change party leader
  * 
- * @version $Revision: 1.3.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestChangePartyLeader extends L2ClientPacket
 {

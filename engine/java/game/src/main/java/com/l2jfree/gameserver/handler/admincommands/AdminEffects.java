@@ -60,6 +60,8 @@ import com.l2jfree.gameserver.network.packets.server.SunSet;
 
 public class AdminEffects implements IAdminCommandHandler
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AdminEffects.class);
+	
 	private static final String[] ADMIN_COMMANDS = { "admin_invis", "admin_invisible", "admin_vis", "admin_visible",
 			"admin_invis_menu", "admin_earthquake", "admin_earthquake_menu", "admin_bighead", "admin_shrinkhead",
 			"admin_frintezza", "admin_gmspeed", "admin_gmspeed_menu", "admin_unpara_all", "admin_para_all",
@@ -467,7 +469,7 @@ public class AdminEffects implements IAdminCommandHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 		}
 		else if (command.startsWith("admin_special"))
@@ -514,22 +516,17 @@ public class AdminEffects implements IAdminCommandHandler
 					int special = Integer.decode("0x" + st.nextToken());
 					if (obj == null)
 						obj = activeChar;
-					//if (obj != null)
-					//{
 					if (performSpecial(special, obj))
 						activeChar.sendMessage(obj.getName() + "'s special status was affected by your request.");
 					else
 						activeChar.sendPacket(SystemMessageId.NOTHING_HAPPENED);
-					//}
-					//else
-					//	activeChar.sendPacket(SystemMessageId.INCORRECT_TARGET);
 				}
 				else if (!command.contains("menu"))
 					activeChar.sendMessage("Usage: //special <special_mask> [player_name|radius]");
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 		}
 		else if (command.startsWith("admin_effect"))
@@ -620,7 +617,7 @@ public class AdminEffects implements IAdminCommandHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 		}
 		if (command.contains("menu"))

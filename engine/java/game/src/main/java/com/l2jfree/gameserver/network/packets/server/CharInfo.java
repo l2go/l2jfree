@@ -233,11 +233,8 @@ public final class CharInfo extends L2ServerPacket
 		if (_view instanceof DecoyView)
 		{
 			// owner
-			//if (_activeChar == activeChar)
-			//	return true;
 		}
 		else
-		//if (_view instanceof PcView)
 		{
 			// self
 			if (_activeChar == activeChar)

@@ -24,7 +24,6 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
  * Mother class of all itemHandlers.<BR><BR>
  * an IItemHandler implementation has to be stateless
  * 
- * @version $Revision: 1.1.4.3 $ $Date: 2005/03/27 15:30:09 $
  */
 
 public interface IItemHandler

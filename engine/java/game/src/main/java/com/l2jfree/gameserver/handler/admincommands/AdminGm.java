@@ -27,7 +27,6 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
  * This class handles following admin commands:
  * - gm = turns gm mode on/off
  * 
- * @version $Revision: 1.2.4.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminGm implements IAdminCommandHandler
 {

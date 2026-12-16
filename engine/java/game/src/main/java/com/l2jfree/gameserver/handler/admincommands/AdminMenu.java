@@ -38,7 +38,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
  * This class handles following admin commands:
  * - handles every admin menu command
  * 
- * @version $Revision: 1.3.2.6.2.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminMenu implements IAdminCommandHandler
 {
@@ -308,7 +307,7 @@ public class AdminMenu implements IAdminCommandHandler
 		{
 			_log.warn("Could not set accessLevel:", e);
 			if (_log.isDebugEnabled())
-				e.printStackTrace();
+				_log.error("setAccountAccessLevel failed", e);
 		}
 		finally
 		{

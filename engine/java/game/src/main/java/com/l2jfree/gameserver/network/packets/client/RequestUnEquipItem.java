@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 /**
  * This class ...
  * 
- * @version $Revision: 1.8.2.3.2.7 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestUnEquipItem extends L2ClientPacket
 {

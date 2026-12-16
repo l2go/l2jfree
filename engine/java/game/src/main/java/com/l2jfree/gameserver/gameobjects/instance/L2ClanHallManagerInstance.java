@@ -1584,7 +1584,6 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 							return;
 						}
 						
-						//reduceCurrentMp(mpConsume);
 						if (skill.getSkillType() == L2SkillType.SUMMON)
 							player.doSimultaneousCast(skill);
 						else
@@ -1670,7 +1669,6 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 			if (!canInteract(player))
 			{
 				// Notify the L2Player AI with AI_INTENTION_INTERACT
-				//player.getAI().setIntention(CtrlIntention.AI_INTENTION_INTERACT, this);
 			}
 			else
 			{

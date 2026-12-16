@@ -43,7 +43,6 @@ import com.l2jfree.tools.random.Rnd;
  * 
  * This class ... control for sequence of fight against Antharas.
  * 
- * @version $Revision: $ $Date: $
  * @author L2J_JP SANDMAN
  */
 public class AntharasManager extends BossLair

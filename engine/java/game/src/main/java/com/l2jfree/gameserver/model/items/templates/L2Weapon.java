@@ -26,7 +26,6 @@ import com.l2jfree.tools.random.Rnd;
 /**
  * This class is dedicated to the management of weapons.
  * 
- * @version $Revision: 1.4.2.3.2.5 $ $Date: 2005/04/02 15:57:51 $
  */
 public final class L2Weapon extends L2Equip
 {
@@ -157,7 +156,6 @@ public final class L2Weapon extends L2Equip
 				return 820;
 			
 			return (int)(3000.0 / 293.0 * atkSpeed - 1500.0);
-			//throw new IllegalArgumentException("Wrong bow parameters!");
 		}
 		else if (type == L2WeaponType.CROSSBOW)
 		{

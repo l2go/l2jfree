@@ -227,8 +227,6 @@ public abstract class L2Effect implements FuncOwner, Runnable
 			// Asynchronous FIFO execution to avoid deadlocks and concurrency
 			EFFECT_QUEUE.execute(_inUse ? ON_START : ON_EXIT);
 		}
-		//else
-		//	_effected.getEffects().printStackTrace(getStackTypes(), this);
 	}
 	
 	private static final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};

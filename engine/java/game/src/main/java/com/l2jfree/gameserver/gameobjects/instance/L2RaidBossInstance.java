@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.instancemanager.RaidBossSpawnManager;
  * This class manages all RaidBoss.
  * In a group mob, there are one master called RaidBoss and several slaves called Minions.
  * 
- * @version $Revision: 1.20.4.6 $ $Date: 2005/04/06 16:13:39 $
  */
 public class L2RaidBossInstance extends L2Boss
 {

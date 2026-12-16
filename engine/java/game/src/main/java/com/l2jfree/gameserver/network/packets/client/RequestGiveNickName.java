@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * This class represents a packet sent by the client when a player/clan leader requests a
  * new title.
  * 
- * @version $Revision: 1.3.2.1.2.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestGiveNickName extends L2ClientPacket
 {

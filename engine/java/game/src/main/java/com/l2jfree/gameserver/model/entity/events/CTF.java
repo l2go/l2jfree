@@ -558,11 +558,9 @@ public class CTF
 				{
 					int indexOwn = _teams.indexOf(info._teamNameCTF);
 					
-					//if player is near his team flag holding the enemy flag
 					if (InRangeOfFlag(_player, indexOwn, 100) && !_flagsTaken.get(indexOwn) && info._haveFlagCTF)
 					{
 						int indexEnemy = _teams.indexOf(info._teamNameHaveFlagCTF);
-						//return enemy flag to place
 						_flagsTaken.set(indexEnemy, false);
 						spawnFlag(info._teamNameHaveFlagCTF);
 						//remove the flag from this player
@@ -581,7 +579,6 @@ public class CTF
 				else
 				{
 					int indexEnemy = _teams.indexOf(team);
-					//if the player is near a enemy flag
 					if (InRangeOfFlag(_player, indexEnemy, 100) && !_flagsTaken.get(indexEnemy) && !info._haveFlagCTF
 							&& !_player.isDead())
 					{
@@ -1320,9 +1317,6 @@ public class CTF
 			_playersShuffle = playersShuffleTemp;
 			playersShuffleTemp.clear();
 			
-			//  if (_playersShuffle.size() < (_teams.size()*2)){
-			//	  return false;
-			//  }
 		}
 		
 		return true;
@@ -1960,7 +1954,6 @@ public class CTF
 				if (player == null || player.isOnline() == 0)
 				{
 					_playersShuffle.remove(player);
-					//eventPlayer._inEventCTF = false;
 					continue;
 				}
 				else if (player == eventPlayer)

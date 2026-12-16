@@ -29,7 +29,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * This class represents a packet that is sent by the client when a player confirms/denies
  * clan invitation.
  *
- * @version $Revision: 1.4.2.1.2.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestAnswerJoinPledge extends L2ClientPacket
 {

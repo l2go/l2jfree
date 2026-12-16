@@ -31,10 +31,11 @@ import com.l2jfree.gameserver.model.zone.L2JailZone;
  * - jail charname [penalty_time] = jails character. Time specified in minutes. For ever if no time is specified.
  * - unjail charname = Unjails player, teleport him to Floran.
  * 
- * @version $Revision: 1.1.6.3 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminJail implements IAdminCommandHandler
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AdminJail.class);
+	
 	private static final String[] ADMIN_COMMANDS = { "admin_jail", "admin_unjail" };
 	
 	@Override
@@ -75,7 +76,7 @@ public class AdminJail implements IAdminCommandHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 		}
 		else if (command.startsWith("admin_unjail"))
@@ -99,7 +100,7 @@ public class AdminJail implements IAdminCommandHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 		}
 		return true;
@@ -134,7 +135,7 @@ public class AdminJail implements IAdminCommandHandler
 		catch (SQLException se)
 		{
 			activeChar.sendMessage("SQLException while jailing player");
-			se.printStackTrace();
+			LOG.error("jailOfflinePlayer failed", se);
 		}
 		finally
 		{
@@ -168,7 +169,7 @@ public class AdminJail implements IAdminCommandHandler
 		catch (SQLException se)
 		{
 			activeChar.sendMessage("SQLException while unjailing player");
-			se.printStackTrace();
+			LOG.error("unjailOfflinePlayer failed", se);
 		}
 		finally
 		{

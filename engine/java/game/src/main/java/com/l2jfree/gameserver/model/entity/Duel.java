@@ -467,7 +467,6 @@ public class Duel
 			_playerB.broadcastUserInfo();
 		}
 		
-		// if it is an abnormal DuelEnd do not restore hp, mp, cp
 		if (abnormalDuelEnd)
 			return;
 		
@@ -948,12 +947,10 @@ public class Duel
 	 */
 	public void onRemoveFromParty(L2Player player)
 	{
-		// if it isnt a party duel ignore this
 		if (!_partyDuel)
 			return;
 		
 		// this player is leaving his party during party duel
-		// if hes either playerA or playerB cancel the duel and port the players back
 		if (player == _playerA || player == _playerB)
 		{
 			for (PlayerCondition pc : _playerConditions)

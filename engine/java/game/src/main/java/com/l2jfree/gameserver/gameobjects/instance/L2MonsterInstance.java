@@ -34,7 +34,6 @@ import com.l2jfree.tools.random.Rnd;
  * <li>L2MinionInstance</li>
  * <li>L2RaidBossInstance </li>
  * 
- * @version $Revision: 1.20.4.6 $ $Date: 2005/04/06 16:13:39 $
  */
 public class L2MonsterInstance extends L2Attackable
 {

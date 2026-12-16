@@ -125,7 +125,6 @@ public abstract class AbstractAI implements Ctrl
 		
 		// TODO: fix Z axis follow support, moveToLocation needs improvements
 		// Does not allow targets to follow on infinite distance -> fix for "follow me bug".
-		// if the target is too far (maybe also teleported)
 		
 		if (distance > 3000)
 		{
@@ -601,7 +600,6 @@ public abstract class AbstractAI implements Ctrl
 				onEvtMuted((L2Creature)arg0);
 				break;
 			case EVT_READY_TO_ACT:
-				//if (!_actor.isCastingNow() && !_actor.isCastingSimultaneouslyNow())
 				onEvtReadyToAct();
 				break;
 			case EVT_USER_CMD:
@@ -609,12 +607,10 @@ public abstract class AbstractAI implements Ctrl
 				break;
 			case EVT_ARRIVED:
 				// happens e.g. from stopmove but we don't process it if we're casting
-				//if (!_actor.isCastingNow() && !_actor.isCastingSimultaneouslyNow())
 				onEvtArrived();
 				break;
 			case EVT_ARRIVED_REVALIDATE:
 				// this is disregarded if the char is not moving any more
-				//if (_actor.isMoving())
 				onEvtArrivedRevalidate();
 				break;
 			case EVT_ARRIVED_BLOCKED:
@@ -971,7 +967,6 @@ public abstract class AbstractAI implements Ctrl
 			if (pawn == null || _accessor == null)
 				return;
 			
-			// if the target runs towards the character then don't force the actor to run over it
 			if (pawn instanceof L2Creature && pawn.isMoving())
 			{
 				double speed = ((L2Creature)pawn).getStat().getMoveSpeed() / GameTimeManager.TICKS_PER_SECOND;

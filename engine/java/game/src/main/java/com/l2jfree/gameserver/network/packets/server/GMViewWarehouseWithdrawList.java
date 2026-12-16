@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * Sdh(h dddhh [dhhh] d) Sdh ddddd ddddd ddddd ddddd
  * 
- * @version $Revision: 1.1.2.1.2.5 $ $Date: 2007/11/26 16:10:05 $
  */
 public class GMViewWarehouseWithdrawList extends L2ServerPacket
 {

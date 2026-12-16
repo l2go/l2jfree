@@ -119,7 +119,7 @@ public class RemoteAdministrationImpl extends UnicastRemoteObject implements IRe
 			catch (Exception e)
 			{
 				_log.error("RemoteAdministrationImpl error: ", e);
-				e.printStackTrace();
+				_log.error("startServer failed", e);
 			}
 		}
 		else

@@ -126,7 +126,6 @@ import com.l2jfree.tools.random.Rnd;
  * <li>L2Attackable</li>
  * <li>L2NpcInstance</li>
  *
- * @version $Revision: 1.32.2.7.2.24 $ $Date: 2005/04/11 10:06:09 $
  */
 public class L2Npc extends L2Creature
 {
@@ -143,7 +142,6 @@ public class L2Npc extends L2Creature
 		private RandomAnimationTaskManager()
 		{
 			super(1000);
-			//super(MIN_SOCIAL_INTERVAL);
 		}
 		
 		@Override
@@ -664,7 +662,6 @@ public class L2Npc extends L2Creature
 					{
 						// Set the L2Player Intention to AI_INTENTION_ATTACK
 						player.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, this);
-						// player.startAttack(this);
 					}
 					else
 					{
@@ -1001,7 +998,6 @@ public class L2Npc extends L2Creature
 	 */
 	public void onBypassFeedback(L2Player player, String command)
 	{
-		//if (canInteract(player))
 		{
 			if (isBusy() && getBusyMessage().length() > 0)
 			{
@@ -1053,7 +1049,6 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().getStatus().setCurrentHp(getMaxHp());
 							spawn.getLastSpawn().setName("baal");
 							spawn.getLastSpawn().setTitle("hell's god");
-							//spawn.getLastSpawn().isEventMob = true;
 							spawn.getLastSpawn().isAggressive();
 							spawn.getLastSpawn().decayMe();
 							spawn.getLastSpawn().spawnMe(spawn.getLastSpawn().getX(), spawn.getLastSpawn().getY(),
@@ -1599,7 +1594,6 @@ public class L2Npc extends L2Creature
 						getStatus().setCurrentHpMp(getMaxHp(), getMaxMp());
 						
 						// yes, its not for all skills right, but atleast player will know
-						// for what he paid =)
 						if (_templateId != 1 && !servitor)
 						{
 							SystemMessage sm = new SystemMessage(SystemMessageId.YOU_FEEL_S1_EFFECT);
@@ -2279,8 +2273,6 @@ public class L2Npc extends L2Creature
 		
 		// Blessing of protection - author kerberos_20. Used codes from Rayan - L2Emu project.
 		// Prevent a cursed weapon weilder of being buffed - I think no need of that becouse karma check > 0
-		// if (player.isCursedWeaponEquiped())
-		//   return;
 		
 		int player_level = player.getLevel();
 		// Select the player

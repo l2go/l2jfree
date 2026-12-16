@@ -70,7 +70,6 @@ public final class EffectConfusion extends L2Effect
 				targetList.add((L2Creature)obj);
 		}
 		
-		// if there is no target, exit function
 		if (targetList.isEmpty())
 			return true;
 		

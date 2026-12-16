@@ -207,7 +207,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			else if (me.getFactionId() == "ketra" && player.isAlliedWithKetra())
 				return false;
 			
-			//if player is disguised beleth faction ignores him
 			if (me.getFactionId() == "beleth" && player.isTransformed() && player.getTransformationId() == 101)
 				return false;
 			
@@ -243,8 +242,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				// Los Check
 				return GeoData.getInstance().canSeeTarget(me, target);
 			
-			//if (target instanceof L2Summon)
-			//  return ((L2Summon)target).getKarma() > 0;
 			
 			// Check if the L2MonsterInstance target is aggressive
 			if (target instanceof L2MonsterInstance)
@@ -608,7 +605,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				{
 					if (_actor.getFirstEffect(sk.getId()) == null)
 					{
-						// if clan buffs, don't buff every time
 						if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && Rnd.nextInt(2) != 0)
 							continue;
 						if (_actor.getStatus().getCurrentMp() < sk.getMpConsume())
@@ -633,7 +629,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			{
 				if (_actor.getFirstEffect(sk.getId()) == null)
 				{
-					// if clan buffs, don't buff every time
 					if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && Rnd.nextInt(2) != 0)
 						continue;
 					if (_actor.getStatus().getCurrentMp() < sk.getMpConsume())
@@ -682,7 +677,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				z1 = npc.getZ();
 			}
 			
-			//_log.config("Curent pos ("+getX()+", "+getY()+"), moving to ("+x1+", "+y1+").");
 			// Move the actor to Location (x,y,z) server side AND client side by sending Server->Client packet MoveToLocation (broadcast)
 			moveTo(x1, y1, z1);
 			// [L2J_JP ADD]

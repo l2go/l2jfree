@@ -148,7 +148,6 @@ import com.l2jfree.util.LazyFastSet;
  * spawned, server just create a link between the instance and the template. This link is stored in <B>_template</B><BR>
  * <BR>
  *
- * @version $Revision: 1.53.2.45.2.34 $ $Date: 2005/04/11 10:06:08 $
  */
 public abstract class L2Creature extends L2Object
 {
@@ -1566,8 +1565,6 @@ public abstract class L2Creature extends L2Object
 			return;
 		}
 		
-		//setAttackingChar(this);
-		// setLastSkillCast(skill);
 		
 		// Get the casting time of the skill (base)
 		int hitTime = skill.getHitTime();
@@ -1591,7 +1588,6 @@ public abstract class L2Creature extends L2Object
 			if (skill.useSpiritShot() && isAnySpiritshotCharged())
 				multi *= 0.7;
 			
-			// if basic hitTime is higher or equal to 500 than the min hitTime is 500
 			if (hitTime >= 500)
 				multi = Math.max(multi, 500.0 / hitTime);
 			
@@ -1708,24 +1704,14 @@ public abstract class L2Creature extends L2Object
 			getActingPlayer().sendPacket(sm);
 		}
 		
-		//		switch (skill.getTargetType())
-		//		{
 		//			case TARGET_AURA:
 		//			case TARGET_FRONT_AURA:
 		//			case TARGET_BEHIND_AURA:
 		//			case TARGET_GROUND:
-		//			{
-		//				if (targets.length == 0)
-		//				{
 		//					// now cancels both, simultaneous and normal
-		//					getAI().notifyEvent(CtrlEvent.EVT_CANCEL);
-		//					return;
-		//				}
 		//				break;
-		//			}
 		//			default:
 		//				break;
-		//		}
 		
 		// Before start AI Cast Broadcast Fly Effect is Need
 		if (skill.getFlyType() != null && this instanceof L2Player)
@@ -2005,7 +1991,6 @@ public abstract class L2Creature extends L2Object
 		getStatus().stopHpMpRegeneration();
 		
 		// Stop all active skills effects in progress on the L2Creature,
-		// if the Character isn't affected by Soul of The Phoenix or Salvation
 		if (this instanceof L2Playable)
 		{
 			final L2Playable pl = (L2Playable)this;
@@ -2125,8 +2110,6 @@ public abstract class L2Creature extends L2Object
 			else
 			{
 				_status.setCurrentHp(getMaxHp() * Config.RESPAWN_RESTORE_HP);
-				//_status.setCurrentCp(getMaxCp() * Config.RESPAWN_RESTORE_CP);
-				//_status.setCurrentMp(getMaxMp() * Config.RESPAWN_RESTORE_MP);
 			}
 			
 			// Start broadcast status
@@ -3367,7 +3350,6 @@ public abstract class L2Creature extends L2Object
 		
 		setIsFakeDeath(false);
 		setIsFallsdown(false); // [L2J_JP_ADD]
-		// if this is a player instance, start the grace period for this character (grace from mobs only)!
 		if (this instanceof L2Player)
 		{
 			((L2Player)this).setRecentFakeDeath(true);
@@ -3532,7 +3514,6 @@ public abstract class L2Creature extends L2Object
 		if (all)
 			stopEffects(L2EffectType.TRANSFORMATION);
 		
-		// if this is a player instance, then untransform, also set the transform_id column equal to 0 if not cursed.
 		if (this instanceof L2Player)
 		{
 			if (((L2Player)this).getTransformation() != null)
@@ -3782,7 +3763,6 @@ public abstract class L2Creature extends L2Object
 	public static class MoveData
 	{
 		// when we retrieve x/y/z we use GameTimeControl.getGameTicks()
-		// if we are moving, but move timestamp==gameticks, we don't need
 		// to recalculate position
 		public int _moveStartTime;
 		public int _moveTimestamp; // last update
@@ -4127,7 +4107,6 @@ public abstract class L2Creature extends L2Object
 				enableAllSkills(); // this remains for forced skill use, e.g. scroll of escape
 			setIsCastingNow(false);
 			setIsCastingSimultaneouslyNow(false);
-			//if (this instanceof L2Player)
 			getAI().notifyEvent(CtrlEvent.EVT_FINISH_CASTING); // setting back previous intention
 			broadcastPacket(new MagicSkillCanceled(getObjectId())); // broadcast packet to stop animations client-side
 			sendPacket(ActionFailed.STATIC_PACKET); // send an "action failed" packet to the caster
@@ -4298,8 +4277,6 @@ public abstract class L2Creature extends L2Object
 		// Delete movement data of the L2Creature
 		_move = null;
 		
-		// if (getAI() != null)
-		// getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
 		
 		// Set the current position (x,y,z), its current L2WorldRegion if necessary and its heading
 		// All data are contained in a L2CharPosition object
@@ -4523,7 +4500,6 @@ public abstract class L2Creature extends L2Object
 			// approximation for moving closer when z coordinates are different
 			// TODO: handle Z axis movement better
 			offset -= Math.abs(dz);
-			//if (offset < 5) offset = 5;
 			
 			// If no distance to go through, the movement is canceled
 			if (distance < 1 || distance - offset <= 0)
@@ -4792,7 +4768,6 @@ public abstract class L2Creature extends L2Object
 			return true;
 		
 		boolean result = true;
-		// if (_move._heading < heading - 5 || _move._heading > heading 5)
 		if (md._heading != heading)
 		{
 			result = (md._heading == 0);
@@ -5139,7 +5114,6 @@ public abstract class L2Creature extends L2Object
 		if ((this instanceof L2Npc && target.isAlikeDead()) || target.isDead()
 				|| (!getKnownList().knowsObject(target) && !(this instanceof L2DoorInstance)))
 		{
-			// getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE, null);
 			getAI().notifyEvent(CtrlEvent.EVT_CANCEL);
 			
 			sendPacket(ActionFailed.STATIC_PACKET);
@@ -5192,7 +5166,6 @@ public abstract class L2Creature extends L2Object
 				// Check if shield is efficient
 				/*if (shld && 100 - Config.ALT_PERFECT_SHLD_BLOCK < Rnd.get(100))
 					enemy.sendPacket(SystemMessageId.SHIELD_DEFENCE_SUCCESSFULL);
-				// else if (!miss && damage < 1)
 				// enemy.sendMessage("You hit the target's armor.");*/
 			}
 			else if (target instanceof L2Summon)
@@ -5509,16 +5482,10 @@ public abstract class L2Creature extends L2Object
 	{
 		double base = 500000/*468000*/; //1500 * 333.3/*1500 * 312*/
 		
-		//if (weapon != null && !(this instanceof L2Player && ((L2Player)this).isTransformed()))
-		//{
-		//	switch (weapon.getItemType())
-		//	{
 		//		case BOW:
 		//			base = 517500; //1500 * 345
 		//		case CROSSBOW:
 		//			base = 414000; //1200 * 345
-		//	}
-		//}
 		
 		return Formulas.calcPAtkSpd(this, target, getPAtkSpd(), base);
 	}
@@ -5653,7 +5620,6 @@ public abstract class L2Creature extends L2Object
 				}
 			}
 			
-			// for now, to support transformations, we have to let their
 			// effects stay when skill is removed
 			for (L2Effect e : getAllEffects())
 			{
@@ -5836,12 +5802,6 @@ public abstract class L2Creature extends L2Object
 		final List<L2Creature> targets = magicEnv._targets;
 		final boolean simultaneously = magicEnv._simultaneously;
 		
-		//		if (targets.isEmpty())
-		//		{
-		//			abortCast();
-		//			setAttackingChar(null);
-		//			return;
-		//		}
 		
 		// Escaping from under skill's radius and peace zone check. First version, not perfect in AoE skills.
 		int escapeRange = 0;
@@ -5871,11 +5831,6 @@ public abstract class L2Creature extends L2Object
 				}
 			}
 			
-			//			if (targets.isEmpty())
-			//			{
-			//				abortCast();
-			//				return;
-			//			}
 		}
 		
 		if (simultaneously && !isCastingSimultaneouslyNow() // Ensure that a cast is in progress
@@ -5883,14 +5838,11 @@ public abstract class L2Creature extends L2Object
 				|| isAlikeDead() && !skill.isPotion()) // Check if player is using fake death, potions still can be used.
 		{
 			// now cancels both, simultaneous and normal
-			//setAttackingChar(null);
 			getAI().notifyEvent(CtrlEvent.EVT_CANCEL);
 			return;
 		}
 		
 		// If this packet is sent here, client may choose not to accept it
-		//if (!skill.isPotion())
-		//	broadcastPacket(new MagicSkillLaunched(this, skill, targets.toArray(new L2Creature[targets.size()])));
 		
 		onMagicHitTimer(magicEnv);
 	}
@@ -5905,12 +5857,6 @@ public abstract class L2Creature extends L2Object
 		final List<L2Creature> targets = magicEnv._targets;
 		final boolean simultaneously = magicEnv._simultaneously;
 		
-		//		if (targets.isEmpty())
-		//		{
-		//			abortCast();
-		//			setAttackingChar(null);
-		//			return;
-		//		}
 		
 		if (getFusionSkill() != null)
 		{
@@ -6062,10 +6008,7 @@ public abstract class L2Creature extends L2Object
 			setIsCastingNow(false);
 		}
 		
-		// if the skill has changed the character's state to something other than STATE_CASTING
 		// then just leave it that way, otherwise switch back to STATE_IDLE.
-		// if(isCastingNow())
-		// getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE, null);
 		
 		switch (skill.getSkillType())
 		{
@@ -6095,7 +6038,6 @@ public abstract class L2Creature extends L2Object
 				{
 					double distance = Util.calculateDistance(this, newTarget, false);
 					
-					// if the skill is melee, or almost in the range of a normal attack
 					if (getMagicalAttackRange(skill) < 200 || getPhysicalAttackRange() + 200 > distance)
 						getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, newTarget);
 				}

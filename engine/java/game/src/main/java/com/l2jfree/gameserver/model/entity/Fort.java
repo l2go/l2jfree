@@ -287,7 +287,6 @@ public class Fort extends Siegeable<FortSiege>
 		{
 			try
 			{
-				// if state not decided, change state to indenpendent
 				if (_fortInst.getFortState() == 0)
 					_fortInst.setFortState(1, 0);
 				_fortInst.getSpawnManager().despawnSpecialEnvoys();
@@ -379,7 +378,6 @@ public class Fort extends Siegeable<FortSiege>
 			removeOwner(true);
 		}
 		setFortState(0, 0); // initialize fort state
-		//	if clan already have castle, don't store him in fortress
 		if (clan != null && clan.getHasCastle() > 0)
 		{
 			getSiege().announceToPlayer(SystemMessageId.NPCS_RECAPTURED_FORTRESS.getSystemMessage(), 0, false);
@@ -389,7 +387,6 @@ public class Fort extends Siegeable<FortSiege>
 		{
 			getSpawnManager().spawnSpecialEnvoys();
 			ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleSpecialEnvoysDeSpawn(this), 1 * 60 * 60 * 1000); // Prepare 1hr task for special envoys despawn
-			// if clan have already fortress, remove it
 			if (clan != null && clan.getHasFort() > 0)
 				FortManager.getInstance().getFortByOwner(clan).removeOwner(true);
 			

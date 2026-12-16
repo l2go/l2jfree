@@ -175,7 +175,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 		
 		// calling useMagic changes the follow status, if the babypet actually casts
 		// (as opposed to failing due some factors, such as too low MP, etc).
-		// if the status has actually been changed, revert it.  Else, allow the pet to
 		// continue whatever it was trying to do.
 		// NOTE: This is important since the pet may have been told to attack a target.
 		// reverting the follow status will abort this attack!  While aborting the attack
@@ -195,8 +194,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 			final L2BabyPetInstance _baby = L2BabyPetInstance.this;
 			L2Player owner = _baby.getOwner();
 			
-			// if the owner is dead, merely wait for the owner to be resurrected
-			// if the pet is still casting from the previous iteration, allow the cast to complete...
 			if (owner != null && !owner.isDead() && !owner.isInvul() && !_baby.isCastingNow() && !_baby.isBetrayed()
 					&& !_baby.isMuted() && _baby.getAI().getIntention() != CtrlIntention.AI_INTENTION_CAST)
 			{
@@ -204,8 +201,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 				
 				if (_majorHeal > 0)
 				{
-					// if the owner's HP is more than 80%, do nothing.
-					// if the owner's HP is very low (less than 20%) have a high chance for strong heal
 					// otherwise, have a low chance for weak heal
 					final double hpPercent = owner.getCurrentHp() / owner.getMaxHp();
 					if (hpPercent < 0.15 && !_baby.isSkillDisabled(_majorHeal) && Rnd.get(100) <= 75)
@@ -257,7 +252,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 							if (currentSkill.isDebuff() || currentSkill.isPassive() || currentSkill.isToggle())
 								continue;
 							
-							// if buff does not need to be casted - remove it from list
 							iter = _currentBuffs.iterator();
 							while (iter.hasNext())
 							{

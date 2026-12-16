@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.persistence.WorldTransaction;
 /**
  *  This class manages buylists from database
  * 
- * @version $Revision: 1.5.4.13 $ $Date: 2005/04/06 16:13:38 $
  */
 public class TradeListTable
 {

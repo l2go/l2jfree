@@ -66,7 +66,6 @@ public class L2Polygon implements Serializable
 		if (y < _yMin || _yMax < y)
 			return false;
 		
-		//return contains((double) x, (double) y);
 		return cn_PnPoly(x, y);
 	}
 	

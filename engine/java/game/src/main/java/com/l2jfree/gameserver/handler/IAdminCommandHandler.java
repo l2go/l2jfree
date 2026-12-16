@@ -19,7 +19,6 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 /**
  * This class ...
  *
- * @version $Revision: 1.1.4.2 $ $Date: 2005/03/27 15:30:09 $
  */
 public interface IAdminCommandHandler
 {

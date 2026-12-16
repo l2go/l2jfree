@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format
  * dddc dddh (ddc)
  * 
- * @version $Revision: 1.1.6.2 $ $Date: 2005/03/27 15:29:39 $
  */
 public class MonRaceInfo extends L2ServerPacket
 {

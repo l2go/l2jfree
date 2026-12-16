@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgBuy;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class SetPrivateStoreMsgBuy extends L2ClientPacket
 {

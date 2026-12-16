@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format
  * d
  * 
- * @version $Revision: 1.1.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class ShowTownMap extends L2ServerPacket
 {

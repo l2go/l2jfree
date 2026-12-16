@@ -54,6 +54,8 @@ import com.l2jfree.loginserver.network.packets.L2ServerPacket;
  */
 public final class ServerList extends L2ServerPacket
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(ServerList.class);
+	
 	/** The only world of the platform, or null when the login module has no world. */
 	private final ServerData _server;
 	
@@ -141,7 +143,7 @@ public final class ServerList extends L2ServerPacket
 			}
 			catch (UnknownHostException e)
 			{
-				e.printStackTrace();
+				LOG.error("write failed", e);
 				writeC(127);
 				writeC(0);
 				writeC(0);

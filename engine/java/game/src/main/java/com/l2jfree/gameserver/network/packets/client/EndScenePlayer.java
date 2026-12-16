@@ -28,13 +28,11 @@ public final class EndScenePlayer extends L2ClientPacket
 	@Override
 	protected void readImpl()
 	{
-		//_sceneId = readD();
 	}
 	
 	@Override
 	protected void runImpl()
 	{
-		//requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 	
 	@Override

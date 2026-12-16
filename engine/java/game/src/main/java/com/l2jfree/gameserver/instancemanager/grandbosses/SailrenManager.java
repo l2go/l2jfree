@@ -39,7 +39,6 @@ import com.l2jfree.tools.random.Rnd;
  * 
  * This class ...
  * Management for fight with sailren.
- * @version $Revision: $ $Date: $
  * @author  L2J_JP SANDMAN
  */
 public class SailrenManager extends BossLair

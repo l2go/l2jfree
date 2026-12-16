@@ -75,8 +75,6 @@ public final class L2ClientSelectorThread extends
 	{
 		report(ErrorMode.INVALID_OPCODE, client, null, null);
 		
-		//if (!Config.PACKET_HANDLER_DEBUG)
-		//	return;
 		
 		StringBuilder sb = new StringBuilder("Unknown Packet: ");
 		sb.append("0x").append(Integer.toHexString(opcode));

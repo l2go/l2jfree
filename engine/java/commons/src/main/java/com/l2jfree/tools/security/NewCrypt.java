@@ -19,7 +19,6 @@ import java.io.IOException;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.4.1 $ $Date: 2005/03/27 15:30:09 $
  */
 public class NewCrypt
 {

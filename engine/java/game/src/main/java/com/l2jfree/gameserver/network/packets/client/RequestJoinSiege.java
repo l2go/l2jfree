@@ -82,7 +82,6 @@ public class RequestJoinSiege extends L2ClientPacket
 			}
 			else
 				castle.getSiege().removeSiegeClan(activeChar);
-			//castle.getSiege().listRegisterClan(activeChar);
 			if (_isAttacker == 1)
 				sendPacket(new SiegeAttackerList(castle));
 			else
@@ -104,7 +103,6 @@ public class RequestJoinSiege extends L2ClientPacket
 			}
 			else
 				hideout.getSiege().removeSiegeClan(activeChar);
-			//hideout.getSiege().listRegisterClan(activeChar);
 			if (_isAttacker == 1)
 				sendPacket(new SiegeAttackerList(hideout));
 			else

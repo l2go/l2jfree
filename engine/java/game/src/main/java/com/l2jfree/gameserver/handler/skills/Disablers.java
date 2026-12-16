@@ -95,7 +95,6 @@ public class Disablers implements ICubicSkillHandler
 			}
 		}
 		else
-		//if (skill.useSoulShot())
 		{
 			ss = true;
 		}
@@ -258,8 +257,6 @@ public class Disablers implements ICubicSkillHandler
 							target.getAI().notifyEvent(CtrlEvent.EVT_ATTACKED, activeChar);
 						}
 					}
-					//else
-					//	target.getAI().notifyEvent(CtrlEvent.EVT_ATTACKED, activeChar);
 					break;
 				}
 				case ERASE: // Doesn't affect siege golem, wild hog cannon or swoop cannon
@@ -503,7 +500,6 @@ public class Disablers implements ICubicSkillHandler
 					{
 						for (int id : skill.getNegateId())
 						{
-							//if someone is dumb enough to set a skill to negate an ENVIRONMENT skill,
 							//it will be applied again in less than 3 seconds. No check here.
 							target.getEffects().stopEffects(id);
 						}

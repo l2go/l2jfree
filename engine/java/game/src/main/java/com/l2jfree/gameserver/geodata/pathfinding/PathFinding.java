@@ -147,7 +147,6 @@ public abstract class PathFinding
 				{
 					//path found! note that node z coordinate is updated only in attach
 					//to improve performance (alternative: much more checks)
-					//System.out.println("path found, i:"+i);
 					return constructPath(node);
 				}
 				
@@ -182,7 +181,6 @@ public abstract class PathFinding
 				}
 			}
 			//No Path found
-			//System.out.println("no path found");
 			return null;
 		}
 		finally
@@ -382,23 +380,19 @@ public abstract class PathFinding
 		/*
 		if (path.length > 4)
 		{
-			//System.out.println("pathsize:"+path.size());
 			for (int index = 0; index < path.length - 3; index = index + 3)
 			{
-				//System.out.println("Attempt filter");
 				Node n1 = path[index];
 				Node n2 = path[index + 3];
 				
 				if (GeoData.getInstance().canMoveFromToTarget(n1.getX(), n1.getY(), n1.getZ(), n2.getX(), n2.getY(),
 					n2.getZ()))
 				{
-					//System.out.println("filtering i:"+(index+1));
 					path[index + 1] = null;
 					path[index + 2] = null;
 				}
 			}
 			
-			//System.out.println("pathsize:"+path.size());
 		}
 		*/
 		

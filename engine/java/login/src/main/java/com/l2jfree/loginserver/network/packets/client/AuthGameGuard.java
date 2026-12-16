@@ -71,7 +71,6 @@ public class AuthGameGuard extends L2ClientPacket
 		}
 		else
 		{
-			//this.getClient().closeLogin(LoginFail.REASON_ACCESS_FAILED_TRY_AGAIN);
 			client.closeLogin(LoginFail.REASON_IGNORE);
 		}
 	}

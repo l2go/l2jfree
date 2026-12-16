@@ -49,7 +49,6 @@ import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class ...
- * @version $Revision: $ $Date: $
  * @author sandman
  */
 public class FourSepulchersManager extends BossLair
@@ -1104,7 +1103,6 @@ public class FourSepulchersManager extends BossLair
 							if (Rnd.get(48) == 0)
 							{
 								spawnKeyBoxMob = true;
-								//_log.info("FourSepulchersManager.SpawnMonster: Set to spawn Church of Viscount Key Mob.");
 							}
 							break;
 					}
@@ -1527,7 +1525,6 @@ public class FourSepulchersManager extends BossLair
 		@Override
 		public void run()
 		{
-			//_log.info("FourSepulchersManager:In Entry Time");
 			_inEntryTime = true;
 			_inWarmUpTime = false;
 			_inAttackTime = false;
@@ -1557,7 +1554,6 @@ public class FourSepulchersManager extends BossLair
 		@Override
 		public void run()
 		{
-			//_log.info("FourSepulchersManager:In Warm-Up Time");
 			_inEntryTime = true;
 			_inWarmUpTime = false;
 			_inAttackTime = false;
@@ -1586,7 +1582,6 @@ public class FourSepulchersManager extends BossLair
 		@Override
 		public void run()
 		{
-			//_log.info("FourSepulchersManager:In Attack Time");
 			_inEntryTime = false;
 			_inWarmUpTime = false;
 			_inAttackTime = true;
@@ -1646,7 +1641,6 @@ public class FourSepulchersManager extends BossLair
 		@Override
 		public void run()
 		{
-			//_log.info("FourSepulchersManager:In Cool-Down Time");
 			_inEntryTime = false;
 			_inWarmUpTime = false;
 			_inAttackTime = false;

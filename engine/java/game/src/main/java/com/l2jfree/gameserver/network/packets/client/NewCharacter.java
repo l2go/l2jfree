@@ -51,7 +51,6 @@ import com.l2jfree.gameserver.taskmanager.SQLQueue;
 /**
  * This class represents a packet sent by the client when a new character is being created.
  * 
- * @version $Revision: 1.9.2.3.2.8 $ $Date: 2005/03/27 15:29:30 $
  */
 public class NewCharacter extends L2ClientPacket
 {
@@ -156,7 +155,6 @@ public class NewCharacter extends L2ClientPacket
 			newChar.getStatus().setCurrentHp(template.getBaseHpMax());
 			newChar.getStatus().setCurrentCp(template.getBaseCpMax());
 			newChar.getStatus().setCurrentMp(template.getBaseMpMax());
-			//newChar.setMaxLoad(template.baseLoad);
 			
 			// send acknowledgement
 			sendPacket(CharacterCreateSuccess.PACKET);

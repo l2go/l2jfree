@@ -94,7 +94,6 @@ public final class UseItem extends L2ClientPacket
 		
 		// NOTE: disabled due to deadlocks
 		// synchronized (activeChar.getInventory())
-		// 	{
 		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(_objectId);
 		if (item == null)
 		{
@@ -372,7 +371,6 @@ public final class UseItem extends L2ClientPacket
 			else
 				ItemHandler.getInstance().useItem(item.getItemId(), activeChar, item, false);
 		}
-		//		}
 		sendAF();
 	}
 	

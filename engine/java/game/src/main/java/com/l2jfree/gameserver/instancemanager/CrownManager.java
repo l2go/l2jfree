@@ -106,7 +106,6 @@ public final class CrownManager
 					activeChar.getInventory().unEquipItemInSlot(Inventory.PAPERDOLL_HAIR2);
 				
 				// No need to update every item in the inventory
-				//activeChar.getInventory().updateDatabase();
 			}
 		}
 	}

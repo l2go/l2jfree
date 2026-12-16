@@ -73,7 +73,6 @@ import com.l2jfree.gameserver.util.Util;
  * - fullfood
  * - save_modifications
  * 
- * @version $Revision: 1.3.2.1.2.10 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminEditChar implements IAdminCommandHandler
 {
@@ -653,7 +652,6 @@ public class AdminEditChar implements IAdminCommandHandler
 		
 		if (newKarma >= 0)
 		{
-			// for display
 			int oldKarma = player.getKarma();
 			// update karma
 			player.setKarma(newKarma);

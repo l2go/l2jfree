@@ -1049,7 +1049,6 @@ public class TradeList
 					// price should be the same
 					if (ti.getPrice() == item.getPrice())
 					{
-						// if requesting more than available - decrease count
 						if (ti.getCount() < item.getCount())
 							item.setCount(ti.getCount());
 						found = item.getCount() > 0;

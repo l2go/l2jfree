@@ -46,7 +46,6 @@ import com.l2jfree.gameserver.persistence.item.ItemRepository;
 /**
  * This class manages inventory
  * 
- * @version $Revision: 1.13.2.9.2.12 $ $Date: 2005/03/29 23:15:15 $ rewritten
  *          23.2.2006 by Advi
  */
 public abstract class Inventory extends ItemContainer
@@ -796,7 +795,6 @@ public abstract class Inventory extends ItemContainer
 	protected boolean removeItem(L2ItemInstance item)
 	{
 		// Unequip item if equiped
-		// if (item.isEquipped()) unEquipItemInSlotAndRecord(item.getLocationSlot());
 		for (int i = 0; i < _paperdoll.length; i++)
 		{
 			if (_paperdoll[i] == item)

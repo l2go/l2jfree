@@ -67,7 +67,6 @@ public class FriendlyMobKnownList extends AttackableKnownList
 		if (getActiveChar().isVisible() && getKnownPlayers().isEmpty())
 		{
 			getActiveChar().clearAggroList();
-			//removeAllKnownObjects();
 			if (getActiveChar().hasAI())
 				getActiveChar().getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE, null);
 		}

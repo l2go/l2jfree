@@ -47,7 +47,6 @@ import com.l2jfree.gameserver.util.Util;
  * This class represents a packet sent by the client when the player confirms his item
  * selection in a general shop (not exchange shop)
  * 
- * @version $Revision: 1.12.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestBuyItem extends L2ClientPacket
 {

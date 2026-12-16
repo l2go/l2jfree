@@ -473,11 +473,9 @@ public class Quest extends ManagedScript
 			return showError(player, e);
 		}
 		player.setLastQuestNpcObject(npc.getObjectId());
-		// if the quest returns text to display, display it.
 		if (res != null && res.length() > 0)
 			return showResult(player, res);
 		
-		// else tell the player that
 		player.sendPacket(ActionFailed.STATIC_PACKET);
 		
 		// note: if the default html for this npc needs to be shown, onFirstTalk should
@@ -672,8 +670,6 @@ public class Quest extends ManagedScript
 	 */
 	public String onAdvEvent(String event, L2Npc npc, L2Player player)
 	{
-		// if not overridden by a subclass, then default to the returned value of the simpler (and older) onEvent override
-		// if the player has a state, use it as parameter in the next call, else return null
 		QuestState qs = player.getQuestState(getName());
 		if (qs != null && !qs.isCompleted())
 			return onEvent(event, qs);
@@ -1408,18 +1404,15 @@ public class Quest extends ManagedScript
 	 */
 	public L2Player getRandomPartyMember(L2Player player, String var, String value)
 	{
-		// if no valid player instance is passed, there is nothing to check...
 		if (player == null)
 			return null;
 		
-		// for null var condition, return any random party member.
 		if (var == null)
 			return getRandomPartyMember(player);
 		
 		// normal cases...if the player is not in a party, check the player's state
 		QuestState temp = null;
 		L2Party party = player.getParty();
-		// if this player is not in a party, just check if this player instance matches the conditions itself
 		if ((party == null) || (party.getPartyMembers().size() == 0))
 		{
 			temp = player.getQuestState(getName());
@@ -1429,7 +1422,6 @@ public class Quest extends ManagedScript
 			return null; // no match
 		}
 		
-		// if the player is in a party, gather a list of all matching party members (possibly
 		// including this player)
 		List<L2Player> candidates = new ArrayList<L2Player>();
 		
@@ -1447,11 +1439,9 @@ public class Quest extends ManagedScript
 					&& partyMember.isInsideRadius(target, 1500, true, false))
 				candidates.add(partyMember);
 		}
-		// if there was no match, return null...
 		if (candidates.size() == 0)
 			return null;
 		
-		// if a match was found from the party, return one of them at random.
 		return candidates.get(Rnd.get(candidates.size()));
 	}
 	
@@ -1467,14 +1457,12 @@ public class Quest extends ManagedScript
 	 */
 	public L2Player getRandomPartyMemberState(L2Player player, byte state)
 	{
-		// if no valid player instance is passed, there is nothing to check...
 		if (player == null)
 			return null;
 		
 		// normal cases...if the player is not in a partym check the player's state
 		QuestState temp = null;
 		L2Party party = player.getParty();
-		// if this player is not in a party, just check if this player instance matches the conditions itself
 		if ((party == null) || (party.getPartyMembers().size() == 0))
 		{
 			temp = player.getQuestState(getName());
@@ -1484,7 +1472,6 @@ public class Quest extends ManagedScript
 			return null; // no match
 		}
 		
-		// if the player is in a party, gather a list of all matching party members (possibly
 		// including this player)
 		List<L2Player> candidates = new ArrayList<L2Player>();
 		
@@ -1499,11 +1486,9 @@ public class Quest extends ManagedScript
 			if ((temp != null) && (temp.getState() == state) && partyMember.isInsideRadius(target, 1500, true, false))
 				candidates.add(partyMember);
 		}
-		// if there was no match, return null...
 		if (candidates.size() == 0)
 			return null;
 		
-		// if a match was found from the party, return one of them at random.
 		return candidates.get(Rnd.get(candidates.size()));
 	}
 	
@@ -1714,7 +1699,6 @@ public class Quest extends ManagedScript
 	{
 		saveGlobalData();
 		// cancel all pending timers before reloading.
-		// if timers ought to be restarted, the quest can take care of it
 		// with its code (example: save global data indicating what timer must
 		// be restarted).
 		// the lists are shared by all quests: cancel only the timers of this one (cancel() removes from the list)

@@ -397,7 +397,6 @@ public class CursedWeapon
 			return false;
 		}
 		
-		// if the player is mounted, attempt to unmount first.  Only allow picking up
 		// the zariche if unmounting is successful.
 		if (player.isMounted())
 		{
@@ -444,7 +443,6 @@ public class CursedWeapon
 		{
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addItem(_item);
-			//iu.addItems(Arrays.asList(items));
 			_player.sendPacket(iu);
 		}
 		else
@@ -459,7 +457,6 @@ public class CursedWeapon
 		_player.setCursedWeaponEquippedId(_itemId);
 		//SocialAction atk = new SocialAction(_player.getObjectId(), 17);
 		
-		//_player.broadcastPacket(atk);
 		
 		sm = new SystemMessage(SystemMessageId.THE_OWNER_OF_S2_HAS_APPEARED_IN_THE_S1_REGION);
 		sm.addZoneName(_player.getX(), _player.getY(), _player.getZ()); // Region Name
@@ -539,7 +536,6 @@ public class CursedWeapon
 			_player.abortAttack();
 			
 			// Unequip weapon
-			//_player.getInventory().unEquipItemInSlot(Inventory.PAPERDOLL_LRHAND);
 			
 			_player.broadcastUserInfo();
 		}

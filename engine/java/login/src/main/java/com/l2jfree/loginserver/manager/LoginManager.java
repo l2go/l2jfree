@@ -572,7 +572,6 @@ public class LoginManager
 		Accounts acc = _service.getAccountById(user);
 		
 		// If account is not found
-		// try to create it if AUTO_CREATE_ACCOUNTS is activated
 		// or return false
 		// ------------------------------------------------------
 		if (acc == null)
@@ -635,7 +634,6 @@ public class LoginManager
 	 */
 	private void handleGoodLogin(String user, InetAddress address)
 	{
-		// for long running servers, this should prevent blocking
 		// of users that mistype their passwords once every day :)
 		if (address != null)
 		{

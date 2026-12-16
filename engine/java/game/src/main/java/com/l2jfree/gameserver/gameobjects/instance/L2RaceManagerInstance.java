@@ -170,7 +170,6 @@ public class L2RaceManagerInstance extends L2Npc
 				_minutes--;
 				break;
 			case 819: // SystemMessageId.MONSRACE_S1_TICKET_SALES_CLOSED
-				//_log.debugr("Sales closed");
 				sm.addNumber(_raceNumber);
 				_state = WAITING;
 				_minutes = 2;
@@ -182,20 +181,15 @@ public class L2RaceManagerInstance extends L2Npc
 				_minutes = 5;
 				break;
 			case 826: // SystemMessageId.MONSRACE_FIRST_PLACE_S1_SECOND_S2
-				//_log.debugr("Placing");
 				_state = RACE_END;
 				sm.addNumber(MonsterRace.getInstance().getFirstPlace());
 				sm.addNumber(MonsterRace.getInstance().getSecondPlace());
 				break;
 		}
-		//_log.debugr("Counter: "+minutes);
-		//_log.debugr("State: "+state);
 		broadcast(sm);
-		//_log.debugr("Player's known: "+getKnownPlayers().size());
 		
 		if (type == SystemMessageId.MONSRACE_RACE_START)
 		{
-			//_log.debugr("Starting race");
 			_state = STARTING_RACE;
 			startRace();
 			_minutes = 5;
@@ -275,15 +269,12 @@ public class L2RaceManagerInstance extends L2Npc
 			showMonsterInfo(player);
 		else if (command.equals("calculateWin"))
 		{
-			//displayCalculateWinnings(player);
 		}
 		else if (command.equals("viewHistory"))
 		{
-			//displayHistory(player);
 		}
 		else
 		{
-			//getKnownList().removeKnownObject(player);
 			super.onBypassFeedback(player, command);
 		}
 	}

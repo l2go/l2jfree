@@ -32,7 +32,6 @@ import com.l2jfree.gameserver.persistence.item.ItemRepository;
 /**
  * This class manage all items on ground
  * 
- * @version $Revision: $ $Date: $
  * @author  DiezelMax - original ideea
  * @author  Enforcer  - actual build
  */
@@ -67,7 +66,6 @@ public class ItemsOnGroundManager
 		if (!Config.SAVE_DROPPED_ITEM)
 			return;
 		
-		// if DestroyPlayerDroppedItem was previously  false, items curently protected will be added to ItemsAutoDestroy
 		if (Config.DESTROY_DROPPED_PLAYER_ITEM)
 		{
 			try

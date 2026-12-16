@@ -204,7 +204,6 @@ public final class DoorTable
 			npcDat.set("baseEvasRate", 38);
 			npcDat.set("baseCritRate", 38);
 			
-			//npcDat.set("name", "");
 			npcDat.set("collision_radius", collisionRadius);
 			npcDat.set("collision_height", rangeZMax - rangeZMin & 0xfff0);
 			npcDat.set("fcollision_radius", collisionRadius);

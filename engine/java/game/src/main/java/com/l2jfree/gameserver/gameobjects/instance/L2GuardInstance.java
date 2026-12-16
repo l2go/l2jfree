@@ -35,7 +35,6 @@ import com.l2jfree.tools.random.Rnd;
  * tracking PK and aggressive L2MonsterInstance.<BR>
  * <BR>
  * 
- * @version $Revision: 1.11.2.1.2.7 $ $Date: 2005/04/06 16:13:40 $
  */
 public final class L2GuardInstance extends L2Guard
 {

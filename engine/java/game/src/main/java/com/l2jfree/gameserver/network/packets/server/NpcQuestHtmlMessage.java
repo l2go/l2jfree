@@ -121,7 +121,6 @@ import com.l2jfree.lang.Replaceable;
  * ACTION
  *
  *
- * @version $Revision: 1.3.2.1.2.3 $ $Date: 2005/03/27 15:29:57 $
  */
 public final class NpcQuestHtmlMessage extends L2ServerPacket
 {

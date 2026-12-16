@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.persistence.clan.ClanRepository;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestSetPledgeCrest extends L2ClientPacket
 {

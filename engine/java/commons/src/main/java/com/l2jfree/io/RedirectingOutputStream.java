@@ -59,7 +59,6 @@ public abstract class RedirectingOutputStream extends OutputStream
 						break;
 					case '\n':
 					{
-						//if (_buffer.length() == 0)
 						//	break;
 						
 						handleLine(_buffer.toString());

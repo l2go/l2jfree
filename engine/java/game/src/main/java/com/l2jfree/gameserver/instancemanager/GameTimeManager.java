@@ -195,7 +195,7 @@ public final class GameTimeManager
 		}
 		catch (InterruptedException e)
 		{
-			e.printStackTrace();
+			_log.error("stopTimer failed", e);
 		}
 	}
 	

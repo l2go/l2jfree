@@ -28,6 +28,8 @@ import com.l2jfree.tools.random.Rnd;
  */
 public class HexUtil
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(HexUtil.class);
+	
 	
 	public static byte[] generateHex(int size)
 	{
@@ -78,7 +80,7 @@ public class HexUtil
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("saveHexid failed", e);
 		}
 	}
 	
@@ -106,7 +108,7 @@ public class HexUtil
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("saveHexid failed", e);
 		}
 	}
 	

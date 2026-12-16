@@ -96,7 +96,6 @@ public class AdminVitality implements IAdminCommandHandler
 				//int playerVitalityLevel = target.getVitalityLevel();
 				double playerVitalityPoints = target.getVitalityPoints();
 				
-				//activeChar.sendMessage("Player vitality level: " + playerVitalityLevel);
 				activeChar.sendMessage("Player vitality points: " + playerVitalityPoints);
 			}
 			return true;

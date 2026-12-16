@@ -168,7 +168,6 @@ public final class CCHSiege extends AbstractSiege
 					ClanHallManager.getInstance().setOwner(_hideout.getId(), bossKiller);
 				else
 					ClanHallManager.getInstance().setFree(_hideout.getId());
-				//_hideout.setOwner(bossKiller);
 				SystemMessage sm;
 			
 				if (_oldOwner > 0)

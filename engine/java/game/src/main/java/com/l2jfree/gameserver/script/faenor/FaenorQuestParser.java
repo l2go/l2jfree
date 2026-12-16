@@ -42,15 +42,12 @@ public class FaenorQuestParser extends FaenorParser
 			}
 			else if (isNodeName(node, "DIALOG WINDOWS"))
 			{
-				//parseDialogWindows(node.cloneNode(true));
 			}
 			else if (isNodeName(node, "INITIATOR"))
 			{
-				//parseInitiator(node.cloneNode(true));
 			}
 			else if (isNodeName(node, "STATE"))
 			{
-				//parseState(node.cloneNode(true));
 			}
 		}
 	}

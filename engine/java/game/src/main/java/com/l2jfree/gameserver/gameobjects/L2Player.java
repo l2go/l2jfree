@@ -338,7 +338,6 @@ import com.l2jfree.util.LazyFastMap;
  * This class represents all player characters in the world.
  * There is always a client-thread connected to this (except if a player-store is activated upon logout).<BR><BR>
  *
- * @version $Revision: 1.66.2.41.2.33 $ $Date: 2005/04/11 10:06:09 $
  */
 public final class L2Player extends L2Playable
 {
@@ -3035,8 +3034,6 @@ public final class L2Player extends L2Playable
 					fort.getSiege()
 							.announceToPlayer(new SystemMessage(SystemMessageId.C1_ACQUIRED_THE_FLAG), getName());
 			}
-			//else // FIXME: i'm not sure about this
-			//	dropItem("CombatFlagDrop", newitem, null, true);
 		}
 		
 		// Auto use herbs - autoloot
@@ -3982,7 +3979,6 @@ public final class L2Player extends L2Playable
 			L2Client client = getClient();
 			if (client != null && !client.isAuthedGG() && isOnline() == 1)
 			{
-				//GmListTable.broadcastMessageToGMs("Client "+client+" failed to reply GameGuard query and is being kicked!");
 				_log.info("Client " + client + " failed to reply GameGuard query and is being kicked!");
 				new Disconnection(client, L2Player.this).defaultSequence(false);
 			}
@@ -4052,7 +4048,6 @@ public final class L2Player extends L2Playable
 		}
 		else
 		{
-			// _interactTarget=null should never happen but one never knows ^^;
 			if (target != null)
 				target.onAction(this);
 		}
@@ -4700,7 +4695,6 @@ public final class L2Player extends L2Playable
 		//updatePvPFlag(0); // Clear the pvp flag
 		// Pet shouldn't get unsummoned after masters death.
 		// Unsummon the Pet
-		//if (getPet() != null) getPet().unSummon(this);
 		
 		// Unsummon Cubics
 		if (!_cubics.isEmpty())
@@ -4913,9 +4907,6 @@ public final class L2Player extends L2Playable
 			// CursedWeapon cw = CursedWeaponsManager.getInstance().getCursedWeapon(_cursedWeaponEquippedId);
 			// SystemMessage msg = new SystemMessage(SystemMessageId.THERE_IS_S1_HOUR_AND_S2_MINUTE_LEFT_OF_THE_FIXED_USAGE_TIME);
 			// int timeLeftInHours = (int)(((cw.getTimeLeft()/60000)/60));
-			// msg.addItemName(_cursedWeaponEquippedId);
-			// msg.addNumber(timeLeftInHours);
-			// sendPacket(msg);
 			return;
 		}
 		
@@ -6748,7 +6739,6 @@ public final class L2Player extends L2Playable
 				player.setVitalityPoints(row.vitalityPoints, true);
 				
 				// Add the L2Player object in _allObjects
-				// L2World.getInstance().storeObject(player);
 				
 				// Set the x,y,z position of the L2Player and make it invisible
 				player.getPosition().setXYZInvisible(row.x, row.y, row.z);
@@ -7322,7 +7312,6 @@ public final class L2Player extends L2Playable
 				continue skill_loop;
 			
 			// Remove skill from ingame, but not from the database to avoid accidentally removal of skills
-			// if something failed loading and do a lil log message
 			removeSkill(skill, false);
 			sendMessage("Skill " + skill.getName() + " removed and GM informed!");
 			_log.error("Cheater?! " + skill + " removed from " + getName() + " (" + getAccountName() + ")");
@@ -7994,7 +7983,6 @@ public final class L2Player extends L2Playable
 		// Check the validity of the target
 		if (target == null)
 		{
-			//sendPacket(SystemMessageId.TARGET_CANT_FOUND);
 			sendPacket(ActionFailed.STATIC_PACKET);
 			return false;
 		}
@@ -9518,7 +9506,6 @@ public final class L2Player extends L2Playable
 	
 	protected int getFeedConsume()
 	{
-		// if pet is attacking
 		if (isAttackingNow())
 			return getPetData(_mountNpcId).getPetFeedBattle();
 		else
@@ -10002,8 +9989,6 @@ public final class L2Player extends L2Playable
 			// Clear resurrect xp calculation
 			setExpBeforeDeath(0);
 			
-			//getMacroses().restore();
-			//getMacroses().sendUpdate();
 			
 			getShortCuts().restore();
 			sendPacket(new ShortCutInit(this));
@@ -11067,7 +11052,6 @@ public final class L2Player extends L2Playable
 			}
 		}
 		else
-		// if in party, already taken care of
 		{
 			L2PartyRoom room = getPartyRoom();
 			if (room != null)
@@ -11241,7 +11225,6 @@ public final class L2Player extends L2Playable
 		
 		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.NONE);
 		
-		//getClearableReference().clear();
 		LeakTaskManager.getInstance().add(this);
 		
 		SQLQueue.getInstance().run();
@@ -11857,7 +11840,6 @@ public final class L2Player extends L2Playable
 	
 	public void setInJail(boolean state)
 	{
-		//setInJail(state, 0);
 		_inJail = state;
 	}
 	
@@ -12549,8 +12531,6 @@ public final class L2Player extends L2Playable
 		if (!super.disableSkill(skillId, remaining))
 			return false;
 		
-		//if (remaining < 10000)
-		//	return true;
 		
 		final TimeStamp ts = getReuseTimeStamps().put(skillId, new TimeStamp(skillId, delay, remaining));
 		final SkillUsageRequest request = getCurrentSkill();
@@ -13206,7 +13186,6 @@ public final class L2Player extends L2Playable
 		else
 		{
 			activeChar.sendPacket(new CharInfo(this));
-			//activeChar.sendPacket(new ExBrExtraUserInfo(this));
 		}
 		
 		if (isInBoat())

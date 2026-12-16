@@ -40,7 +40,6 @@ import com.l2jfree.tools.random.Rnd;
  * 
  * This class ...
  * Management for fight with baylor.
- * @version $Revision: $ $Date: $
  * @author  Umbrella Apocalipce + HanWik
  */
 public class BaylorManager extends BossLair

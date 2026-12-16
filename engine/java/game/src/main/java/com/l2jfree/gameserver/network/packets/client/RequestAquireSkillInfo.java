@@ -37,7 +37,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  * This class represents a packet that is sent by the client when a player selects a
  * skill to be learnt.
  * 
- * @version $Revision: 1.5.2.1.2.5 $ $Date: 2005/04/06 16:13:48 $
  */
 public class RequestAquireSkillInfo extends L2ClientPacket
 {
@@ -84,7 +83,6 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.info("skill id " + _id + " level " + _level + " is undefined. aquireSkillInfo failed.");
-			//requestFailed(new SystemMessage(SystemMessageId.RACE_SETUP_FILE7_ERROR_S1).addNumber(_id));
 			sendAF();
 			return;
 		}

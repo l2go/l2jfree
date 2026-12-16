@@ -57,10 +57,6 @@ public final class ConfirmDlg extends AbstractSystemMessage<ConfirmDlg>
 	}
 	
 	//public ConfirmDlg addRequesterId(int id)
-	//{
-	//	_requesterId = id;
-	//	return this;
-	//}
 	
 	public ConfirmDlg addAnswerHandler(AnswerHandler answerHandler)
 	{

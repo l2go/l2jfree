@@ -41,8 +41,6 @@ public class RequestPetUseItem extends L2ClientPacket
 	{
 		_objectId = readD();
 		// todo implement me properly
-		//readQ();
-		//readD();
 	}
 	
 	@Override

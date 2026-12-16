@@ -48,7 +48,6 @@ import com.l2jfree.tools.random.Rnd;
  * The heading of the L2Npc can be a random heading if not defined (value= -1) or an exact heading (ex : merchant...).<BR><BR>
  * 
  * @author Nightmare
- * @version $Revision: 1.9.2.3.2.8 $ $Date: 2005/03/27 15:29:32 $
  */
 public class L2Spawn
 {
@@ -316,7 +315,6 @@ public class L2Spawn
 	public void setAmount(int amount)
 	{
 		// [L2J_JP EDIT SANDMAN]
-		//_maximumCount = amount;
 		if (amount < 1)
 			amount = 1;
 		_maximumCount = amount;

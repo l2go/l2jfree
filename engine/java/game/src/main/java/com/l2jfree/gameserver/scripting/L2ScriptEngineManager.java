@@ -310,7 +310,6 @@ public final class L2ScriptEngineManager
 					catch (ScriptException e)
 					{
 						reportScriptFileError(file, e);
-						//_log.error(e.getMessage(),e);
 					}
 				}
 			}

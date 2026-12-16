@@ -20,7 +20,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * 
  * format  (c) dd
  * 
- * @version $Revision: 1.1.2.1.2.3 $ $Date: 2005/03/27 15:29:40 $
  */
 public class SetSummonRemainTime extends L2ServerPacket
 {

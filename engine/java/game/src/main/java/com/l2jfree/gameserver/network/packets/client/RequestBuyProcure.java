@@ -173,7 +173,6 @@ public class RequestBuyProcure extends L2ClientPacket
 			sendPacket(sm);
 			sm = null;
 			
-			//manor.getCastle().setCropAmount(itemId, manor.getCastle().getCrop(itemId, CastleManorManager.PERIOD_CURRENT).getAmount() - count);
 		}
 		
 		// Send update packets

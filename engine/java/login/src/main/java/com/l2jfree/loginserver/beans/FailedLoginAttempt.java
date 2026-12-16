@@ -27,7 +27,6 @@ public class FailedLoginAttempt
 	
 	public FailedLoginAttempt(InetAddress address, String lastPassword)
 	{
-		// _ipAddress = address;
 		_count = 1;
 		_lastAttempTime = System.currentTimeMillis();
 		_lastPassword = lastPassword;

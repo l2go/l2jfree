@@ -46,7 +46,6 @@ public class ChatClan implements IChatHandler
 			return;
 		
 		CreatureSay cs = new CreatureSay(activeChar.getObjectId(), chatType, activeChar.getName(), text);
-		//activeChar.getClan().broadcastToOnlineMembers(cs);
 		activeChar.getClan().broadcastCreatureSayToOnlineMembers(cs, activeChar);
 	}
 }

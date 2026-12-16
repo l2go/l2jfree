@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.network.packets.server.PledgeInfo;
 /**
  * This class ...
  * 
- * @version $Revision: 1.5.4.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestPledgeInfo extends L2ClientPacket
 {

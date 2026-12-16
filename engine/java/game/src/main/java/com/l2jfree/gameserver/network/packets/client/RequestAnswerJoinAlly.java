@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  *  format  cdd
  *
  *
- * @version $Revision: 1.7.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestAnswerJoinAlly extends L2ClientPacket
 {

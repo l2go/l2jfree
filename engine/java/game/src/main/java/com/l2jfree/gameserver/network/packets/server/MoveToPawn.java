@@ -27,7 +27,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format   dddddd		(player id, target id, distance, startx, starty, startz)<p>
  * 
  * 
- * @version $Revision: 1.3.2.1.2.5 $ $Date: 2005/04/06 16:13:46 $
  */
 public class MoveToPawn extends L2ServerPacket
 {

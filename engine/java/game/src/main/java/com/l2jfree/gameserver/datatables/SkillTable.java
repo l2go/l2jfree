@@ -366,7 +366,6 @@ public final class SkillTable
 				return skill;
 		}
 		
-		// if not, then skill with max level
 		return array[_maxLevels[skillId]]; // TODO: warn
 	}
 	

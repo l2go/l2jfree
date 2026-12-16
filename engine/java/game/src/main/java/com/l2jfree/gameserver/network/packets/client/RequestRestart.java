@@ -51,7 +51,6 @@ public final class RequestRestart extends L2ClientPacket
 		leaving.storeThen(() -> {
 			leaving.deleteMe();
 			
-			// return the client to the authed status
 			client.setState(GameClientState.AUTHED);
 			
 			sendPacket(RestartResponse.PACKET);

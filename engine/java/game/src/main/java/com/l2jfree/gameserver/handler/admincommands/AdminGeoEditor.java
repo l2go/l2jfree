@@ -26,6 +26,8 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
  */
 public class AdminGeoEditor implements IAdminCommandHandler
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AdminGeoEditor.class);
+	
 	private static final String[] ADMIN_COMMANDS = { "admin_ge_status", "admin_ge_mode", "admin_ge_join",
 			"admin_ge_leave" };
 	
@@ -72,7 +74,7 @@ public class AdminGeoEditor implements IAdminCommandHandler
 				activeChar.sendMessage("Mode 0: Don't send coordinates to geoeditor.");
 				activeChar.sendMessage("Mode 1: Send coordinates at ValidatePosition from clients.");
 				activeChar.sendMessage("Mode 2: Send coordinates each second.");
-				e.printStackTrace();
+				LOG.error("useAdminCommand failed", e);
 			}
 			return true;
 		}

@@ -821,7 +821,6 @@ public final class GameStatusThread extends Thread
 						{
 						}
 						// L2Player playerObj =
-						// L2World.getInstance().getPlayer(player);
 						
 						if (playerObj != null)
 						{
@@ -1140,7 +1139,6 @@ public final class GameStatusThread extends Thread
 		}
 		else
 		{
-			// for bows/crossbows and double handed weapons
 			parmorInstance = activeChar.getInventory().getPaperdollItem(Inventory.PAPERDOLL_LRHAND);
 			if (parmorInstance != null && parmorInstance.getLocationSlot() == Inventory.PAPERDOLL_LRHAND)
 				itemInstance = parmorInstance;

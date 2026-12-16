@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * 0000: 39  0b 07 10 48  3e 31 10 48  3a f6 00 00  91 5b 00    9...H>1.H:....[.
  * 0010: 00  4c f1 ff ff                                     .L...
  *
- * @version $Revision: 1.3.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class TargetSelected extends L2ServerPacket
 {

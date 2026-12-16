@@ -82,7 +82,6 @@ public class Forum
 	{
 		_forumName = name;
 		_forumId = ForumsBBSManager.getInstance().getANewID();
-		//_ForumParent = parent.getID();
 		_forumType = type;
 		_forumPerm = perm;
 		_fParent = parent;
@@ -110,7 +109,6 @@ public class Forum
 			if (result.next())
 			{
 				_forumName = result.getString("name");
-				//_ForumParent = result.getInt("forum_parent"));
 				_forumType = result.getInt("kind");
 				_forumPerm = result.getInt("access");
 				_ownerID = result.getInt("owner_id");

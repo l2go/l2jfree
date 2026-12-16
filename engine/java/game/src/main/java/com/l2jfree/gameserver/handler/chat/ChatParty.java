@@ -46,7 +46,6 @@ public class ChatParty implements IChatHandler
 		
 		if (activeChar.isInParty())
 		{
-			//activeChar.getParty().broadcastToPartyMembers(cs);
 			activeChar.getParty().broadcastCSToPartyMembers(cs, activeChar);
 		}
 	}

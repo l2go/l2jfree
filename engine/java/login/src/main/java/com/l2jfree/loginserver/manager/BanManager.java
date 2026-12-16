@@ -73,7 +73,6 @@ public class BanManager
 		{
 			_bannedIps.clear();
 			_restrictedIps.clear();
-			// try to read banned list
 			List<?> lines = FileUtils.readLines(file, ENCODING);
 			
 			for (int i = 0; i < lines.size(); i++)

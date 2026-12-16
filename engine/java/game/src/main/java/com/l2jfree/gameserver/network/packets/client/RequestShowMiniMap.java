@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.network.packets.server.ShowMiniMap;
 /**
  * format cd
  * 
- * @version $Revision: 1 $ $Date: 2005/04/10 00:17:44 $
  */
 public final class RequestShowMiniMap extends L2ClientPacket
 {

@@ -125,7 +125,7 @@ public final class DeadlockDetector extends L2Thread
 			}
 			catch (InterruptedException e)
 			{
-				e.printStackTrace();
+				_log.error("run failed", e);
 			}
 			finally
 			{

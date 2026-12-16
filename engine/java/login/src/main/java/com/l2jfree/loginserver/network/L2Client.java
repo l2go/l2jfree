@@ -117,7 +117,7 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 		}
 		catch (IOException e)
 		{
-			e.printStackTrace();
+			_log.error("decrypt failed", e);
 			closeNow();
 			return false;
 		}
@@ -143,7 +143,7 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 		}
 		catch (IOException e)
 		{
-			e.printStackTrace();
+			_log.error("encrypt failed", e);
 			return false;
 		}
 		

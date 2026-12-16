@@ -29,6 +29,8 @@ import com.l2jfree.tools.random.Rnd;
  */
 class OlympiadManager implements Runnable
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OlympiadManager.class);
+	
 	private final Map<Integer, OlympiadGame> _olympiadInstances;
 	
 	protected static final OlympiadStadium[] STADIUMS = {
@@ -89,7 +91,6 @@ class OlympiadManager implements Runnable
 			
 			int _gamesQueueSize = 0;
 			
-			// _compStarted = true;
 			List<Integer> readyClasses = Olympiad.hasEnoughRegisteredClassed();
 			boolean readyNonClassed = Olympiad.hasEnoughRegisteredNonClassed();
 			if (readyClasses != null || readyNonClassed)
@@ -133,7 +134,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -169,7 +169,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -207,7 +206,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -238,7 +236,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -259,7 +256,7 @@ class OlympiadManager implements Runnable
 							}
 							catch (Exception e)
 							{
-								e.printStackTrace();
+								LOG.error("OlympiadGame failed", e);
 							}
 						}
 					}

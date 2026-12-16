@@ -72,7 +72,6 @@ public final class EffectConfuseMob extends L2Effect
 			if (obj instanceof L2Attackable && obj != getEffected())
 				targetList.add((L2Creature)obj);
 		}
-		// if there is no target, exit function
 		if (targetList.isEmpty())
 			return true;
 		
@@ -81,7 +80,6 @@ public final class EffectConfuseMob extends L2Effect
 		L2Object target = targetList.get(nextTargetIdx);
 		
 		// Attacking the target
-		// getEffected().setTarget(target);
 		getEffected().setTarget(target);
 		getEffected().getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, target);
 		

@@ -30,7 +30,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  *
  * This class ...
  *
- * @version $Revision: 1.2.2.1.2.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class TradeRequest extends L2ClientPacket
 {
@@ -74,7 +73,6 @@ public class TradeRequest extends L2ClientPacket
 		if (obj == null)
 		{
 			obj = L2World.getInstance().getPlayer(_objectId);
-			//_log.warn("Player "+player.getName()+" requested trade from player from outside of his knownlist.");
 		}
 		
 		if (!(obj instanceof L2Player) || obj.getObjectId() == player.getObjectId())

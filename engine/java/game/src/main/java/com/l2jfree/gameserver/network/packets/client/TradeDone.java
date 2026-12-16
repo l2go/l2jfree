@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.6.2.2.2.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class TradeDone extends L2ClientPacket
 {

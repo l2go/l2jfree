@@ -30,7 +30,6 @@ import com.l2jfree.tools.random.Rnd;
 /**
  * This class ...
  * 
- * @version $Revision: 1.1.4.2 $ $Date: 2005/03/27 15:30:07 $
  */
 
 public class RollingDice implements IItemHandler

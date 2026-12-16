@@ -62,7 +62,6 @@ import com.l2jfree.gameserver.util.Util;
  * - reload = reloads specified component from multisell|skill|npc|htm|item|instancemanager
  * - set/set_menu/set_mod = alters specified server setting
  * - saveolymp = saves olympiad state manually
- * @version $Revision: 1.3.2.1.2.4 $ $Date: 2007/07/28 10:06:06 $
  */
 public class AdminAdmin implements IAdminCommandHandler
 {
@@ -634,7 +633,6 @@ public class AdminAdmin implements IAdminCommandHandler
 		
 		summon.setFollowStatus(true);
 		summon.setShowSummonAnimation(false); // addVisibleObject created the info packets with summon animation
-		// if someone comes into range now, the animation shouldn't show any more
 		activeChar.sendPacket(new PetInfo(summon, 0));
 	}
 }

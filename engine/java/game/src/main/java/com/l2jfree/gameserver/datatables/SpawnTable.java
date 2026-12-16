@@ -39,7 +39,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
  * This class ...
  * 
  * @author Nightmare
- * @version $Revision: 1.5.2.6.2.7 $ $Date: 2005/03/27 15:29:18 $
  */
 public class SpawnTable
 {

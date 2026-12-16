@@ -60,7 +60,6 @@ public final class EffectSignet extends L2Effect
 	@Override
 	protected boolean onActionTime()
 	{
-		//if (getCount() == getTotalCount() - 1) return true; // do nothing first time
 		if (_skill == null)
 			return true;
 		int mpConsume = _skill.getMpConsume();

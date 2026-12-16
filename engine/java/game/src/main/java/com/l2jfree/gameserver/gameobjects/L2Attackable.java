@@ -83,7 +83,6 @@ import com.l2jfree.util.LazyFastMap;
  * <li>L2ArtefactInstance</li> <li>L2FriendlyMobInstance</li> <li>
  * L2MonsterInstance</li> <li>L2SiegeGuardInstance</li>
  * 
- * @version $Revision: 1.24.2.3.2.16 $ $Date: 2005/04/11 19:11:21 $
  */
 public class L2Attackable extends L2Npc
 {
@@ -701,10 +700,6 @@ public class L2Attackable extends L2Npc
 					if (allOnKillQuests != null && allOnKillQuests.length > 0)
 					{
 						//Quest quest;
-						//if(allOnKillQuests.length > 1)
-						//    quest = allOnKillQuests[Rnd.get(allOnKillQuests.length)];
-						//else
-						//    quest = allOnKillQuests[0];
 						for (Quest quest : allOnKillQuests)
 							quest.notifyKill(this, player, killer instanceof L2Summon);
 					}
@@ -1501,7 +1496,6 @@ public class L2Attackable extends L2Npc
 		
 		// Get default drop chance for the category (that's the sum of chances for all items in the category)
 		// keep track of the base category chance as it'll be used later, if an item is drop from the category.
-		// for everything else, use the total "categoryDropChance"
 		final long categoryDropChance =
 				calculateDropChance(categoryDrops.getCategoryChance(), null, false, levelModifier);
 		
@@ -1522,7 +1516,6 @@ public class L2Attackable extends L2Npc
 			// chance is 330%, it will similarly give 3 times the min and max, and have a 30%
 			// chance to give a 4th time.
 			// At least 1 item will be dropped for sure.  So the chance will be adjusted to 100%
-			// if smaller.
 			
 			final long dropChance = calculateDropChance(drop.getChance(), drop, false, levelModifier);
 			
@@ -1964,7 +1957,6 @@ public class L2Attackable extends L2Npc
 				if (ditem.isStackable() || !Config.MULTIPLE_ITEM_DROP)
 					break;
 			}
-			//if item doesn't exist....
 			else
 			{
 				_log.error("Item doesn't exist so cannot be dropped. Item ID: " + item.getItemId());
@@ -2732,7 +2724,6 @@ public class L2Attackable extends L2Npc
 				{
 					if (player.getParty().getCommandChannel().equals(_channel))
 					{
-						// if a player which is in first attacked CommandChannel, restart the timer ;)
 						setCommandChannelTimer(this);
 						setFirstCommandChannelAttacked(_channel);
 						ThreadPoolManager.getInstance().scheduleGeneral(this, 300000); // 5 min

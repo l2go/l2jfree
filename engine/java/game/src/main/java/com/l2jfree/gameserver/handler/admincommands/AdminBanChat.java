@@ -31,7 +31,6 @@ import com.l2jfree.gameserver.model.world.L2World;
  * 
  * If <player_name> is not specified, the current target player is used.
  * 
- * @version $Revision: 1.1.6.3 $ $Date: 2005/04/11 10:06:06 $
  */
 public final class AdminBanChat implements IAdminCommandHandler
 {

@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.network.packets.server.AllyCrest;
  * This class represents a packet sent by the client when it needs to display an alliance
  * crest.
  * 
- * @version $Revision: 1.3.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestAllyCrest extends L2ClientPacket
 {

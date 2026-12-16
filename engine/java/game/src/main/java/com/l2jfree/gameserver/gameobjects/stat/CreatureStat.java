@@ -573,7 +573,6 @@ public class CreatureStat
 		// temp fix ends
 		
 		// uncomment me once deadlocks in getAllEffects() fixed
-		// return _activeChar.getElementIdFromEffects();
 	}
 	
 	public int getAttackElementValue(byte attackAttribute)

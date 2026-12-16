@@ -26,7 +26,6 @@ import com.l2jfree.contract.ServerStatusAttributes;
 /**
  * This class handles admin commands that manage the loginserver
  * @reworked by savormix
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2007/07/31 10:05:56 $
  */
 public class AdminLogin implements IAdminCommandHandler
 {

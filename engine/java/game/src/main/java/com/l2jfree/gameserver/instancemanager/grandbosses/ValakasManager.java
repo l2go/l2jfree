@@ -41,7 +41,6 @@ import com.l2jfree.tools.random.Rnd;
  * 
  * This class ... control for sequence of fight against Valakas.
  * 
- * @version $Revision: $ $Date: $
  * @author L2J_JP SANDMAN
  */
 public class ValakasManager extends BossLair
@@ -112,7 +111,6 @@ public class ValakasManager extends BossLair
 			tempSpawn.setLocx(212852);
 			tempSpawn.setLocy(-114842);
 			tempSpawn.setLocz(-1632);
-			//tempSpawn.setHeading(22106);
 			tempSpawn.setHeading(833);
 			tempSpawn.setAmount(1);
 			tempSpawn.setRespawnDelay(Config.FWV_ACTIVITYTIMEOFVALAKAS * 2);
@@ -125,7 +123,6 @@ public class ValakasManager extends BossLair
 			tempSpawn.setLocx(212852);
 			tempSpawn.setLocy(-114842);
 			tempSpawn.setLocz(-1632);
-			//tempSpawn.setHeading(22106);
 			tempSpawn.setHeading(833);
 			tempSpawn.setAmount(1);
 			tempSpawn.setRespawnDelay(Config.FWV_ACTIVITYTIMEOFVALAKAS * 2);

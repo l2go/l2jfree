@@ -514,7 +514,6 @@ public class Castle extends Siegeable<Siege>
 		WorldTransaction.run("Castle owner change", () -> {
 			updateOwnerInDB(clan); // Update in database
 		
-			// if clan have fortress, remove it
 			if (clan != null && clan.getHasFort() > 0)
 			{
 				Fort fort = FortManager.getInstance().getFortByOwner(clan);
@@ -656,7 +655,6 @@ public class Castle extends Siegeable<Siege>
 			while (rs.next())
 			{
 				_name = rs.getString("name");
-				//_ownerId = rs.getInt("ownerId");
 				
 				_siegeDate = Calendar.getInstance();
 				_siegeDate.setTimeInMillis(millis(rs.getTimestamp("siege_at")));

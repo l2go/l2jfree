@@ -37,7 +37,6 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  *
  * 32  SendWareHouseWithDrawList  cd (dd)
  * WootenGil rox :P
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2005/03/29 23:15:16 $
  */
 public class SendWareHouseWithDrawList extends L2ClientPacket
 {

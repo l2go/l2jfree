@@ -217,7 +217,6 @@ public class EnterWorld extends L2ClientPacket
 					activeChar.destroyItem("Removing Cupid's Bow", item, activeChar, true);
 					
 					// No need to update every item in the inventory
-					//activeChar.getInventory().updateDatabase();
 					
 					// Log it
 					if (_log.isDebugEnabled())

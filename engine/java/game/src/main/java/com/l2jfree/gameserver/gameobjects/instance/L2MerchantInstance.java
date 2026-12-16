@@ -37,7 +37,6 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 /**
  * This class ...
  *
- * @version $Revision: 1.10.4.9 $ $Date: 2005/04/11 10:06:08 $
  */
 public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 {
@@ -105,7 +104,6 @@ public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 		double taxRate = 1.;
 		
 		// Not ready yet
-		//taxRate = getMpc().getTotalTaxRate();
 		//instead:
 		if (getIsInTown())
 			taxRate = NpcCastle.shopRate(getCastle());

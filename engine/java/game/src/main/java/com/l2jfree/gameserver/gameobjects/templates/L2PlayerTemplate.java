@@ -112,7 +112,6 @@ public class L2PlayerTemplate extends L2CreatureTemplate
 	private float lvlMpAdd;
 	private float lvlMpMod;
 	
-	// for female chars
 	private final double fCollisionRadius;
 	private final double fCollisionHeight;
 	

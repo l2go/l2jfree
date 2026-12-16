@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.model.skills.learn;
 /**
  * This class ...
  * 
- * @version $Revision: 0.0.0.1 $ $Date: 2008/03/19 15:10:30 $
  */
 public final class L2TransformSkillLearn
 {

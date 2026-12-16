@@ -150,7 +150,6 @@ public final class L2AirShipInstance extends L2Creature
 				L2AirShipPoint bp = _path.get(state);
 				
 				_boat._easi = new ExMoveToLocationAirShip(L2AirShipInstance.this, bp.x, bp.y, bp.z);
-				// _boat.getTemplate().baseRunSpd = bp.speed1;
 				boatSpeed = bp.speed1;
 				_boat.moveAirShipToLocation(bp.x, bp.y, bp.z, bp.speed1);
 				Collection<L2Player> knownPlayers = _boat.getKnownList().getKnownPlayers().values();
@@ -459,7 +458,6 @@ public final class L2AirShipInstance extends L2Creature
 			{
 				if (player.getAirShip() == this)
 				{
-					// player.getKnownList().addKnownObject(this);
 					player.getPosition().setXYZ(x, y, z);
 					player.revalidateZone(false);
 				}
@@ -544,7 +542,6 @@ public final class L2AirShipInstance extends L2Creature
 		_passengers.add(player);
 		player.setAirShip(this);
 		player.broadcastPacket(new ExGetOnAirShip(player, this));
-		//player.sendPacket(new ExSetCompassZoneCode(ExSetCompassZoneCode.GENERALZONE));
 	}
 	
 	public void oustPlayer(L2Player player)

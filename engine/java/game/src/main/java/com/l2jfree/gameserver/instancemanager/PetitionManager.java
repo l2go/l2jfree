@@ -98,7 +98,6 @@ public final class PetitionManager
 		public Petition(L2Player petitioner, String petitionText, int petitionType)
 		{
 			petitionType--;
-			//_id = IdFactory.getInstance().getNextId();
 			_lastUsedId++;
 			_id = _lastUsedId;
 			if (petitionType >= PetitionType.values().length)
@@ -124,7 +123,6 @@ public final class PetitionManager
 		public boolean endPetitionConsultation(PetitionState endState)
 		{
 			setState(endState);
-			//			_endTime = System.currentTimeMillis();
 			
 			if (getResponder() != null && getResponder().isOnline() == 1)
 			{
@@ -178,9 +176,6 @@ public final class PetitionManager
 		}
 		
 		//		public long getEndTime()
-		//		{
-		//			return _endTime;
-		//		}
 		
 		public long getSubmitTime()
 		{
@@ -202,7 +197,6 @@ public final class PetitionManager
 			if (getPetitioner() == null || getPetitioner().isOnline() == 0)
 			{
 				// Allows petitioners to see the results of their petition when they log back into the game.
-				//endPetitionConsultation(PetitionState.Petitioner_Missing);
 				return;
 			}
 			
@@ -462,8 +456,6 @@ public final class PetitionManager
 	
 	public boolean sendActivePetitionMessage(L2Player player, String messageText)
 	{
-		//if (!isPlayerInConsultation(player))
-		//return false;
 		
 		CreatureSay cs;
 		

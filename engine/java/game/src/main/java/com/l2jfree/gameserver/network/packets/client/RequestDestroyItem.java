@@ -33,7 +33,6 @@ import com.l2jfree.gameserver.util.Util;
  * This class represents a packet sent by the client when a player drags an item over the
  * recycle bin
  * 
- * @version $Revision: 1.7.2.4.2.6 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestDestroyItem extends L2ClientPacket
 {
@@ -72,7 +71,6 @@ public class RequestDestroyItem extends L2ClientPacket
 		
 		L2ItemInstance itemToRemove = activeChar.getInventory().getItemByObjectId(_objectId);
 		
-		// if we can't find the requested item, its actually a cheat
 		if (itemToRemove == null)
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
@@ -123,7 +121,6 @@ public class RequestDestroyItem extends L2ClientPacket
 		{
 			requestFailed(SystemMessageId.CANNOT_DESTROY_NUMBER_INCORRECT);
 			return;
-			//_count = itemToRemove.getCount();
 		}
 		
 		if (!GlobalRestrictions.canDestroyItem(activeChar, itemId, itemToRemove))
@@ -151,10 +148,8 @@ public class RequestDestroyItem extends L2ClientPacket
 				{
 					requestFailed(SystemMessageId.PET_SUMMONED_MAY_NOT_DESTROYED);
 					return;
-					//activeChar.getPet().unSummon(activeChar);
 				}
 				
-				// if it's a pet control item, delete the pet
 				ItemRepository.getInstance().deletePet(_objectId);
 			}
 			catch (Exception e)

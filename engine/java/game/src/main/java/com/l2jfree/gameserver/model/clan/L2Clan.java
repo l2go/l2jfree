@@ -60,7 +60,6 @@ import com.l2jfree.util.ArrayBunch;
 /**
  * This class ...
  * 
- * @version $Revision: 1.7.2.4.2.7 $ $Date: 2005/04/06 16:13:41 $
  */
 public class L2Clan
 {
@@ -305,7 +304,6 @@ public class L2Clan
 			_log.warn("BBS: Error while updating notice status for clan " + getClanId(), e);
 		}
 		
-		//		_noticeEnabled = noticeEnabled;
 		
 	}
 	
@@ -448,7 +446,6 @@ public class L2Clan
 		player.setPledgeClass(L2ClanMember.getCurrentPledgeClass(player));
 		player.sendPacket(new PledgeShowMemberListUpdate(player));
 		
-		//player.sendPacket(new UserInfo(player));
 		// Crest update
 		player.broadcastUserInfo();
 	}
@@ -891,7 +888,6 @@ public class L2Clan
 	
 	private void restore()
 	{
-		//restorewars();
 		try
 		{
 			ClanRepository repository = ClanRepository.getInstance();
@@ -1458,7 +1454,6 @@ public class L2Clan
 	{
 		if (_subPledges.get(pledgeType) != null)
 		{
-			//_log.warning("found sub-unit with id: "+pledgeType);
 			switch (pledgeType)
 			{
 				case SUBUNIT_ACADEMY:
@@ -1505,7 +1500,6 @@ public class L2Clan
 		try
 		{
 			// Retrieve all skills of this L2Player from the database
-			//_log.warning("clanPrivs restore for ClanId : "+getClanId());
 			
 			// Go though the recordset of this SQL query
 			for (RankPrivilegeRecord record : ClanRepository.getInstance().loadRankPrivileges(getClanId()))
@@ -1548,7 +1542,6 @@ public class L2Clan
 			
 			try
 			{
-				//_log.warning("requested store clan privs in db for rank: "+rank+", privs: "+privs);
 				ClanRepository.getInstance().saveRankPrivileges(getClanId(), rank, privs);
 			}
 			catch (Exception e)
@@ -1579,7 +1572,6 @@ public class L2Clan
 			
 			try
 			{
-				//_log.warning("requested store clan new privs in db for rank: "+rank);
 				ClanRepository.getInstance().saveRankPrivileges(getClanId(), rank, privs);
 			}
 			catch (Exception e)
@@ -2286,8 +2278,6 @@ public class L2Clan
 		 * 		to update clan level ingame
 		 * 	- remove broadcastClanStatus() to avoid members duplication
 		 */
-		//clan.broadcastToOnlineMembers(new PledgeStatusChanged(clan));
-		//clan.broadcastClanStatus();
 	}
 	
 	public List<L2Player> getOnlineAllyMembers()

@@ -1727,7 +1727,6 @@ public class SevenSignsFestival implements SpawnListener
 				}
 				
 				// Spawn the festival chests, which enable the team to gain greater rewards
-				// for each chest they kill.
 				for (L2DarknessFestival festivalInst : _festivalInstances.values())
 				{
 					festivalInst.spawnFestivalMonsters(FESTIVAL_DEFAULT_RESPAWN, 3);
@@ -1803,9 +1802,6 @@ public class SevenSignsFestival implements SpawnListener
 		//		 * @return int Count
 		//		 */
 		//		public final int getInstanceCount()
-		//		{
-		//			return _festivalInstances.size();
-		//		}
 	}
 	
 	/**
@@ -2023,14 +2019,9 @@ public class SevenSignsFestival implements SpawnListener
 		}
 		
 		//		public void setSpawnRate(int respawnDelay)
-		//		{
-		//			if (_log.isDebugEnabled())
 		//				_log.debug("SevenSignsFestival: Modifying spawn rate of festival mobs to " + respawnDelay + " ms for festival "
 		//						+ SevenSigns.getCabalShortName(_cabal) + " (" + getFestivalName(_levelRange) + ")");
 		//
-		//			for (L2FestivalMonsterInstance monsterInst : _npcInsts)
-		//				monsterInst.getSpawn().setRespawnDelay(respawnDelay);
-		//		}
 		
 		/**
 		 * Used to spawn monsters unique to the festival. <BR>
@@ -2101,7 +2092,6 @@ public class SevenSignsFestival implements SpawnListener
 					L2FestivalMonsterInstance festivalMob = (L2FestivalMonsterInstance)npcSpawn.doSpawn();
 					
 					// Set the offering bonus to 2x or 5x the amount per kill,
-					// if this spawn is part of an increased challenge or is a festival chest.
 					if (spawnType == 1)
 						festivalMob.setOfferingBonus(2);
 					else if (spawnType == 3)

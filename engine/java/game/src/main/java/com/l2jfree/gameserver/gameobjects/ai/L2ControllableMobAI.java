@@ -161,7 +161,6 @@ public class L2ControllableMobAI extends L2AttackableAI
 		
 		if (target == null || target.isAlikeDead())
 		{
-			// try to get next group target
 			setForcedTarget(target = findNextGroupTarget());
 			clientStopMoving(null);
 		}

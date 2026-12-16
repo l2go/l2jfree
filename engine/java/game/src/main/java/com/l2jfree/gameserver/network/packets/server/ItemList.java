@@ -43,7 +43,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format   h (h dddhhhd hh)    revision 415
  * format   h (h dddhhhd hhhhd)  729
  * 
- * @version $Revision: 1.4.2.1.2.4 $ $Date: 2005/03/27 15:29:57 $
  */
 public class ItemList extends L2ServerPacket
 {
@@ -99,7 +98,6 @@ public class ItemList extends L2ServerPacket
 			
 			writeD(temp.getObjectId());
 			writeD(temp.getItemDisplayId());
-			// writeD(0x00);
 			writeD(temp.getLocationSlot());
 			writeCompQ(temp.getCount());
 			writeH(temp.getItem().getType2()); // item type2

@@ -563,7 +563,6 @@ public class FrintezzaManager extends BossLair
 					ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(weakScarlet), 16);
 					
 					// L2CharPosition pos = new L2CharPosition(174234, -88015, -5116, 48028);
-					// _moveAtRandomTask = ThreadPoolManager.getInstance().scheduleGeneral(new MoveAtRandom(weakScarlet, pos) , 32);
 					weakScarlet.teleToLocation(174234, -88015, -5116, false);
 					
 					showSocialActionMovie(weakScarlet, 1000, 270, 19, 300, 3000, 2);
@@ -995,18 +994,12 @@ public class FrintezzaManager extends BossLair
 			return _debuffPeriod;
 		}
 		
-		//		for (L2Effect effect : skill.getEffects(frintezza, target, true))
-		//		{
-		//			if (effect == null)
 		//				continue;
 		//
-		//			_debuffPeriod = effect.getPeriod() * 1000;
-		//		}
 		
 		if (_debuffPeriod == 0)
 			_debuffPeriod = 15000;
 		
-		// return _debuffPeriod which is now initialized
 		return _debuffPeriod;
 	}
 	
@@ -1233,11 +1226,9 @@ public class FrintezzaManager extends BossLair
 			{
 				try
 				{
-					// if this is a demon, decay it until next respawn.
 					if (!(_mob instanceof L2GrandBossInstance))
 						_mob.decayMe();
 					else
-						// if this is a boss, we need to do a few checks:
 						// portraits - unspawn demons, set both to null
 						// Scarlet, Frintezza - check if all bosses are dead.
 						bossDeadCheck((L2GrandBossInstance)_mob);
@@ -1743,8 +1734,6 @@ public class FrintezzaManager extends BossLair
 		weakScarlet.setIsInSocialAction(true);
 		weakScarlet.broadcastPacket(new SocialAction(weakScarlet.getObjectId(), 2));
 		
-		// showSocialActionMovie (weakScarlet , 140, 90, 3, 0, 1000, 1);
-		// showSocialActionMovie (weakScarlet , 120, 80, 3, 0, 1000, 2);
 		
 		// add a NEW Attack Listener
 		ThreadPoolManager.getInstance().scheduleGeneral(new attackerListener(weakScarlet, 125), Rnd.get(4000) + 1000);
