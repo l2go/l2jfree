@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldScheduler;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -50,16 +51,18 @@ final class NpcMind
 	
 	private static final class RealWorld implements World
 	{
+		private final WorldScheduler _scheduler = ThreadPoolManager.getInstance();
+		
 		@Override
 		public boolean onWorldThread()
 		{
-			return ThreadPoolManager.getInstance().isWorldThread();
+			return _scheduler.isWorldThread();
 		}
 		
 		@Override
 		public void later(Runnable task)
 		{
-			ThreadPoolManager.getInstance().execute(task);
+			_scheduler.execute(task);
 		}
 	}
 	

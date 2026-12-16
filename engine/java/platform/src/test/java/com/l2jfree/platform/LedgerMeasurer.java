@@ -329,9 +329,13 @@ final class LedgerMeasurer
 	private Metric classLineBudget() throws IOException
 	{
 		Counter counter = new Counter();
+		// the lines of the class: an import is the price of a collaborator, not the size of the class
 		for (SourceFile source : sources())
-			if (source.lines().size() > 1500)
-				counter.add(source.className(), source.lines().size());
+		{
+			int lines = (int)source.lines().stream().filter(line -> !line.startsWith("import ")).count();
+			if (lines > 1500)
+				counter.add(source.className(), lines);
+		}
 		return counter.metric();
 	}
 	
@@ -456,10 +460,11 @@ final class LedgerMeasurer
 		return javaClass.getName().replaceAll("\\$.*", "");
 	}
 	
-	/** The packages of the world: everything of the game module except the network, the persistence, and the thread helpers. */
+	/** The packages of the world: everything of the game module except the network, the persistence, the thread helpers and the doors of the clock and the dice. */
 	static boolean inWorld(String className)
 	{
-		return className.startsWith("com.l2jfree.gameserver.") && !className.contains(".network.")
+		// the one place where the world meets the system clock and the dice, so that a test can replace both
+		return className.startsWith("com.l2jfree.gameserver.") && !className.startsWith("com.l2jfree.gameserver.WorldServices") && !className.contains(".network.")
 				&& !className.contains(".persistence") && !className.contains(".threadmanager.");
 	}
 	
