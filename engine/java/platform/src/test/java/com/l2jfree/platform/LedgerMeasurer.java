@@ -71,6 +71,18 @@ final class LedgerMeasurer
 			"com.l2jfree.gameserver.network.L2ClientSelectorThread", "a bad client must not end the selector",
 			"com.l2jfree.gameserver.network.packets.L2ClientPacket", "a failing packet closes its client, not the thread");
 	
+	/**
+	 * Classes that write to the console on purpose: the code that runs before the logging is configured, the appender
+	 * that is the console, and developer tools with a {@code main}. Each is a boundary, not a place to log.
+	 */
+	private static final Map<String, String> CONSOLE_BOUNDARIES = Map.of(
+			"com.l2jfree.L2AutoInitialization", "runs before the logging exists and redirects the console into it",
+			"com.l2jfree.util.logging.ProcessStdoutAppender", "is the appender that writes to the console",
+			"com.l2jfree.tools.codec.Base64", "the main of the codec tool",
+			"com.l2jfree.versionning.Locator", "the launcher that reports a missing tools.jar",
+			"com.l2jfree.gameserver.util.GPLLicenseChecker", "a developer tool with a main",
+			"com.l2jfree.gameserver.util.ModuleTester", "a developer tool with a main");
+	
 	private final JavaClasses _classes;
 	
 	private final Path _immutableStatics;
@@ -254,7 +266,8 @@ final class LedgerMeasurer
 	{
 		Counter counter = new Counter();
 		for (JavaClass javaClass : mainClasses())
-			javaClass.getFieldAccessesFromSelf().stream().filter(access -> access.getTargetOwner().getName().equals("java.lang.System")
+			if (!CONSOLE_BOUNDARIES.containsKey(javaClass.getName().replaceAll("\\$.*", "")))
+				javaClass.getFieldAccessesFromSelf().stream().filter(access -> access.getTargetOwner().getName().equals("java.lang.System")
 					&& (access.getName().equals("out") || access.getName().equals("err"))).forEach(access -> counter.add(javaClass.getName()));
 		return counter.metric();
 	}
