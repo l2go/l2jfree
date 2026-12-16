@@ -17,11 +17,21 @@ package com.l2jfree.gameserver.network.packets;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import com.l2jfree.Config;
 
 /** The order in which packets write the paperdoll; the client reads the slots by position. */
 class PaperdollSlotsTest
 {
+	/** The slots are fixed when the packet class is first used, and the live protocol has the belt. */
+	@BeforeAll
+	static void gracia()
+	{
+		Config.PACKET_FINAL = true;
+	}
+	
 	@Test
 	void withJewels()
 	{
@@ -29,7 +39,7 @@ class PaperdollSlotsTest
 				PAPERDOLL_LEAR, PAPERDOLL_NECK, PAPERDOLL_RFINGER, PAPERDOLL_LFINGER, PAPERDOLL_HEAD, PAPERDOLL_RHAND,
 				PAPERDOLL_LHAND, PAPERDOLL_GLOVES, PAPERDOLL_CHEST, PAPERDOLL_LEGS, PAPERDOLL_FEET, PAPERDOLL_BACK,
 				PAPERDOLL_LRHAND, PAPERDOLL_HAIR, PAPERDOLL_HAIR2, PAPERDOLL_RBRACELET, PAPERDOLL_LBRACELET,
-				PAPERDOLL_DECO1, PAPERDOLL_DECO2, PAPERDOLL_DECO3, PAPERDOLL_DECO4, PAPERDOLL_DECO5, PAPERDOLL_DECO6);
+				PAPERDOLL_DECO1, PAPERDOLL_DECO2, PAPERDOLL_DECO3, PAPERDOLL_DECO4, PAPERDOLL_DECO5, PAPERDOLL_DECO6, PAPERDOLL_BELT);
 	}
 	
 	@Test
@@ -39,6 +49,6 @@ class PaperdollSlotsTest
 				PAPERDOLL_RHAND, PAPERDOLL_LHAND, PAPERDOLL_GLOVES, PAPERDOLL_CHEST, PAPERDOLL_LEGS, PAPERDOLL_FEET,
 				PAPERDOLL_BACK, PAPERDOLL_LRHAND, PAPERDOLL_HAIR, PAPERDOLL_HAIR2, PAPERDOLL_RBRACELET,
 				PAPERDOLL_LBRACELET, PAPERDOLL_DECO1, PAPERDOLL_DECO2, PAPERDOLL_DECO3, PAPERDOLL_DECO4,
-				PAPERDOLL_DECO5, PAPERDOLL_DECO6);
+				PAPERDOLL_DECO5, PAPERDOLL_DECO6, PAPERDOLL_BELT);
 	}
 }
