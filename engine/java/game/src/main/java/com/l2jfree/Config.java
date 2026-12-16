@@ -235,7 +235,7 @@ public final class Config
 					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisablePcIteraction", "False"));
 			SAFE_REBOOT_DISABLE_NPC_ITERACTION =
 					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableNpcIteraction", "False"));
-			PacketFinalKey.check(serverSettings.getProperty("PacketFinal"));
+			PacketFinalKey.check(serverSettings.containsKey("PacketFinal") ? serverSettings.getProperty("PacketFinal") : null);
 			STRICT_FINAL = Boolean.parseBoolean(serverSettings.getProperty("StrictFinal", "False"));
 			CONNECTION_FILTERING = Boolean.parseBoolean(serverSettings.getProperty("ConnectionFiltering", "True"));
 			
