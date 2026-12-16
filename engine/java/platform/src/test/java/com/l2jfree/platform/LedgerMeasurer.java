@@ -294,6 +294,9 @@ final class LedgerMeasurer
 		for (JavaClass javaClass : mainClasses())
 			for (JavaField field : javaClass.getFields())
 			{
+				// the doors of the clock and the dice hold the one replaceable pair of the world on purpose
+				if (javaClass.getName().startsWith("com.l2jfree.gameserver.WorldServices"))
+					continue;
 				if (!isStatic(field) || field.getModifiers().contains(JavaModifier.SYNTHETIC) || field.getName().startsWith("$"))
 					continue;
 				if (immutable.contains(javaClass.getName() + "#" + field.getName()))
