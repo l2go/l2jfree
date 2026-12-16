@@ -61,7 +61,7 @@ INSERT INTO world.tvt_event DEFAULT VALUES;
 INSERT INTO world.tvt_event_team (team_number, name, x, y, z) VALUES (0, 'team', 1, 2, 3);
 INSERT INTO world.dm_event DEFAULT VALUES;
 INSERT INTO world.vip_event_route (race_id, end_x, end_y, end_z, start_x, start_y, start_z)
-	SELECT min(id), 1, 2, 3, 4, 5, 6 FROM world.race;
+	SELECT min(id), 1, 2, 3, 4, 5, 6 FROM world.race ON CONFLICT (race_id) DO NOTHING;
 SQL
 for t in "${dropped[@]}"; do
 	n="$(sql -c "SELECT count(*) FROM world.$t")"
