@@ -173,7 +173,8 @@ final class LedgerMeasurer
 	{
 		Counter counter = new Counter();
 		for (JavaClass javaClass : mainClasses())
-			javaClass.getFieldAccessesFromSelf().stream().filter(access -> access.getTargetOwner().getName().equals(CONFIG))
+			javaClass.getFieldAccessesFromSelf().stream().filter(access -> access.getTargetOwner().getName().equals(CONFIG)
+					&& access.getTarget().resolveMember().map(field -> !field.getModifiers().contains(JavaModifier.PRIVATE)).orElse(true))
 					.forEach(access -> counter.add(javaClass.getName()));
 		return counter.metric();
 	}
