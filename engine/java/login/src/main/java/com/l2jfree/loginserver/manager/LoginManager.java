@@ -49,8 +49,8 @@ import com.l2jfree.loginserver.services.exception.AccountModificationException;
 import com.l2jfree.loginserver.services.exception.AccountWrongPasswordException;
 import com.l2jfree.loginserver.services.exception.HackingException;
 import com.l2jfree.loginserver.services.exception.IPRestrictedException;
-import com.l2jfree.loginserver.services.exception.MaintenanceException;
-import com.l2jfree.loginserver.services.exception.MaturityException;
+import com.l2jfree.loginserver.admission.WorldAccess;
+import com.l2jfree.loginserver.admission.WorldAdmission;
 import com.l2jfree.tools.codec.Base64;
 import com.l2jfree.tools.math.ScrambledKeyPair;
 import com.l2jfree.tools.random.Rnd;
@@ -419,18 +419,15 @@ public class LoginManager
 	 * Login is possible if the world is online, the number of players < max players of the world
 	 * and the status of the world != STATUS_GM_ONLY, see {@link WorldAccess}.
 	 * The player-count and GM-only conditions are not applied if the player is a GM
-	 * @return false when the world is full and the player is not a GM
-	 * @throws MaintenanceException when there is no world, or it is down
+	 * @return the answer of the world; under maintenance when there is no world, or it is down
 	 */
-	public boolean isLoginPossible(int age, int access) throws MaintenanceException, MaturityException
+	public WorldAdmission admission(int age, int access)
 	{
 		WorldPort world = LoginModule.currentWorld();
 		if (world == null)
-			throw MaintenanceException.MAINTENANCE;
+			return new WorldAdmission.UnderMaintenance();
 		
-		WorldStatus status = world.status();
-		WorldAccess.check(status, age, access, LoginConfig.GM_MIN);
-		return WorldAccess.hasPlaceFor(status, access, LoginConfig.GM_MIN);
+		return WorldAccess.decide(world.status(), age, access, LoginConfig.GM_MIN);
 	}
 	
 	/**

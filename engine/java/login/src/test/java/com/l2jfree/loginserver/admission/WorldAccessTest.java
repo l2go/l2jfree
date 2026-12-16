@@ -12,19 +12,15 @@
  * You should have received a copy of the GNU General Public License along with
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package com.l2jfree.loginserver.manager;
+package com.l2jfree.loginserver.admission;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.contract.ServerStatus;
 import com.l2jfree.contract.WorldStatus;
-import com.l2jfree.loginserver.services.exception.MaintenanceException;
-import com.l2jfree.loginserver.services.exception.MaturityException;
 
 class WorldAccessTest
 {
@@ -37,14 +33,20 @@ class WorldAccessTest
 		return new WorldStatus(1, status, 7777, 0, 100, ageLimit, false, false, false, false, false, false);
 	}
 	
+	private static WorldStatus world(int online, int max)
+	{
+		return new WorldStatus(1, ServerStatus.STATUS_AUTO, 7777, online, max, 0, false, false, false, false, false,
+				false);
+	}
+	
 	@Test
 	@DisplayName("a world that is down is under maintenance for everyone, game masters included")
 	void downWorldIsUnderMaintenance()
 	{
 		WorldStatus down = world(ServerStatus.STATUS_DOWN, 0);
 		
-		assertThatThrownBy(() -> WorldAccess.check(down, 30, PLAYER, GM_MIN)).isSameAs(MaintenanceException.MAINTENANCE);
-		assertThatThrownBy(() -> WorldAccess.check(down, 30, GM, GM_MIN)).isSameAs(MaintenanceException.MAINTENANCE);
+		assertThat(WorldAccess.decide(down, 30, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.UnderMaintenance());
+		assertThat(WorldAccess.decide(down, 30, GM, GM_MIN)).isEqualTo(new WorldAdmission.UnderMaintenance());
 	}
 	
 	@Test
@@ -53,9 +55,8 @@ class WorldAccessTest
 	{
 		WorldStatus gmOnly = world(ServerStatus.STATUS_GM_ONLY, 0);
 		
-		assertThatThrownBy(() -> WorldAccess.check(gmOnly, 30, GM_MIN - 1, GM_MIN))
-				.isSameAs(MaintenanceException.MAINTENANCE);
-		assertThatCode(() -> WorldAccess.check(gmOnly, 30, GM_MIN, GM_MIN)).doesNotThrowAnyException();
+		assertThat(WorldAccess.decide(gmOnly, 30, GM_MIN - 1, GM_MIN)).isEqualTo(new WorldAdmission.UnderMaintenance());
+		assertThat(WorldAccess.decide(gmOnly, 30, GM_MIN, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
 	}
 	
 	@Test
@@ -64,9 +65,9 @@ class WorldAccessTest
 	{
 		WorldStatus adults = world(ServerStatus.STATUS_AUTO, 18);
 		
-		assertThatThrownBy(() -> WorldAccess.check(adults, 17, PLAYER, GM_MIN)).isInstanceOf(MaturityException.class);
-		assertThatCode(() -> WorldAccess.check(adults, 18, PLAYER, GM_MIN)).doesNotThrowAnyException();
-		assertThatCode(() -> WorldAccess.check(adults, 40, PLAYER, GM_MIN)).doesNotThrowAnyException();
+		assertThat(WorldAccess.decide(adults, 17, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.TooYoung(17, 18));
+		assertThat(WorldAccess.decide(adults, 18, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
+		assertThat(WorldAccess.decide(adults, 40, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
 	}
 	
 	@Test
@@ -75,27 +76,33 @@ class WorldAccessTest
 	{
 		WorldStatus open = world(ServerStatus.STATUS_AUTO, 0);
 		
-		assertThatCode(() -> WorldAccess.check(open, 0, PLAYER, GM_MIN)).doesNotThrowAnyException();
+		assertThat(WorldAccess.decide(open, 0, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
 	}
 	
 	@Test
 	@DisplayName("a full world refuses a player and admits a game master")
 	void fullWorld()
 	{
-		WorldStatus full = new WorldStatus(1, ServerStatus.STATUS_AUTO, 7777, 100, 100, 0, false, false, false, false,
-				false, false);
+		WorldStatus full = world(100, 100);
 		
-		assertThat(WorldAccess.hasPlaceFor(full, PLAYER, GM_MIN)).isFalse();
-		assertThat(WorldAccess.hasPlaceFor(full, GM, GM_MIN)).isTrue();
+		assertThat(WorldAccess.decide(full, 30, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.Full());
+		assertThat(WorldAccess.decide(full, 30, GM, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
 	}
 	
 	@Test
 	@DisplayName("a world with a free place admits a player")
 	void freePlace()
 	{
-		WorldStatus free = new WorldStatus(1, ServerStatus.STATUS_AUTO, 7777, 99, 100, 0, false, false, false, false,
+		assertThat(WorldAccess.decide(world(99, 100), 30, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.Admitted());
+	}
+	
+	@Test
+	@DisplayName("a world that is down answers maintenance before it answers full or too young")
+	void maintenanceComesFirst()
+	{
+		WorldStatus down = new WorldStatus(1, ServerStatus.STATUS_DOWN, 7777, 100, 100, 18, false, false, false, false,
 				false, false);
 		
-		assertThat(WorldAccess.hasPlaceFor(free, PLAYER, GM_MIN)).isTrue();
+		assertThat(WorldAccess.decide(down, 10, PLAYER, GM_MIN)).isEqualTo(new WorldAdmission.UnderMaintenance());
 	}
 }

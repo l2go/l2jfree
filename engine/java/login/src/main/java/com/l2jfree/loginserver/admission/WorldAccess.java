@@ -12,12 +12,10 @@
  * You should have received a copy of the GNU General Public License along with
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package com.l2jfree.loginserver.manager;
+package com.l2jfree.loginserver.admission;
 
 import com.l2jfree.contract.ServerStatus;
 import com.l2jfree.contract.WorldStatus;
-import com.l2jfree.loginserver.services.exception.MaintenanceException;
-import com.l2jfree.loginserver.services.exception.MaturityException;
 
 /**
  * The rules that decide whether an account may choose the world, from the state of the world alone. The rules
@@ -34,31 +32,25 @@ public final class WorldAccess
 	 * @param age    the age of the account in years
 	 * @param access the access level of the account
 	 * @param gmMin  the lowest access level of a game master
-	 * @throws MaintenanceException when the world is down, or when it admits game masters only and the account
-	 *                              is not one
-	 * @throws MaturityException    when the account is younger than the age limit of the world
+	 * @return {@link WorldAdmission.UnderMaintenance} when the world is down, or when it admits game masters only and
+	 *         the account is not one; {@link WorldAdmission.TooYoung} when the account is younger than the age limit;
+	 *         {@link WorldAdmission.Full} when the world has no free place, a game master always gets in;
+	 *         {@link WorldAdmission.Admitted} otherwise
 	 */
-	public static void check(WorldStatus status, int age, int access, int gmMin) throws MaintenanceException,
-			MaturityException
+	public static WorldAdmission decide(WorldStatus status, int age, int access, int gmMin)
 	{
 		if (!status.online())
-			throw MaintenanceException.MAINTENANCE;
+			return new WorldAdmission.UnderMaintenance();
 		
 		if (status.status() == ServerStatus.STATUS_GM_ONLY && access < gmMin)
-			throw MaintenanceException.MAINTENANCE;
+			return new WorldAdmission.UnderMaintenance();
 		
 		if (age < status.ageLimit())
-			throw new MaturityException(age, status.ageLimit());
-	}
-	
-	/**
-	 * @param status the state of the world
-	 * @param access the access level of the account
-	 * @param gmMin  the lowest access level of a game master
-	 * @return true when the world has a free place, or when the account is a game master, who always gets in
-	 */
-	public static boolean hasPlaceFor(WorldStatus status, int access, int gmMin)
-	{
-		return status.onlinePlayers() < status.maxPlayers() || access >= gmMin;
+			return new WorldAdmission.TooYoung(age, status.ageLimit());
+		
+		if (status.onlinePlayers() >= status.maxPlayers() && access < gmMin)
+			return new WorldAdmission.Full();
+		
+		return new WorldAdmission.Admitted();
 	}
 }

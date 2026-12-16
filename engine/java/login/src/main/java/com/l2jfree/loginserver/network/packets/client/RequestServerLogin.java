@@ -23,8 +23,7 @@ import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.PlayOk;
-import com.l2jfree.loginserver.services.exception.MaintenanceException;
-import com.l2jfree.loginserver.services.exception.MaturityException;
+import com.l2jfree.loginserver.admission.WorldAdmission;
 
 /**
  * Fromat is ddc
@@ -108,30 +107,22 @@ public class RequestServerLogin extends L2ClientPacket
 				// make sure the world handles the info packet
 				world.expect(client.getIp());
 			}
-			try
+			// a server id that is not the id of the world is refused like a world under maintenance
+			WorldAdmission admission = chosenWorldExists
+					? LoginManager.getInstance().admission(client.getAge(), client.getAccessLevel())
+					: new WorldAdmission.UnderMaintenance();
+			switch (admission)
 			{
-				// a server id that is not the id of the world is refused like a world under maintenance
-				if (!chosenWorldExists)
-					throw MaintenanceException.MAINTENANCE;
-				
-				if (LoginManager.getInstance().isLoginPossible(client.getAge(), client.getAccessLevel()))
+				case WorldAdmission.Admitted admitted ->
 				{
 					client.setJoinedGS(true);
 					client.sendPacket(new PlayOk(sk));
 					LoginManager.getInstance().setAccountLastServerId(client.getAccount(), _serverId);
 				}
-				else
-				{
-					client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
-				}
-			}
-			catch (MaintenanceException e)
-			{
-				client.closeLoginGame(LoginFail.REASON_MAINTENANCE_UNDERGOING);
-			}
-			catch (MaturityException e)
-			{
-				client.closeLoginGame(LoginFail.REASON_AGE_LIMITATION);
+				case WorldAdmission.Full full -> client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
+				case WorldAdmission.UnderMaintenance maintenance ->
+					client.closeLoginGame(LoginFail.REASON_MAINTENANCE_UNDERGOING);
+				case WorldAdmission.TooYoung young -> client.closeLoginGame(LoginFail.REASON_AGE_LIMITATION);
 			}
 		}
 		else
