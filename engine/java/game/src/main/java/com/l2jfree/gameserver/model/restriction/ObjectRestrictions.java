@@ -114,7 +114,7 @@ public final class ObjectRestrictions
 	
 	public void shutdown()
 	{
-		System.out.println("ObjectRestrictions: storing started:");
+		_log.info("ObjectRestrictions: storing started:");
 		
 		// Replacing all rows belongs together
 		WorldTransaction.run("Storing the object restrictions", () -> {
@@ -128,7 +128,7 @@ public final class ObjectRestrictions
 				statement.execute();
 				statement.close();
 				
-				System.out.println("ObjectRestrictions: storing permanent restrictions.");
+				_log.info("ObjectRestrictions: storing permanent restrictions.");
 				// Store permanent restrictions
 				for (Entry<Integer, EnumSet<AvailableRestriction>> entry : _restrictionList.entrySet())
 				{
@@ -136,7 +136,7 @@ public final class ObjectRestrictions
 						insertRestriction(con, entry.getKey(), restriction, -1, null);
 				}
 				
-				System.out.println("ObjectRestrictions: storing paused events.");
+				_log.info("ObjectRestrictions: storing paused events.");
 				// Store paused restriction events
 				for (Entry<Integer, List<PausedTimedEvent>> entry : _pausedActions.entrySet())
 				{
@@ -147,7 +147,7 @@ public final class ObjectRestrictions
 					}
 				}
 				
-				System.out.println("ObjectRestrictions: stopping and storing running events.");
+				_log.info("ObjectRestrictions: stopping and storing running events.");
 				// Store running restriction events
 				for (Entry<Integer, List<TimedRestrictionAction>> entry : _runningActions.entrySet())
 				{
@@ -171,7 +171,7 @@ public final class ObjectRestrictions
 			}
 		});
 		
-		System.out.println("ObjectRestrictions: All data saved.");
+		_log.info("ObjectRestrictions: All data saved.");
 	}
 	
 	/**

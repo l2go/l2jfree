@@ -44,11 +44,7 @@ public class ExGetOnAirShip extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		//TODO: implement
-		System.out.println("[T1:ExGetOnAirShip] x: " + _x);
-		System.out.println("[T1:ExGetOnAirShip] y: " + _y);
-		System.out.println("[T1:ExGetOnAirShip] z: " + _z);
-		System.out.println("[T1:ExGetOnAirShip] ship ID: " + _shipId);
+		// boarding an airship from the ground is not supported: the client is told so
 		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 	
