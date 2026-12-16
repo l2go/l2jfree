@@ -15,7 +15,4 @@
 /**
  * The records of the login: accounts, bans and failed attempts.
  */
-@NullMarked
 package com.l2jfree.loginserver.beans;
-
-import org.jspecify.annotations.NullMarked;

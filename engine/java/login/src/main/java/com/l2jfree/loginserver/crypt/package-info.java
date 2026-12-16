@@ -15,7 +15,4 @@
 /**
  * The cipher of the login protocol.
  */
-@NullMarked
 package com.l2jfree.loginserver.crypt;
-
-import org.jspecify.annotations.NullMarked;

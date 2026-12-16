@@ -15,7 +15,4 @@
 /**
  * The packets that the client of the login sends.
  */
-@NullMarked
 package com.l2jfree.loginserver.network.packets.client;
-
-import org.jspecify.annotations.NullMarked;

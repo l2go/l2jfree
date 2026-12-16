@@ -15,7 +15,4 @@
 /**
  * The clients of the login and the selector that accepts them.
  */
-@NullMarked
 package com.l2jfree.loginserver.network;
-
-import org.jspecify.annotations.NullMarked;

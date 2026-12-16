@@ -15,7 +15,4 @@
 /**
  * The rules of the login: sessions, failed attempts and bans.
  */
-@NullMarked
 package com.l2jfree.loginserver.manager;
-
-import org.jspecify.annotations.NullMarked;

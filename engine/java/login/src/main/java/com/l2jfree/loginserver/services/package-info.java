@@ -15,7 +15,4 @@
 /**
  * The account services.
  */
-@NullMarked
 package com.l2jfree.loginserver.services;
-
-import org.jspecify.annotations.NullMarked;

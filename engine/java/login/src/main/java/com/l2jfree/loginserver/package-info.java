@@ -15,7 +15,4 @@
 /**
  * The login module: the accounts, the password check, the session keys and the login port of the platform.
  */
-@NullMarked
 package com.l2jfree.loginserver;
-
-import org.jspecify.annotations.NullMarked;

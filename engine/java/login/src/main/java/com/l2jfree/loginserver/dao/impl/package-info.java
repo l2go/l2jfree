@@ -15,7 +15,4 @@
 /**
  * The JDBC access to the login schema.
  */
-@NullMarked
 package com.l2jfree.loginserver.dao.impl;
-
-import org.jspecify.annotations.NullMarked;
