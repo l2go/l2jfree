@@ -950,6 +950,8 @@ public class OlympiadGame
  */
 class OlympiadGameTask implements Runnable
 {
+	private static final Logger _log = LoggerFactory.getLogger(OlympiadGameTask.class);
+	
 	public OlympiadGame _game = null;
 	protected static final long BATTLE_PERIOD = Config.ALT_OLY_BATTLE; // 6 mins
 	
