@@ -4,6 +4,10 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Removed
+
+- The Elayne remote administration, the geodata editor connection, the Faenor script loader with its data, and the telnet status server, with `elayne.properties`, `telnet.properties` and the `AcceptGeoeditorConn` key. A file of an operator volume that still holds these keys is not read and does not stop the start.
+
 ## [3.3.3] - 2026-12-14
 
 ### Changed

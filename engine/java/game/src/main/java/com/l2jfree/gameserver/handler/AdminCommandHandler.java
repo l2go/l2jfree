@@ -45,7 +45,6 @@ import com.l2jfree.gameserver.handler.admincommands.AdminEnchant;
 import com.l2jfree.gameserver.handler.admincommands.AdminExpSp;
 import com.l2jfree.gameserver.handler.admincommands.AdminFightCalculator;
 import com.l2jfree.gameserver.handler.admincommands.AdminFortSiege;
-import com.l2jfree.gameserver.handler.admincommands.AdminGeoEditor;
 import com.l2jfree.gameserver.handler.admincommands.AdminGeodata;
 import com.l2jfree.gameserver.handler.admincommands.AdminGm;
 import com.l2jfree.gameserver.handler.admincommands.AdminGmChat;
@@ -133,7 +132,6 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		register(new AdminExpSp());
 		register(new AdminFightCalculator());
 		register(new AdminFortSiege());
-		register(new AdminGeoEditor());
 		register(new AdminGeodata());
 		register(new AdminGm());
 		register(new AdminGmChat());

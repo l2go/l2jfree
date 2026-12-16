@@ -15,7 +15,6 @@
 package com.l2jfree;
 
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
-import static com.l2jfree.L2AutoInitialization.TELNET_FILE;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
 import java.io.BufferedReader;
@@ -74,7 +73,6 @@ public final class Config
 		registerConfig(new ClanHallConfig());
 		registerConfig(new ClansConfig());
 		registerConfig(new CommandPrivilegesConfig());
-		registerConfig(new ElayneConfig());
 		registerConfig(new EnchantConfig());
 		registerConfig(new FortSiegeConfig());
 		registerConfig(new FunEnginesConfig());
@@ -271,7 +269,6 @@ public final class Config
 	}
 	
 	public static CorrectSpawnsZ GEO_CORRECT_Z; // Enable spawns' z-correction
-	public static boolean ACCEPT_GEOEDITOR_CONN; // Accept connection from geodata editor
 	public static boolean DEGUG_DOOR_GEODATA;
 	
 	// *******************************************************************************************
@@ -291,7 +288,6 @@ public final class Config
 			FORCE_GEODATA = Boolean.parseBoolean(geoSettings.getProperty("ForceGeoData", "True"));
 			String correctZ = geoSettings.getProperty("GeoCorrectZ", "ALL");
 			GEO_CORRECT_Z = CorrectSpawnsZ.valueOf(correctZ.toUpperCase());
-			ACCEPT_GEOEDITOR_CONN = Boolean.parseBoolean(geoSettings.getProperty("AcceptGeoeditorConn", "False"));
 			DEGUG_DOOR_GEODATA = Boolean.parseBoolean(geoSettings.getProperty("DebugDoorGeodata", "False"));
 		}
 	}
@@ -2299,31 +2295,6 @@ public final class Config
 	}
 	
 	// *******************************************************************************************
-	public static boolean IS_TELNET_ENABLED; // Is telnet enabled ?
-	public static boolean ALT_TELNET; // Use alternative telnet ?
-	public static boolean ALT_TELNET_GM_ANNOUNCER_NAME; // Show GM's name behind his announcement ? (only works if AltTelnet = true)
-	
-	// *******************************************************************************************
-	public static void loadTelnetConfig()
-	{
-		_log.info("loading " + TELNET_FILE);
-		try
-		{
-			L2Properties telnetSettings = new L2Properties(TELNET_FILE);
-			
-			IS_TELNET_ENABLED = Boolean.parseBoolean(telnetSettings.getProperty("EnableTelnet", "false"));
-			ALT_TELNET = Boolean.parseBoolean(telnetSettings.getProperty("AltTelnet", "false"));
-			ALT_TELNET_GM_ANNOUNCER_NAME =
-					Boolean.parseBoolean(telnetSettings.getProperty("AltTelnetGmAnnouncerName", "false"));
-		}
-		catch (Exception e)
-		{
-			_log.error(String.valueOf(e));
-			throw new Error("Failed to Load " + TELNET_FILE + " File.");
-		}
-	}
-	
-	// *******************************************************************************************
 	public static final String SIEGE_CONFIGURATION_FILE = "./config/siege.properties";
 	// *******************************************************************************************
 	
@@ -3517,32 +3488,6 @@ public final class Config
 	}
 	
 	// *******************************************************************************************
-	public static final String ELAYNE_FILE = "./config/elayne.properties";
-	// *******************************************************************************************
-	public static boolean ALLOW_RMI_SERVER;
-	public static String RMI_SERVER_PASSWORD;
-	public static int RMI_SERVER_PORT;
-	
-	// *******************************************************************************************
-	// *******************************************************************************************
-	private static final class ElayneConfig extends ConfigPropertiesLoader
-	{
-		@Override
-		protected String getName()
-		{
-			return "elayne";
-		}
-		
-		@Override
-		protected void loadImpl(L2Properties elayneSettings)
-		{
-			ALLOW_RMI_SERVER = Boolean.valueOf(elayneSettings.getProperty("AllowRMIServer", "False"));
-			RMI_SERVER_PASSWORD = elayneSettings.getProperty("RMIServerPassword", "");
-			RMI_SERVER_PORT = Integer.parseInt(elayneSettings.getProperty("RMIServerPort", "1099"));
-		}
-	}
-	
-	// *******************************************************************************************
 	
 	// *******************************************************************************************
 	public static final String VITALITY_FILE = "./config/vitality.properties";
@@ -3900,7 +3845,6 @@ public final class Config
 		Util.printSection("Configuration");
 		loadConfiguration();
 		loadSubnets();
-		loadTelnetConfig();
 		loadIdFactoryConfig();
 		loadDateTimeConfig();
 		initDBProperties();
@@ -4589,12 +4533,6 @@ public final class Config
 			SIEGE_CLAN_MIN_LEVEL = Integer.parseInt(pValue);
 		else if (pName.equalsIgnoreCase("SiegeLength"))
 			SIEGE_LENGTH_MINUTES = Integer.parseInt(pValue);
-		
-		// Telnet settings
-		else if (pName.equalsIgnoreCase("AltTelnet"))
-			ALT_TELNET = Boolean.parseBoolean(pValue);
-		else if (pName.equalsIgnoreCase("AltTelnetGmAnnouncerName"))
-			ALT_TELNET_GM_ANNOUNCER_NAME = Boolean.parseBoolean(pValue);
 		
 		// GM options
 		else if (pName.equalsIgnoreCase("GMShowAnnouncerName"))

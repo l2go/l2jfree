@@ -16,7 +16,6 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.geoeditorcon.GeoEditorListener;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ExValidateLocationInAirShip;
@@ -75,11 +74,6 @@ public final class ValidatePosition extends L2ClientPacket
 			_log.info("client pos: " + _x + " " + _y + " " + _z + " head " + _heading);
 			_log.info("server pos: " + realX + " " + realY + " " + realZ + " head " + activeChar.getHeading());
 		}
-		if (Config.ACCEPT_GEOEDITOR_CONN)
-			if (GeoEditorListener.getInstance().getThread() != null
-					&& GeoEditorListener.getInstance().getThread().isWorking()
-					&& GeoEditorListener.getInstance().getThread().isSend(activeChar))
-				GeoEditorListener.getInstance().getThread().sendGmPosition(_x, _y, (short)_z);
 		
 		if (activeChar.isFlying() || activeChar.isInsideZone(L2Zone.FLAG_WATER))
 		{

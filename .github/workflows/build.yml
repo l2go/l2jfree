@@ -166,7 +166,6 @@ jobs:
           require_entry '^l2jfree/l2jfree-platform(-[^/]+)?\.jar$'
           require_entry '^l2jfree/config/server\.properties$'
           require_entry '^l2jfree/config/loginserver\.properties$'
-          require_entry '^l2jfree/config/telnet\.properties$'
           require_entry '^l2jfree/config/logback\.xml$'
           require_entry '^l2jfree/agents/opentelemetry-javaagent\.jar$'
           require_entry '^l2jfree/data/scripts\.cfg$'
