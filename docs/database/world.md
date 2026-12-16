@@ -1838,3 +1838,4 @@ Kinds of shortcut bar entries; ids are the client protocol values (Java constant
 - Unique: `UNIQUE (name)`
 - Index: `CREATE UNIQUE INDEX shortcut_type_name_key ON shortcut_type USING btree (name)`
 - Index: `CREATE UNIQUE INDEX shortcut_type_pkey ON shortcut_type USING btree (id)`
+

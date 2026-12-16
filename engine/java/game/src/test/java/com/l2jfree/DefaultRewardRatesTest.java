@@ -60,7 +60,6 @@ class DefaultRewardRatesTest
 				saved.put(field, field.get(null));
 		load("RatesConfig", properties("rates.properties"));
 		load("VitalityConfig", properties("vitality.properties"));
-		load("ChampionsConfig", properties("champions.properties"));
 	}
 
 	@AfterEach
