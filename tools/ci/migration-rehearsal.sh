@@ -80,7 +80,7 @@ tables > "$out/tables-after.txt"
 counts > "$out/counts-after.txt"
 versions > "$out/versions-after.txt"
 
-grep -qx '1.11 t' "$out/versions-after.txt" || { echo "::error::the schema world is not at version 1.11 with success"; cat "$out/versions-after.txt"; exit 1; }
+grep -qx '1.11 true' "$out/versions-after.txt" || { echo "::error::the schema world is not at version 1.11 with success"; cat "$out/versions-after.txt"; exit 1; }
 for t in "${dropped[@]}"; do
 	if grep -qx "$t" "$out/tables-after.txt"; then echo "::error::the table $t is still there"; exit 1; fi
 done
