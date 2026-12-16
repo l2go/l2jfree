@@ -2351,9 +2351,7 @@
       "com.l2jfree.gameserver.util.IllegalPlayerAction": 3,
       "com.l2jfree.gameserver.util.OfflineTradeManager": 2
     } },
-    "printStackTrace": { "total": 1, "classes": {
-      "com.l2jfree.network.Maintenance": 1
-    } },
+    "printStackTrace": { "total": 0, "classes": {} },
     "pythonFiles": { "total": 449, "classes": {
       "ai/group_template/Hellbound.py": 1,
       "ai/group_template/delu_lizardman_special_agent.py": 1,
@@ -3534,10 +3532,7 @@
       "com.l2jfree.network.Transport": 1,
       "com.l2jfree.util.concurrent.RunnableStatsManager": 1
     } },
-    "systemOutErr": { "total": 9, "classes": {
-      "com.l2jfree.gameserver.model.restriction.ObjectRestrictions": 5,
-      "com.l2jfree.gameserver.network.packets.client.ExGetOnAirShip": 4
-    } },
+    "systemOutErr": { "total": 0, "classes": {} },
     "worldDoors": { "total": 0, "classes": {} },
     "worldSynchronization": { "total": 370, "classes": {
       "com.l2jfree.gameserver.LoginLink": 5,
