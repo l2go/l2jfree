@@ -20,6 +20,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -27,7 +28,6 @@ import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.ai.L2ControllableMobAI;
 import com.l2jfree.gameserver.gameobjects.instance.L2ControllableMobInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author littlecrow
@@ -130,10 +130,10 @@ public final class MobGroup
 			{
 				L2GroupSpawn spawn = new L2GroupSpawn(getTemplate());
 				
-				int signX = (Rnd.nextInt(2) == 0) ? -1 : 1;
-				int signY = (Rnd.nextInt(2) == 0) ? -1 : 1;
-				int randX = Rnd.nextInt(MobGroupTable.RANDOM_RANGE);
-				int randY = Rnd.nextInt(MobGroupTable.RANDOM_RANGE);
+				int signX = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+				int signY = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+				int randX = WorldRandom.current().nextInt(MobGroupTable.RANDOM_RANGE);
+				int randY = WorldRandom.current().nextInt(MobGroupTable.RANDOM_RANGE);
 				
 				spawn.setLocx(x + signX * randX);
 				spawn.setLocy(y + signY * randY);
@@ -166,8 +166,8 @@ public final class MobGroup
 			
 			if (!mobInst.isDead())
 			{
-				int x = player.getX() + Rnd.nextInt(50);
-				int y = player.getY() + Rnd.nextInt(50);
+				int x = player.getX() + WorldRandom.current().nextInt(50);
+				int y = player.getY() + WorldRandom.current().nextInt(50);
 				
 				mobInst.teleToLocation(x, y, player.getZ());
 				L2ControllableMobAI ai = (L2ControllableMobAI)mobInst.getAI();
@@ -183,7 +183,7 @@ public final class MobGroup
 		if (getActiveMobCount() == 0)
 			return null;
 		
-		int choice = Rnd.nextInt(getActiveMobCount());
+		int choice = WorldRandom.current().nextInt(getActiveMobCount());
 		return getMobs().get(choice);
 	}
 	
@@ -278,10 +278,10 @@ public final class MobGroup
 			if (mobInst == null)
 				continue;
 			
-			int signX = (Rnd.nextInt(2) == 0) ? -1 : 1;
-			int signY = (Rnd.nextInt(2) == 0) ? -1 : 1;
-			int randX = Rnd.nextInt(MobGroupTable.RANDOM_RANGE);
-			int randY = Rnd.nextInt(MobGroupTable.RANDOM_RANGE);
+			int signX = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+			int signY = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+			int randX = WorldRandom.current().nextInt(MobGroupTable.RANDOM_RANGE);
+			int randY = WorldRandom.current().nextInt(MobGroupTable.RANDOM_RANGE);
 			
 			L2ControllableMobAI ai = (L2ControllableMobAI)mobInst.getAI();
 			ai.move(activeChar.getX() + signX * randX, activeChar.getY() + signY * randY, activeChar.getZ());

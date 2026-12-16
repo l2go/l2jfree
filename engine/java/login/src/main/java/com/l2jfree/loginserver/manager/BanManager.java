@@ -39,16 +39,6 @@ import com.l2jfree.tools.network.SubNet;
  */
 public class BanManager
 {
-	private static final class SingletonHolder
-	{
-		private static final BanManager INSTANCE = new BanManager();
-	}
-	
-	public static BanManager getInstance()
-	{
-		return SingletonHolder.INSTANCE;
-	}
-	
 	private static final Logger _log = LoggerFactory.getLogger(BanManager.class);
 	/** Banned ips */
 	private final Map<SubNet, BanInfo> _bannedIps = new ConcurrentHashMap<SubNet, BanInfo>();
@@ -57,7 +47,7 @@ public class BanManager
 	public static String BAN_LIST = "config/banned_ip.cfg";
 	private static final String ENCODING = "UTF-8";
 	
-	private BanManager()
+	public BanManager()
 	{
 		load();
 	}
@@ -73,7 +63,6 @@ public class BanManager
 		{
 			_bannedIps.clear();
 			_restrictedIps.clear();
-			// try to read banned list
 			List<?> lines = FileUtils.readLines(file, ENCODING);
 			
 			for (int i = 0; i < lines.size(); i++)

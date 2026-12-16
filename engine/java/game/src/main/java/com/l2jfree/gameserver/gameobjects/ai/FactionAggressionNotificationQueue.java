@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.gameobjects.ai;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -106,7 +107,7 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 			ni._npc.getAI().notifyEvent(CtrlEvent.EVT_AGGRESSION, ni._target, 1);
 		}
 		
-		ni._lastNotificationTime = System.currentTimeMillis();
+		ni._lastNotificationTime = WorldClock.current().millis();
 		
 		synchronized (_lock)
 		{
@@ -134,7 +135,7 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 		{
 			for (NotificationInfo old; (old = _old.getFirst()) != null;)
 			{
-				if (old._lastNotificationTime + 1000 > System.currentTimeMillis())
+				if (old._lastNotificationTime + 1000 > WorldClock.current().millis())
 					break;
 				
 				_old.removeFirst();

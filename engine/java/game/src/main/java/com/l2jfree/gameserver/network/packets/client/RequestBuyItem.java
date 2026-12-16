@@ -47,14 +47,12 @@ import com.l2jfree.gameserver.util.Util;
  * This class represents a packet sent by the client when the player confirms his item
  * selection in a general shop (not exchange shop)
  * 
- * @version $Revision: 1.12.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestBuyItem extends L2ClientPacket
 {
 	private static final String _C__1F_REQUESTBUYITEM = "[C] 1F RequestBuyItem";
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private int _listId;
 	private Item[] _items = null;
@@ -83,7 +81,7 @@ public class RequestBuyItem extends L2ClientPacket
 		
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

@@ -37,14 +37,12 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  *
  * 32  SendWareHouseWithDrawList  cd (dd)
  * WootenGil rox :P
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2005/03/29 23:15:16 $
  */
 public class SendWareHouseWithDrawList extends L2ClientPacket
 {
 	private static final String _C__32_SENDWAREHOUSEWITHDRAWLIST = "[C] 32 SendWareHouseWithDrawList";
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private WarehouseItem _items[] = null;
 	
@@ -53,7 +51,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 	{
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

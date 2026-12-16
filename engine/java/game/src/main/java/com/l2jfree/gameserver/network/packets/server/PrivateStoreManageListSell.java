@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * 3)list of items which have already been setup for sell in previous sell
  * private store sell manageent d(hhddddhhhdd) *
  * 
- * @version $Revision: 1.3.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class PrivateStoreManageListSell extends L2ServerPacket
 {

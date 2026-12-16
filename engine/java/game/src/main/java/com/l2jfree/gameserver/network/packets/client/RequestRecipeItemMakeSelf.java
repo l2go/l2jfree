@@ -60,7 +60,6 @@ public class RequestRecipeItemMakeSelf extends L2ClientPacket
 		}
 		else if (activeChar.isInCraftMode())
 		{
-			//activeChar.sendMessage("Currently in Craft Mode");
 			sendAF();
 			return;
 		}

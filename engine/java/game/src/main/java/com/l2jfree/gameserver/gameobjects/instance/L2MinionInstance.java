@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.model.world.L2WorldRegion;
  * This class manages all Minions.
  * In a group mob, there are one master called RaidBoss and several slaves called Minions.
  * 
- * @version $Revision: 1.20.4.6 $ $Date: 2005/04/06 16:13:39 $
  */
 public class L2MinionInstance extends L2MonsterInstance
 {

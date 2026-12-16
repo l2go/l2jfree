@@ -24,6 +24,8 @@ import com.l2jfree.versionning.Version;
  */
 public final class CoreInfo
 {
+	private static final org.slf4j.Logger _log = org.slf4j.LoggerFactory.getLogger(CoreInfo.class);
+	
 	private CoreInfo()
 	{
 	}
@@ -34,18 +36,18 @@ public final class CoreInfo
 	
 	public static void showStartupInfo()
 	{
-		System.out.println("");
-		System.out.println("");
-		System.out.println("");
-		System.out.println(" ___       ___           ___");
-		System.out.println("/\\_ \\    /'___`\\   __  /'___\\");
-		System.out.println("\\//\\ \\  /\\_\\ /\\ \\ /\\_\\/\\ \\__/  _ __    __     __");
-		System.out.println("  \\ \\ \\ \\/_/// /__\\/\\ \\ \\ ,__\\/\\`'__\\/'__`\\ /'__`\\");
-		System.out.println("   \\_\\ \\_  // /_\\ \\\\ \\ \\ \\ \\_/\\ \\ \\//\\  __//\\  __/");
-		System.out.println("   /\\____\\/\\______/_\\ \\ \\ \\_\\  \\ \\_\\\\ \\____\\ \\____\\");
-		System.out.println("   \\/____/\\/_____//\\ \\_\\ \\/_/   \\/_/ \\/____/\\/____/");
-		System.out.println("                  \\ \\____/");
-		System.out.println("                   \\/___/  [starting version: " + coreVersion.getVersionNumber() + "]");
+		_log.info("");
+		_log.info("");
+		_log.info("");
+		_log.info(" ___       ___           ___");
+		_log.info("/\\_ \\    /'___`\\   __  /'___\\");
+		_log.info("\\//\\ \\  /\\_\\ /\\ \\ /\\_\\/\\ \\__/  _ __    __     __");
+		_log.info("  \\ \\ \\ \\/_/// /__\\/\\ \\ \\ ,__\\/\\`'__\\/'__`\\ /'__`\\");
+		_log.info("   \\_\\ \\_  // /_\\ \\\\ \\ \\ \\ \\_/\\ \\ \\//\\  __//\\  __/");
+		_log.info("   /\\____\\/\\______/_\\ \\ \\ \\_\\  \\ \\_\\\\ \\____\\ \\____\\");
+		_log.info("   \\/____/\\/_____//\\ \\_\\ \\/_/   \\/_/ \\/____/\\/____/");
+		_log.info("                  \\ \\____/");
+		_log.info("                   \\/___/  [starting version: " + coreVersion.getVersionNumber() + "]");
 	}
 	
 	public static final void versionInfo(L2Player activeChar)

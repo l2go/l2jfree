@@ -55,7 +55,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 /**
  * Smart GM Shop that can give you all available items
  * @author Darki699
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2005/04/11 10:05:56 $
  */
 public class AdminSmartShop implements IAdminCommandHandler
 {
@@ -113,8 +112,6 @@ public class AdminSmartShop implements IAdminCommandHandler
 			param[1] = calculateMarks(param[1], newMark);
 		}
 		
-		//for (String s : param)
-		//System.out.println(s);
 		
 		if (param.length > 5)
 		{

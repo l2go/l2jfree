@@ -30,7 +30,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * format cdd
  * 
  * 
- * @version $Revision: 1.7.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestJoinParty extends L2ClientPacket
 {

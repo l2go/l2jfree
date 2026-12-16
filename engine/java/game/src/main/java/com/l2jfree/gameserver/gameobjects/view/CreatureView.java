@@ -33,10 +33,7 @@ public abstract class CreatureView<T extends L2Creature> implements ICreatureVie
 	@Override
 	public final void refresh()
 	{
-		//if (System.currentTimeMillis() - _lastRefreshTime < 100)
-		//	return;
 		//
-		//_lastRefreshTime = System.currentTimeMillis();
 		
 		refreshImpl();
 	}

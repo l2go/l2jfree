@@ -195,7 +195,6 @@ public class L2BoatInstance extends L2Creature
 				_boat.getPosition().setHeading(Util.calculateHeadingFrom(cos, sin));
 				
 				_boat._vd = new VehicleDeparture(_boat, bp.speed1, bp.speed2, bp.x, bp.y, bp.z);
-				// _boat.getTemplate().baseRunSpd = bp.speed1;
 				boatSpeed = bp.speed1;
 				_boat.moveToLocation(bp.x, bp.y, bp.z, (float)bp.speed1);
 				if (bp.time == 0)
@@ -386,17 +385,17 @@ public class L2BoatInstance extends L2Creature
 					case 1:
 						_boat.say(5);
 						bc = new BoatCaptain(2, _boat);
-						ThreadPoolManager.getInstance().scheduleGeneral(bc, 240000);
+						ThreadPoolManager.getInstance().schedule(bc, 240000);
 						break;
 					case 2:
 						_boat.say(1);
 						bc = new BoatCaptain(3, _boat);
-						ThreadPoolManager.getInstance().scheduleGeneral(bc, 40000);
+						ThreadPoolManager.getInstance().schedule(bc, 40000);
 						break;
 					case 3:
 						_boat.say(0);
 						bc = new BoatCaptain(4, _boat);
-						ThreadPoolManager.getInstance().scheduleGeneral(bc, 20000);
+						ThreadPoolManager.getInstance().schedule(bc, 20000);
 						break;
 					case 4:
 						_boat.say(-1);
@@ -436,7 +435,7 @@ public class L2BoatInstance extends L2Creature
 				{
 					_state++;
 					Boatrun bc = new Boatrun(_state, _boat);
-					ThreadPoolManager.getInstance().scheduleGeneral(bc, time);
+					ThreadPoolManager.getInstance().schedule(bc, time);
 					
 				}
 				else if (time == 0)
@@ -444,7 +443,7 @@ public class L2BoatInstance extends L2Creature
 					_boat._cycle = 2;
 					_boat.say(10);
 					BoatCaptain bc = new BoatCaptain(1, _boat);
-					ThreadPoolManager.getInstance().scheduleGeneral(bc, 300000);
+					ThreadPoolManager.getInstance().schedule(bc, 300000);
 				}
 				else
 				{
@@ -460,14 +459,14 @@ public class L2BoatInstance extends L2Creature
 				{
 					_state++;
 					Boatrun bc = new Boatrun(_state, _boat);
-					ThreadPoolManager.getInstance().scheduleGeneral(bc, time);
+					ThreadPoolManager.getInstance().schedule(bc, time);
 				}
 				else if (time == 0)
 				{
 					_boat._cycle = 1;
 					_boat.say(10);
 					BoatCaptain bc = new BoatCaptain(1, _boat);
-					ThreadPoolManager.getInstance().scheduleGeneral(bc, 300000);
+					ThreadPoolManager.getInstance().schedule(bc, 300000);
 				}
 				else
 				{
@@ -491,7 +490,7 @@ public class L2BoatInstance extends L2Creature
 		{
 			// _runstate++;
 			Boatrun bc = new Boatrun(_runstate, this);
-			ThreadPoolManager.getInstance().scheduleGeneral(bc, 10);
+			ThreadPoolManager.getInstance().schedule(bc, 10);
 			_runstate = 0;
 		}
 	}
@@ -526,9 +525,9 @@ public class L2BoatInstance extends L2Creature
 		say(10);
 		BoatCaptain bc = new BoatCaptain(1, this);
 		if (getId() == 5)
-			ThreadPoolManager.getInstance().scheduleGeneral(bc, 180000);
+			ThreadPoolManager.getInstance().schedule(bc, 180000);
 		else
-			ThreadPoolManager.getInstance().scheduleGeneral(bc, 300000);
+			ThreadPoolManager.getInstance().schedule(bc, 300000);
 	}
 	
 	/**
@@ -563,7 +562,6 @@ public class L2BoatInstance extends L2Creature
 				L2Player player = _inboat.get(i);
 				if (player != null && player.isInBoat() && player.getBoat() == this)
 				{
-					// player.getKnownList().addKnownObject(this);
 					player.getPosition().setXYZ(x, y, z);
 					player.revalidateZone(false);
 				}
@@ -619,7 +617,7 @@ public class L2BoatInstance extends L2Creature
 				}
 			}
 			Boatrun bc = new Boatrun(0, this);
-			ThreadPoolManager.getInstance().scheduleGeneral(bc, 0);
+			ThreadPoolManager.getInstance().schedule(bc, 0);
 		}
 		else if (_cycle == 2)
 		{
@@ -657,7 +655,7 @@ public class L2BoatInstance extends L2Creature
 				
 			}
 			Boatrun bc = new Boatrun(0, this);
-			ThreadPoolManager.getInstance().scheduleGeneral(bc, 0);
+			ThreadPoolManager.getInstance().schedule(bc, 0);
 		}
 	}
 	
@@ -747,7 +745,6 @@ public class L2BoatInstance extends L2Creature
 				for (L2Player player : knownPlayers)
 				{
 					player.sendPacket(sm);
-					// player.sendPacket(ps);
 				}
 				break;
 			case -1:

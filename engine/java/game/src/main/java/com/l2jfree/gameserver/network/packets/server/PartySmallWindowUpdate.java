@@ -20,7 +20,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.4.2.1.2.5 $ $Date: 2005/03/27 15:29:39 $
  */
 public class PartySmallWindowUpdate extends L2ServerPacket
 {

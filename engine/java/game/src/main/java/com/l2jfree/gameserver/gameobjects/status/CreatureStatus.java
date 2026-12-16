@@ -19,6 +19,8 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -27,7 +29,6 @@ import com.l2jfree.gameserver.model.entity.Duel;
 import com.l2jfree.gameserver.model.skills.Formulas;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.LazyFastSet;
 
 public class CreatureStatus
@@ -249,7 +250,7 @@ public class CreatureStatus
 						getActiveChar().stopSleeping(true);
 				}
 				
-				if (getActiveChar().isStunned() && Rnd.get(10) == 0)
+				if (getActiveChar().isStunned() && WorldRandom.current().get(10) == 0)
 					getActiveChar().stopStunning(true);
 				if (getActiveChar().isImmobileUntilAttacked())
 					getActiveChar().stopImmobileUntilAttacked(true);
@@ -318,7 +319,7 @@ public class CreatureStatus
 		}
 	}
 	
-	private long _lastRunTime = System.currentTimeMillis();
+	private long _lastRunTime = WorldClock.current().millis();
 	
 	public final void startHpMpRegeneration()
 	{
@@ -338,10 +339,10 @@ public class CreatureStatus
 		if (getActiveChar().isDead())
 			return false;
 		
-		if (System.currentTimeMillis() < _lastRunTime + _period)
+		if (WorldClock.current().millis() < _lastRunTime + _period)
 			return true;
 		
-		_lastRunTime = System.currentTimeMillis();
+		_lastRunTime = WorldClock.current().millis();
 		
 		CreatureStat cs = getActiveChar().getStat();
 		

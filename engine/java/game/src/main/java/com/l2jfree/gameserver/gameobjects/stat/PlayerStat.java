@@ -86,8 +86,6 @@ public class PlayerStat extends PlayableStat
 		}
 		
 		//StatusUpdate su = new StatusUpdate(activeChar.getObjectId());
-		//su.addAttribute(StatusUpdate.EXP, getExp());
-		//activeChar.sendPacket(su);
 		activeChar.sendPacket(new UserInfo(activeChar));
 		
 		return true;
@@ -116,7 +114,6 @@ public class PlayerStat extends PlayableStat
 		if (activeChar.isGM() && activeChar.getAccessLevel() <= Config.GM_DONT_TAKE_EXPSP && activeChar.isInParty())
 			return false;
 		
-		// if this player has a pet that takes from the owner's Exp, give the pet Exp now
 		
 		if (activeChar.getPet() instanceof L2PetInstance)
 		{

@@ -14,20 +14,18 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class SocialAction extends L2ServerPacket
 {
 	private static final String _S__3D_SOCIALACTION = "[S] 2D SocialAction";
 	private final int _charObjId;
 	private final int _actionId;
-	public static final int LEVEL_UP = Config.PACKET_FINAL ? 2122 : 15;
+	public static final int LEVEL_UP = 2122;
 	
 	/**
 	 * 0x3d SocialAction         dd

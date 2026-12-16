@@ -18,6 +18,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_I
 
 import java.util.concurrent.Future;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -30,7 +31,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.packets.server.StopMove;
 import com.l2jfree.tools.geometry.Point3D;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * While a tamed beast behaves a lot like a pet (ingame) and does have
@@ -124,7 +124,7 @@ public final class L2TamedBeastInstance extends L2FeedableBeastInstance
 			if (_durationCheckTask != null)
 				_durationCheckTask.cancel(true);
 			_durationCheckTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new CheckDuration(this),
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new CheckDuration(this),
 							DURATION_CHECK_INTERVAL, DURATION_CHECK_INTERVAL);
 		}
 	}
@@ -185,7 +185,7 @@ public final class L2TamedBeastInstance extends L2FeedableBeastInstance
 			if (_buffTask != null)
 				_buffTask.cancel(false);
 			_buffTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(
 							new CheckOwnerBuffs(this, totalBuffsAvailable), BUFF_INTERVAL, BUFF_INTERVAL);
 		}
 		else
@@ -260,7 +260,7 @@ public final class L2TamedBeastInstance extends L2FeedableBeastInstance
 			for (L2Skill skill : getAllSkills())
 			{
 				// If the skill is a debuff, check if the attacker has it already [  attacker.getEffect(L2Skill skill) ]
-				if ((skill.getSkillType() == L2SkillType.DEBUFF) && Rnd.get(3) < 1
+				if ((skill.getSkillType() == L2SkillType.DEBUFF) && WorldRandom.current().get(3) < 1
 						&& (attacker.getFirstEffect(skill) != null))
 				{
 					sitCastAndFollow(skill, attacker);
@@ -279,7 +279,7 @@ public final class L2TamedBeastInstance extends L2FeedableBeastInstance
 			for (L2Skill skill : getAllSkills())
 			{
 				// If the skill is a buff, check if the owner has it already [  owner.getEffect(L2Skill skill) ]
-				if ((Rnd.get(5) < chance)
+				if ((WorldRandom.current().get(5) < chance)
 						&& ((skill.getSkillType() == L2SkillType.HEAL) || (skill.getSkillType() == L2SkillType.HOT)
 								|| (skill.getSkillType() == L2SkillType.BALANCE_LIFE)
 								|| (skill.getSkillType() == L2SkillType.HEAL_PERCENT)
@@ -410,7 +410,7 @@ public final class L2TamedBeastInstance extends L2FeedableBeastInstance
 			
 			int totalBuffsOnOwner = 0;
 			int i = 0;
-			int rand = Rnd.get(_numBuffs);
+			int rand = WorldRandom.current().get(_numBuffs);
 			L2Skill buffToGive = null;
 			
 			// Get this npc's skills:  getSkills()

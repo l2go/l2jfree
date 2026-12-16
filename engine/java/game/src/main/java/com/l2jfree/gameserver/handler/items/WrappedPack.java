@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IItemHandler;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.Die;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Handles all the vitamin (dimensional/BR_products) item packs since
@@ -133,11 +133,11 @@ public class WrappedPack implements IItemHandler
 				break;
 			case 13095:
 			case 13119:
-				itemId = Rnd.get(12793, 12794);
+				itemId = WorldRandom.current().get(12793, 12794);
 				break;
 			case 13096:
 			case 13120:
-				itemId = Rnd.get(12795, 12797);
+				itemId = WorldRandom.current().get(12795, 12797);
 				break;
 			case 13097:
 			case 13121:
@@ -236,10 +236,10 @@ public class WrappedPack implements IItemHandler
 				itemId = 13247;
 				break;
 			case 13291:
-				itemId = Rnd.get(13248, 13249);
+				itemId = WorldRandom.current().get(13248, 13249);
 				break;
 			case 13292:
-				itemId = Rnd.get(13250, 13252);
+				itemId = WorldRandom.current().get(13250, 13252);
 				break;
 			case 13341: // Verified to be book
 				itemId = 13301;
@@ -289,10 +289,10 @@ public class WrappedPack implements IItemHandler
 				itemId = 13318;
 				break;
 			case 13356:
-				itemId = Rnd.get(13319, 13320);
+				itemId = WorldRandom.current().get(13319, 13320);
 				break;
 			case 13357:
-				itemId = Rnd.get(13321, 13323);
+				itemId = WorldRandom.current().get(13321, 13323);
 				break;
 			case 13358:
 				itemId = 13308;
@@ -369,10 +369,10 @@ public class WrappedPack implements IItemHandler
 				itemId = 13333;
 				break;
 			case 13380:
-				itemId = Rnd.get(13334, 13335);
+				itemId = WorldRandom.current().get(13334, 13335);
 				break;
 			case 13381:
-				itemId = Rnd.get(13336, 13338);
+				itemId = WorldRandom.current().get(13336, 13338);
 				break;
 			case 13384:
 			case 13385:

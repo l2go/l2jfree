@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
@@ -178,11 +179,11 @@ public class Castle extends Siegeable<Siege>
 		{
 			if (getOwnerId() <= 0)
 				return;
-			long currentTime = System.currentTimeMillis();
+			long currentTime = WorldClock.current().millis();
 			if (_endDate > currentTime)
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), _endDate - currentTime);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), _endDate - currentTime);
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(cwh), 0);
+				ThreadPoolManager.getInstance().schedule(new FunctionTask(cwh), 0);
 		}
 		
 		private class FunctionTask implements Runnable
@@ -211,7 +212,7 @@ public class Castle extends Siegeable<Siege>
 					}
 					else
 						newfc = false;
-					setEndTime(System.currentTimeMillis() + getRate());
+					setEndTime(WorldClock.current().millis() + getRate());
 					dbSave(newfc);
 					if (_cwh)
 					{
@@ -221,7 +222,7 @@ public class Castle extends Siegeable<Siege>
 							_log.warn("deducted " + fee + " adena from " + getName()
 									+ " owner's cwh for function id : " + getType());
 					}
-					ThreadPoolManager.getInstance().scheduleGeneral(new FunctionTask(true), getRate());
+					ThreadPoolManager.getInstance().schedule(new FunctionTask(true), getRate());
 				}
 				else
 					removeFunction(getType());
@@ -514,7 +515,6 @@ public class Castle extends Siegeable<Siege>
 		WorldTransaction.run("Castle owner change", () -> {
 			updateOwnerInDB(clan); // Update in database
 		
-			// if clan have fortress, remove it
 			if (clan != null && clan.getHasFort() > 0)
 			{
 				Fort fort = FortManager.getInstance().getFortByOwner(clan);
@@ -563,7 +563,7 @@ public class Castle extends Siegeable<Siege>
 			{
 				statement = con.prepareStatement(CASTLE_TAX_UPDATE_DELAYED);
 				statement.setInt(1, taxPercent);
-				statement.setTimestamp(2, new Timestamp(System.currentTimeMillis()));
+				statement.setTimestamp(2, new Timestamp(WorldClock.current().millis()));
 				statement.setInt(3, getCastleId());
 				startUpdateTask();
 			}
@@ -656,7 +656,6 @@ public class Castle extends Siegeable<Siege>
 			while (rs.next())
 			{
 				_name = rs.getString("name");
-				//_ownerId = rs.getInt("ownerId");
 				
 				_siegeDate = Calendar.getInstance();
 				_siegeDate.setTimeInMillis(millis(rs.getTimestamp("siege_at")));
@@ -675,7 +674,7 @@ public class Castle extends Siegeable<Siege>
 					if (update.get(Calendar.HOUR_OF_DAY) >= 0)
 						update.add(Calendar.DAY_OF_MONTH, 1);
 					update.set(Calendar.HOUR_OF_DAY, 0);
-					if (update.getTimeInMillis() < System.currentTimeMillis())
+					if (update.getTimeInMillis() < WorldClock.current().millis())
 						setTaxPercent(_taxPercentNew, true, false);
 					else
 						startUpdateTask();
@@ -701,7 +700,7 @@ public class Castle extends Siegeable<Siege>
 			if (getOwnerId() > 0)
 			{
 				L2Clan clan = ClanTable.getInstance().getClan(getOwnerId()); // Try to find clan instance
-				ThreadPoolManager.getInstance().scheduleGeneral(new CastleUpdater(clan, 1), 3600000); // Schedule owner tasks to start running
+				ThreadPoolManager.getInstance().schedule(new CastleUpdater(clan, 1), 3600000); // Schedule owner tasks to start running
 			}
 			
 			rs.close();
@@ -896,7 +895,7 @@ public class Castle extends Siegeable<Siege>
 				// give crowns
 				CrownManager.checkCrowns(clan);
 				
-				ThreadPoolManager.getInstance().scheduleGeneral(new CastleUpdater(clan, 1), 3600000); // Schedule owner tasks to start running
+				ThreadPoolManager.getInstance().schedule(new CastleUpdater(clan, 1), 3600000); // Schedule owner tasks to start running
 			}
 		}
 		catch (Exception e)
@@ -1533,7 +1532,7 @@ public class Castle extends Siegeable<Siege>
 		update.set(Calendar.HOUR_OF_DAY, 0);
 		_taxUpdate =
 				ThreadPoolManager.getInstance().schedule(new TaxUpdater(),
-						update.getTimeInMillis() - System.currentTimeMillis());
+						update.getTimeInMillis() - WorldClock.current().millis());
 	}
 	
 	private void stopUpdateTask()

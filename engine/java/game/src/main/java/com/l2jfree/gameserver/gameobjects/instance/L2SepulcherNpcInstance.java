@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.Future;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -36,7 +37,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
@@ -158,7 +158,7 @@ public class L2SepulcherNpcInstance extends L2Npc
 					// L2Player on the _knownPlayer of the L2NpcInstance
 					// to display a social action of the L2NpcInstance on their
 					// client
-					SocialAction sa = new SocialAction(getObjectId(), Rnd.get(8));
+					SocialAction sa = new SocialAction(getObjectId(), WorldRandom.current().get(8));
 					broadcastPacket(sa);
 					
 					doAction(player);
@@ -204,7 +204,7 @@ public class L2SepulcherNpcInstance extends L2Npc
 				reduceCurrentHp(getMaxHp() + 1, player);
 				if (_spawnMonsterTask != null)
 					_spawnMonsterTask.cancel(true);
-				_spawnMonsterTask = ThreadPoolManager.getInstance().scheduleEffect(new SpawnMonster(getNpcId()), 3500);
+				_spawnMonsterTask = ThreadPoolManager.getInstance().schedule(new SpawnMonster(getNpcId()), 3500);
 				break;
 			
 			case 31455:
@@ -343,7 +343,7 @@ public class L2SepulcherNpcInstance extends L2Npc
 		
 		if (_closeTask != null)
 			_closeTask.cancel(true);
-		_closeTask = ThreadPoolManager.getInstance().scheduleEffect(new CloseNextDoor(npcId, doorId), 10000);
+		_closeTask = ThreadPoolManager.getInstance().schedule(new CloseNextDoor(npcId, doorId), 10000);
 	}
 	
 	private class CloseNextDoor implements Runnable
@@ -373,7 +373,7 @@ public class L2SepulcherNpcInstance extends L2Npc
 			if (_spawnNextMysteriousBoxTask != null)
 				_spawnNextMysteriousBoxTask.cancel(true);
 			_spawnNextMysteriousBoxTask =
-					ThreadPoolManager.getInstance().scheduleEffect(new SpawnNextMysteriousBox(_NpcId), 10000);
+					ThreadPoolManager.getInstance().schedule(new SpawnNextMysteriousBox(_NpcId), 10000);
 		}
 	}
 	

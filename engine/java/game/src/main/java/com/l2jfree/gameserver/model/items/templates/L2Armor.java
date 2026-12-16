@@ -19,7 +19,6 @@ import com.l2jfree.gameserver.templates.StatsSet;
 /**
  * This class is dedicated to the management of armors.
  * 
- * @version $Revision: 1.2.2.1.2.6 $ $Date: 2005/03/27 15:30:10 $
  */
 public final class L2Armor extends L2Equip
 {

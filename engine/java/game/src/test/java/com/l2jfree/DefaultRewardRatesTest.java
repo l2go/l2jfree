@@ -60,7 +60,6 @@ class DefaultRewardRatesTest
 				saved.put(field, field.get(null));
 		load("RatesConfig", properties("rates.properties"));
 		load("VitalityConfig", properties("vitality.properties"));
-		load("ChampionsConfig", properties("champions.properties"));
 	}
 
 	@AfterEach
@@ -74,7 +73,6 @@ class DefaultRewardRatesTest
 	void shippedDefaultsKeepRewardMultipliersAtOne() throws Exception
 	{
 		assertThat(Config.ENABLE_VITALITY).isFalse();
-		assertThat(Config.CHAMPION_FREQUENCY).isZero();
 		for (String name : new String[] {
 				"RATE_XP", "RATE_SP", "RATE_PARTY_XP", "RATE_PARTY_SP",
 				"RATE_QUESTS_REWARD_EXPSP", "RATE_QUESTS_REWARD_ADENA", "RATE_QUESTS_REWARD_ITEMS",

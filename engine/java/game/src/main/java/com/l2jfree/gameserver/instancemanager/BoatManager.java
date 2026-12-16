@@ -166,7 +166,6 @@ public class BoatManager
 		boat.getPosition().setHeading(heading);
 		boat.getPosition().setXYZ(xspawn, yspawn, zspawn);
 		boat.setId(id);
-		//boat.spawnMe();
 		
 		int IdWaypoint1 = Integer.parseInt(st.nextToken());
 		int IdWTicket1 = Integer.parseInt(st.nextToken());

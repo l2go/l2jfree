@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -161,12 +162,12 @@ public final class L2SiegeFlagInstance extends L2Npc
 		if (_clan != null && canTalk())
 			_clan.broadcastToOnlineMembers(SystemMessageId.BASE_UNDER_ATTACK.getSystemMessage());
 		
-		_talkProtectionTime = System.currentTimeMillis() + 20000;
+		_talkProtectionTime = WorldClock.current().millis() + 20000;
 	}
 	
 	public boolean canTalk()
 	{
-		return System.currentTimeMillis() > _talkProtectionTime;
+		return WorldClock.current().millis() > _talkProtectionTime;
 	}
 	
 	@Override

@@ -99,7 +99,6 @@ public final class RequestRefineCancel extends L2ClientPacket
 				return;
 		}
 		
-		// try to reduce the players adena
 		if (!activeChar.reduceAdena("RequestRefineCancel", price, null, true))
 		{
 			sendAF();

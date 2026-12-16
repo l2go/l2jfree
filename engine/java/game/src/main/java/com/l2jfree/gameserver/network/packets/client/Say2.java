@@ -187,15 +187,9 @@ public class Say2 extends L2ClientPacket
 		// Some custom implementation to show how to add channels
 		// (for me Chat_System is used for emotes - further informations
 		// in ChatSystem.java)
-		// else if (_text.startsWith("(")&&
 		//		_text.length() >= 5 &&
 		//		_type == SystemChatChannelId.Chat_Normal)
-		//{
-		//	_type = SystemChatChannelId.Chat_System;
 		//
-		//	_text = _text.substring(1);
-		//	_text = "*" + _text + "*";
-		//}
 		
 		// Log chat to file
 		if (Config.LOG_CHAT)

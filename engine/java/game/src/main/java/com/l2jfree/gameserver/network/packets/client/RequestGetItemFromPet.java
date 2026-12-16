@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * This class represents a packet that is sent by the client when a player drags
  * an item from the pet to own inventory.
  * 
- * @version $Revision: 1.3.4.4 $ $Date: 2005/03/29 23:15:33 $
  */
 public class RequestGetItemFromPet extends L2ClientPacket
 {

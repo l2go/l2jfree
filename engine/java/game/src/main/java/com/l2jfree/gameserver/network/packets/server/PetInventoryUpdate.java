@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * This class ...
  * 
  * @author Yme
- * @version $Revision: 1.3.2.1.2.5 $ $Date: 2005/03/27 15:29:57 $
  * Rebuild 23.2.2006 by Advi
  */
 public class PetInventoryUpdate extends L2ServerPacket

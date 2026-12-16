@@ -32,7 +32,6 @@ import com.l2jfree.gameserver.persistence.player.PlayerRepository.MacroRow;
 /**
  * This class ...
  * 
- * @version $Revision: 1.1.2.1.2.2 $ $Date: 2005/03/02 15:38:41 $
  */
 public class MacroList
 {

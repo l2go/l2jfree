@@ -37,6 +37,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
@@ -241,17 +242,17 @@ public final class Olympiad
 		switch (_period)
 		{
 			case 0:
-				if (_olympiadEnd == 0 || _olympiadEnd < System.currentTimeMillis())
+				if (_olympiadEnd == 0 || _olympiadEnd < WorldClock.current().millis())
 					setNewOlympiadEnd();
 				else
 					scheduleWeeklyChange();
 				break;
 			case 1:
-				if (_validationEnd > System.currentTimeMillis())
+				if (_validationEnd > WorldClock.current().millis())
 				{
 					loadNoblesRank();
 					_scheduledValdationTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ValidationEndTask(),
+							ThreadPoolManager.getInstance().schedule(new ValidationEndTask(),
 									getMillisToValidationEnd());
 				}
 				else
@@ -402,7 +403,7 @@ public final class Olympiad
 			_scheduledOlympiadEnd.cancel(true);
 		
 		_scheduledOlympiadEnd =
-				ThreadPoolManager.getInstance().scheduleGeneral(new OlympiadEndTask(), getMillisToOlympiadEnd());
+				ThreadPoolManager.getInstance().schedule(new OlympiadEndTask(), getMillisToOlympiadEnd());
 		
 		updateCompStatus();
 	}
@@ -439,7 +440,7 @@ public final class Olympiad
 			loadNoblesRank();
 			_scheduledValdationTask =
 					ThreadPoolManager.getInstance()
-							.scheduleGeneral(new ValidationEndTask(), getMillisToValidationEnd());
+							.schedule(new ValidationEndTask(), getMillisToValidationEnd());
 		}
 	}
 	
@@ -772,7 +773,6 @@ public final class Olympiad
 	
 	private void updateCompStatus()
 	{
-		// _compStarted = false;
 		
 		synchronized (this)
 		{
@@ -790,7 +790,7 @@ public final class Olympiad
 			_log.info("Olympiad System: Event starts/started : " + _compStart.getTime());
 		}
 		
-		_scheduledCompStart = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		_scheduledCompStart = ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -808,7 +808,7 @@ public final class Olympiad
 				long regEnd = getMillisToCompEnd() - 600000;
 				if (regEnd > 0)
 				{
-					ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+					ThreadPoolManager.getInstance().schedule(new Runnable() {
 						@Override
 						public void run()
 						{
@@ -818,7 +818,7 @@ public final class Olympiad
 					}, regEnd);
 				}
 				
-				_scheduledCompEnd = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+				_scheduledCompEnd = ThreadPoolManager.getInstance().schedule(new Runnable() {
 					@Override
 					public void run()
 					{
@@ -852,9 +852,7 @@ public final class Olympiad
 	
 	private long getMillisToOlympiadEnd()
 	{
-		// if (_olympiadEnd > System.currentTimeMillis())
-		return (_olympiadEnd - System.currentTimeMillis());
-		// return 10L;
+		return (_olympiadEnd - WorldClock.current().millis());
 	}
 	
 	public void manualSelectHeroes()
@@ -862,13 +860,13 @@ public final class Olympiad
 		if (_scheduledOlympiadEnd != null)
 			_scheduledOlympiadEnd.cancel(true);
 		
-		_scheduledOlympiadEnd = ThreadPoolManager.getInstance().scheduleGeneral(new OlympiadEndTask(), 0);
+		_scheduledOlympiadEnd = ThreadPoolManager.getInstance().schedule(new OlympiadEndTask(), 0);
 	}
 	
 	protected long getMillisToValidationEnd()
 	{
-		if (_validationEnd > System.currentTimeMillis())
-			return (_validationEnd - System.currentTimeMillis());
+		if (_validationEnd > WorldClock.current().millis())
+			return (_validationEnd - WorldClock.current().millis());
 		return 10L;
 	}
 	
@@ -905,11 +903,11 @@ public final class Olympiad
 	
 	private long getMillisToCompBegin()
 	{
-		if (_compStart.getTimeInMillis() < System.currentTimeMillis() && _compEnd > System.currentTimeMillis())
+		if (_compStart.getTimeInMillis() < WorldClock.current().millis() && _compEnd > WorldClock.current().millis())
 			return 10L;
 		
-		if (_compStart.getTimeInMillis() > System.currentTimeMillis())
-			return (_compStart.getTimeInMillis() - System.currentTimeMillis());
+		if (_compStart.getTimeInMillis() > WorldClock.current().millis())
+			return (_compStart.getTimeInMillis() - WorldClock.current().millis());
 		
 		return setNewCompBegin();
 	}
@@ -924,26 +922,24 @@ public final class Olympiad
 		
 		_log.info("Olympiad System: New Schedule @ " + _compStart.getTime());
 		
-		return (_compStart.getTimeInMillis() - System.currentTimeMillis());
+		return (_compStart.getTimeInMillis() - WorldClock.current().millis());
 	}
 	
 	protected long getMillisToCompEnd()
 	{
-		// if (_compEnd > System.currentTimeMillis())
-		return (_compEnd - System.currentTimeMillis());
-		// return 10L;
+		return (_compEnd - WorldClock.current().millis());
 	}
 	
 	private long getMillisToWeekChange()
 	{
-		if (_nextWeeklyChange > System.currentTimeMillis())
-			return (_nextWeeklyChange - System.currentTimeMillis());
+		if (_nextWeeklyChange > WorldClock.current().millis())
+			return (_nextWeeklyChange - WorldClock.current().millis());
 		return 10L;
 	}
 	
 	private void scheduleWeeklyChange()
 	{
-		_scheduledWeeklyTask = ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new Runnable() {
+		_scheduledWeeklyTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -1339,7 +1335,6 @@ public final class Olympiad
 	
 	public List<String> getClassLeaderBoard(int classId)
 	{
-		// if (_period != 1) return;
 		
 		List<String> names = new ArrayList<String>();
 		Connection con = null;

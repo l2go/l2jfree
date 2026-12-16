@@ -84,9 +84,6 @@ public final class ItemSkills implements IItemHandler
 				{
 					// seems a more logical way to call skills, as it contains more checks, like isCastingNow()
 					playable.useMagic(itemSkill, false, false);
-					// playable.stopMove(null);
-					// if (!playable.isCastingNow())
-					// playable.doCast(itemSkill);
 				}
 				
 				activeChar.disableSkill(skillId, itemSkill.getReuseDelay());

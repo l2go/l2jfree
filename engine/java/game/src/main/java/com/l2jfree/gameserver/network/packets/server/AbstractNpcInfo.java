@@ -93,11 +93,7 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			if (cha.getTemplate().isServerSideName())
 				_name = cha.getTemplate().getName(); // On every subclass
 				
-			if (cha.isChampion())
-			{
-				_title = Config.CHAMPION_TITLE; // On every subclass
-			}
-			else if (cha.getTemplate().isServerSideTitle())
+			if (cha.getTemplate().isServerSideTitle())
 			{
 				_title = cha.getTemplate().getTitle(); // On every subclass
 			}
@@ -110,10 +106,7 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			{
 				String t = "Lvl " + cha.getLevel();
 				if (cha.getAggroRange() > 0)
-				{
-					if (!cha.isChampion() || (cha.isChampion() && !Config.CHAMPION_PASSIVE))
-						t += "*";
-				}
+					t += "*";
 				
 				if (_title != null && !_title.isEmpty())
 					t += " " + _title;
@@ -176,12 +169,9 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			writeD(_npc.isFlying() ? 1 : 0); // C6
 			writeD(0x00);
 			writeD(0x00);// CT1.5 Pet form and skills
-			if (Config.PACKET_FINAL)
-			{
-				writeC(0x01);
-				writeC(0x01);
-				writeD(_npc.getSpecialEffect());
-			}
+			writeC(0x01);
+			writeC(0x01);
+			writeD(_npc.getSpecialEffect());
 		}
 		
 		@Override
@@ -269,12 +259,9 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			writeD(0x00); // C6
 			writeD(0x00);
 			writeD(0);//CT1.5 Pet form and skills
-			if (Config.PACKET_FINAL)
-			{
-				writeC(0x01);
-				writeC(0x01);
-				writeD(0x00);
-			}
+			writeC(0x01);
+			writeC(0x01);
+			writeD(0x00);
 		}
 		
 		@Override
@@ -403,12 +390,9 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			writeD(0x00); // C6
 			writeD(0x00);
 			writeD(_form);//CT1.5 Pet form and skills
-			if (Config.PACKET_FINAL)
-			{
-				writeC(0x01);
-				writeC(0x01);
-				writeD(0x00);
-			}
+			writeC(0x01);
+			writeC(0x01);
+			writeD(0x00);
 		}
 		
 		@Override
@@ -502,12 +486,9 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 			writeD(0x00);
 			writeD(0x00);
 			writeD(0x00);
-			if (Config.PACKET_FINAL)
-			{
-				writeC(0x01);
-				writeC(0x01);
-				writeD(0x00);
-			}
+			writeC(0x01);
+			writeC(0x01);
+			writeD(0x00);
 		}
 		
 		@Override

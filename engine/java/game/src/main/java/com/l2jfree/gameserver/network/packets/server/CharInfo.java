@@ -84,11 +84,8 @@ public final class CharInfo extends L2ServerPacket
 		writePaperdollItemDisplayIds(_inv, false);
 		writePaperdollAugmentationIds(_inv, false);
 		
-		if (Config.PACKET_FINAL)
-		{
-			writeD(0x00);
-			writeD(0x00);
-		}
+		writeD(0x00);
+		writeD(0x00);
 		
 		writeD(_activeChar.getPvpFlag());
 		writeD(_activeChar.getKarma());
@@ -208,14 +205,11 @@ public final class CharInfo extends L2ServerPacket
 		// T2
 		writeD(0x00);
 		
-		if (Config.PACKET_FINAL)
-		{
-			// T2.3
-			writeD(_activeChar.getSpecialEffect());
-			writeD(0x00);
-			writeD(0x00);
-			writeD(0x00);
-		}
+		// T2.3
+		writeD(_activeChar.getSpecialEffect());
+		writeD(0x00);
+		writeD(0x00);
+		writeD(0x00);
 	}
 	
 	@Override
@@ -233,11 +227,8 @@ public final class CharInfo extends L2ServerPacket
 		if (_view instanceof DecoyView)
 		{
 			// owner
-			//if (_activeChar == activeChar)
-			//	return true;
 		}
 		else
-		//if (_view instanceof PcView)
 		{
 			// self
 			if (_activeChar == activeChar)

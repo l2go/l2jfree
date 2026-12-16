@@ -24,7 +24,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.7.2.4.2.9 $ $Date: 2005/04/11 10:05:54 $
  */
 public class NpcInfoPoly extends L2ServerPacket
 {

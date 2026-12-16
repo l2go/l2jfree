@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket.ElementalOwner;
  * <LI>L2Armor</LI>
  * <LI>L2EtcItem</LI>
  * <LI>L2Weapon</LI>
- * @version $Revision: 1.7.2.2.2.5 $ $Date: 2005/04/06 18:25:18 $
  */
 public class L2WarehouseItem implements ElementalOwner
 {

@@ -25,6 +25,8 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -38,7 +40,6 @@ import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Class For Castle Manor Manager Load manor data from DB Update/Reload/Delete
@@ -197,10 +198,10 @@ public class CastleManorManager
 		boolean isApproved;
 		if (_periodApprove.getTimeInMillis() > _manorRefresh.getTimeInMillis())
 			// Next approve period already scheduled
-			isApproved = (_manorRefresh.getTimeInMillis() > System.currentTimeMillis());
+			isApproved = (_manorRefresh.getTimeInMillis() > WorldClock.current().millis());
 		else
 			isApproved =
-					(_periodApprove.getTimeInMillis() < System.currentTimeMillis() && _manorRefresh.getTimeInMillis() > System
+					(_periodApprove.getTimeInMillis() < WorldClock.current().millis() && _manorRefresh.getTimeInMillis() > System
 							.currentTimeMillis());
 		
 		for (Castle c : CastleManager.getInstance().getCastles().values())
@@ -302,7 +303,7 @@ public class CastleManorManager
 	{
 		if (_log.isDebugEnabled())
 			_log.info("ManorSystem: Manor refresh updated");
-		_scheduledManorRefresh = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		_scheduledManorRefresh = ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -311,7 +312,7 @@ public class CastleManorManager
 					setUnderMaintenance(true);
 					_log.info("ManorSystem: Under maintenance mode started");
 					
-					_scheduledMaintenanceEnd = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+					_scheduledMaintenanceEnd = ThreadPoolManager.getInstance().schedule(new Runnable() {
 						@Override
 						public void run()
 						{
@@ -337,7 +338,7 @@ public class CastleManorManager
 	public void updatePeriodApprove()
 	{
 		_log.info("ManorSystem: Manor period approve updated");
-		_scheduledNextPeriodapprove = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		_scheduledNextPeriodapprove = ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -353,8 +354,8 @@ public class CastleManorManager
 	
 	public long getMillisToManorRefresh()
 	{
-		if (_manorRefresh.getTimeInMillis() > System.currentTimeMillis())
-			return (_manorRefresh.getTimeInMillis() - System.currentTimeMillis());
+		if (_manorRefresh.getTimeInMillis() > WorldClock.current().millis())
+			return (_manorRefresh.getTimeInMillis() - WorldClock.current().millis());
 		
 		return setNewManorRefresh();
 	}
@@ -368,13 +369,13 @@ public class CastleManorManager
 		
 		_log.info("ManorSystem: Schedule for manor refresh @ " + _manorRefresh.getTime());
 		
-		return (_manorRefresh.getTimeInMillis() - System.currentTimeMillis());
+		return (_manorRefresh.getTimeInMillis() - WorldClock.current().millis());
 	}
 	
 	public long getMillisToNextPeriodApprove()
 	{
-		if (_periodApprove.getTimeInMillis() > System.currentTimeMillis())
-			return (_periodApprove.getTimeInMillis() - System.currentTimeMillis());
+		if (_periodApprove.getTimeInMillis() > WorldClock.current().millis())
+			return (_periodApprove.getTimeInMillis() - WorldClock.current().millis());
 		
 		return setNewPeriodApprove();
 	}
@@ -388,7 +389,7 @@ public class CastleManorManager
 		
 		_log.info("ManorSystem: Schedule for period approve @ " + _periodApprove.getTime());
 		
-		return (_periodApprove.getTimeInMillis() - System.currentTimeMillis());
+		return (_periodApprove.getTimeInMillis() - WorldClock.current().millis());
 	}
 	
 	public void setNextPeriod()
@@ -425,7 +426,7 @@ public class CastleManorManager
 					count = count * 90 / 100;
 					if (count < 1)
 					{
-						if (Rnd.nextInt(99) < 90)
+						if (WorldRandom.current().nextInt(99) < 90)
 							count = 1;
 					}
 					if (count > 0)

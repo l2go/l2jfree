@@ -39,14 +39,12 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.2.1.2.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestSellItem extends L2ClientPacket
 {
 	private static final String _C__1E_REQUESTSELLITEM = "[C] 1E RequestSellItem";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 16;
+	private static final int BATCH_LENGTH = 16;
 	
 	private int _listId;
 	private Item[] _items = null;
@@ -77,7 +75,7 @@ public class RequestSellItem extends L2ClientPacket
 		_listId = readD();
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -241,7 +239,6 @@ public class RequestSellItem extends L2ClientPacket
 		public Item(int objId, int id, long num)
 		{
 			_objectId = objId;
-			//			_itemId = id;
 			_count = num;
 		}
 		
@@ -251,9 +248,6 @@ public class RequestSellItem extends L2ClientPacket
 		}
 		
 		//		public int getItemId()
-		//		{
-		//			return _itemId;
-		//		}
 		
 		public long getCount()
 		{

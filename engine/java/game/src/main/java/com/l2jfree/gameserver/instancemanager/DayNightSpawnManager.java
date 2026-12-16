@@ -29,7 +29,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 /**
  * This class ...
  * 
- * @version $Revision: $ $Date: $
  * @author godson
  */
 

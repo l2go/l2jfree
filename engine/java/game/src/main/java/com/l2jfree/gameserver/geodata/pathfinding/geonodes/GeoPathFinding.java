@@ -97,7 +97,6 @@ public final class GeoPathFinding extends PathFinding
 		if ((temp.getX() != end.getX()) || (temp.getY() != end.getY()))
 			return null; //   cannot reach closest...
 			
-		//return searchAStar(start, end);
 		return searchByClosest2(start, end, instanceId);
 	}
 	

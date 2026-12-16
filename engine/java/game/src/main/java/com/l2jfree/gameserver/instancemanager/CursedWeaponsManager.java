@@ -34,6 +34,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.L2DatabaseFactory;
@@ -203,10 +204,8 @@ public class CursedWeaponsManager
 				statement.close();
 			}
 			
-			//L2DatabaseFactory.close(con);
 			
 			// Retrieve the L2Player from the characters table of the database
-			//con = L2DatabaseFactory.getInstance().getConnection(con);
 			
 			for (CursedWeapon cw : _cursedWeapons.values())
 			{
@@ -323,8 +322,7 @@ public class CursedWeaponsManager
 				
 				SystemMessage sm = new SystemMessage(SystemMessageId.S2_MINUTE_OF_USAGE_TIME_ARE_LEFT_FOR_S1);
 				sm.addString(cw.getName());
-				//sm.addItemName(cw.getItemId());
-				sm.addNumber((int)((cw.getEndTime() - System.currentTimeMillis()) / 60000));
+				sm.addNumber((int)((cw.getEndTime() - WorldClock.current().millis()) / 60000));
 				player.sendPacket(sm);
 			}
 		}

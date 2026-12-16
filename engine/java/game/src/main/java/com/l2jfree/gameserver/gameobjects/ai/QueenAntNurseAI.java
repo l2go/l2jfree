@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -59,10 +60,10 @@ public class QueenAntNurseAI extends L2AttackableAI
 		
 		L2Npc newTarget = (L2Npc)actorTarget();
 		
-		if (System.currentTimeMillis() - _lastTargetSwitch > 30000)
+		if (WorldClock.current().millis() - _lastTargetSwitch > 30000)
 		{
 			newTarget = chooseTarget();
-			_lastTargetSwitch = System.currentTimeMillis();
+			_lastTargetSwitch = WorldClock.current().millis();
 		}
 		
 		if (newTarget == null)

@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -75,7 +76,7 @@ public final class LeakTaskManager
 		}
 	}
 	
-	private long _lastDump = System.currentTimeMillis();
+	private long _lastDump = WorldClock.current().millis();
 	
 	private final class Cleanup implements Runnable
 	{
@@ -84,7 +85,7 @@ public final class LeakTaskManager
 		{
 			synchronized (LeakTaskManager.this)
 			{
-				boolean shouldDump = System.currentTimeMillis() > _lastDump + MINIMUM_DELAY_BETWEEN_MEMORY_DUMPS;
+				boolean shouldDump = WorldClock.current().millis() > _lastDump + MINIMUM_DELAY_BETWEEN_MEMORY_DUMPS;
 				
 				check(false);
 				
@@ -107,7 +108,7 @@ public final class LeakTaskManager
 					for (String line : L2Thread.getMemoryUsageStatistics())
 						_log.info(line);
 					
-					_lastDump = System.currentTimeMillis();
+					_lastDump = WorldClock.current().millis();
 				}
 			}
 			
@@ -123,12 +124,12 @@ public final class LeakTaskManager
 	
 	public void add(L2Player player)
 	{
-		_players.put(player.getImmutableReference(), System.currentTimeMillis());
+		_players.put(player.getImmutableReference(), WorldClock.current().millis());
 	}
 	
 	public void add(L2Summon summon)
 	{
-		_summons.put(summon.getImmutableReference(), System.currentTimeMillis());
+		_summons.put(summon.getImmutableReference(), WorldClock.current().millis());
 	}
 	
 	private synchronized void cleanup()
@@ -188,7 +189,7 @@ public final class LeakTaskManager
 			if (ref.get() != null)
 				continue;
 			
-			double diff = (double)(System.currentTimeMillis() - _players.get(ref)) / 60000;
+			double diff = (double)(WorldClock.current().millis() - _players.get(ref)) / 60000;
 			list.add("LeakTaskManager: Removed after " + _df.format(diff) + " minutes -> (" + ref.getName() + ")");
 			_players.remove(ref);
 		}
@@ -213,7 +214,7 @@ public final class LeakTaskManager
 			if (ref.get() != null)
 				continue;
 			
-			double diff = (double)(System.currentTimeMillis() - _summons.get(ref)) / 60000;
+			double diff = (double)(WorldClock.current().millis() - _summons.get(ref)) / 60000;
 			list.add("LeakTaskManager: Removed after " + _df.format(diff) + " minutes -> (" + ref.getName() + ")");
 			_summons.remove(ref);
 		}

@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 /**
  * This class ...
  *
- * @version $Revision: 1.1.2.5.2.5 $ $Date: 2005/04/06 16:13:51 $
  */
 
 public class Recipes implements IItemHandler
@@ -75,7 +74,6 @@ public class Recipes implements IItemHandler
 						activeChar.registerDwarvenRecipeList(rp, true);
 						activeChar.destroyItem("Consume", item.getObjectId(), 1, null, false);
 						activeChar.sendMessage("Added recipe \"" + item.getItemName() + "\" to dwarven recipe book.");
-						//activeChar.sendPacket(new SystemMessage(SystemMessageId.S1_ADDED).addItemName(item));
 					}
 				}
 				else
@@ -104,7 +102,6 @@ public class Recipes implements IItemHandler
 						activeChar.registerCommonRecipeList(rp, true);
 						activeChar.destroyItem("Consume", item.getObjectId(), 1, null, false);
 						activeChar.sendMessage("Added recipe \"" + item.getItemName() + "\" to common recipe book.");
-						//activeChar.sendPacket(new SystemMessage(SystemMessageId.S1_ADDED).addItemName(item));
 					}
 				}
 				else

@@ -16,17 +16,16 @@ package com.l2jfree.gameserver.model.items.templates;
 
 
 import java.util.List;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.SkillHandler;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.templates.StatsSet;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class is dedicated to the management of weapons.
  * 
- * @version $Revision: 1.4.2.3.2.5 $ $Date: 2005/04/02 15:57:51 $
  */
 public final class L2Weapon extends L2Equip
 {
@@ -157,7 +156,6 @@ public final class L2Weapon extends L2Equip
 				return 820;
 			
 			return (int)(3000.0 / 293.0 * atkSpeed - 1500.0);
-			//throw new IllegalArgumentException("Wrong bow parameters!");
 		}
 		else if (type == L2WeaponType.CROSSBOW)
 		{
@@ -350,7 +348,7 @@ public final class L2Weapon extends L2Equip
 			
 			// Actually onCrit skills triggered every damn time a crit occurs, and the value we are using for chance,
 			// is the power of the skill so this should be reworked - requires big dp changes
-			if (!(Rnd.get(100) < _onCritChances[i]))
+			if (!(WorldRandom.current().get(100) < _onCritChances[i]))
 				continue;
 			
 			// Launch the magic skill and calculate its effects
@@ -386,7 +384,7 @@ public final class L2Weapon extends L2Equip
 			if (trigger.isOffensive() != skill.isOffensive())
 				continue; // Trigger only same type of skill
 				
-			if (!(Rnd.get(100) < _onCastChances[i]))
+			if (!(WorldRandom.current().get(100) < _onCastChances[i]))
 				continue;
 			
 			// Launch the magic skill and calculate its effects

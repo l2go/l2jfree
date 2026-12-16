@@ -50,7 +50,6 @@ public class AttackableStatus extends NpcStatus
 		getActiveChar().recordHuntDamage(attacker, value, getCurrentHp());
 		/*
 		if ((this instanceof L2SiegeGuardInstance) && (attacker instanceof L2SiegeGuardInstance))
-		    //if((this.getEffect(L2EffectType.CONFUSION)!=null) && (attacker.getEffect(L2EffectType.CONFUSION)!=null))
 		        return;
 		
 		if ((this instanceof L2MonsterInstance)&&(attacker instanceof L2MonsterInstance))

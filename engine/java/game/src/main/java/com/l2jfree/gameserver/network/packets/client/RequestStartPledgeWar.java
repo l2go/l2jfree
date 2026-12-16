@@ -83,39 +83,15 @@ public class RequestStartPledgeWar extends L2ClientPacket
 			return;
 		}
 		
-		//_log.warn("RequestStartPledgeWar, leader: " + clan.getLeaderName() + " clan: " + _clan.getName());
 		
 		//        L2Player leader = L2World.getInstance().getPlayer(clan.getLeaderName());
 		
-		//        if(leader == null)
-		//            return;
 		
-		//        if(leader != null && leader.isOnline() == 0)
-		//        {
-		//            player.sendMessage("Clan leader isn't online.");
-		//            player.sendPacket(new ActionFailed());
-		//            return;
-		//        }
 		
-		//        if (leader.isProcessingRequest())
-		//        {
 		//            SystemMessage sm = new SystemMessage(SystemMessageId.S1_IS_BUSY_TRY_LATER);
-		//            sm.addString(leader.getName());
-		//            player.sendPacket(sm);
-		//            return;
-		//        }
 		
-		//        if (leader.isTransactionInProgress())
-		//        {
 		//            SystemMessage sm = new SystemMessage(SystemMessageId.S1_IS_BUSY_TRY_LATER);
-		//            sm.addString(leader.getName());
-		//            player.sendPacket(sm);
-		//            return;
-		//        }
 		
-		//        leader.setTransactionRequester(player);
-		//        player.setTransactionRequester(leader);
-		//        leader.sendPacket(new StartPledgeWar(_clan.getName(),player.getName()));
 		ClanTable.getInstance().storeclanswars(clan.getClanId(), warClan.getClanId());
 		
 		sendAF();

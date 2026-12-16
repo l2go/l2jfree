@@ -88,6 +88,6 @@ public final class L2ClientPacketHandler implements
 	
 	private void debugOpcode(ByteBuffer buf, L2Client client, int opcode)
 	{
-		L2ClientSelectorThread.getInstance().printDebug(buf, client, opcode);
+		client.selector().printDebug(buf, client, opcode);
 	}
 }

@@ -273,7 +273,7 @@ public class L2DoorInstance extends L2Creature
 		if (actionDelay > -1)
 		{
 			AutoOpenClose ao = new AutoOpenClose();
-			ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(ao, actionDelay, actionDelay);
+			ThreadPoolManager.getInstance().scheduleAtFixedRate(ao, actionDelay, actionDelay);
 		}
 		else
 		{
@@ -584,7 +584,7 @@ public class L2DoorInstance extends L2Creature
 	
 	public void onOpen()
 	{
-		ThreadPoolManager.getInstance().scheduleGeneral(new CloseTask(), 60000);
+		ThreadPoolManager.getInstance().schedule(new CloseTask(), 60000);
 	}
 	
 	public void onClose()

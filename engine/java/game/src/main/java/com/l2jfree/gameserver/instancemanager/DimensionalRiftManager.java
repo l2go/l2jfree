@@ -31,6 +31,7 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
@@ -46,7 +47,6 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.gameserver.util.WorldFiles;
-import com.l2jfree.tools.random.Rnd;
 
 /**
 * Thanks to L2Fortress and balancer.ru - kombat
@@ -378,7 +378,7 @@ public class DimensionalRiftManager
 			p.destroyItem("RiftEntrance", i.getObjectId(), getNeededItems(type), null, false);
 		}
 		
-		new DimensionalRift(player.getParty(), type, (byte)Rnd.get(1, 9));
+		new DimensionalRift(player.getParty(), type, (byte)WorldRandom.current().get(1, 9));
 	}
 	
 	public void killRift(DimensionalRift d)
@@ -437,12 +437,12 @@ public class DimensionalRiftManager
 		
 		public int getRandomX()
 		{
-			return Rnd.get(_xMin, _xMax);
+			return WorldRandom.current().get(_xMin, _xMax);
 		}
 		
 		public int getRandomY()
 		{
-			return Rnd.get(_yMin, _yMax);
+			return WorldRandom.current().get(_yMin, _yMax);
 		}
 		
 		public int[] getTeleportCoords()

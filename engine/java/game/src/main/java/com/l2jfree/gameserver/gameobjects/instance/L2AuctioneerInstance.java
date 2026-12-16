@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
@@ -194,9 +195,9 @@ public final class L2AuctioneerInstance extends L2Npc
 						html.replace("%AGIT_AUCTION_END%", String.valueOf(format.format(a.getEndDate())));
 						html.replace(
 								"%AGIT_AUCTION_REMAIN%",
-								String.valueOf((a.getEndDate() - System.currentTimeMillis()) / 3600000)
+								String.valueOf((a.getEndDate() - WorldClock.current().millis()) / 3600000)
 										+ " hours "
-										+ String.valueOf((((a.getEndDate() - System.currentTimeMillis()) / 60000) % 60))
+										+ String.valueOf((((a.getEndDate() - WorldClock.current().millis()) / 60000) % 60))
 										+ " minutes");
 						html.replace("%AGIT_AUCTION_MINBID%", String.valueOf(a.getStartingBid()));
 						html.replace("%AGIT_AUCTION_COUNT%", String.valueOf(a.getBidders().size()));
@@ -407,9 +408,9 @@ public final class L2AuctioneerInstance extends L2Npc
 						html.replace("%AGIT_AUCTION_END%", String.valueOf(format.format(a.getEndDate())));
 						html.replace(
 								"%AGIT_AUCTION_REMAIN%",
-								String.valueOf((a.getEndDate() - System.currentTimeMillis()) / 3600000)
+								String.valueOf((a.getEndDate() - WorldClock.current().millis()) / 3600000)
 										+ " hours "
-										+ String.valueOf((((a.getEndDate() - System.currentTimeMillis()) / 60000) % 60))
+										+ String.valueOf((((a.getEndDate() - WorldClock.current().millis()) / 60000) % 60))
 										+ " minutes");
 						html.replace("%AGIT_AUCTION_MINBID%", String.valueOf(a.getStartingBid()));
 						html.replace("%AGIT_AUCTION_MYBID%",
@@ -448,9 +449,9 @@ public final class L2AuctioneerInstance extends L2Npc
 						html.replace("%AGIT_AUCTION_END%", String.valueOf(format.format(a.getEndDate())));
 						html.replace(
 								"%AGIT_AUCTION_REMAIN%",
-								String.valueOf((a.getEndDate() - System.currentTimeMillis()) / 3600000)
+								String.valueOf((a.getEndDate() - WorldClock.current().millis()) / 3600000)
 										+ " hours "
-										+ String.valueOf((((a.getEndDate() - System.currentTimeMillis()) / 60000) % 60))
+										+ String.valueOf((((a.getEndDate() - WorldClock.current().millis()) / 60000) % 60))
 										+ " minutes");
 						html.replace("%AGIT_AUCTION_MINBID%", String.valueOf(a.getStartingBid()));
 						html.replace("%AGIT_AUCTION_BIDCOUNT%", String.valueOf(a.getBidders().size()));

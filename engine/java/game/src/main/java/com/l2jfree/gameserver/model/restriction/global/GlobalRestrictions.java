@@ -314,8 +314,6 @@ public final class GlobalRestrictions
 			return true;
 		
 		// L2Creature.isInvul() calls this method
-		//if (target.isInvul())
-		//	return true;
 		
 		for (GlobalRestriction restriction : _restrictions[RestrictionMode.isInvul.ordinal()])
 			if (restriction.isInvul(activeChar, target, skill, sendMessage, attacker_, target_, isOffensive))
@@ -405,10 +403,8 @@ public final class GlobalRestrictions
 	private static boolean canTarget(L2Creature activeChar, L2Creature target, boolean sendMessage,
 			L2Player attacker_, L2Player target_)
 	{
-		// if GM is invisible, exclude him from the normal gameplay
 		if (target_ != null && target_.isGM() && target_.getAppearance().isInvisible())
 		{
-			// if there is an attacker, but it isn't playable, or not GM
 			if (activeChar != null && (attacker_ == null || !attacker_.isGM()))
 			{
 				return false;

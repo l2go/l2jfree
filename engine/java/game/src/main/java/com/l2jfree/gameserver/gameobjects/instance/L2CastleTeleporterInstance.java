@@ -63,7 +63,7 @@ public final class L2CastleTeleporterInstance extends L2Npc
 					delay = 30000;
 				
 				setTask(true);
-				ThreadPoolManager.getInstance().scheduleGeneral(new oustAllPlayers(), delay);
+				ThreadPoolManager.getInstance().schedule(new oustAllPlayers(), delay);
 			}
 			
 			String filename = "data/html/castleteleporter/MassGK-1.htm";

@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.gameobjects.instance;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.MultisellTable;
@@ -34,7 +35,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author G1ta0
@@ -677,7 +677,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				int _quantitySuccess = 0;
 				
 				for (int i = 0; i < _quantity; i++)
-					if (Rnd.get(100) < _recipeList.getSuccessRate())
+					if (WorldRandom.current().get(100) < _recipeList.getSuccessRate())
 						_quantitySuccess++;
 				
 				InventoryUpdate iu = new InventoryUpdate();

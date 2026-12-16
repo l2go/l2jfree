@@ -58,7 +58,6 @@ public class ConditionUsingItemType extends Condition
 			//So from here, chest armor matches conditions
 			
 			int chestBodyPart = chest.getItem().getBodyPart();
-			//return True if chest armor is a Full Armor
 			if (chestBodyPart == L2Item.SLOT_FULL_ARMOR)
 				return true;
 			
@@ -67,7 +66,6 @@ public class ConditionUsingItemType extends Condition
 			if (legs == null || !(legs.getItem() instanceof L2Equip))
 				return false;
 			int legMask = ((L2Equip)legs.getItem()).getItemMask();
-			//return true if legs armor matches too
 			return (_mask & legMask) != 0;
 		}
 		

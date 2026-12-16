@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects.instance;
 
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -23,7 +24,6 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Drunkard Zabb0x Lets drink2code!
@@ -46,7 +46,7 @@ public class L2XmassTreeInstance extends L2Npc
 		{
 			for (L2Player player : getKnownList().getKnownPlayers().values())
 			{
-				int i = Rnd.nextInt(3);
+				int i = WorldRandom.current().nextInt(3);
 				handleCast(player, (4262 + i));
 			}
 		}
@@ -71,7 +71,7 @@ public class L2XmassTreeInstance extends L2Npc
 	public L2XmassTreeInstance(int objectId, L2NpcTemplate template)
 	{
 		super(objectId, template);
-		_aiTask = ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new XmassAI(this), 3000, 3000);
+		_aiTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new XmassAI(this), 3000, 3000);
 	}
 	
 	@Override

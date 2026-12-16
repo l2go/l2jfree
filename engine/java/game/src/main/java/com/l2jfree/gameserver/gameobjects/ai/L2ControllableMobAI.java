@@ -20,6 +20,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_A
 import java.util.ArrayList;
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Creature.AIAccessor;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -32,7 +33,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.world.spawn.MobGroup;
 import com.l2jfree.gameserver.model.world.spawn.MobGroupTable;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * AI for controllable mobs
@@ -50,7 +50,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 	
 	private int _alternateAI;
 	
-	private volatile boolean _isThinking; // to prevent thinking recursively
+	private boolean _isThinking; // to prevent thinking recursively
 	private boolean _isNotMoving;
 	
 	private L2Creature _forcedTarget;
@@ -62,10 +62,10 @@ public class L2ControllableMobAI extends L2AttackableAI
 		
 		if (!Util.checkIfInRange(MobGroupTable.FOLLOW_RANGE, _actor, target, true))
 		{
-			int signX = (Rnd.nextInt(2) == 0) ? -1 : 1;
-			int signY = (Rnd.nextInt(2) == 0) ? -1 : 1;
-			int randX = Rnd.nextInt(MobGroupTable.FOLLOW_RANGE);
-			int randY = Rnd.nextInt(MobGroupTable.FOLLOW_RANGE);
+			int signX = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+			int signY = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+			int randX = WorldRandom.current().nextInt(MobGroupTable.FOLLOW_RANGE);
+			int randY = WorldRandom.current().nextInt(MobGroupTable.FOLLOW_RANGE);
 			
 			moveTo(target.getX() + signX * randX, target.getY() + signY * randY, target.getZ());
 		}
@@ -161,7 +161,6 @@ public class L2ControllableMobAI extends L2AttackableAI
 		
 		if (target == null || target.isAlikeDead())
 		{
-			// try to get next group target
 			setForcedTarget(target = findNextGroupTarget());
 			clientStopMoving(null);
 		}
@@ -353,7 +352,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 			if (hated != target)
 				setAttackTarget(target = hated);
 			
-			if (!_actor.isMuted() && skills.length > 0 && Rnd.nextInt(5) == 3)
+			if (!_actor.isMuted() && skills.length > 0 && WorldRandom.current().nextInt(5) == 3)
 			{
 				for (L2Skill sk : skills)
 				{
@@ -449,7 +448,7 @@ public class L2ControllableMobAI extends L2AttackableAI
 			return null;
 		
 		// we choose a random target
-		int choice = Rnd.nextInt(potentialTarget.size());
+		int choice = WorldRandom.current().nextInt(potentialTarget.size());
 		L2Creature target = potentialTarget.get(choice);
 		
 		return target;

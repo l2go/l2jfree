@@ -39,7 +39,6 @@ public final class RequestExChangeName extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		//_log.info("RequestExChangeName, unk=" + _unk1 + ", name=" + _name + ", unk=" + _unk2 + ", sent by " + getActiveChar());
 		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

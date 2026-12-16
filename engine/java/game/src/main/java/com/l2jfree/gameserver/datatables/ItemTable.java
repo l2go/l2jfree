@@ -688,7 +688,6 @@ public final class ItemTable
 		if (process.equalsIgnoreCase("loot") && (isAdena ? !Config.ALT_AUTO_LOOT_ADENA : !Config.ALT_AUTO_LOOT))
 		{
 			long delay;
-			// if in CommandChannel and was killing a World/RaidBoss
 			if (reference instanceof L2Boss)
 			{
 				L2CommandChannel commandChannel = ((L2Boss)reference).getFirstCommandChannelAttacked();
@@ -710,7 +709,7 @@ public final class ItemTable
 				delay = 15000;
 			}
 			
-			item.setItemLootShedule(ThreadPoolManager.getInstance().scheduleGeneral(new ResetOwner(item), delay));
+			item.setItemLootShedule(ThreadPoolManager.getInstance().schedule(new ResetOwner(item), delay));
 		}
 		
 		if (_log.isDebugEnabled())
@@ -798,7 +797,6 @@ public final class ItemTable
 				_logItems.info("{}", param);
 			}
 			
-			// if it's a pet control item, delete the pet as well
 			if (PetDataTable.isPetItem(item.getItemId()))
 			{
 				try

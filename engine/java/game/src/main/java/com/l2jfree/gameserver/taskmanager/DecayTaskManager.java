@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.taskmanager;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
@@ -57,7 +58,7 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 		readLock();
 		try
 		{
-			double remaining = _decayTasks.get(actor) - System.currentTimeMillis();
+			double remaining = _decayTasks.get(actor) - WorldClock.current().millis();
 			
 			return remaining / getDecayTime0(actor);
 		}
@@ -72,7 +73,7 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 		writeLock();
 		try
 		{
-			_decayTasks.put(actor, System.currentTimeMillis() + getDecayTime0(actor));
+			_decayTasks.put(actor, WorldClock.current().millis() + getDecayTime0(actor));
 		}
 		finally
 		{
@@ -135,7 +136,7 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 		{
 			for (Map.Entry<L2Creature, Long> entry : _decayTasks.entrySet())
 			{
-				if (System.currentTimeMillis() > entry.getValue())
+				if (WorldClock.current().millis() > entry.getValue())
 				{
 					final L2Creature actor = entry.getKey();
 					
@@ -163,7 +164,7 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 			
 			for (L2Creature actor : _decayTasks.keySet())
 			{
-				sb.append("(").append(_decayTasks.get(actor) - System.currentTimeMillis()).append(") - ");
+				sb.append("(").append(_decayTasks.get(actor) - WorldClock.current().millis()).append(") - ");
 				sb.append(actor.getClass().getSimpleName()).append("/").append(actor.getName()).append("\r\n");
 			}
 			

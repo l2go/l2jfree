@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.server.ItemList;
 /**
  * This class represents a packet sent by the client when a player opens the inventory.
  * 
- * @version $Revision: 1.3.4.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestItemList extends L2ClientPacket
 {

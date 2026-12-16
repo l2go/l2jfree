@@ -239,7 +239,6 @@ public class L2OlympiadManagerInstance extends L2Npc
 					player.sendPacket(reply);
 					break;
 				case 2:
-					// for example >> Olympiad 1_88
 					int classId = Integer.parseInt(command.substring(11));
 					if ((classId >= 88 && classId <= 118) || (classId >= 131 && classId <= 134) || classId == 136)
 					{

@@ -21,6 +21,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.HeroSkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -45,7 +46,6 @@ import com.l2jfree.gameserver.model.skills.templates.L2EffectType;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This Handles Disabler skills
@@ -95,7 +95,6 @@ public class Disablers implements ICubicSkillHandler
 			}
 		}
 		else
-		//if (skill.useSoulShot())
 		{
 			ss = true;
 		}
@@ -258,8 +257,6 @@ public class Disablers implements ICubicSkillHandler
 							target.getAI().notifyEvent(CtrlEvent.EVT_ATTACKED, activeChar);
 						}
 					}
-					//else
-					//	target.getAI().notifyEvent(CtrlEvent.EVT_ATTACKED, activeChar);
 					break;
 				}
 				case ERASE: // Doesn't affect siege golem, wild hog cannon or swoop cannon
@@ -462,7 +459,7 @@ public class Disablers implements ICubicSkillHandler
 								rate = 0.33;
 							else if (rate > 0.95)
 								rate = 0.95;
-							if (Rnd.get(1000) < (rate * 1000))
+							if (WorldRandom.current().get(1000) < (rate * 1000))
 							{
 								if (type == L2SkillType.CANCEL)
 								{
@@ -503,7 +500,6 @@ public class Disablers implements ICubicSkillHandler
 					{
 						for (int id : skill.getNegateId())
 						{
-							//if someone is dumb enough to set a skill to negate an ENVIRONMENT skill,
 							//it will be applied again in less than 3 seconds. No check here.
 							target.getEffects().stopEffects(id);
 						}

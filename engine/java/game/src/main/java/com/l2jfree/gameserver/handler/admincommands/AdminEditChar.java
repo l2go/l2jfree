@@ -29,8 +29,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -73,7 +71,6 @@ import com.l2jfree.gameserver.util.Util;
  * - fullfood
  * - save_modifications
  * 
- * @version $Revision: 1.3.2.1.2.10 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminEditChar implements IAdminCommandHandler
 {
@@ -295,7 +292,7 @@ public class AdminEditChar implements IAdminCommandHandler
 					
 					// Quickly transform them to force the client to reload the character textures
 					TransformationManager.getInstance().transformPlayer(105, player);
-					ThreadPoolManager.getInstance().scheduleGeneral(new Untransform(player), 200);
+					ThreadPoolManager.getInstance().schedule(new Untransform(player), 200);
 				}
 				else
 					activeChar.sendMessage("Usage: //setclass <valid_new_classid>");
@@ -383,7 +380,6 @@ public class AdminEditChar implements IAdminCommandHandler
 						player.getClan().broadcastClanStatus();
 					}
 					
-					RegionBBSManager.changeCommunityBoard(player, PlayerStateOnCommunity.NONE);
 				}
 				else if (target instanceof L2Npc)
 				{
@@ -419,7 +415,7 @@ public class AdminEditChar implements IAdminCommandHandler
 			
 			// Quickly transform them to force the client to reload the character textures
 			TransformationManager.getInstance().transformPlayer(105, player);
-			ThreadPoolManager.getInstance().scheduleGeneral(new Untransform(player), 200);
+			ThreadPoolManager.getInstance().schedule(new Untransform(player), 200);
 		}
 		else if (command.startsWith("admin_setcolor"))
 		{
@@ -653,7 +649,6 @@ public class AdminEditChar implements IAdminCommandHandler
 		
 		if (newKarma >= 0)
 		{
-			// for display
 			int oldKarma = player.getKarma();
 			// update karma
 			player.setKarma(newKarma);

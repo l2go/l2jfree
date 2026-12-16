@@ -58,7 +58,7 @@ public class CastleUpdater implements Runnable
 				}
 			}
 			CastleUpdater cu = new CastleUpdater(_clan, ++_runCount);
-			ThreadPoolManager.getInstance().scheduleGeneral(cu, 3600000);
+			ThreadPoolManager.getInstance().schedule(cu, 3600000);
 		}
 	}
 }

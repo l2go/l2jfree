@@ -40,8 +40,7 @@ public final class RequestPackageSend extends L2ClientPacket
 	
 	private int _objectID;
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private Item[] _items = null;
 	
@@ -51,7 +50,7 @@ public final class RequestPackageSend extends L2ClientPacket
 		_objectID = readD();
 		int count = readD();
 		if (count < 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

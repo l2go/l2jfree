@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -32,7 +33,6 @@ import com.l2jfree.gameserver.persistence.item.ItemRepository;
 /**
  * This class manage all items on ground
  * 
- * @version $Revision: $ $Date: $
  * @author  DiezelMax - original ideea
  * @author  Enforcer  - actual build
  */
@@ -49,7 +49,7 @@ public class ItemsOnGroundManager
 		_items = new CopyOnWriteArrayList<L2ItemInstance>();
 		load();
 		if (Config.SAVE_DROPPED_ITEM_INTERVAL > 0)
-			ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new StoreInDb(),
+			ThreadPoolManager.getInstance().scheduleAtFixedRate(new StoreInDb(),
 					Config.SAVE_DROPPED_ITEM_INTERVAL, Config.SAVE_DROPPED_ITEM_INTERVAL);
 	}
 	
@@ -67,13 +67,12 @@ public class ItemsOnGroundManager
 		if (!Config.SAVE_DROPPED_ITEM)
 			return;
 		
-		// if DestroyPlayerDroppedItem was previously  false, items curently protected will be added to ItemsAutoDestroy
 		if (Config.DESTROY_DROPPED_PLAYER_ITEM)
 		{
 			try
 			{
 				// Recycle misc. items only, or all items including equipable
-				ItemRepository.getInstance().recycleProtectedGroundItems(System.currentTimeMillis(),
+				ItemRepository.getInstance().recycleProtectedGroundItems(WorldClock.current().millis(),
 						Config.DESTROY_EQUIPABLE_PLAYER_ITEM);
 			}
 			catch (Exception e)

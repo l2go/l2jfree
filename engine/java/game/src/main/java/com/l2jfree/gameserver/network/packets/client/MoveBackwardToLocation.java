@@ -89,8 +89,6 @@ public final class MoveBackwardToLocation extends L2ClientPacket
 		int curY = activeChar.getY();
 		//int curZ = activeChar.getZ();
 		
-		//if (activeChar.isInBoat())
-		//	activeChar.setInBoat(false);
 		
 		if (activeChar.getTeleMode() > 0)
 		{

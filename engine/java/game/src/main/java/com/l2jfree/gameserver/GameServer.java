@@ -29,7 +29,6 @@ import com.l2jfree.contract.WorldPort;
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.cache.WarehouseCacheManager;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
 import com.l2jfree.gameserver.datatables.ArmorSetsTable;
 import com.l2jfree.gameserver.datatables.AugmentationData;
 import com.l2jfree.gameserver.datatables.BuffTemplateTable;
@@ -66,10 +65,8 @@ import com.l2jfree.gameserver.datatables.StaticObjects;
 import com.l2jfree.gameserver.datatables.SummonItemsData;
 import com.l2jfree.gameserver.datatables.TeleportLocationTable;
 import com.l2jfree.gameserver.datatables.TradeListTable;
-import com.l2jfree.gameserver.elayne.RemoteAdministrationImpl;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.geodata.pathfinding.PathFinding;
-import com.l2jfree.gameserver.geoeditorcon.GeoEditorListener;
 import com.l2jfree.gameserver.handler.AdminCommandHandler;
 import com.l2jfree.gameserver.handler.ChatHandler;
 import com.l2jfree.gameserver.handler.ItemHandler;
@@ -88,7 +85,6 @@ import com.l2jfree.gameserver.instancemanager.CCHManager;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager;
 import com.l2jfree.gameserver.instancemanager.ClanHallManager;
-import com.l2jfree.gameserver.instancemanager.CoupleManager;
 import com.l2jfree.gameserver.instancemanager.CrownManager;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
 import com.l2jfree.gameserver.instancemanager.DayNightSpawnManager;
@@ -132,7 +128,6 @@ import com.l2jfree.gameserver.model.entity.CCHSiege;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.entity.Fort;
 import com.l2jfree.gameserver.model.entity.Hero;
-import com.l2jfree.gameserver.model.entity.events.AutomatedTvT;
 import com.l2jfree.gameserver.model.olympiad.Olympiad;
 import com.l2jfree.gameserver.model.restriction.ObjectRestrictions;
 import com.l2jfree.gameserver.model.sevensigns.SevenSigns;
@@ -142,10 +137,8 @@ import com.l2jfree.gameserver.network.L2ClientSelectorThread;
 import com.l2jfree.gameserver.network.packets.server.NewCharacterSuccess;
 import com.l2jfree.gameserver.persistence.WorldConfigurationException;
 import com.l2jfree.gameserver.persistence.WorldPassport;
-import com.l2jfree.gameserver.script.faenor.FaenorScriptEngine;
 import com.l2jfree.gameserver.scripting.CompiledScriptCache;
 import com.l2jfree.gameserver.scripting.L2ScriptEngineManager;
-import com.l2jfree.gameserver.status.Status;
 import com.l2jfree.gameserver.taskmanager.AttackStanceTaskManager;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.taskmanager.KnownListUpdateTaskManager;
@@ -178,7 +171,7 @@ public final class GameServer extends L2AutoInitialization
 	{
 		CoreInfo.showStartupInfo();
 		
-		long serverLoadStart = System.currentTimeMillis();
+		long serverLoadStart = WorldClock.current().millis();
 		
 		Config.load();
 		
@@ -195,10 +188,6 @@ public final class GameServer extends L2AutoInitialization
 		WorldPassport.log(datapackRoot, catalogDirectory);
 		Util.printSection("World");
 		L2World.getInstance();
-		if (Config.IS_TELNET_ENABLED)
-			new Status().start();
-		else
-			_log.info("Telnet Server is currently disabled.");
 		MapRegionManager.getInstance();
 		Announcements.getInstance();
 		AutoAnnouncements.getInstance();
@@ -267,15 +256,7 @@ public final class GameServer extends L2AutoInitialization
 		LevelUpData.getInstance();
 		HennaTable.getInstance();
 		HennaTreeTable.getInstance();
-		if (Config.ALLOW_WEDDING)
-		{
-			CoupleManager.getInstance();
-		}
 		CursedWeaponsManager.getInstance();
-		
-		// forums must be loaded before clan data, because of last forum id used should have also memo included
-		if (Config.COMMUNITY_TYPE > 0)
-			ForumsBBSManager.getInstance().initRoot();
 		
 		ClanTable.getInstance();
 		CrestCache.getInstance();
@@ -312,8 +293,7 @@ public final class GameServer extends L2AutoInitialization
 		MercTicketManager.getInstance();
 		DoorTable.getInstance().registerToClanHalls();
 		DoorTable.getInstance().setCommanderDoors();
-		if (Config.PACKET_FINAL)
-			AirShipManager.getInstance();
+		AirShipManager.getInstance();
 		// make sure that all the scheduled siege dates are in the Seal Validation period
 		for (Castle castle : CastleManager.getInstance().getCastles().values())
 			castle.getSiege().correctSiegeDateTime();
@@ -377,7 +357,6 @@ public final class GameServer extends L2AutoInitialization
 		TransformationManager.getInstance().report();
 		
 		EventDroplist.getInstance();
-		FaenorScriptEngine.getInstance();
 		
 		if (Config.ARENA_ENABLED)
 			ArenaManager.getInstance().engineInit();
@@ -418,7 +397,6 @@ public final class GameServer extends L2AutoInitialization
 		{
 			_log.warn("DynamicExtension could not be loaded and initialized", ex);
 		}
-		AutomatedTvT.getInstance();
 		Util.printSection("Handlers");
 		ItemHandler.getInstance();
 		SkillHandler.getInstance();
@@ -427,9 +405,6 @@ public final class GameServer extends L2AutoInitialization
 		VoicedCommandHandler.getInstance();
 		ChatHandler.getInstance();
 		SkillTargetHandler.getInstance();
-		
-		Util.printSection("Elayne");
-		RemoteAdministrationImpl.getInstance().startServer();
 		
 		Util.printSection("Misc");
 		ObjectRestrictions.getInstance();
@@ -454,9 +429,6 @@ public final class GameServer extends L2AutoInitialization
 		L2ClientSelectorThread.getInstance().openServerSocket(Config.GAMESERVER_HOSTNAME, Config.PORT_GAME);
 		L2ClientSelectorThread.getInstance().start();
 		
-		if (Config.ACCEPT_GEOEDITOR_CONN)
-			GeoEditorListener.getInstance();
-		
 		if (Config.ENABLE_OFFLINE_TRADERS_RESTORE)
 		{
 			Util.printSection("Offline Trade");
@@ -474,7 +446,7 @@ public final class GameServer extends L2AutoInitialization
 			_log.info(line);
 		
 		_log.info("Maximum number of connected players: " + Config.MAXIMUM_ONLINE_USERS);
-		_log.info("Server loaded in " + ((System.currentTimeMillis() - serverLoadStart) / 1000) + " seconds.");
+		_log.info("Server loaded in " + ((WorldClock.current().millis() - serverLoadStart) / 1000) + " seconds.");
 		
 		StartupManager.onStartup();
 		

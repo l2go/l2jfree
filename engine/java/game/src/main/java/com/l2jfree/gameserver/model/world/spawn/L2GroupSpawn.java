@@ -16,12 +16,12 @@ package com.l2jfree.gameserver.model.world.spawn;
 
 import java.lang.reflect.Constructor;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.instance.L2MinionInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.idfactory.IdFactory;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author littlecrow A special spawn implementation to spawn controllable mob
@@ -68,7 +68,7 @@ public class L2GroupSpawn extends L2Spawn
 			mob.getStatus().setCurrentHpMp(mob.getMaxHp(), mob.getMaxMp());
 			
 			if (getHeading() == -1)
-				mob.setHeading(Rnd.nextInt(61794));
+				mob.setHeading(WorldRandom.current().nextInt(61794));
 			else
 				mob.setHeading(getHeading());
 			

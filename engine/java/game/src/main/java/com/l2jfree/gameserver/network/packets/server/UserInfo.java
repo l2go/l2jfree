@@ -66,7 +66,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * dddddSddddQddddddddddddddddddddddddddddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddffffddddSdddddcccddh [h] c dc d hhdh ddddc c dcc cddd d c dd d d
  * dddddSddddQddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhddddddddddddddddddddffffddddSdddddcccddh
 
- * @version $Revision: 1.14.2.4.2.12 $ $Date: 2005/04/11 10:05:55 $
  */
 public final class UserInfo extends L2ServerPacket
 {
@@ -94,11 +93,8 @@ public final class UserInfo extends L2ServerPacket
 	@Override
 	public void packetSent(L2Client client, L2Player activeChar)
 	{
-		if (Config.PACKET_FINAL)
-		{
-			_activeChar.sendPacket(new ExBrExtraUserInfo(_activeChar));
-			_activeChar.sendPacket(new ExVitalityPointInfo(_activeChar.getVitalityPoints()));
-		}
+		_activeChar.sendPacket(new ExBrExtraUserInfo(_activeChar));
+		_activeChar.sendPacket(new ExVitalityPointInfo(_activeChar.getVitalityPoints()));
 	}
 	
 	@Override
@@ -122,7 +118,7 @@ public final class UserInfo extends L2ServerPacket
 		writeD(view.getY());
 		writeD(view.getZ());
 		// heading from CT2.3 no longer used inside userinfo, here is now vehicle id (boat,airship)
-		writeD((_activeChar.isInAirShip() && Config.PACKET_FINAL) ? _activeChar.getAirShip().getObjectId() : 0x00);
+		writeD(_activeChar.isInAirShip() ? _activeChar.getAirShip().getObjectId() : 0x00);
 		writeD(view.getObjectId());
 		writeS(_appearance.getVisibleName());
 		writeD(_activeChar.getRace().ordinal());
@@ -155,11 +151,8 @@ public final class UserInfo extends L2ServerPacket
 		writePaperdollItemDisplayIds(_inv, true);
 		writePaperdollAugmentationIds(_inv, true);
 		
-		if (Config.PACKET_FINAL)
-		{
-			writeD(_inv.getMaxTalismanCount()); // CT2.3
-			writeD(_inv.getCloakStatus()); // CT2.3
-		}
+		writeD(_inv.getMaxTalismanCount()); // CT2.3
+		writeD(_inv.getCloakStatus()); // CT2.3
 		
 		writeD(view.getPAtk());
 		writeD(view.getPAtkSpd());
@@ -241,7 +234,6 @@ public final class UserInfo extends L2ServerPacket
 		writeD(_activeChar.getMountNpcId() > 0 ? _activeChar.getMountNpcId() + 1000000 : 0);
 		writeH(_activeChar.getInventoryLimit());
 		
-		//writeH(_inv.getUnequippedSize());
 		
 		writeD(_activeChar.getClassId().getId());
 		writeD(0x00); // special effects? circles around player...
@@ -286,13 +278,10 @@ public final class UserInfo extends L2ServerPacket
 		writeD(_activeChar.getFame()); // Fame
 		writeD(0x01); // Unknown
 		writeD(_activeChar.getVitalityPoints());
-		if (Config.PACKET_FINAL)
-		{
-			writeD(_activeChar.getSpecialEffect());
-			writeD(0x00); // CT2.3
-			writeD(0x00); // CT2.3
-			writeD(0x00); // CT2.3
-		}
+		writeD(_activeChar.getSpecialEffect());
+		writeD(0x00); // CT2.3
+		writeD(0x00); // CT2.3
+		writeD(0x00); // CT2.3
 	}
 	
 	@Override

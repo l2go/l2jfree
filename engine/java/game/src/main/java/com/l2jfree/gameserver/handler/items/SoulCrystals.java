@@ -33,7 +33,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.4 $ $Date: 2005/08/14 21:31:07 $
  */
 
 public class SoulCrystals implements IItemHandler
@@ -83,7 +82,7 @@ public class SoulCrystals implements IItemHandler
 		
 		// Continue execution later
 		CrystalFinalizer cf = new CrystalFinalizer(activeChar, target, crystalId);
-		ThreadPoolManager.getInstance().scheduleEffect(cf, skill.getHitTime());
+		ThreadPoolManager.getInstance().schedule(cf, skill.getHitTime());
 		
 	}
 	

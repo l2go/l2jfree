@@ -150,7 +150,6 @@ public final class L2AirShipInstance extends L2Creature
 				L2AirShipPoint bp = _path.get(state);
 				
 				_boat._easi = new ExMoveToLocationAirShip(L2AirShipInstance.this, bp.x, bp.y, bp.z);
-				// _boat.getTemplate().baseRunSpd = bp.speed1;
 				boatSpeed = bp.speed1;
 				_boat.moveAirShipToLocation(bp.x, bp.y, bp.z, bp.speed1);
 				Collection<L2Player> knownPlayers = _boat.getKnownList().getKnownPlayers().values();
@@ -317,7 +316,7 @@ public final class L2AirShipInstance extends L2Creature
 					_airShip._cycle = 2;
 					teleportAirShip(-167874, 256731, -509, 41035);
 					AirShiprun asr = new AirShiprun(0, _airShip);
-					ThreadPoolManager.getInstance().scheduleGeneral(asr, 5000);
+					ThreadPoolManager.getInstance().schedule(asr, 5000);
 				}
 				else
 					_state++;
@@ -336,7 +335,7 @@ public final class L2AirShipInstance extends L2Creature
 					}
 					airShipControllerShout(32607, true);
 					AirShipCaptain asc = new AirShipCaptain(_airShip);
-					ThreadPoolManager.getInstance().scheduleGeneral(asc, 60000);
+					ThreadPoolManager.getInstance().schedule(asc, 60000);
 				}
 				else
 					_state++;
@@ -349,7 +348,7 @@ public final class L2AirShipInstance extends L2Creature
 					_airShip._cycle = 4;
 					teleportAirShip(-157261, 255664, 221, 64781);
 					AirShiprun asr = new AirShiprun(0, _airShip);
-					ThreadPoolManager.getInstance().scheduleGeneral(asr, 5000);
+					ThreadPoolManager.getInstance().schedule(asr, 5000);
 					
 				}
 				else
@@ -369,7 +368,7 @@ public final class L2AirShipInstance extends L2Creature
 					}
 					airShipControllerShout(32609, true);
 					AirShipCaptain asc = new AirShipCaptain(_airShip);
-					ThreadPoolManager.getInstance().scheduleGeneral(asc, 60000);
+					ThreadPoolManager.getInstance().schedule(asc, 60000);
 				}
 				else
 					_state++;
@@ -386,7 +385,7 @@ public final class L2AirShipInstance extends L2Creature
 		if (_runstate != 0)
 		{
 			AirShiprun asr = new AirShiprun(_runstate, this);
-			ThreadPoolManager.getInstance().executeTask(asr);
+			ThreadPoolManager.getInstance().execute(asr);
 		}
 	}
 	
@@ -429,7 +428,7 @@ public final class L2AirShipInstance extends L2Creature
 	public void beginCycle()
 	{
 		AirShipCaptain asc = new AirShipCaptain(this);
-		ThreadPoolManager.getInstance().scheduleGeneral(asc, 60000);
+		ThreadPoolManager.getInstance().schedule(asc, 60000);
 	}
 	
 	/**
@@ -459,7 +458,6 @@ public final class L2AirShipInstance extends L2Creature
 			{
 				if (player.getAirShip() == this)
 				{
-					// player.getKnownList().addKnownObject(this);
 					player.getPosition().setXYZ(x, y, z);
 					player.revalidateZone(false);
 				}
@@ -479,14 +477,14 @@ public final class L2AirShipInstance extends L2Creature
 			setIsInDock(false);
 			airShipControllerShout(32609, false);
 			AirShiprun asr = new AirShiprun(0, this);
-			ThreadPoolManager.getInstance().executeTask(asr);
+			ThreadPoolManager.getInstance().execute(asr);
 		}
 		else if (_cycle == 3)
 		{
 			setIsInDock(false);
 			airShipControllerShout(32607, false);
 			AirShiprun asr = new AirShiprun(0, this);
-			ThreadPoolManager.getInstance().executeTask(asr);
+			ThreadPoolManager.getInstance().execute(asr);
 		}
 	}
 	
@@ -544,7 +542,6 @@ public final class L2AirShipInstance extends L2Creature
 		_passengers.add(player);
 		player.setAirShip(this);
 		player.broadcastPacket(new ExGetOnAirShip(player, this));
-		//player.sendPacket(new ExSetCompassZoneCode(ExSetCompassZoneCode.GENERALZONE));
 	}
 	
 	public void oustPlayer(L2Player player)

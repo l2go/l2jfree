@@ -22,6 +22,8 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -38,13 +40,11 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.Earthquake;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
  * This class ... control for sequence of fight against Baium.
  * 
- * @version $Revision: $ $Date: $
  * @author L2J_JP SANDMAN
  */
 public class BaiumManager extends BossLair
@@ -186,7 +186,7 @@ public class BaiumManager extends BossLair
 			{
 				int r = -1;
 				while (r == -1 || random.contains(r))
-					r = Rnd.get(10);
+					r = WorldRandom.current().get(10);
 				random.add(r);
 			}
 			
@@ -272,7 +272,7 @@ public class BaiumManager extends BossLair
 		final L2GrandBossInstance baium = (L2GrandBossInstance)baiumSpawn.doSpawn();
 		_monsters.add(baium);
 		
-		_state.setRespawnDate(Rnd.get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
+		_state.setRespawnDate(WorldRandom.current().get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
 				+ Config.FWB_RANDOMINTERVALOFBAIUM)
 				+ Config.FWB_ACTIVITYTIMEOFBAIUM);
 		_state.setState(GrandBossState.StateEnum.ALIVE);
@@ -291,9 +291,9 @@ public class BaiumManager extends BossLair
 		SocialAction sa = new SocialAction(baium.getObjectId(), 2);
 		baium.broadcastPacket(sa);
 		
-		_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new Social(baium, 3), 15000);
+		_socialTask = ThreadPoolManager.getInstance().schedule(new Social(baium, 3), 15000);
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -302,25 +302,25 @@ public class BaiumManager extends BossLair
 			}
 		}, 25000);
 		
-		_socialTask2 = ThreadPoolManager.getInstance().scheduleGeneral(new Social(baium, 1), 25000);
+		_socialTask2 = ThreadPoolManager.getInstance().schedule(new Social(baium, 1), 25000);
 		
-		_killPcTask = ThreadPoolManager.getInstance().scheduleGeneral(new KillPc(target, baium), 26000);
+		_killPcTask = ThreadPoolManager.getInstance().schedule(new KillPc(target, baium), 26000);
 		
-		_callAngelTask = ThreadPoolManager.getInstance().scheduleGeneral(new CallArchAngel(), 35000);
+		_callAngelTask = ThreadPoolManager.getInstance().schedule(new CallArchAngel(), 35000);
 		
-		_mobiliseTask = ThreadPoolManager.getInstance().scheduleGeneral(new SetMobilised(baium), 35500);
+		_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(baium), 35500);
 		
 		// Move at random.
 		if (Config.FWB_MOVEATRANDOM)
 		{
-			L2CharPosition pos = new L2CharPosition(Rnd.get(112826, 116241), Rnd.get(15575, 16375), 10078, 0);
-			_moveAtRandomTask = ThreadPoolManager.getInstance().scheduleGeneral(new MoveAtRandom(baium, pos), 36000);
+			L2CharPosition pos = new L2CharPosition(WorldRandom.current().get(112826, 116241), WorldRandom.current().get(15575, 16375), 10078, 0);
+			_moveAtRandomTask = ThreadPoolManager.getInstance().schedule(new MoveAtRandom(baium, pos), 36000);
 		}
 		
 		// Set delete task.
 		_activityTimeEndTask =
-				ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(), Config.FWB_ACTIVITYTIMEOFBAIUM);
-		_sleepCheckTask = ThreadPoolManager.getInstance().scheduleGeneral(new CheckLastAttack(), 60000);
+				ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(), Config.FWB_ACTIVITYTIMEOFBAIUM);
+		_sleepCheckTask = ThreadPoolManager.getInstance().schedule(new CheckLastAttack(), 60000);
 	}
 	
 	// At end of activity time.
@@ -438,13 +438,13 @@ public class BaiumManager extends BossLair
 		//init state of Baium's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(Rnd.get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
+			_state.setRespawnDate(WorldRandom.current().get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
 					+ Config.FWB_RANDOMINTERVALOFBAIUM));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
 		
-		_intervalEndTask = ThreadPoolManager.getInstance().scheduleGeneral(new IntervalEnd(), _state.getInterval());
+		_intervalEndTask = ThreadPoolManager.getInstance().schedule(new IntervalEnd(), _state.getInterval());
 	}
 	
 	// At end of interval.
@@ -469,7 +469,7 @@ public class BaiumManager extends BossLair
 		
 		deleteArchangels();
 		
-		_cubeSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new CubeSpawn(), 10000);
+		_cubeSpawnTask = ThreadPoolManager.getInstance().schedule(new CubeSpawn(), 10000);
 	}
 	
 	// Do spawn teleport cube.
@@ -595,7 +595,7 @@ public class BaiumManager extends BossLair
 	
 	public void setLastAttackTime()
 	{
-		_lastAttackTime = System.currentTimeMillis();
+		_lastAttackTime = WorldClock.current().millis();
 	}
 	
 	private class CheckLastAttack implements Runnable
@@ -605,7 +605,7 @@ public class BaiumManager extends BossLair
 		{
 			if (_state.getState().equals(GrandBossState.StateEnum.ALIVE))
 			{
-				if (_lastAttackTime + Config.FWB_LIMITUNTILSLEEP < System.currentTimeMillis())
+				if (_lastAttackTime + Config.FWB_LIMITUNTILSLEEP < WorldClock.current().millis())
 					sleepBaium();
 				else
 				{
@@ -614,7 +614,7 @@ public class BaiumManager extends BossLair
 						_sleepCheckTask.cancel(true);
 						_sleepCheckTask = null;
 					}
-					_sleepCheckTask = ThreadPoolManager.getInstance().scheduleGeneral(new CheckLastAttack(), 60000);
+					_sleepCheckTask = ThreadPoolManager.getInstance().schedule(new CheckLastAttack(), 60000);
 				}
 			}
 		}

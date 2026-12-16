@@ -250,7 +250,6 @@ public class Potions implements IItemHandler
 			{
 				// seems a more logical way to call skills, as it contains more checks, like isCastingNow()
 				activeChar.useMagic(skill, false, false);
-				// activeChar.doCast(skill);
 			}
 			
 			if (activeChar instanceof L2Player)

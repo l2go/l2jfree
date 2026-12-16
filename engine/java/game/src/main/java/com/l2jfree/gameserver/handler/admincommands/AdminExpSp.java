@@ -30,7 +30,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
  * <li> add_exp_sp_to_character <i>shows menu for add or remove</i>
  * <li> add_exp_sp exp sp <i>Adds exp & sp to target, displays menu if a parameter is missing</i>
  * <li> remove_exp_sp exp sp <i>Removes exp & sp from target, displays menu if a parameter is missing</i>
- * @version $Revision: 1.2.4.6 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminExpSp implements IAdminCommandHandler
 {

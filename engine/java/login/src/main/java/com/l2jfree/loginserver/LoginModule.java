@@ -43,53 +43,33 @@ public final class LoginModule implements LoginPort
 {
 	private static final Logger _log = LoggerFactory.getLogger(LoginModule.class);
 	
-	private static LoginModule _instance;
+	private final LoginManager _logins;
+	private final BanManager _bans;
 	
 	private volatile WorldPort _world;
 	
 	/**
-	 * Prepares the module. A second call returns the module that the first call prepared.
+	 * Prepares the module: loads the configuration, opens the database pool and migrates the schema. The platform
+	 * calls it once.
 	 */
-	public static synchronized LoginModule prepare()
+	public static LoginModule prepare()
 	{
-		if (_instance != null)
-			return _instance;
-		
 		// Initialize config
 		LoginConfig.load();
 		
 		// Initialize JDBC services and migrate the schema
 		L2Registry.loadRegistry();
 		
-		// Initialize LoginManager
-		LoginManager.getInstance();
-		
-		// Initialize ban list
-		BanManager.getInstance();
-		
-		_instance = new LoginModule();
-		return _instance;
-	}
-	
-	/**
-	 * @return the prepared module, or null before {@link #prepare()}
-	 */
-	public static synchronized LoginModule getInstance()
-	{
-		return _instance;
-	}
-	
-	/**
-	 * @return the world the module was started with, or null when the module is not started
-	 */
-	public static WorldPort currentWorld()
-	{
-		LoginModule module = getInstance();
-		return module == null ? null : module._world;
+		return new LoginModule();
 	}
 	
 	private LoginModule()
 	{
+		// the ban list
+		_bans = new BanManager();
+		
+		// the accounts, the keys and the sessions; they ask the module for the world
+		_logins = new LoginManager(_bans, () -> _world);
 	}
 	
 	/**
@@ -103,7 +83,7 @@ public final class LoginModule implements LoginPort
 		if (_world != null)
 			throw new IllegalStateException("The login module is already started");
 		
-		L2ClientSelectorThread selector = L2ClientSelectorThread.getInstance();
+		L2ClientSelectorThread selector = new L2ClientSelectorThread(_logins, _bans);
 		selector.openServerSocket(InetAddress.getByName(LoginConfig.LOGIN_SERVER_HOSTNAME), LoginConfig.LOGIN_SERVER_PORT);
 		_world = world;
 		selector.start();
@@ -122,7 +102,7 @@ public final class LoginModule implements LoginPort
 	@Override
 	public AdmissionResult admit(String account, SessionKey key)
 	{
-		AdmissionResult result = LoginManager.getInstance().beginPlaySession(account, key);
+		AdmissionResult result = _logins.beginPlaySession(account, key);
 		if (_log.isDebugEnabled())
 			_log.debug("Admission of " + account + ": " + (result.admitted() ? "OK" : "refused"));
 		return result;
@@ -131,7 +111,7 @@ public final class LoginModule implements LoginPort
 	@Override
 	public void leave(String account)
 	{
-		LoginManager.getInstance().endPlaySession(account);
+		_logins.endPlaySession(account);
 		if (_log.isDebugEnabled())
 			_log.debug("Account " + account + " left the world");
 	}
@@ -141,7 +121,7 @@ public final class LoginModule implements LoginPort
 	{
 		try
 		{
-			LoginManager.getInstance().setAccountAccessLevel(account, level);
+			_logins.setAccountAccessLevel(account, level);
 			_log.info("Changed " + account + " access level to " + level);
 		}
 		catch (Exception e)

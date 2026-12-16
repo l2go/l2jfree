@@ -232,8 +232,6 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	 */
 	protected static final boolean isValid(L2Player player, L2ItemInstance item)
 	{
-		//if (!isValid(player))
-		//	return false;
 		
 		// Item must belong to owner
 		if (item.getOwnerId() != player.getObjectId())

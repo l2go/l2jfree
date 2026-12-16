@@ -20,15 +20,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.olympiad.Olympiad.COMP_TYPE;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author GodKratos
  */
 class OlympiadManager implements Runnable
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(OlympiadManager.class);
+	
 	private final Map<Integer, OlympiadGame> _olympiadInstances;
 	
 	protected static final OlympiadStadium[] STADIUMS = {
@@ -89,7 +91,6 @@ class OlympiadManager implements Runnable
 			
 			int _gamesQueueSize = 0;
 			
-			// _compStarted = true;
 			List<Integer> readyClasses = Olympiad.hasEnoughRegisteredClassed();
 			boolean readyNonClassed = Olympiad.hasEnoughRegisteredNonClassed();
 			if (readyClasses != null || readyNonClassed)
@@ -133,7 +134,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -169,7 +169,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -207,7 +206,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -238,7 +236,6 @@ class OlympiadManager implements Runnable
 										_gamesQueue.remove(i);
 									STADIUMS[i].setStadiaFree();
 									
-									// try to reuse this stadia next time
 									i--;
 								}
 							}
@@ -259,7 +256,7 @@ class OlympiadManager implements Runnable
 							}
 							catch (Exception e)
 							{
-								e.printStackTrace();
+								LOG.error("OlympiadGame failed", e);
 							}
 						}
 					}
@@ -376,7 +373,7 @@ class OlympiadManager implements Runnable
 		if (list == null || classList == null || list.size() == 0 || classList.size() == 0)
 			return null;
 		
-		return list.get(classList.get(Rnd.nextInt(classList.size())));
+		return list.get(classList.get(WorldRandom.current().nextInt(classList.size())));
 	}
 	
 	protected List<L2Player> nextOpponents(List<L2Player> list)
@@ -398,11 +395,11 @@ class OlympiadManager implements Runnable
 			if (list.size() < 2)
 				return opponents;
 			
-			first = Rnd.nextInt(list.size());
+			first = WorldRandom.current().nextInt(list.size());
 			opponents.add(list.get(first));
 			list.remove(first);
 			
-			second = Rnd.nextInt(list.size());
+			second = WorldRandom.current().nextInt(list.size());
 			opponents.add(list.get(second));
 			list.remove(second);
 		}

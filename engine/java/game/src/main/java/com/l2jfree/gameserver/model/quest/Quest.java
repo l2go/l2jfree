@@ -31,6 +31,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -54,7 +55,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcQuestHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.PlaySound;
 import com.l2jfree.gameserver.scripting.ManagedScript;
 import com.l2jfree.gameserver.scripting.ScriptManager;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Luis Arias
@@ -473,11 +473,9 @@ public class Quest extends ManagedScript
 			return showError(player, e);
 		}
 		player.setLastQuestNpcObject(npc.getObjectId());
-		// if the quest returns text to display, display it.
 		if (res != null && res.length() > 0)
 			return showResult(player, res);
 		
-		// else tell the player that
 		player.sendPacket(ActionFailed.STATIC_PACKET);
 		
 		// note: if the default html for this npc needs to be shown, onFirstTalk should
@@ -672,8 +670,6 @@ public class Quest extends ManagedScript
 	 */
 	public String onAdvEvent(String event, L2Npc npc, L2Player player)
 	{
-		// if not overridden by a subclass, then default to the returned value of the simpler (and older) onEvent override
-		// if the player has a state, use it as parameter in the next call, else return null
 		QuestState qs = player.getQuestState(getName());
 		if (qs != null && !qs.isCompleted())
 			return onEvent(event, qs);
@@ -1376,7 +1372,7 @@ public class Quest extends ManagedScript
 		if ((player.getParty() == null) || (player.getParty().getPartyMembers().size() == 0))
 			return player;
 		L2Party party = player.getParty();
-		return party.getPartyMembers().get(Rnd.get(party.getPartyMembers().size()));
+		return party.getPartyMembers().get(WorldRandom.current().get(party.getPartyMembers().size()));
 	}
 	
 	/**
@@ -1408,18 +1404,15 @@ public class Quest extends ManagedScript
 	 */
 	public L2Player getRandomPartyMember(L2Player player, String var, String value)
 	{
-		// if no valid player instance is passed, there is nothing to check...
 		if (player == null)
 			return null;
 		
-		// for null var condition, return any random party member.
 		if (var == null)
 			return getRandomPartyMember(player);
 		
 		// normal cases...if the player is not in a party, check the player's state
 		QuestState temp = null;
 		L2Party party = player.getParty();
-		// if this player is not in a party, just check if this player instance matches the conditions itself
 		if ((party == null) || (party.getPartyMembers().size() == 0))
 		{
 			temp = player.getQuestState(getName());
@@ -1429,7 +1422,6 @@ public class Quest extends ManagedScript
 			return null; // no match
 		}
 		
-		// if the player is in a party, gather a list of all matching party members (possibly
 		// including this player)
 		List<L2Player> candidates = new ArrayList<L2Player>();
 		
@@ -1447,12 +1439,10 @@ public class Quest extends ManagedScript
 					&& partyMember.isInsideRadius(target, 1500, true, false))
 				candidates.add(partyMember);
 		}
-		// if there was no match, return null...
 		if (candidates.size() == 0)
 			return null;
 		
-		// if a match was found from the party, return one of them at random.
-		return candidates.get(Rnd.get(candidates.size()));
+		return candidates.get(WorldRandom.current().get(candidates.size()));
 	}
 	
 	/**
@@ -1467,14 +1457,12 @@ public class Quest extends ManagedScript
 	 */
 	public L2Player getRandomPartyMemberState(L2Player player, byte state)
 	{
-		// if no valid player instance is passed, there is nothing to check...
 		if (player == null)
 			return null;
 		
 		// normal cases...if the player is not in a partym check the player's state
 		QuestState temp = null;
 		L2Party party = player.getParty();
-		// if this player is not in a party, just check if this player instance matches the conditions itself
 		if ((party == null) || (party.getPartyMembers().size() == 0))
 		{
 			temp = player.getQuestState(getName());
@@ -1484,7 +1472,6 @@ public class Quest extends ManagedScript
 			return null; // no match
 		}
 		
-		// if the player is in a party, gather a list of all matching party members (possibly
 		// including this player)
 		List<L2Player> candidates = new ArrayList<L2Player>();
 		
@@ -1499,12 +1486,10 @@ public class Quest extends ManagedScript
 			if ((temp != null) && (temp.getState() == state) && partyMember.isInsideRadius(target, 1500, true, false))
 				candidates.add(partyMember);
 		}
-		// if there was no match, return null...
 		if (candidates.size() == 0)
 			return null;
 		
-		// if a match was found from the party, return one of them at random.
-		return candidates.get(Rnd.get(candidates.size()));
+		return candidates.get(WorldRandom.current().get(candidates.size()));
 	}
 	
 	/**
@@ -1530,7 +1515,7 @@ public class Quest extends ManagedScript
 		//Send message to client if message not empty
 		if (content != null && player != null)
 		{
-			if (questId > 0 && questId < 20000 && Config.PACKET_FINAL)
+			if (questId > 0 && questId < 20000)
 			{
 				NpcQuestHtmlMessage npcReply = new NpcQuestHtmlMessage(5, questId);
 				npcReply.setHtml(content);
@@ -1632,20 +1617,20 @@ public class Quest extends ManagedScript
 				{
 					int offset;
 					
-					offset = Rnd.get(2); // Get the direction of the offset
+					offset = WorldRandom.current().get(2); // Get the direction of the offset
 					if (offset == 0)
 					{
 						offset = -1;
 					} // make offset negative
-					offset *= Rnd.get(50, 100);
+					offset *= WorldRandom.current().get(50, 100);
 					x += offset;
 					
-					offset = Rnd.get(2); // Get the direction of the offset
+					offset = WorldRandom.current().get(2); // Get the direction of the offset
 					if (offset == 0)
 					{
 						offset = -1;
 					} // make offset negative
-					offset *= Rnd.get(50, 100);
+					offset *= WorldRandom.current().get(50, 100);
 					y += offset;
 				}
 				L2Spawn spawn = new L2Spawn(template);
@@ -1660,7 +1645,7 @@ public class Quest extends ManagedScript
 				SpawnTable.getInstance().addNewSpawn(spawn, false);
 				
 				if (result != null && despawnDelay > 0)
-					ThreadPoolManager.getInstance().scheduleGeneral(new DeSpawnScheduleTimerTask(result), despawnDelay);
+					ThreadPoolManager.getInstance().schedule(new DeSpawnScheduleTimerTask(result), despawnDelay);
 				
 				return result;
 			}
@@ -1714,7 +1699,6 @@ public class Quest extends ManagedScript
 	{
 		saveGlobalData();
 		// cancel all pending timers before reloading.
-		// if timers ought to be restarted, the quest can take care of it
 		// with its code (example: save global data indicating what timer must
 		// be restarted).
 		// the lists are shared by all quests: cancel only the timers of this one (cancel() removes from the list)

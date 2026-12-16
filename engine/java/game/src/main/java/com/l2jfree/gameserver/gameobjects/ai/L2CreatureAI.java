@@ -191,7 +191,6 @@ public class L2CreatureAI extends AbstractAI
 			// Cancel action client side by sending Server->Client packet ActionFailed to the L2Player actor
 			clientActionFailed();
 			// TODO
-			//saveNextIntention(AI_INTENTION_ATTACK, target, null);
 			return;
 		}
 		
@@ -243,7 +242,6 @@ public class L2CreatureAI extends AbstractAI
 			
 			// Cancel action client side by sending Server->Client packet ActionFailed to the L2Player actor
 			// no need for second ActionFailed packet, abortAttack() already sent it
-			//clientActionFailed();
 		}
 		
 		final L2Object target = request.getSkill().getFirstOfTargetList(_actor);
@@ -310,7 +308,6 @@ public class L2CreatureAI extends AbstractAI
 		
 		// Set the Intention of this AbstractAI to AI_INTENTION_MOVE_TO
 		//
-		//changeIntention(AI_INTENTION_MOVE_TO, new L2CharPosition(((L2Player)_actor).getBoat().getX() - destination.x, ((L2Player)_actor).getBoat().getY() - destination.y, ((L2Player)_actor).getBoat().getZ() - destination.z, 0)  , null);
 		
 		// Stop the actor auto-attack client side by sending Server->Client packet AutoAttackStop (broadcast)
 		clientStopAutoAttack();
@@ -337,7 +334,6 @@ public class L2CreatureAI extends AbstractAI
 		
 		// Set the Intention of this AbstractAI to AI_INTENTION_MOVE_TO
 		//
-		//changeIntention(AI_INTENTION_MOVE_TO, new L2CharPosition(((L2Player)_actor).getBoat().getX() - destination.x, ((L2Player)_actor).getBoat().getY() - destination.y, ((L2Player)_actor).getBoat().getZ() - destination.z, 0)  , null);
 		
 		// Stop the actor auto-attack client side by sending Server->Client packet AutoAttackStop (broadcast)
 		clientStopAutoAttack();
@@ -578,9 +574,6 @@ public class L2CreatureAI extends AbstractAI
 	protected void onEvtRooted(L2Creature attacker)
 	{
 		// Stop the actor auto-attack client side by sending Server->Client packet AutoAttackStop (broadcast)
-		//_actor.broadcastPacket(new AutoAttackStop(_actor.getObjectId()));
-		//if (AttackStanceTaskManager.getInstance().getAttackStanceTask(_actor))
-		//    AttackStanceTaskManager.getInstance().removeAttackStanceTask(_actor);
 		
 		// Stop the actor movement server side AND client side by sending Server->Client packet StopMove/StopRotation (broadcast)
 		clientStopMoving(null);
@@ -704,7 +697,6 @@ public class L2CreatureAI extends AbstractAI
 	protected void onEvtArrivedRevalidate()
 	{
 		// Launch actions corresponding to the Event Think
-		//notifyEvent(CtrlEvent.EVT_THINK);
 		
 		followTarget();
 	}
@@ -990,7 +982,6 @@ public class L2CreatureAI extends AbstractAI
 			if (_actor.isMovementDisabled())
 				return true;
 			
-			// while flying there is no move to cast
 			if (getIntention() == CtrlIntention.AI_INTENTION_CAST && _actor instanceof L2Player
 					&& ((L2Player)_actor).isTransformed())
 			{
@@ -1036,7 +1027,6 @@ public class L2CreatureAI extends AbstractAI
 			stopFollow();
 		
 		// Stop the actor movement server side AND client side by sending Server->Client packet StopMove/StopRotation (broadcast)
-		// clientStopMoving(null);
 		return false;
 	}
 	
@@ -1126,9 +1116,9 @@ public class L2CreatureAI extends AbstractAI
 		protected boolean cannotMoveOnLand = false;
 		protected L2Skill[] generalSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] buffSkills = L2Skill.EMPTY_ARRAY;
-		protected volatile int lastBuffTick = 0;
+		protected int lastBuffTick = 0;
 		protected L2Skill[] debuffSkills = L2Skill.EMPTY_ARRAY;
-		protected volatile int lastDebuffTick = 0;
+		protected int lastDebuffTick = 0;
 		protected L2Skill[] cancelSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] healSkills = L2Skill.EMPTY_ARRAY;
 		protected L2Skill[] trickSkills = L2Skill.EMPTY_ARRAY;
@@ -1247,7 +1237,6 @@ public class L2CreatureAI extends AbstractAI
 						break;
 					case FEAR: // could be used as an alternative for healing?
 					case CONFUSION:
-						//  trickSkills.add(sk);
 					case DEBUFF:
 						debuffSkills0.add(sk);
 						break;
@@ -1303,7 +1292,6 @@ public class L2CreatureAI extends AbstractAI
 			debuffSkills = convert(debuffSkills0);
 			cancelSkills = convert(cancelSkills0);
 			healSkills = convert(healSkills0);
-			//this.trickSkills = convert(trickSkills0);
 			generalDisablers = convert(generalDisablers0);
 			sleepSkills = convert(sleepSkills0);
 			rootSkills = convert(rootSkills0);
@@ -1331,7 +1319,7 @@ public class L2CreatureAI extends AbstractAI
 		protected boolean isBalanced;
 		protected boolean isArcher;
 		protected boolean isFighter;
-		protected volatile boolean isCanceled;
+		protected boolean isCanceled;
 		protected boolean isSlower;
 		protected boolean isMagicResistant;
 		

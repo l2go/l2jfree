@@ -1,0 +1,2 @@
+# A static field that holds a mutable type but is never changed after its class is loaded.
+# One line: class#field, a space, why it is safe. ModernizationLedgerTest does not count the fields listed here.

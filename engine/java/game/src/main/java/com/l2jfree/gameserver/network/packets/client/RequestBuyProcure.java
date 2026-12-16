@@ -36,8 +36,7 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 public class RequestBuyProcure extends L2ClientPacket
 {
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 16;
+	private static final int BATCH_LENGTH = 16;
 	
 	private static final String _C__C3_REQUESTBUYPROCURE = "[C] C3 RequestBuyProcure";
 	//private int _listId;
@@ -55,7 +54,7 @@ public class RequestBuyProcure extends L2ClientPacket
 		
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -173,7 +172,6 @@ public class RequestBuyProcure extends L2ClientPacket
 			sendPacket(sm);
 			sm = null;
 			
-			//manor.getCastle().setCropAmount(itemId, manor.getCastle().getCrop(itemId, CastleManorManager.PERIOD_CURRENT).getAmount() - count);
 		}
 		
 		// Send update packets

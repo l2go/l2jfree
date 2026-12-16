@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.handler.items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ExtractableItemsData;
 import com.l2jfree.gameserver.datatables.ItemTable;
@@ -29,7 +30,6 @@ import com.l2jfree.gameserver.model.items.extractable.L2ExtractableItem;
 import com.l2jfree.gameserver.model.items.extractable.L2ExtractableProductItem;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  *
@@ -55,7 +55,7 @@ public class ExtractableItems implements IItemHandler
 		if (exitem == null)
 			return;
 		
-		int rndNum = Rnd.get(100), chanceFrom = 0;
+		int rndNum = WorldRandom.current().get(100), chanceFrom = 0;
 		int[] createItemID = new int[20];
 		int[] createAmount = new int[20];
 		

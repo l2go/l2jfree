@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.scripting;
 
+import com.l2jfree.gameserver.WorldClock;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -67,7 +68,7 @@ public abstract class ManagedScript
 	public ManagedScript()
 	{
 		_scriptFile = LOADING_FILE.isBound() ? LOADING_FILE.get() : null;
-		setLastLoadTime(System.currentTimeMillis());
+		setLastLoadTime(WorldClock.current().millis());
 	}
 	
 	/**

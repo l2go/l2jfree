@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.5.2.3.2.5 $ $Date: 2005/03/29 23:15:10 $
  */
 public class PetStatusUpdate extends L2ServerPacket
 {

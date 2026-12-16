@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format  dddddd   rev 377
  * format  ddddddd   rev 417
  * 
- * @version $Revision: 1.3.2.1.2.5 $ $Date: 2005/03/27 18:46:18 $
  */
 public class Die extends L2ServerPacket
 {

@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * The coordinates sent are used to check Geodata, but to avoid any exploits
  * the check is done using server-side character's coordinates.
  * 
- * @version $Revision: 1.7.2.1.2.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class AttackRequest extends L2ClientPacket
 {

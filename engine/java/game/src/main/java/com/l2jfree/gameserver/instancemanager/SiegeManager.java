@@ -375,7 +375,6 @@ public class SiegeManager
 		}
 		catch (Exception e)
 		{
-			// _initialized = false;
 			_log.error("Error while loading siege data.", e);
 		}
 	}

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
@@ -79,8 +78,7 @@ public class CharSelected extends L2ServerPacket
 		
 		writeB(new byte[64]);
 		
-		if (Config.PACKET_FINAL)
-			writeD(0x00);
+		writeD(0x00);
 	}
 	
 	/* (non-Javadoc)

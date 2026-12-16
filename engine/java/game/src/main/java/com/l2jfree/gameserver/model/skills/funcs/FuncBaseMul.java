@@ -29,7 +29,7 @@ public final class FuncBaseMul extends FuncLambda
 	protected void calc(Env env)
 	{
 		if (Double.isNaN(env.baseValue))
-			new IllegalStateException("Uninitialized 'env.baseValue' variable!").printStackTrace();
+			org.slf4j.LoggerFactory.getLogger(FuncBaseMul.class).error("Uninitialized 'env.baseValue' variable!", new IllegalStateException("env.baseValue is NaN"));
 		else
 			env.value += env.baseValue * _lambda;
 	}

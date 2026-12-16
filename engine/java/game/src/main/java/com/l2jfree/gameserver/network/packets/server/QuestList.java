@@ -34,7 +34,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * format h (d) h (dddh)   rev 377
  * format h (dd) h (dddd)  rev 417
  * 
- * @version $Revision: 1.4.2.2.2.2 $ $Date: 2005/02/10 16:44:28 $
  */
 public class QuestList extends L2ServerPacket
 {

@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects.instance;
 
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
@@ -27,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.PlaySound;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public final class L2UrnInstance extends L2NpcInstance
 {
@@ -313,7 +313,7 @@ public final class L2UrnInstance extends L2NpcInstance
 		else if (mixFail > 40)
 			mixFail = 40;
 		
-		mixChance = (Rnd.get(100));
+		mixChance = (WorldRandom.current().get(100));
 		tempChance = (100 - (mixTemperature * mixFail));
 		
 		return (mixChance < tempChance);
@@ -323,7 +323,7 @@ public final class L2UrnInstance extends L2NpcInstance
 	{
 		String rankName = "";
 		String urnEffect = "";
-		int randomEffect = (Rnd.get(3));
+		int randomEffect = (WorldRandom.current().get(3));
 		if (randomEffect == 3)
 		{
 			urnEffect = "The contents burble and boil, smoke and steam rise from the urn.";

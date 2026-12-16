@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.sql.Types;
 import java.util.concurrent.Future;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -65,7 +66,6 @@ import com.l2jfree.gameserver.network.packets.server.ValidateLocation;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.taskmanager.SQLQueue;
-import com.l2jfree.tools.random.Rnd;
 
 public class L2PetInstance extends L2Summon
 {
@@ -170,7 +170,7 @@ public class L2PetInstance extends L2Summon
 					if (getCurrentFed() == 0)
 					{
 						getOwner().sendPacket(SystemMessageId.YOUR_PET_IS_VERY_HUNGRY);
-						if (Rnd.get(100) < 30)
+						if (WorldRandom.current().get(100) < 30)
 						{
 							stopFeed();
 							getOwner().sendPacket(SystemMessageId.STARVING_GRUMPY_AND_FED_UP_YOUR_PET_HAS_LEFT);
@@ -182,7 +182,7 @@ public class L2PetInstance extends L2Summon
 					else if (getCurrentFed() < (0.11 * getPetData().getPetMaxFeed()))
 					{
 						getOwner().sendPacket(SystemMessageId.PET_CAN_RUN_AWAY_WHEN_HUNGER_BELOW_10_PERCENT);
-						if (Rnd.get(100) < 3)
+						if (WorldRandom.current().get(100) < 3)
 						{
 							stopFeed();
 							getOwner().sendPacket(SystemMessageId.STARVING_GRUMPY_AND_FED_UP_YOUR_PET_HAS_LEFT);
@@ -205,7 +205,6 @@ public class L2PetInstance extends L2Summon
 		 */
 		private int getFeedConsume()
 		{
-			// if pet is attacking
 			if (isInCombat())
 				return getPetData().getPetFeedBattle();
 			else
@@ -251,7 +250,6 @@ public class L2PetInstance extends L2Summon
 		_inventory.restore();
 		int npcId = template.getNpcId();
 		_mountable = PetDataTable.isMountable(npcId);
-		//_maxload = getPetData().getPetMaxLoad();
 	}
 	
 	@Override
@@ -1068,7 +1066,7 @@ public class L2PetInstance extends L2Summon
 		stopFeed();
 		if (!isDead() && getOwner().getPet() == this)
 		{
-			_feedTask = ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new FeedTask(), 10000, 10000);
+			_feedTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new FeedTask(), 10000, 10000);
 		}
 	}
 	
@@ -1181,9 +1179,6 @@ public class L2PetInstance extends L2Summon
 	}
 	
 	//public final void setMaxLoad(int maxLoad)
-	//{
-	//	_maxload = maxLoad;
-	//}
 	
 	@Override
 	public final int getMaxLoad()

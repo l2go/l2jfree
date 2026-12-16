@@ -38,7 +38,6 @@ public final class RequestBidItemAuction extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		//_log.info("ReqBidItemAuction objectId=" + _objectId + ", bid adena=" + _bid + ", sent by " + getActiveChar());
 		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

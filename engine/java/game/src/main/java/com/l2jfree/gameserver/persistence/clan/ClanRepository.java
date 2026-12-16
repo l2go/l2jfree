@@ -390,7 +390,7 @@ public final class ClanRepository
 
 	/**
 	 * Deletes a clan in one transaction. The database removes what belongs to the clan (notice, rank privileges,
-	 * skills, sub-units, wars in both directions, warehouse items, siege registrations, forum) and clears the links to
+	 * skills, sub-units, wars in both directions, warehouse items, siege registrations) and clears the links to
 	 * it (the clan of its players, the alliance of its members, the owner of a fortress or a clan hall). The only
 	 * work left is the copy of the alliance name and crest that member clans hold, and the tax of the castle the clan
 	 * owned.

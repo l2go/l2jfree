@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.util;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
@@ -64,10 +65,10 @@ public final class FloodProtector
 		
 		synchronized (value)
 		{
-			if (value[action.ordinal()] > System.currentTimeMillis())
+			if (value[action.ordinal()] > WorldClock.current().millis())
 				return false;
 			
-			value[action.ordinal()] = System.currentTimeMillis() + action.getReuseDelay();
+			value[action.ordinal()] = WorldClock.current().millis() + action.getReuseDelay();
 			return true;
 		}
 	}

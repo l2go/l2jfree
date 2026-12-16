@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
@@ -69,7 +71,6 @@ import com.l2jfree.gameserver.instancemanager.DimensionalRiftManager;
 import com.l2jfree.gameserver.instancemanager.FortManager;
 import com.l2jfree.gameserver.instancemanager.QuestManager;
 import com.l2jfree.gameserver.instancemanager.TownManager;
-import com.l2jfree.gameserver.instancemanager.games.Lottery;
 import com.l2jfree.gameserver.instancemanager.grandbosses.BaiumManager;
 import com.l2jfree.gameserver.instancemanager.leaderboards.ArenaManager;
 import com.l2jfree.gameserver.instancemanager.leaderboards.FishermanManager;
@@ -116,7 +117,6 @@ import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.util.StringUtil;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class represents a Non-Player-Character in the world. It can be a monster or a friendly character.
@@ -126,7 +126,6 @@ import com.l2jfree.tools.random.Rnd;
  * <li>L2Attackable</li>
  * <li>L2NpcInstance</li>
  *
- * @version $Revision: 1.32.2.7.2.24 $ $Date: 2005/04/11 10:06:09 $
  */
 public class L2Npc extends L2Creature
 {
@@ -143,7 +142,6 @@ public class L2Npc extends L2Creature
 		private RandomAnimationTaskManager()
 		{
 			super(1000);
-			//super(MIN_SOCIAL_INTERVAL);
 		}
 		
 		@Override
@@ -186,12 +184,6 @@ public class L2Npc extends L2Creature
 	/** The fortress index in the array of L2Fort this L2Npc belongs to */
 	private int _fortIndex = -2;
 	
-	public String _CTF_FlagTeamName;
-	public boolean _isEventMobTvT = false, _isEventMobDM = false, _isEventMobCTF = false, _isCTF_throneSpawn = false,
-			_isCTF_Flag = false, _isEventVIPNPC = false, _isEventVIPNPCEnd = false;
-	public boolean _isEventMobTvTi = false;
-	public boolean _isEventMobSH = false;
-	
 	private int _isSpoiledBy = 0;
 	
 	private long _lastRandomAnimation;
@@ -225,26 +217,26 @@ public class L2Npc extends L2Creature
 		if (isMob() && getAI().getIntention() != AI_INTENTION_ACTIVE)
 			return false;
 		
-		if (_lastRandomAnimation + RandomAnimationTaskManager.MIN_SOCIAL_INTERVAL < System.currentTimeMillis()
+		if (_lastRandomAnimation + RandomAnimationTaskManager.MIN_SOCIAL_INTERVAL < WorldClock.current().millis()
 				&& !getKnownList().getKnownPlayers().isEmpty())
 		{
-			if (force || _lastRandomAnimation + _randomAnimationDelay < System.currentTimeMillis())
+			if (force || _lastRandomAnimation + _randomAnimationDelay < WorldClock.current().millis())
 			{
 				if (!isDead() && !isStunned() && !isSleeping() && !isParalyzed())
 				{
 					SocialAction sa;
 					if (force) // on talk/interact
-						sa = new SocialAction(getObjectId(), Rnd.get(8));
+						sa = new SocialAction(getObjectId(), WorldRandom.current().get(8));
 					else
 						// periodic
-						sa = new SocialAction(getObjectId(), Rnd.get(2, 3));
+						sa = new SocialAction(getObjectId(), WorldRandom.current().get(2, 3));
 					broadcastPacket(sa);
 					
 					int minWait = isMob() ? Config.MIN_MONSTER_ANIMATION : Config.MIN_NPC_ANIMATION;
 					int maxWait = isMob() ? Config.MAX_MONSTER_ANIMATION : Config.MAX_NPC_ANIMATION;
 					
-					_lastRandomAnimation = System.currentTimeMillis();
-					_randomAnimationDelay = Rnd.get(minWait, maxWait) * 1000;
+					_lastRandomAnimation = WorldClock.current().millis();
+					_randomAnimationDelay = WorldRandom.current().get(minWait, maxWait) * 1000;
 				}
 			}
 		}
@@ -664,7 +656,6 @@ public class L2Npc extends L2Creature
 					{
 						// Set the L2Player Intention to AI_INTENTION_ATTACK
 						player.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, this);
-						// player.startAttack(this);
 					}
 					else
 					{
@@ -1001,7 +992,6 @@ public class L2Npc extends L2Creature
 	 */
 	public void onBypassFeedback(L2Player player, String command)
 	{
-		//if (canInteract(player))
 		{
 			if (isBusy() && getBusyMessage().length() > 0)
 			{
@@ -1053,7 +1043,6 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().getStatus().setCurrentHp(getMaxHp());
 							spawn.getLastSpawn().setName("baal");
 							spawn.getLastSpawn().setTitle("hell's god");
-							//spawn.getLastSpawn().isEventMob = true;
 							spawn.getLastSpawn().isAggressive();
 							spawn.getLastSpawn().decayMe();
 							spawn.getLastSpawn().spawnMe(spawn.getLastSpawn().getX(), spawn.getLastSpawn().getY(),
@@ -1066,9 +1055,9 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().broadcastPacket(
 									new MagicSkillUse(spawn.getLastSpawn(), summon, 1034, 1, 1, 1));
 							
-							if (Rnd.nextInt(100) < chance)
+							if (WorldRandom.current().nextInt(100) < chance)
 							{
-								ThreadPoolManager.getInstance().scheduleGeneral(
+								ThreadPoolManager.getInstance().schedule(
 										new DestroyTemporalSummon(summon, player), 6000);
 								player.addItem("PetUpdate", exchangeItem, 1, player, true, true);
 								
@@ -1083,7 +1072,7 @@ public class L2Npc extends L2Creature
 							{
 								summon.reduceCurrentHp(summon.getStatus().getCurrentHp(), player);
 							}
-							ThreadPoolManager.getInstance().scheduleGeneral(new DestroyTemporalNPC(spawn), 15000);
+							ThreadPoolManager.getInstance().schedule(new DestroyTemporalNPC(spawn), 15000);
 							
 							ItemList il = new ItemList(player, true);
 							player.sendPacket(il);
@@ -1162,9 +1151,9 @@ public class L2Npc extends L2Creature
 							spawn.getLastSpawn().broadcastPacket(
 									new MagicSkillUse(spawn.getLastSpawn(), summon, 1034, 1, 1, 1));
 							
-							if (Rnd.nextInt(100) < chance)
+							if (WorldRandom.current().nextInt(100) < chance)
 							{
-								ThreadPoolManager.getInstance().scheduleGeneral(
+								ThreadPoolManager.getInstance().schedule(
 										new DestroyTemporalSummon(summon, player), 6000);
 								player.addItem("PetUpdate", exchangeItem, 1, player, true, true);
 								NpcHtmlMessage adminReply = new NpcHtmlMessage(getObjectId());
@@ -1181,7 +1170,7 @@ public class L2Npc extends L2Creature
 								summon.reduceCurrentHp(summon.getStatus().getCurrentHp(), player);
 							}
 							
-							ThreadPoolManager.getInstance().scheduleGeneral(new DestroyTemporalNPC(spawn), 15000);
+							ThreadPoolManager.getInstance().schedule(new DestroyTemporalNPC(spawn), 15000);
 							ItemList il = new ItemList(player, true);
 							player.sendPacket(il);
 						}
@@ -1308,27 +1297,6 @@ public class L2Npc extends L2Creature
 				{
 				}
 				showChatWindow(player, val);
-			}
-			else if (command.startsWith("Loto"))
-			{
-				int val = 0;
-				try
-				{
-					val = Integer.parseInt(command.substring(5));
-				}
-				catch (IndexOutOfBoundsException ioobe)
-				{
-				}
-				catch (NumberFormatException nfe)
-				{
-				}
-				if (val == 0)
-				{
-					// new loto ticket
-					for (int i = 0; i < 5; i++)
-						player.setLoto(i, 0);
-				}
-				showLotoWindow(player, val);
 			}
 			else if (command.startsWith("CPRecovery"))
 			{
@@ -1599,7 +1567,6 @@ public class L2Npc extends L2Creature
 						getStatus().setCurrentHpMp(getMaxHp(), getMaxMp());
 						
 						// yes, its not for all skills right, but atleast player will know
-						// for what he paid =)
 						if (_templateId != 1 && !servitor)
 						{
 							SystemMessage sm = new SystemMessage(SystemMessageId.YOU_FEEL_S1_EFFECT);
@@ -1920,268 +1887,6 @@ public class L2Npc extends L2Creature
 		}
 	}
 	
-	/**
-	 * Open a Loto window on client with the text of the L2Npc.<BR><BR>
-	 *
-	 * <B><U> Actions</U> :</B><BR><BR>
-	 * <li>Get the text of the selected HTML file in function of the npcId and of the page number </li>
-	 * <li>Send a Server->Client NpcHtmlMessage containing the text of the L2Npc to the L2Player </li>
-	 * <li>Send a Server->Client ActionFailed to the L2Player in order to avoid that the client wait another packet </li><BR>
-	 *
-	 * @param player The L2Player that talk with the L2Npc
-	 * @param val The number of the page of the L2Npc to display
-	 *
-	 */
-	/**
-	 * Open a Loto window on client with the text of the L2Npc.<BR><BR>
-	 *
-	 * <B><U> Actions</U> :</B><BR><BR>
-	 * <li>Get the text of the selected HTML file in function of the npcId and of the page number </li>
-	 * <li>Send a Server->Client NpcHtmlMessage containing the text of the L2Npc to the L2Player </li>
-	 * <li>Send a Server->Client ActionFailed to the L2Player in order to avoid that the client wait another packet </li><BR>
-	 *
-	 * @param player The L2Player that talk with the L2Npc
-	 * @param val The number of the page of the L2Npc to display
-	 *
-	 */
-	// -1 - lottery instructions
-	// 0 - first buy lottery ticket window
-	// 1-20 - buttons
-	// 21 - second buy lottery ticket window
-	// 22 - selected ticket with 5 numbers
-	// 23 - current lottery jackpot
-	// 24 - Previous winning numbers/Prize claim
-	// >24 - check lottery ticket by item object id
-	public void showLotoWindow(L2Player player, int val)
-	{
-		int npcId = getTemplate().getNpcId();
-		String filename;
-		SystemMessage sm;
-		NpcHtmlMessage html = new NpcHtmlMessage(getObjectId());
-		
-		if (val == 0) // 0 - first buy lottery ticket window
-		{
-			filename = (getHtmlPath(npcId, 1));
-			html.setFile(filename);
-		}
-		else if (val >= 1 && val <= 21) // 1-20 - buttons, 21 - second buy lottery ticket window
-		{
-			if (!Lottery.getInstance().isStarted())
-			{
-				//tickets can't be sold
-				player.sendPacket(SystemMessageId.NO_LOTTERY_TICKETS_CURRENT_SOLD);
-				return;
-			}
-			if (!Lottery.getInstance().isSellableTickets())
-			{
-				//tickets can't be sold
-				player.sendPacket(SystemMessageId.NO_LOTTERY_TICKETS_AVAILABLE);
-				return;
-			}
-			
-			filename = (getHtmlPath(npcId, 5));
-			html.setFile(filename);
-			
-			int count = 0;
-			int found = 0;
-			// Counting buttons and unsetting button if found
-			for (int i = 0; i < 5; i++)
-			{
-				if (player.getLoto(i) == val)
-				{
-					//unsetting button
-					player.setLoto(i, 0);
-					found = 1;
-				}
-				else if (player.getLoto(i) > 0)
-				{
-					count++;
-				}
-			}
-			
-			// If not rearched limit 5 and not unseted value
-			if (count < 5 && found == 0 && val <= 20)
-				for (int i = 0; i < 5; i++)
-					if (player.getLoto(i) == 0)
-					{
-						player.setLoto(i, val);
-						break;
-					}
-			
-			// Setting pusshed buttons
-			count = 0;
-			for (int i = 0; i < 5; i++)
-				if (player.getLoto(i) > 0)
-				{
-					count++;
-					String button = String.valueOf(player.getLoto(i));
-					if (player.getLoto(i) < 10)
-						button = "0" + button;
-					String search = "fore=\"L2UI.lottoNum" + button + "\" back=\"L2UI.lottoNum" + button + "a_check\"";
-					String replace = "fore=\"L2UI.lottoNum" + button + "a_check\" back=\"L2UI.lottoNum" + button + "\"";
-					html.replace(search, replace);
-				}
-			
-			if (count == 5)
-			{
-				String search = "0\">Return";
-				String replace = "22\">The winner selected the numbers above.";
-				html.replace(search, replace);
-			}
-		}
-		else if (val == 22) //22 - Selected ticket with 5 numbers
-		{
-			if (!Lottery.getInstance().isStarted())
-			{
-				// Tickets can't be sold
-				player.sendPacket(SystemMessageId.NO_LOTTERY_TICKETS_CURRENT_SOLD);
-				return;
-			}
-			if (!Lottery.getInstance().isSellableTickets())
-			{
-				// Tickets can't be sold
-				player.sendPacket(SystemMessageId.NO_LOTTERY_TICKETS_AVAILABLE);
-				return;
-			}
-			
-			long price = Config.ALT_LOTTERY_TICKET_PRICE;
-			int lotonumber = Lottery.getInstance().getId();
-			int enchant = 0;
-			int type2 = 0;
-			
-			for (int i = 0; i < 5; i++)
-			{
-				if (player.getLoto(i) == 0)
-					return;
-				
-				if (player.getLoto(i) < 17)
-					enchant += L2Math.pow(2, player.getLoto(i) - 1);
-				else
-					type2 += L2Math.pow(2, player.getLoto(i) - 17);
-			}
-			if (player.getAdena() < price)
-			{
-				player.sendPacket(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
-				return;
-			}
-			if (!player.reduceAdena("Loto", price, this, true))
-				return;
-			Lottery.getInstance().increasePrize(price);
-			
-			sm = new SystemMessage(SystemMessageId.ACQUIRED_S1_S2);
-			sm.addItemNumber(lotonumber);
-			sm.addItemName(4442);
-			player.sendPacket(sm);
-			
-			L2ItemInstance item = new L2ItemInstance(IdFactory.getInstance().getNextId(), 4442);
-			item.setCount(1);
-			item.setCustomType1(lotonumber);
-			item.setEnchantLevel(enchant);
-			item.setCustomType2(type2);
-			player.getInventory().addItem("Loto", item, player, this);
-			
-			InventoryUpdate iu = new InventoryUpdate();
-			iu.addItem(item);
-			L2ItemInstance adenaupdate = player.getInventory().getItemByItemId(PlayerInventory.ADENA_ID);
-			iu.addModifiedItem(adenaupdate);
-			player.sendPacket(iu);
-			
-			filename = (getHtmlPath(npcId, 3));
-			html.setFile(filename);
-		}
-		else if (val == 23) //23 - Current lottery jackpot
-		{
-			filename = (getHtmlPath(npcId, 3));
-			html.setFile(filename);
-		}
-		else if (val == 24) // 24 - Previous winning numbers/Prize claim
-		{
-			filename = (getHtmlPath(npcId, 4));
-			html.setFile(filename);
-			
-			int lotonumber = Lottery.getInstance().getId();
-			String message = "";
-			for (L2ItemInstance item : player.getInventory().getItems())
-			{
-				if (item == null)
-					continue;
-				if (item.getItemId() == 4442 && item.getCustomType1() < lotonumber)
-				{
-					message =
-							message + "<a action=\"bypass -h npc_%objectId%_Loto " + item.getObjectId() + "\">"
-									+ item.getCustomType1() + " Event Number ";
-					int[] numbers = Lottery.getInstance().decodeNumbers(item.getEnchantLevel(), item.getCustomType2());
-					for (int i = 0; i < 5; i++)
-					{
-						message += numbers[i] + " ";
-					}
-					long[] check = Lottery.getInstance().checkTicket(item);
-					if (check[0] > 0)
-					{
-						switch ((int)check[0])
-						{
-							case 1:
-								message += "- 1st Prize";
-								break;
-							case 2:
-								message += "- 2nd Prize";
-								break;
-							case 3:
-								message += "- 3th Prize";
-								break;
-							case 4:
-								message += "- 4th Prize";
-								break;
-						}
-						message += " " + check[1] + "a.";
-					}
-					message += "</a><br>";
-				}
-			}
-			if (message.isEmpty())
-			{
-				message += "There is no winning lottery ticket...<br>";
-			}
-			html.replace("%result%", message);
-		}
-		else if (val > 24) // >24 - Check lottery ticket by item object id
-		{
-			int lotonumber = Lottery.getInstance().getId();
-			L2ItemInstance item = player.getInventory().getItemByObjectId(val);
-			if (item == null || item.getItemId() != 4442 || item.getCustomType1() >= lotonumber)
-				return;
-			long[] check = Lottery.getInstance().checkTicket(item);
-			
-			sm = new SystemMessage(SystemMessageId.S1_DISAPPEARED);
-			sm.addItemName(4442);
-			player.sendPacket(sm);
-			
-			long adena = check[1];
-			if (adena > 0)
-				player.addAdena("Loto", adena, this, true);
-			player.destroyItem("Loto", item, this, false);
-			return;
-		}
-		else if (val == -1) // -1 - Lottery Instrucions
-		{
-			filename = (getHtmlPath(npcId, 2));
-			html.setFile(filename);
-		}
-		html.replace("%objectId%", String.valueOf(getObjectId()));
-		html.replace("%race%", "" + Lottery.getInstance().getId());
-		html.replace("%adena%", "" + Lottery.getInstance().getPrize());
-		html.replace("%ticket_price%", "" + Config.ALT_LOTTERY_TICKET_PRICE);
-		html.replace("%prize5%", "" + (Config.ALT_LOTTERY_5_NUMBER_RATE * 100));
-		html.replace("%prize4%", "" + (Config.ALT_LOTTERY_4_NUMBER_RATE * 100));
-		html.replace("%prize3%", "" + (Config.ALT_LOTTERY_3_NUMBER_RATE * 100));
-		html.replace("%prize2%", "" + Config.ALT_LOTTERY_2_AND_1_NUMBER_PRIZE);
-		html.replace("%enddate%", "" + DateFormat.getDateInstance().format(Lottery.getInstance().getEndDate()));
-		player.sendPacket(html);
-		
-		// Send a Server->Client ActionFailed to the L2Player in order to avoid that the client wait another packet
-		player.sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
 	public void makeCPRecovery(L2Player player)
 	{
 		if (getNpcId() != 31225 && getNpcId() != 31226)
@@ -2279,8 +1984,6 @@ public class L2Npc extends L2Creature
 		
 		// Blessing of protection - author kerberos_20. Used codes from Rayan - L2Emu project.
 		// Prevent a cursed weapon weilder of being buffed - I think no need of that becouse karma check > 0
-		// if (player.isCursedWeaponEquiped())
-		//   return;
 		
 		int player_level = player.getLevel();
 		// Select the player
@@ -2735,9 +2438,6 @@ public class L2Npc extends L2Creature
 			return;
 		setDecayed(true);
 		
-		// Reset champion status if the thing is a mob
-		setChampion(false);
-		
 		// Remove the L2Npc from the world when the decay task is launched
 		super.onDecay();
 		
@@ -2750,19 +2450,6 @@ public class L2Npc extends L2Creature
 			if (_spawn.isTemporary() && !_spawn.isRespawnable())
 				SpawnTable.getInstance().deleteSpawn(_spawn, false);
 		}
-	}
-	
-	private boolean _champion;
-	
-	public final void setChampion(boolean champion)
-	{
-		_champion = champion;
-	}
-	
-	@Override
-	public final boolean isChampion()
-	{
-		return _champion;
 	}
 	
 	/**
@@ -2957,37 +2644,6 @@ public class L2Npc extends L2Creature
 	public boolean getQuestDropable()
 	{
 		return _questDropable;
-	}
-	
-	public boolean canBeChampion()
-	{
-		switch (getNpcId())
-		{
-		// Devastated Castle
-			case 35411:
-			case 35412:
-			case 35413:
-			case 35414:
-			case 35415:
-			case 35416:
-				// Fortress of the Dead
-			case 35629:
-			case 35630:
-			case 35631:
-			case 35632:
-			case 35633:
-			case 35634:
-			case 35635:
-			case 35636:
-			case 35637:
-				return false;
-		}
-		if (this instanceof L2CCHBossInstance)
-			return false;
-		return ((this instanceof L2MonsterInstance && !(this instanceof L2Boss)) || (this instanceof L2Boss && Config.CHAMPION_BOSS))
-				&& Config.CHAMPION_FREQUENCY > 0
-				&& !getTemplate().isQuestMonster()
-				&& getLevel() >= Config.CHAMPION_MIN_LEVEL && getLevel() <= Config.CHAMPION_MAX_LEVEL;
 	}
 	
 	public int getQuestAttackStatus()

@@ -38,6 +38,8 @@ import java.io.InputStreamReader;
 @SuppressWarnings("null")
 public class Base64
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(Base64.class);
+	
 	
 	/* ******** P U B L I C F I E L D S ******** */
 	
@@ -177,8 +179,6 @@ public class Base64
 	// * @since 1.3
 	// */
 	// private static byte[] encode3to4( byte[] threeBytes )
-	// {
-	// return encode3to4( threeBytes, 3 );
 	// } // end encodeToBytes
 	
 	// /**
@@ -195,11 +195,7 @@ public class Base64
 	// * @since 1.3
 	// */
 	// private static byte[] encode3to4( byte[] threeBytes, int numSigBytes )
-	// {
 	// byte[] dest = new byte[4];
-	// encode3to4( threeBytes, 0, numSigBytes, dest, 0 );
-	// return dest;
-	// }
 	/**
 	 * Encodes up to the first three bytes of array <var>threeBytes</var> and
 	 * returns a four-byte array in Base64 notation. The actual number of
@@ -367,7 +363,7 @@ public class Base64
 		} // end try
 		catch (java.io.IOException e)
 		{
-			e.printStackTrace();
+			LOG.error("encodeObject failed", e);
 			return null;
 		} // end catch
 		finally
@@ -530,7 +526,7 @@ public class Base64
 			} // end try
 			catch (java.io.IOException e)
 			{
-				e.printStackTrace();
+				LOG.error("encodeBytes failed", e);
 				return null;
 			} // end catch
 			finally
@@ -624,16 +620,11 @@ public class Base64
 	// * @since 1.3
 	// */
 	// private static byte[] decode4to3( byte[] fourBytes )
-	// {
 	// byte[] outBuff1 = new byte[3];
 	// int count = decode4to3( fourBytes, 0, outBuff1, 0 );
 	// byte[] outBuff2 = new byte[ count ];
 	//
-	// for( int i = 0; i < count; i++ )
-	// outBuff2[i] = outBuff1[i];
 	//
-	// return outBuff2;
-	// }
 	
 	/**
 	 * Decodes four bytes from array <var>source</var> and writes the resulting
@@ -904,11 +895,11 @@ public class Base64
 		} // end try
 		catch (java.io.IOException e)
 		{
-			e.printStackTrace();
+			LOG.error("decodeToObject failed", e);
 		} // end catch
 		catch (java.lang.ClassNotFoundException e)
 		{
-			e.printStackTrace();
+			LOG.error("decodeToObject failed", e);
 		} // end catch
 		finally
 		{
@@ -994,7 +985,6 @@ public class Base64
 		public InputStream(java.io.InputStream _in, int options)
 		{
 			super(_in);
-			// this.options = options;
 			breakLines = (options & DONT_BREAK_LINES) != DONT_BREAK_LINES;
 			encode = (options & ENCODE) == ENCODE;
 			bufferLength = encode ? 4 : 3;
@@ -1148,8 +1138,6 @@ public class Base64
 			{
 				b = read();
 				
-				// if( b < 0 && i == 0 )
-				// return -1;
 				
 				if (b >= 0)
 					dest[off + i] = (byte)b;
@@ -1228,7 +1216,6 @@ public class Base64
 		public OutputStream(java.io.OutputStream _out, int options)
 		{
 			super(_out);
-			// this.options = options;
 			breakLines = (options & DONT_BREAK_LINES) != DONT_BREAK_LINES;
 			encode = (options & ENCODE) == ENCODE;
 			bufferLength = encode ? 3 : 4;
@@ -1289,7 +1276,6 @@ public class Base64
 					{
 						int len = Base64.decode4to3(buffer, 0, b4, 0);
 						out.write(b4, 0, len);
-						// out.write( Base64.decode4to3( buffer ) );
 						position = 0;
 					} // end if: enough to output
 				} // end if: meaningful base64 character

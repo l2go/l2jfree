@@ -42,7 +42,7 @@ public final class L2BirthdayHelperInstance extends L2Npc
 	{
 		super(objectId, template);
 		_ownerId = 0;
-		_leaveTask = ThreadPoolManager.getInstance().scheduleGeneral(new Leaving(), HELPING_LENGTH);
+		_leaveTask = ThreadPoolManager.getInstance().schedule(new Leaving(), HELPING_LENGTH);
 	}
 	
 	public final void setOwner(L2Player player)

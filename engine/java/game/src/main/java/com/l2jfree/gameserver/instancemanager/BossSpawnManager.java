@@ -21,6 +21,8 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.GmListTable;
@@ -30,7 +32,6 @@ import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.templates.StatsSet;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
@@ -116,9 +117,9 @@ public abstract class BossSpawnManager
 			int RespawnMinDelay = boss.getSpawn().getRespawnMinDelay();
 			int RespawnMaxDelay = boss.getSpawn().getRespawnMaxDelay();
 			long respawn_delay =
-					Rnd.get((int)(RespawnMinDelay * 1000 * Config.RAID_MIN_RESPAWN_MULTIPLIER),
+					WorldRandom.current().get((int)(RespawnMinDelay * 1000 * Config.RAID_MIN_RESPAWN_MULTIPLIER),
 							(int)(RespawnMaxDelay * 1000 * Config.RAID_MAX_RESPAWN_MULTIPLIER));
-			respawnTime = System.currentTimeMillis() + respawn_delay;
+			respawnTime = WorldClock.current().millis() + respawn_delay;
 			
 			info.set("currentHp", boss.getMaxHp());
 			info.set("currentMp", boss.getMaxMp());
@@ -129,7 +130,7 @@ public abstract class BossSpawnManager
 			if (!_schedules.containsKey(boss.getNpcId()))
 			{
 				ScheduledFuture<?> futureSpawn =
-						ThreadPoolManager.getInstance().scheduleGeneral(new SpawnTask(boss.getNpcId()), respawn_delay);
+						ThreadPoolManager.getInstance().schedule(new SpawnTask(boss.getNpcId()), respawn_delay);
 				
 				_schedules.put(boss.getNpcId(), futureSpawn);
 				// To update immediately Database uncomment on the following line, to post the hour of respawn raid boss on your site for example or to envisage a crash landing of the waiter.
@@ -159,7 +160,7 @@ public abstract class BossSpawnManager
 			return;
 		
 		int bossId = spawnDat.getNpcId();
-		long time = System.currentTimeMillis();
+		long time = WorldClock.current().millis();
 		
 		SpawnTable.getInstance().addNewSpawn(spawnDat, false);
 		
@@ -191,8 +192,8 @@ public abstract class BossSpawnManager
 		else
 		{
 			ScheduledFuture<?> futureSpawn;
-			long spawnTime = respawnTime - System.currentTimeMillis();
-			futureSpawn = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnTask(bossId), spawnTime);
+			long spawnTime = respawnTime - WorldClock.current().millis();
+			futureSpawn = ThreadPoolManager.getInstance().schedule(new SpawnTask(bossId), spawnTime);
 			_schedules.put(bossId, futureSpawn);
 		}
 		

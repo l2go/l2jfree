@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -33,13 +34,11 @@ import com.l2jfree.gameserver.model.entity.GrandBossState;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
  * This class ...
  * Management for fight with sailren.
- * @version $Revision: $ $Date: $
  * @author  L2J_JP SANDMAN
  */
 public class SailrenManager extends BossLair
@@ -215,7 +214,7 @@ public class SailrenManager extends BossLair
 		if (_sailrenSpawnTask == null)
 		{
 			_sailrenSpawnTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new SailrenSpawn(npcId),
+					ThreadPoolManager.getInstance().schedule(new SailrenSpawn(npcId),
 							Config.FWS_INTERVALOFNEXTMONSTER);
 		}
 	}
@@ -235,8 +234,8 @@ public class SailrenManager extends BossLair
 		
 		if (pc.getParty() == null)
 		{
-			driftx = Rnd.get(-80, 80);
-			drifty = Rnd.get(-80, 80);
+			driftx = WorldRandom.current().get(-80, 80);
+			drifty = WorldRandom.current().get(-80, 80);
 			pc.teleToLocation(27734 + driftx, -6938 + drifty, -1982);
 		}
 		else
@@ -252,8 +251,8 @@ public class SailrenManager extends BossLair
 			}
 			for (L2Player mem : members)
 			{
-				driftx = Rnd.get(-80, 80);
-				drifty = Rnd.get(-80, 80);
+				driftx = WorldRandom.current().get(-80, 80);
+				drifty = WorldRandom.current().get(-80, 80);
 				mem.teleToLocation(27734 + driftx, -6938 + drifty, -1982);
 			}
 		}
@@ -330,7 +329,7 @@ public class SailrenManager extends BossLair
 		_state.setState(GrandBossState.StateEnum.DEAD);
 		_state.update();
 		
-		_cubeSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new CubeSpawn(), 10000);
+		_cubeSpawnTask = ThreadPoolManager.getInstance().schedule(new CubeSpawn(), 10000);
 		
 	}
 	
@@ -339,13 +338,13 @@ public class SailrenManager extends BossLair
 	{
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(Rnd.get(Config.FWS_FIXINTERVALOFSAILRENSPAWN, Config.FWS_FIXINTERVALOFSAILRENSPAWN
+			_state.setRespawnDate(WorldRandom.current().get(Config.FWS_FIXINTERVALOFSAILRENSPAWN, Config.FWS_FIXINTERVALOFSAILRENSPAWN
 					+ Config.FWS_RANDOMINTERVALOFSAILRENSPAWN));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
 		
-		_intervalEndTask = ThreadPoolManager.getInstance().scheduleGeneral(new IntervalEnd(), _state.getInterval());
+		_intervalEndTask = ThreadPoolManager.getInstance().schedule(new IntervalEnd(), _state.getInterval());
 	}
 	
 	// Spawn monster.
@@ -372,14 +371,14 @@ public class SailrenManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new Social(_velociraptor, 2), 6000);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new Social(_velociraptor, 2), 6000);
 					if (_activityTimeEndTask != null)
 					{
 						_activityTimeEndTask.cancel(true);
 						_activityTimeEndTask = null;
 					}
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(_velociraptor),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_velociraptor),
 									Config.FWS_ACTIVITYTIMEOFMOBS);
 					break;
 				case 22199: // Pterosaur
@@ -391,14 +390,14 @@ public class SailrenManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new Social(_pterosaur, 2), 6000);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new Social(_pterosaur, 2), 6000);
 					if (_activityTimeEndTask != null)
 					{
 						_activityTimeEndTask.cancel(true);
 						_activityTimeEndTask = null;
 					}
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(_pterosaur),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_pterosaur),
 									Config.FWS_ACTIVITYTIMEOFMOBS);
 					break;
 				case 22217: // Tyrannosaurus
@@ -410,21 +409,21 @@ public class SailrenManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new Social(_tyranno, 2), 6000);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new Social(_tyranno, 2), 6000);
 					if (_activityTimeEndTask != null)
 					{
 						_activityTimeEndTask.cancel(true);
 						_activityTimeEndTask = null;
 					}
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(_tyranno),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_tyranno),
 									Config.FWS_ACTIVITYTIMEOFMOBS);
 					break;
 				case 29065: // Sailren
 					_tyrannoSpawn.stopRespawn();
 					_sailren = _sailrenSapwn.doSpawn();
 					
-					_state.setRespawnDate(Rnd.get(Config.FWS_FIXINTERVALOFSAILRENSPAWN,
+					_state.setRespawnDate(WorldRandom.current().get(Config.FWS_FIXINTERVALOFSAILRENSPAWN,
 							Config.FWS_FIXINTERVALOFSAILRENSPAWN + Config.FWS_RANDOMINTERVALOFSAILRENSPAWN)
 							+ Config.FWS_ACTIVITYTIMEOFMOBS);
 					_state.setState(GrandBossState.StateEnum.ALIVE);
@@ -436,14 +435,14 @@ public class SailrenManager extends BossLair
 						_socialTask.cancel(true);
 						_socialTask = null;
 					}
-					_socialTask = ThreadPoolManager.getInstance().scheduleGeneral(new Social(_sailren, 2), 6000);
+					_socialTask = ThreadPoolManager.getInstance().schedule(new Social(_sailren, 2), 6000);
 					if (_activityTimeEndTask != null)
 					{
 						_activityTimeEndTask.cancel(true);
 						_activityTimeEndTask = null;
 					}
 					_activityTimeEndTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(new ActivityTimeEnd(_sailren),
+							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_sailren),
 									Config.FWS_ACTIVITYTIMEOFMOBS);
 					break;
 			}

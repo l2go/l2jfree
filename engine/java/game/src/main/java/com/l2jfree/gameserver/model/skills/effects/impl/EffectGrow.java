@@ -33,8 +33,6 @@ public final class EffectGrow extends EffectBuff
 		{
 			//L2Npc npc = (L2Npc) getEffected();
 			//TODO: Uncomment lines when fix for mobs falling underground is found
-			//npc.setCollisionHeight((int) (npc.getTemplate().getCollisionHeight() * 1.24));
-			//npc.setCollisionRadius((int) (npc.getTemplate().getCollisionRadius() * 1.19));
 			return true;
 		}
 		return false;
@@ -45,8 +43,6 @@ public final class EffectGrow extends EffectBuff
 	{
 		//L2Npc npc = (L2Npc) getEffected();
 		//TODO: Uncomment lines when fix for mobs falling underground is found
-		//npc.setCollisionHeight(npc.getTemplate().getCollisionHeight());
-		//npc.setCollisionRadius(npc.getTemplate().getCollisionRadius());
 	}
 	
 	@Override

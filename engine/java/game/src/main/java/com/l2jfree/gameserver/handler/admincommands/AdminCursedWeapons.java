@@ -31,7 +31,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
  * - cw_add = adds a cursed weapon into the world, item id or name must be provided. Target will be the wielder
  * - cw_goto = teleports GM to the specified cursed weapon
  * - cw_reload = reloads instance manager
- * @version $Revision: 1.1.6.3 $ $Date: 2007/07/31 10:06:06 $
  */
 public class AdminCursedWeapons implements IAdminCommandHandler
 {

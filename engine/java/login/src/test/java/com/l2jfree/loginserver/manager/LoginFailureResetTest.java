@@ -52,6 +52,7 @@ class LoginFailureResetTest
 	void successfulLoginResetsFailedAttemptsForItsAddress() throws Exception
 	{
 		LoginManager manager = mock(LoginManager.class, CALLS_REAL_METHODS);
+		setField(manager, "_bans", new BanManager());
 		AccountsServices service = mock(AccountsServices.class);
 		byte[] hash = MessageDigest.getInstance("SHA").digest("correct".getBytes(StandardCharsets.UTF_8));
 		Accounts account = new Accounts("alice", Base64.encodeBytes(hash), BigDecimal.ZERO, 0, 0,
@@ -95,6 +96,7 @@ class LoginFailureResetTest
 	void loginWritesOnlyWhatItChanges() throws Exception
 	{
 		LoginManager manager = mock(LoginManager.class, CALLS_REAL_METHODS);
+		setField(manager, "_bans", new BanManager());
 		AccountsServices service = mock(AccountsServices.class);
 		byte[] hash = MessageDigest.getInstance("SHA").digest("correct".getBytes(StandardCharsets.UTF_8));
 		String legacy = Base64.encodeBytes(hash);
@@ -123,6 +125,7 @@ class LoginFailureResetTest
 	void currentPasswordIsNotReplaced() throws Exception
 	{
 		LoginManager manager = mock(LoginManager.class, CALLS_REAL_METHODS);
+		setField(manager, "_bans", new BanManager());
 		AccountsServices service = mock(AccountsServices.class);
 		Accounts account = new Accounts("alice", PasswordHasher.hash("correct"), BigDecimal.ZERO, 0, 0,
 				1900, 1, 1, "192.0.2.1");
@@ -140,6 +143,7 @@ class LoginFailureResetTest
 	void aNewerPasswordIsKept() throws Exception
 	{
 		LoginManager manager = mock(LoginManager.class, CALLS_REAL_METHODS);
+		setField(manager, "_bans", new BanManager());
 		AccountsServices service = mock(AccountsServices.class);
 		byte[] hash = MessageDigest.getInstance("SHA").digest("correct".getBytes(StandardCharsets.UTF_8));
 		Accounts account = new Accounts("alice", Base64.encodeBytes(hash), BigDecimal.ZERO, 0, 0,

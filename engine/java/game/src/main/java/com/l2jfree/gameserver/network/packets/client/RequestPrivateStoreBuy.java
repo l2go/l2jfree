@@ -33,14 +33,12 @@ import com.l2jfree.gameserver.util.Util;
 /**
  * This class ...
  *
- * @version $Revision: 1.2.2.1.2.5 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestPrivateStoreBuy extends L2ClientPacket
 {
 	private static final String _C__79_REQUESTPRIVATESTOREBUY = "[C] 79 RequestPrivateStoreBuy";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 20;
+	private static final int BATCH_LENGTH = 20;
 	
 	private int _storePlayerId;
 	private ItemRequest[] _items = null;
@@ -51,7 +49,7 @@ public class RequestPrivateStoreBuy extends L2ClientPacket
 		_storePlayerId = readD();
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}

@@ -23,7 +23,6 @@ import com.l2jfree.gameserver.model.world.L2World;
  * This class handles following admin commands:
  * - heal = restores HP/MP/CP on target, name or radius
  * 
- * @version $Revision: 1.2.4.5 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminHeal implements IAdminCommandHandler
 {

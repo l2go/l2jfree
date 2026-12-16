@@ -170,7 +170,6 @@ public abstract class L2Equip extends L2Item
 			}
 			else
 			{
-				//skill.attach(new ConditionGameChance(chance), true);
 				if (itemSkills == null)
 					itemSkills = new ArrayList<WeaponSkill>();
 				WeaponSkill ws = new WeaponSkill();

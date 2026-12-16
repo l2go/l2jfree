@@ -68,7 +68,6 @@ public class MonsterKnownList extends AttackableKnownList
 			getActiveChar().clearAggroList();
 			
 			// Remove all L2Object from _knownObjects and _knownPlayer of the L2MonsterInstance then cancel Attak or Cast and notify AI
-			//removeAllKnownObjects();
 		}
 		
 		return true;

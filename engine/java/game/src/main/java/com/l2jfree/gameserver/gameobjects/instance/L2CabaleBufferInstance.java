@@ -185,7 +185,7 @@ public class L2CabaleBufferInstance extends L2Npc
 		if (_aiTask != null)
 			_aiTask.cancel(true);
 		
-		_aiTask = ThreadPoolManager.getInstance().scheduleAiAtFixedRate(new CabalaAI(this), 3000, 3000);
+		_aiTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new CabalaAI(this), 3000, 3000);
 	}
 	
 	@Override

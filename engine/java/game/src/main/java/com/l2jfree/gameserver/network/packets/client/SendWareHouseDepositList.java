@@ -38,14 +38,12 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  *
  * 31  SendWareHouseDepositList  cd (dd)
  * 
- * @version $Revision: 1.3.4.5 $ $Date: 2005/04/11 10:06:09 $
  */
 public class SendWareHouseDepositList extends L2ClientPacket
 {
 	private static final String _C__31_SENDWAREHOUSEDEPOSITLIST = "[C] 31 SendWareHouseDepositList";
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private WarehouseItem _items[] = null;
 	
@@ -54,7 +52,7 @@ public class SendWareHouseDepositList extends L2ClientPacket
 	{
 		final int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -121,7 +119,6 @@ public class SendWareHouseDepositList extends L2ClientPacket
 		if (player.getActiveEnchantItem() != null)
 		{
 			requestFailed(SystemMessageId.TRY_AGAIN_LATER);
-			//Util.handleIllegalPlayerAction(player,"Player "+player.getName()+" tried to use enchant Exploit!", IllegalPlayerAction.PUNISH_KICKBAN);
 			return;
 		}
 		
@@ -196,7 +193,6 @@ public class SendWareHouseDepositList extends L2ClientPacket
 			if (newItem == null)
 			{
 				// continue instead of return
-				//requestFailed(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
 				_log.warn("Error depositing a warehouse object for char " + player.getName() + " (newitem == null)");
 				continue;
 			}

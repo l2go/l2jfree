@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler.usercommands;
 
 import java.text.SimpleDateFormat;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IUserCommandHandler;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
@@ -42,14 +43,14 @@ public class ClanPenalty implements IUserCommandHandler
 		htmlContent.append("<td width=100 align=center>Expiration Date</td></tr>");
 		htmlContent.append("</table><table width=270 border=0><tr>");
 		
-		if (activeChar.getClanJoinExpiryTime() > System.currentTimeMillis())
+		if (activeChar.getClanJoinExpiryTime() > WorldClock.current().millis())
 		{
 			htmlContent.append("<td width=170>Unable to join a clan.</td>");
 			htmlContent.append("<td width=100 align=center>" + format.format(activeChar.getClanJoinExpiryTime())
 					+ "</td>");
 			penalty = true;
 		}
-		if (activeChar.getClanCreateExpiryTime() > System.currentTimeMillis())
+		if (activeChar.getClanCreateExpiryTime() > WorldClock.current().millis())
 		{
 			htmlContent.append("<td width=170>Unable to create a clan.</td>");
 			htmlContent.append("<td width=100 align=center>" + format.format(activeChar.getClanCreateExpiryTime())
@@ -57,7 +58,7 @@ public class ClanPenalty implements IUserCommandHandler
 			penalty = true;
 		}
 		if (activeChar.getClan() != null
-				&& activeChar.getClan().getCharPenaltyExpiryTime() > System.currentTimeMillis())
+				&& activeChar.getClan().getCharPenaltyExpiryTime() > WorldClock.current().millis())
 		{
 			htmlContent.append("<td width=170>Unable to invite a clan member.</td>");
 			htmlContent.append("<td width=100 align=center>");

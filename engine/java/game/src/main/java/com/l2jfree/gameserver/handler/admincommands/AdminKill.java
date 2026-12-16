@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
  * - kill <radius> = If radius is specified, then ALL players only in that radius will be killed.
  * - kill_monster <radius> = If radius is specified, then ALL non-players only in that radius will be killed.
  * 
- * @version $Revision: 1.2.4.5 $ $Date: 2007/07/31 10:06:06 $
  */
 public class AdminKill implements IAdminCommandHandler
 {
@@ -136,10 +135,7 @@ public class AdminKill implements IAdminCommandHandler
 		{
 			if (target.isInvul())
 				target.setIsInvul(false);
-			if (target.isChampion())
-				target.reduceCurrentHp(target.getMaxHp() * Config.CHAMPION_HP + 1, activeChar);
-			else
-				target.reduceCurrentHp(target.getMaxHp() + 1, activeChar);
+			target.reduceCurrentHp(target.getMaxHp() + 1, activeChar);
 		}
 		
 		if (_log.isDebugEnabled())

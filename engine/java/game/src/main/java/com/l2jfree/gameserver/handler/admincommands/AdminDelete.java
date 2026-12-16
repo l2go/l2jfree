@@ -27,7 +27,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 /**
  * This class handles following admin commands: - delete = deletes target
  * 
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2005/04/11 10:05:56 $
  */
 public class AdminDelete implements IAdminCommandHandler
 {

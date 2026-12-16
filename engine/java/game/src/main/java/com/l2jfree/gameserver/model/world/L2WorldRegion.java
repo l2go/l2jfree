@@ -288,11 +288,9 @@ public final class L2WorldRegion
 	// returns true if the above condition is met.
 	public boolean areNeighborsEmpty()
 	{
-		// if this region is occupied, return false.
 		if (isActive() && !_playables.isEmpty())
 			return false;
 		
-		// if any one of the neighbors is occupied, return false
 		for (L2WorldRegion neighbor : getSurroundingRegions())
 			if (neighbor.isActive() && !neighbor._playables.isEmpty())
 				return false;
@@ -311,7 +309,6 @@ public final class L2WorldRegion
 		// first set self to active and do self-tasks...
 		setActive(true);
 		
-		// if the timer to deactivate neighbors is running, cancel it.
 		synchronized (this)
 		{
 			if (_neighborsTask != null)
@@ -334,7 +331,6 @@ public final class L2WorldRegion
 	 */
 	private void startDeactivation()
 	{
-		// if the timer to activate neighbors is running, cancel it.
 		synchronized (this)
 		{
 			if (_neighborsTask != null)
@@ -369,7 +365,6 @@ public final class L2WorldRegion
 		{
 			_playables.add((L2Playable)object);
 			
-			// if an inactive region has a playable, activate self & neighbors
 			if (shouldStartActivation(Config.GRIDS_ALWAYS_ON, !_playables.isEmpty(), isActive()))
 				startActivation();
 		}

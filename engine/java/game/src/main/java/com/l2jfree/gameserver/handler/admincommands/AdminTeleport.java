@@ -53,7 +53,6 @@ import com.l2jfree.gameserver.persistence.AdminBookmarkStore.Bookmark;
  * - move_to
  * - teleport_character
  * 
- * @version $Revision: 1.3.2.6.2.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminTeleport implements IAdminCommandHandler
 {

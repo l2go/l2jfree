@@ -167,7 +167,6 @@ public abstract class ItemContainer
 			{
 				if (!includeEq && item.isEquipped())
 					continue;
-				//if (item.isAvailable((L2Player)getOwner(), true) || item.getItem().getType2() == 3)//available or quest item
 				if (item.isStackable())
 					count = item.getCount();
 				else

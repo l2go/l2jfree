@@ -36,8 +36,6 @@ public final class RequestInfoItemAuction extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		//_log.info("ReqInfoItemAuction, auctionId=" + _objectId + ", sent by " + getActiveChar());
-		//sendPacket(new ExItemAuctionInfo(getActiveChar()));
 		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

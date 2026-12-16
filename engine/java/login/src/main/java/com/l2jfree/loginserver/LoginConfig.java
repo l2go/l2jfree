@@ -114,7 +114,7 @@ public final class LoginConfig
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("load failed", e);
 			throw new Error("Failed to Load " + LOGIN_CONFIGURATION_FILE + " File.");
 		}
 	}

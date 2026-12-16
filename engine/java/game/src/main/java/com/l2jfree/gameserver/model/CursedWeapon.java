@@ -24,6 +24,8 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -47,7 +49,6 @@ import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
-import com.l2jfree.tools.random.Rnd;
 
 public class CursedWeapon
 {
@@ -241,7 +242,7 @@ public class CursedWeapon
 		@Override
 		public void run()
 		{
-			if (System.currentTimeMillis() >= getEndTime())
+			if (WorldClock.current().millis() >= getEndTime())
 				endOfLife();
 		}
 	}
@@ -296,7 +297,7 @@ public class CursedWeapon
 		{
 			_player.stopTransformation(true);
 			
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{
@@ -362,25 +363,25 @@ public class CursedWeapon
 	public void reActivate()
 	{
 		_isActivated = true;
-		if (_endTime - System.currentTimeMillis() <= 0)
+		if (_endTime - WorldClock.current().millis() <= 0)
 			endOfLife();
 		else
 			_removeTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new RemoveTask(),
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new RemoveTask(),
 							_durationLost * 12000L, _durationLost * 12000L);
 	}
 	
 	public boolean checkDrop(L2Attackable attackable, L2Player player)
 	{
-		if (Rnd.get(100000) < _dropRate)
+		if (WorldRandom.current().get(100000) < _dropRate)
 		{
 			// Drop the item
 			dropIt(attackable, player);
 			
 			// Start the Life Task
-			_endTime = System.currentTimeMillis() + _duration * 60000L;
+			_endTime = WorldClock.current().millis() + _duration * 60000L;
 			_removeTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new RemoveTask(), _durationLost * 12000,
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new RemoveTask(), _durationLost * 12000,
 							_durationLost * 12000L);
 			
 			return true;
@@ -397,7 +398,6 @@ public class CursedWeapon
 			return false;
 		}
 		
-		// if the player is mounted, attempt to unmount first.  Only allow picking up
 		// the zariche if unmounting is successful.
 		if (player.isMounted())
 		{
@@ -444,7 +444,6 @@ public class CursedWeapon
 		{
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addItem(_item);
-			//iu.addItems(Arrays.asList(items));
 			_player.sendPacket(iu);
 		}
 		else
@@ -459,7 +458,6 @@ public class CursedWeapon
 		_player.setCursedWeaponEquippedId(_itemId);
 		//SocialAction atk = new SocialAction(_player.getObjectId(), 17);
 		
-		//_player.broadcastPacket(atk);
 		
 		sm = new SystemMessage(SystemMessageId.THE_OWNER_OF_S2_HAS_APPEARED_IN_THE_S1_REGION);
 		sm.addZoneName(_player.getX(), _player.getY(), _player.getZ()); // Region Name
@@ -521,7 +519,7 @@ public class CursedWeapon
 	
 	public void dropIt(L2Creature killer)
 	{
-		if (Rnd.get(100) <= _disapearChance)
+		if (WorldRandom.current().get(100) <= _disapearChance)
 		{
 			// Remove it
 			endOfLife();
@@ -539,7 +537,6 @@ public class CursedWeapon
 			_player.abortAttack();
 			
 			// Unequip weapon
-			//_player.getInventory().unEquipItemInSlot(Inventory.PAPERDOLL_LRHAND);
 			
 			_player.broadcastUserInfo();
 		}
@@ -732,7 +729,7 @@ public class CursedWeapon
 	
 	public long getTimeLeft()
 	{
-		return _endTime - System.currentTimeMillis();
+		return _endTime - WorldClock.current().millis();
 	}
 	
 	public int getTransformId()

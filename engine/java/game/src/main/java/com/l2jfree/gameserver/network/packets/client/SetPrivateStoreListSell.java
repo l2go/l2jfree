@@ -31,14 +31,12 @@ import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgSell;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.2.1.2.5 $ $Date: 2005/03/27 15:29:30 $
  */
 public class SetPrivateStoreListSell extends L2ClientPacket
 {
 	private static final String _C__74_SETPRIVATESTORELISTSELL = "[C] 74 SetPrivateStoreListSell";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 20;
+	private static final int BATCH_LENGTH = 20;
 	
 	private boolean _packageSale;
 	private Item[] _items = null;
@@ -49,7 +47,7 @@ public class SetPrivateStoreListSell extends L2ClientPacket
 		_packageSale = (readD() == 1);
 		int count = readD();
 		if (count < 1 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 			return;
 		
 		_items = new Item[count];

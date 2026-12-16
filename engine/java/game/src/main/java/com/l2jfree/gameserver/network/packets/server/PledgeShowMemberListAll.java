@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2Clan.SubPledge;
@@ -78,8 +77,7 @@ public final class PledgeShowMemberListAll extends L2ServerPacket
 		writeD(_clan.getAllyCrestId());
 		writeD(_clan.isAtWar() ? 1 : 0);// new c3
 		
-		if (Config.PACKET_FINAL)
-			writeD(0); // Territory castle ID
+		writeD(0); // Territory castle ID
 			
 		writeD(_clan.getSubPledgeMembersCount(_pledgeType));
 		

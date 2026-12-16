@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.gameobjects.instance;
 import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -25,7 +26,6 @@ import com.l2jfree.gameserver.gameobjects.knownlist.CreatureKnownList;
 import com.l2jfree.gameserver.gameobjects.knownlist.MonsterKnownList;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.util.MinionList;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages all Monsters.
@@ -34,7 +34,6 @@ import com.l2jfree.tools.random.Rnd;
  * <li>L2MinionInstance</li>
  * <li>L2RaidBossInstance </li>
  * 
- * @version $Revision: 1.20.4.6 $ $Date: 2005/04/06 16:13:39 $
  */
 public class L2MonsterInstance extends L2Attackable
 {
@@ -104,7 +103,7 @@ public class L2MonsterInstance extends L2Attackable
 		super.onSpawn();
 		
 		if (getRightHandItem() > 0 && Config.ALT_MONSTER_HAVE_ENCHANTED_WEAPONS)
-			setWeaponEnchantLevel(Rnd.get(16));
+			setWeaponEnchantLevel(WorldRandom.current().get(16));
 		
 		if (_minionList != null)
 			deleteSpawnedMinions();
@@ -133,7 +132,7 @@ public class L2MonsterInstance extends L2Attackable
 			{
 				_minionList.spawnMinions();
 			}
-		}, getMaintenanceInterval() + Rnd.get(1000));
+		}, getMaintenanceInterval() + WorldRandom.current().get(1000));
 	}
 	
 	public void callMinions()
@@ -150,8 +149,8 @@ public class L2MonsterInstance extends L2Attackable
 				{
 					// Calculate a new random coord for the minion based on the master's coord
 					// but with minimum distance from master = 30
-					int minionX = Rnd.nextInt(340);
-					int minionY = Rnd.nextInt(340);
+					int minionX = WorldRandom.current().nextInt(340);
+					int minionY = WorldRandom.current().nextInt(340);
 					
 					if (minionX < 171)
 						minionX = getX() + minionX + 30;

@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler.usercommands;
 
 import java.util.Map;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IUserCommandHandler;
 import com.l2jfree.gameserver.instancemanager.InstanceManager;
@@ -46,7 +47,7 @@ public class InstanceZone implements IUserCommandHandler
 		if (instanceTimes != null)
 			for (int instanceId : instanceTimes.keySet())
 			{
-				long remainingTime = (instanceTimes.get(instanceId) - System.currentTimeMillis()) / 1000;
+				long remainingTime = (instanceTimes.get(instanceId) - WorldClock.current().millis()) / 1000;
 				if (remainingTime > 60)
 				{
 					if (firstMessage)

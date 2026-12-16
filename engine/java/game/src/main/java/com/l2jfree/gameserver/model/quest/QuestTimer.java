@@ -72,9 +72,9 @@ public class QuestTimer
 		_isRepeating = repeating;
 		if (repeating)
 			_scheduler =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new ScheduleTimerTask(), time, time); // Prepare auto end task
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new ScheduleTimerTask(), time, time); // Prepare auto end task
 		else
-			_scheduler = ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleTimerTask(), time); // Prepare auto end task
+			_scheduler = ThreadPoolManager.getInstance().schedule(new ScheduleTimerTask(), time); // Prepare auto end task
 	}
 	
 	public QuestTimer(Quest quest, String name, long time, L2Npc npc, L2Player player)

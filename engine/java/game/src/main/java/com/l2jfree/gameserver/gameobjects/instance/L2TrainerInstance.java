@@ -19,7 +19,6 @@ import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 /**
  * This class ...
  * 
- * @version $Revision: 1.5.4.8 $ $Date: 2005/04/02 15:57:52 $
  */
 public final class L2TrainerInstance extends L2NpcInstance
 {

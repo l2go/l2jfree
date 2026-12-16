@@ -30,14 +30,12 @@ import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgBuy;
 /**
  * This class ...
  * 
- * @version $Revision: 1.2.2.1.2.5 $ $Date: 2005/03/27 15:29:30 $
  */
 public class SetPrivateStoreListBuy extends L2ClientPacket
 {
 	private static final String _C__91_SETPRIVATESTORELISTBUY = "[C] 91 SetPrivateStoreListBuy";
 	
-	private static final int BATCH_LENGTH = 12; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 40;
+	private static final int BATCH_LENGTH = 40;
 	
 	private Item[] _items = null;
 
@@ -51,7 +49,7 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 	{
 		int count = readD();
 		if (count < 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -70,13 +68,10 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 				_items = null;
 				return;
 			}
-			if (Config.PACKET_FINAL)
-			{
-				readC(); // FE
-				readD(); // FF 00 00 00
-				readD(); // 00 00 00 00
-				readB(new byte[7]); // Completely Unknown
-			}
+			readC(); // FE
+			readD(); // FF 00 00 00
+			readD(); // 00 00 00 00
+			readB(new byte[7]); // Completely Unknown
 			_items[i] = new Item(itemId, cnt, price);
 		}
 	}

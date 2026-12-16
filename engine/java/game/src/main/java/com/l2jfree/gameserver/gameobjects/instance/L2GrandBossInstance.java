@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 /**
  * This class manages all Bosses.
  * 
- * @version $Revision: 1.0.0.0 $ $Date: 2006/06/16 $
  */
 public class L2GrandBossInstance extends L2Boss
 {
@@ -112,8 +111,6 @@ public class L2GrandBossInstance extends L2Boss
 	{
 		setIsRaid(true);
 		setIsNoRndWalk(true);
-		//if (getNpcId() == 29020 || getNpcId() == 29028) // baium and valakas are all the time in passive mode, theirs attack AI handled in AI scripts
-		//super.disableCoreAI(true);
 		super.onSpawn();
 	}
 	

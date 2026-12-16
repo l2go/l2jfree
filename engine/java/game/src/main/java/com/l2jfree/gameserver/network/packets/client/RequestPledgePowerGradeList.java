@@ -39,7 +39,6 @@ public class RequestPledgePowerGradeList extends L2ClientPacket
 		{
 			RankPrivs[] privs = clan.getAllRankPrivs();
 			player.sendPacket(new PledgePowerGradeList(privs));
-			//_log.warn("plegdepowergradelist send, privs length: "+privs.length);
 		}
 	}
 	

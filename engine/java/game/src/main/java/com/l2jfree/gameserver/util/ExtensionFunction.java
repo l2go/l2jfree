@@ -19,7 +19,6 @@ package com.l2jfree.gameserver.util;
  * with the DynamicExtension handler It's in the responsibility of the
  * extensions to interpret the get and set functions
  * 
- * @version $Revision: $ $Date: $
  * @author Galun
  */
 public interface ExtensionFunction

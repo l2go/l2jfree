@@ -37,7 +37,6 @@ import com.l2jfree.gameserver.util.Util;
 /**
  * This class represents a packet that is sent when a player is dropping an item
  *
- * @version $Revision: 1.11.2.1.2.7 $ $Date: 2005/04/02 21:25:21 $
  */
 public class RequestDropItem extends L2ClientPacket
 {

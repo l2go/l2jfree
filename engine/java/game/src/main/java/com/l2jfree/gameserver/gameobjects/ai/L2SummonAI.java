@@ -27,7 +27,7 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 
 public class L2SummonAI extends L2CreatureAI
 {
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	private boolean _startFollow = getActor().getFollowStatus();
 	
 	public L2SummonAI(AIAccessor accessor)

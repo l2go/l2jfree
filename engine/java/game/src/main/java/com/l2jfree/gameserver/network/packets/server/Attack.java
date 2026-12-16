@@ -16,7 +16,6 @@ package com.l2jfree.gameserver.network.packets.server;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -145,12 +144,9 @@ public final class Attack extends L2ServerPacket
 			}
 		}
 		
-		if (Config.PACKET_FINAL)
-		{
-			writeD(_tx);
-			writeD(_ty);
-			writeD(_tz);
-		}
+		writeD(_tx);
+		writeD(_ty);
+		writeD(_tz);
 	}
 	
 	@Override

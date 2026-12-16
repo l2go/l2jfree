@@ -235,7 +235,6 @@ public class FortSiegeManager
 		}
 		catch (Exception e)
 		{
-			//_initialized = false;
 			_log.error("Error while loading fortsiege data.", e);
 		}
 	}
