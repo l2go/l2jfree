@@ -88,7 +88,7 @@ class SmokeClientTest
 		SmokeClient.Result result = SmokeClient.run(config, reporter);
 		
 		assertThat(result.passed()).isFalse();
-		assertThat(result.failure()).isNotBlank();
+		assertThat(result.failure()).startsWith(reporter.current() + ": ");
 		assertThat(result.lines()).anyMatch(line -> line.startsWith("FAIL"));
 	}
 }
