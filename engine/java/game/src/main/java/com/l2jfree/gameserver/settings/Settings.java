@@ -21,7 +21,13 @@ import com.l2jfree.gameserver.WorldServices;
  * What the operator configured. A value never changes: loading a file replaces the whole object, so a reader that keeps
  * it sees the values of one load.
  */
-public record Settings(VitalitySettings vitality, ClanHallSettings clanHall, CastleSettings castle)
+public record Settings(
+		CastleSettings castle,
+		ClanHallSettings clanHall,
+		FortSiegeSettings fortSiege,
+		FunEnginesSettings funEngines,
+		SevenSignsSettings sevenSigns,
+		VitalitySettings vitality)
 {
 	/** The settings the world runs on now. */
 	public static Settings current()
@@ -33,21 +39,42 @@ public record Settings(VitalitySettings vitality, ClanHallSettings clanHall, Cas
 	public static Settings defaults()
 	{
 		L2Properties empty = new L2Properties().setLog(false);
-		return new Settings(VitalitySettings.from(empty), ClanHallSettings.from(empty), CastleSettings.from(empty));
-	}
-	
-	public Settings withVitality(VitalitySettings value)
-	{
-		return new Settings(value, clanHall, castle);
-	}
-	
-	public Settings withClanHall(ClanHallSettings value)
-	{
-		return new Settings(vitality, value, castle);
+		return new Settings(
+				CastleSettings.from(empty),
+				ClanHallSettings.from(empty),
+				FortSiegeSettings.from(empty),
+				FunEnginesSettings.from(empty),
+				SevenSignsSettings.from(empty),
+				VitalitySettings.from(empty));
 	}
 	
 	public Settings withCastle(CastleSettings value)
 	{
-		return new Settings(vitality, clanHall, value);
+		return new Settings(value, clanHall, fortSiege, funEngines, sevenSigns, vitality);
+	}
+	
+	public Settings withClanHall(ClanHallSettings value)
+	{
+		return new Settings(castle, value, fortSiege, funEngines, sevenSigns, vitality);
+	}
+	
+	public Settings withFortSiege(FortSiegeSettings value)
+	{
+		return new Settings(castle, clanHall, value, funEngines, sevenSigns, vitality);
+	}
+	
+	public Settings withFunEngines(FunEnginesSettings value)
+	{
+		return new Settings(castle, clanHall, fortSiege, value, sevenSigns, vitality);
+	}
+	
+	public Settings withSevenSigns(SevenSignsSettings value)
+	{
+		return new Settings(castle, clanHall, fortSiege, funEngines, value, vitality);
+	}
+	
+	public Settings withVitality(VitalitySettings value)
+	{
+		return new Settings(castle, clanHall, fortSiege, funEngines, sevenSigns, value);
 	}
 }

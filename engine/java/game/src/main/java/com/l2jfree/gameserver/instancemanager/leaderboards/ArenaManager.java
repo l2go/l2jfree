@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.leaderboards;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -47,7 +47,7 @@ public class ArenaManager
 	
 	public Map<Integer, ArenaRank> _ranks = new LinkedHashMap<Integer, ArenaRank>();
 	protected Future<?> _actionTask = null;
-	protected int SAVETASK_DELAY = Config.ARENA_INTERVAL;
+	protected int SAVETASK_DELAY = Settings.current().funEngines().arenaInterval();
 	protected Long nextTimeUpdateReward = 0L;
 	
 	public static ArenaManager getInstance()
@@ -147,16 +147,16 @@ public class ArenaManager
 		
 		Announcements.getInstance().announceToAll(
 				"PvP Arena Manager: " + arTop.name + " is the winner for this time with " + arTop.kills + "/"
-						+ arTop.death + ". Next calculation in " + Config.ARENA_INTERVAL + " min(s).");
-		if (winner != null && Config.ARENA_REWARD_ID > 0)
+						+ arTop.death + ". Next calculation in " + Settings.current().funEngines().arenaInterval() + " min(s).");
+		if (winner != null && Settings.current().funEngines().arenaRewardId() > 0)
 		{
-			winner.getInventory().addItem("ArenaManager", Config.ARENA_REWARD_ID, Config.ARENA_REWARD_COUNT, winner,
+			winner.getInventory().addItem("ArenaManager", Settings.current().funEngines().arenaRewardId(), Settings.current().funEngines().arenaRewardCount(), winner,
 					null);
-			if (Config.ARENA_REWARD_COUNT > 1) //You have earned $s1.
-				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S2_S1_S).addItemName(Config.ARENA_REWARD_ID)
-						.addNumber(Config.ARENA_REWARD_COUNT));
+			if (Settings.current().funEngines().arenaRewardCount() > 1) //You have earned $s1.
+				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S2_S1_S).addItemName(Settings.current().funEngines().arenaRewardId())
+						.addNumber(Settings.current().funEngines().arenaRewardCount()));
 			else
-				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S1).addItemName(Config.ARENA_REWARD_ID));
+				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S1).addItemName(Settings.current().funEngines().arenaRewardId()));
 			winner.sendPacket(new ItemList(winner, false));
 		}
 		_ranks.clear();
@@ -218,10 +218,10 @@ public class ArenaManager
 		
 		pt += "</table>";
 		pt += "<br><br>";
-		if (Config.ARENA_REWARD_ID > 0)
+		if (Settings.current().funEngines().arenaRewardId() > 0)
 		{
 			pt += "Next Reward Time in <font color=\"LEVEL\">" + calcMinTo() + " min(s)</font><br1>";
-			pt += "<font color=\"aadd77\">" + Config.ARENA_REWARD_COUNT + " &#" + Config.ARENA_REWARD_ID + ";</font>";
+			pt += "<font color=\"aadd77\">" + Settings.current().funEngines().arenaRewardCount() + " &#" + Settings.current().funEngines().arenaRewardId() + ";</font>";
 		}
 		
 		pt += "</center></body></html>";

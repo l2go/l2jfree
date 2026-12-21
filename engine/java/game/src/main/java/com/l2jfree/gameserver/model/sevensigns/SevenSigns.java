@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.sevensigns;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -1045,7 +1046,7 @@ public class SevenSigns
 				currPlayer.getLong("ancient_adena_amount") + calcAncientAdenaReward(blueCount, greenCount, redCount);
 		long totalContribScore = currPlayer.getLong("contribution_score") + contribScore;
 		
-		if (totalContribScore > Config.ALT_MAXIMUM_PLAYER_CONTRIB)
+		if (totalContribScore > Settings.current().sevenSigns().maxPlayerContrib())
 			return -1;
 		
 		currPlayer.set("red_stones", currPlayer.getInteger("red_stones") + redCount);

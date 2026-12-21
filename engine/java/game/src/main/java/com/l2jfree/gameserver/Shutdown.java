@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -206,14 +207,14 @@ public final class Shutdown extends Thread
 		QuestManager.getInstance().save();
 		
 		// Save Arena Data if enabled
-		if (Config.ARENA_ENABLED)
+		if (Settings.current().funEngines().arenaEnabled())
 		{
 			ArenaManager.getInstance().stopSaveTask();
 			ArenaManager.getInstance().saveData();
 		}
 		
 		// Save Fishing Data if enabled
-		if (Config.FISHERMAN_ENABLED)
+		if (Settings.current().funEngines().fishermanEnabled())
 		{
 			FishermanManager.getInstance().stopSaveTask();
 			FishermanManager.getInstance().saveData();

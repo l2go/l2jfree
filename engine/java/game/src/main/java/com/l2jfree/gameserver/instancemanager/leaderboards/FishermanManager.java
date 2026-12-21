@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.leaderboards;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -47,7 +47,7 @@ public class FishermanManager
 	
 	public Map<Integer, FishRank> _ranks = new LinkedHashMap<Integer, FishRank>();
 	protected Future<?> _actionTask = null;
-	protected int SAVETASK_DELAY = Config.FISHERMAN_INTERVAL;
+	protected int SAVETASK_DELAY = Settings.current().funEngines().fishermanInterval();
 	protected Long nextTimeUpdateReward = 0L;
 	
 	public static FishermanManager getInstance()
@@ -146,16 +146,16 @@ public class FishermanManager
 		
 		Announcements.getInstance().announceToAll(
 				"Attention Fishermans: " + arTop.name + " is the winner for this time with " + arTop.cought + "/"
-						+ arTop.escaped + ". Next calculation in " + Config.FISHERMAN_INTERVAL + " min(s).");
-		if (winner != null && Config.FISHERMAN_REWARD_ID > 0)
+						+ arTop.escaped + ". Next calculation in " + Settings.current().funEngines().fishermanInterval() + " min(s).");
+		if (winner != null && Settings.current().funEngines().fishermanRewardId() > 0)
 		{
-			winner.getInventory().addItem("FishManager", Config.FISHERMAN_REWARD_ID, Config.FISHERMAN_REWARD_COUNT,
+			winner.getInventory().addItem("FishManager", Settings.current().funEngines().fishermanRewardId(), Settings.current().funEngines().fishermanRewardCount(),
 					winner, null);
-			if (Config.FISHERMAN_REWARD_COUNT > 1) //You have earned $s1.
+			if (Settings.current().funEngines().fishermanRewardCount() > 1) //You have earned $s1.
 				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S2_S1_S).addItemName(
-						Config.FISHERMAN_REWARD_ID).addNumber(Config.FISHERMAN_REWARD_COUNT));
+						Settings.current().funEngines().fishermanRewardId()).addNumber(Settings.current().funEngines().fishermanRewardCount()));
 			else
-				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S1).addItemName(Config.FISHERMAN_REWARD_ID));
+				winner.sendPacket(new SystemMessage(SystemMessageId.EARNED_S1).addItemName(Settings.current().funEngines().fishermanRewardId()));
 			winner.sendPacket(new ItemList(winner, false));
 		}
 		_ranks.clear();
@@ -217,11 +217,11 @@ public class FishermanManager
 		
 		pt += "</table>";
 		pt += "<br><br>";
-		if (Config.FISHERMAN_REWARD_ID > 0)
+		if (Settings.current().funEngines().fishermanRewardId() > 0)
 		{
 			pt += "Next Reward Time in <font color=\"LEVEL\">" + calcMinTo() + " min(s)</font><br1>";
 			pt +=
-					"<font color=\"aadd77\">" + Config.FISHERMAN_REWARD_COUNT + " &#" + Config.FISHERMAN_REWARD_ID
+					"<font color=\"aadd77\">" + Settings.current().funEngines().fishermanRewardCount() + " &#" + Settings.current().funEngines().fishermanRewardId()
 							+ ";</font>";
 		}
 		

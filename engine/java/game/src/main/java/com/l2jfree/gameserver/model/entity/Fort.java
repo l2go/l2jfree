@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -535,14 +536,14 @@ public class Fort extends Siegeable<FortSiege>
 				L2Clan clan = ClanTable.getInstance().getClan(_ownerId); // Try to find clan instance
 				setOwnerClan(clan);
 				clan.setHasFort(getFortId());
-				int runCount = getOwnedTime() / (Config.FS_BLOOD_OATH_FRQ * 60);
+				int runCount = getOwnedTime() / (Settings.current().fortSiege().fortressBloodOathFrequency() * 60);
 				long initial = WorldClock.current().millis() - _lastOwnedTime;
-				while (initial > (Config.FS_BLOOD_OATH_FRQ * 60000))
-					initial -= (Config.FS_BLOOD_OATH_FRQ * 60000);
-				initial = (Config.FS_BLOOD_OATH_FRQ * 60000) - initial;
+				while (initial > (Settings.current().fortSiege().fortressBloodOathFrequency() * 60000))
+					initial -= (Settings.current().fortSiege().fortressBloodOathFrequency() * 60000);
+				initial = (Settings.current().fortSiege().fortressBloodOathFrequency() * 60000) - initial;
 				_fortUpdater =
 						ThreadPoolManager.getInstance().scheduleAtFixedRate(
-								new FortUpdater(this, clan, runCount), initial, Config.FS_BLOOD_OATH_FRQ * 60000); // Schedule owner tasks to start running
+								new FortUpdater(this, clan, runCount), initial, Settings.current().fortSiege().fortressBloodOathFrequency() * 60000); // Schedule owner tasks to start running
 			}
 			else
 				setOwnerClan(null);
@@ -858,15 +859,15 @@ public class Fort extends Siegeable<FortSiege>
 				}
 				clan.broadcastToOnlineMembers(new PledgeShowInfoUpdate(clan));
 				clan.broadcastToOnlineMembers(new PlaySound(1, "Siege_Victory"));
-				int runCount = getOwnedTime() / (Config.FS_BLOOD_OATH_FRQ * 60);
+				int runCount = getOwnedTime() / (Settings.current().fortSiege().fortressBloodOathFrequency() * 60);
 				long initial = WorldClock.current().millis() - _lastOwnedTime;
-				while (initial > (Config.FS_BLOOD_OATH_FRQ * 60000))
-					initial -= (Config.FS_BLOOD_OATH_FRQ * 60000);
+				while (initial > (Settings.current().fortSiege().fortressBloodOathFrequency() * 60000))
+					initial -= (Settings.current().fortSiege().fortressBloodOathFrequency() * 60000);
 				if (_fortUpdater != null)
 					_fortUpdater.cancel(false);
 				_fortUpdater =
 						ThreadPoolManager.getInstance().scheduleAtFixedRate(
-								new FortUpdater(this, clan, runCount), initial, Config.FS_BLOOD_OATH_FRQ * 60000); // Schedule owner tasks to start running
+								new FortUpdater(this, clan, runCount), initial, Settings.current().fortSiege().fortressBloodOathFrequency() * 60000); // Schedule owner tasks to start running
 			}
 			else
 			{

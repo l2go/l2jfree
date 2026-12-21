@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.sevensigns.SevenSignsFestival;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * L2FestivalMonsterInstance
@@ -81,12 +81,12 @@ public class L2FestivalMonsterInstance extends L2MonsterInstance
 	public int getAggroRange()
 	{
 		if (_isArcher)
-			return Config.ALT_FESTIVAL_ARCHER_AGGRO;
+			return Settings.current().sevenSigns().festivalArcherAggro();
 		
 		if (_isChest)
-			return Config.ALT_FESTIVAL_CHEST_AGGRO;
+			return Settings.current().sevenSigns().festivalChestAggro();
 		
-		return Config.ALT_FESTIVAL_MONSTER_AGGRO;
+		return Settings.current().sevenSigns().festivalMonsterAggro();
 	}
 	
 	/**

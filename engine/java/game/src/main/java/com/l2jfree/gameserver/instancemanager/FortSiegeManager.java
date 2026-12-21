@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -417,7 +418,7 @@ public class FortSiegeManager
 			sm.addString("You must be an attacker to place a flag");
 		else if (player.getClan() == null || !player.isClanLeader())
 			sm.addString("You must be a clan leader to place a flag");
-		else if (siege.getAttackerClan(player.getClan()).getNumFlags() >= Config.FORTSIEGE_FLAG_MAX_COUNT)
+		else if (siege.getAttackerClan(player.getClan()).getNumFlags() >= Settings.current().fortSiege().maxFlags())
 			sm.addString("You have already placed the maximum number of flags possible");
 		else
 			return true;

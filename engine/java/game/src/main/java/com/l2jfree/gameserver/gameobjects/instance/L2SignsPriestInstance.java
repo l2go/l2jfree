@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -128,7 +128,7 @@ public class L2SignsPriestInstance extends L2Npc
 					L2ItemInstance certif =
 							player.getInventory().getItemByItemId(SevenSigns.CERTIFICATE_OF_APPROVAL_ID); // Lord of the Manor's Certificate of Approval
 					if (player.getClassId().level() < 2
-							|| (adena != null && adena.getCount() >= Config.ALT_DAWN_JOIN_COST)
+							|| (adena != null && adena.getCount() >= Settings.current().sevenSigns().joinDawnCost())
 							|| (certif != null && certif.getCount() >= 1))
 						fee = false;
 					if (fee)
@@ -140,7 +140,7 @@ public class L2SignsPriestInstance extends L2Npc
 					showChatWindow(player, SevenSigns.SEVEN_SIGNS_HTML_PATH + "signs_33_dawn.htm");
 					break;
 				case 33: // "I want to participate" request
-					if (cabal == SevenSigns.CABAL_DUSK && Config.ALT_GAME_CASTLE_DUSK) // Dusk
+					if (cabal == SevenSigns.CABAL_DUSK && Settings.current().sevenSigns().castleForDusk()) // Dusk
 					{
 						// Castle owners cannot participate with dusk side
 						if (player.getClan() != null && player.getClan().getHasCastle() > 0)
@@ -189,7 +189,7 @@ public class L2SignsPriestInstance extends L2Npc
 					}
 					else if (player.getClassId().level() >= 2)
 					{
-						if (cabal == SevenSigns.CABAL_DUSK && Config.ALT_GAME_CASTLE_DUSK)
+						if (cabal == SevenSigns.CABAL_DUSK && Settings.current().sevenSigns().castleForDusk())
 						{
 							if (player.getClan() != null && player.getClan().getHasCastle() >= 0)
 							{
@@ -204,7 +204,7 @@ public class L2SignsPriestInstance extends L2Npc
 						 *
 						 * If not then try to take the required amount of adena instead.
 						 */
-						if (Config.ALT_GAME_CASTLE_DAWN && cabal == SevenSigns.CABAL_DAWN)
+						if (Settings.current().sevenSigns().castleForDawn() && cabal == SevenSigns.CABAL_DAWN)
 						{
 							if (player.getClan() != null && player.getClan().getHasCastle() >= 0) // Castle owner don't need to pay anything
 							{
@@ -218,10 +218,10 @@ public class L2SignsPriestInstance extends L2Npc
 								sm.addItemNumber(1);
 								player.sendPacket(sm);
 							}
-							else if (player.reduceAdena("SevenSigns", Config.ALT_DAWN_JOIN_COST, this, false))
+							else if (player.reduceAdena("SevenSigns", Settings.current().sevenSigns().joinDawnCost(), this, false))
 							{
 								sm = new SystemMessage(SystemMessageId.S1_ADENA_DISAPPEARED);
-								sm.addItemNumber(Config.ALT_DAWN_JOIN_COST);
+								sm.addItemNumber(Settings.current().sevenSigns().joinDawnCost());
 								player.sendPacket(sm);
 							}
 							else
@@ -266,7 +266,7 @@ public class L2SignsPriestInstance extends L2Npc
 					long contribScore = SevenSigns.getInstance().getPlayerContribScore(player);
 					boolean stonesFound = false;
 					
-					if (contribScore == Config.ALT_MAXIMUM_PLAYER_CONTRIB)
+					if (contribScore == Settings.current().sevenSigns().maxPlayerContrib())
 					{
 						player.sendPacket(SystemMessageId.CONTRIB_SCORE_EXCEEDED);
 						break;
@@ -280,39 +280,39 @@ public class L2SignsPriestInstance extends L2Npc
 					{
 						case 1:
 							blueContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - contribScore) / SevenSigns.BLUE_CONTRIB_POINTS;
+									(Settings.current().sevenSigns().maxPlayerContrib() - contribScore) / SevenSigns.BLUE_CONTRIB_POINTS;
 							if (blueContribCount > blueStoneCount)
 								blueContribCount = blueStoneCount;
 							break;
 						case 2:
 							greenContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - contribScore)
+									(Settings.current().sevenSigns().maxPlayerContrib() - contribScore)
 											/ SevenSigns.GREEN_CONTRIB_POINTS;
 							if (greenContribCount > greenStoneCount)
 								greenContribCount = greenStoneCount;
 							break;
 						case 3:
 							redContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - contribScore) / SevenSigns.RED_CONTRIB_POINTS;
+									(Settings.current().sevenSigns().maxPlayerContrib() - contribScore) / SevenSigns.RED_CONTRIB_POINTS;
 							if (redContribCount > redStoneCount)
 								redContribCount = redStoneCount;
 							break;
 						case 4:
 							long tempContribScore = contribScore;
 							redContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - tempContribScore)
+									(Settings.current().sevenSigns().maxPlayerContrib() - tempContribScore)
 											/ SevenSigns.RED_CONTRIB_POINTS;
 							if (redContribCount > redStoneCount)
 								redContribCount = redStoneCount;
 							tempContribScore += redContribCount * SevenSigns.RED_CONTRIB_POINTS;
 							greenContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - tempContribScore)
+									(Settings.current().sevenSigns().maxPlayerContrib() - tempContribScore)
 											/ SevenSigns.GREEN_CONTRIB_POINTS;
 							if (greenContribCount > greenStoneCount)
 								greenContribCount = greenStoneCount;
 							tempContribScore += greenContribCount * SevenSigns.GREEN_CONTRIB_POINTS;
 							blueContribCount =
-									(Config.ALT_MAXIMUM_PLAYER_CONTRIB - tempContribScore)
+									(Settings.current().sevenSigns().maxPlayerContrib() - tempContribScore)
 											/ SevenSigns.BLUE_CONTRIB_POINTS;
 							if (blueContribCount > blueStoneCount)
 								blueContribCount = blueStoneCount;

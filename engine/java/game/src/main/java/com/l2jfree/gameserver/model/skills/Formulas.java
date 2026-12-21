@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.skills;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -345,9 +346,9 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			if (SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE) == SevenSigns.CABAL_DAWN)
-				env.value *= Config.ALT_SIEGE_DAWN_GATES_PDEF_MULT;
+				env.value *= Settings.current().sevenSigns().dawnGatesPdefMult();
 			else if (SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE) == SevenSigns.CABAL_DUSK)
-				env.value *= Config.ALT_SIEGE_DUSK_GATES_PDEF_MULT;
+				env.value *= Settings.current().sevenSigns().duskGatesPdefMult();
 		}
 	}
 	
@@ -369,9 +370,9 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			if (SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE) == SevenSigns.CABAL_DAWN)
-				env.value *= Config.ALT_SIEGE_DAWN_GATES_MDEF_MULT;
+				env.value *= Settings.current().sevenSigns().dawnGatesMdefMult();
 			else if (SevenSigns.getInstance().getSealOwner(SevenSigns.SEAL_STRIFE) == SevenSigns.CABAL_DUSK)
-				env.value *= Config.ALT_SIEGE_DUSK_GATES_MDEF_MULT;
+				env.value *= Settings.current().sevenSigns().duskGatesMdefMult();
 		}
 	}
 	
