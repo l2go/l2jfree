@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Calendar;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -182,7 +182,7 @@ public final class L2FestivalGuideInstance extends L2Npc
 					}
 					
 					// Check to see if the party has at least 5 members.
-					if (playerParty.getMemberCount() < Config.ALT_FESTIVAL_MIN_PLAYER)
+					if (playerParty.getMemberCount() < Settings.current().sevenSigns().festivalMinPlayer())
 					{
 						showChatWindow(player, 2, "b", false);
 						return;
@@ -398,7 +398,7 @@ public final class L2FestivalGuideInstance extends L2Npc
 						SevenSignsFestival.getInstance().updateParticipants(player, null);
 					}
 					
-					if (playerParty.getMemberCount() > Config.ALT_FESTIVAL_MIN_PLAYER)
+					if (playerParty.getMemberCount() > Settings.current().sevenSigns().festivalMinPlayer())
 					{
 						SevenSignsFestival.getInstance().updateParticipants(player, playerParty);
 						playerParty.removePartyMember(player);
@@ -443,7 +443,7 @@ public final class L2FestivalGuideInstance extends L2Npc
 		html.replace("%festivalType%", SevenSignsFestival.getFestivalName(_festivalType));
 		html.replace("%cycleMins%", String.valueOf(SevenSignsFestival.getInstance().getMinsToNextCycle()));
 		if (!isDescription && "2b".equals(val + suffix))
-			html.replace("%minFestivalPartyMembers%", String.valueOf(Config.ALT_FESTIVAL_MIN_PLAYER));
+			html.replace("%minFestivalPartyMembers%", String.valueOf(Settings.current().sevenSigns().festivalMinPlayer()));
 		
 		// If the stats or bonus table is required, construct them.
 		if (val == 5)

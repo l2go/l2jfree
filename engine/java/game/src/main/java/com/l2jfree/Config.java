@@ -42,6 +42,9 @@ import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
 import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.settings.FortSiegeSettings;
+import com.l2jfree.gameserver.settings.FunEnginesSettings;
+import com.l2jfree.gameserver.settings.SevenSignsSettings;
 import com.l2jfree.gameserver.settings.CastleSettings;
 import com.l2jfree.gameserver.settings.ClanHallSettings;
 import com.l2jfree.gameserver.settings.VitalitySettings;
@@ -362,14 +365,6 @@ public final class Config
 	
 	// *******************************************************************************************
 	/** The arena and fishing leaderboards, from fun_engines.properties. */
-	public static boolean ARENA_ENABLED;
-	public static int ARENA_INTERVAL;
-	public static int ARENA_REWARD_ID;
-	public static int ARENA_REWARD_COUNT;
-	public static boolean FISHERMAN_ENABLED;
-	public static int FISHERMAN_INTERVAL;
-	public static int FISHERMAN_REWARD_ID;
-	public static int FISHERMAN_REWARD_COUNT;
 	
 	private static final class FunEnginesConfig extends ConfigPropertiesLoader
 	{
@@ -382,15 +377,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties funEnginesSettings)
 		{
-			ARENA_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("ArenaEnabled", "false"));
-			ARENA_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("ArenaInterval", "60"));
-			ARENA_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardId", "57"));
-			ARENA_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("ArenaRewardCount", "100"));
-			
-			FISHERMAN_ENABLED = Boolean.parseBoolean(funEnginesSettings.getProperty("FishermanEnabled", "false"));
-			FISHERMAN_INTERVAL = Integer.parseInt(funEnginesSettings.getProperty("FishermanInterval", "60"));
-			FISHERMAN_REWARD_ID = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardId", "57"));
-			FISHERMAN_REWARD_COUNT = Integer.parseInt(funEnginesSettings.getProperty("FishermanRewardCount", "100"));
+			WorldServices.publish(settings -> settings.withFunEngines(FunEnginesSettings.from(funEnginesSettings)));
 		}
 	}
 	
@@ -2251,30 +2238,7 @@ public final class Config
 	public static final String FORTSIEGE_CONFIGURATION_FILE = "./config/fortsiege.properties";
 	// *******************************************************************************************
 	
-	public static int FORTSIEGE_MAX_ATTACKER;
-	public static int FORTSIEGE_FLAG_MAX_COUNT;
-	public static int FORTSIEGE_CLAN_MIN_LEVEL;
-	public static int FORTSIEGE_LENGTH_MINUTES;
-	public static int FORTSIEGE_COUNTDOWN_LENGTH;
-	public static int FORTSIEGE_MERCHANT_DELAY;
 	
-	public static long FS_TELE_FEE_RATIO;
-	public static int FS_TELE1_FEE;
-	public static int FS_TELE2_FEE;
-	public static long FS_MPREG_FEE_RATIO;
-	public static int FS_MPREG1_FEE;
-	public static int FS_MPREG2_FEE;
-	public static long FS_HPREG_FEE_RATIO;
-	public static int FS_HPREG1_FEE;
-	public static int FS_HPREG2_FEE;
-	public static long FS_EXPREG_FEE_RATIO;
-	public static int FS_EXPREG1_FEE;
-	public static int FS_EXPREG2_FEE;
-	public static long FS_SUPPORT_FEE_RATIO;
-	public static int FS_SUPPORT1_FEE;
-	public static int FS_SUPPORT2_FEE;
-	public static int FS_BLOOD_OATH_COUNT;
-	public static int FS_BLOOD_OATH_FRQ;
 	
 	private static final class FortSiegeConfig extends ConfigPropertiesLoader
 	{
@@ -2287,37 +2251,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties fortSiegeSettings)
 		{
-			FORTSIEGE_MAX_ATTACKER = Integer.parseInt(fortSiegeSettings.getProperty("AttackerMaxClans", "500"));
-			FORTSIEGE_FLAG_MAX_COUNT = Integer.parseInt(fortSiegeSettings.getProperty("MaxFlags", "1"));
-			FORTSIEGE_CLAN_MIN_LEVEL = Integer.parseInt(fortSiegeSettings.getProperty("SiegeClanMinLevel", "4"));
-			FORTSIEGE_LENGTH_MINUTES = Integer.parseInt(fortSiegeSettings.getProperty("SiegeLength", "60"));
-			FORTSIEGE_COUNTDOWN_LENGTH = Integer.decode(fortSiegeSettings.getProperty("CountDownLength", "10"));
-			FORTSIEGE_MERCHANT_DELAY =
-					Integer.decode(fortSiegeSettings.getProperty("SuspiciousMerchantRespawnDelay", "180"));
-			
-			FS_TELE_FEE_RATIO =
-					Long.parseLong(fortSiegeSettings.getProperty("FortressTeleportFunctionFeeRatio", "604800000"));
-			FS_TELE1_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressTeleportFunctionFeeLvl1", "1000"));
-			FS_TELE2_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressTeleportFunctionFeeLvl2", "10000"));
-			FS_SUPPORT_FEE_RATIO =
-					Long.parseLong(fortSiegeSettings.getProperty("FortressSupportFunctionFeeRatio", "86400000"));
-			FS_SUPPORT1_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressSupportFeeLvl1", "7000"));
-			FS_SUPPORT2_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressSupportFeeLvl2", "17000"));
-			FS_MPREG_FEE_RATIO =
-					Long.parseLong(fortSiegeSettings.getProperty("FortressMpRegenerationFunctionFeeRatio", "86400000"));
-			FS_MPREG1_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressMpRegenerationFeeLvl1", "6500"));
-			FS_MPREG2_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressMpRegenerationFeeLvl2", "9300"));
-			FS_HPREG_FEE_RATIO =
-					Long.parseLong(fortSiegeSettings.getProperty("FortressHpRegenerationFunctionFeeRatio", "86400000"));
-			FS_HPREG1_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressHpRegenerationFeeLvl1", "2000"));
-			FS_HPREG2_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressHpRegenerationFeeLvl2", "3500"));
-			FS_EXPREG_FEE_RATIO =
-					Long.parseLong(fortSiegeSettings.getProperty("FortressExpRegenerationFunctionFeeRatio", "86400000"));
-			FS_EXPREG1_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressExpRegenerationFeeLvl1", "9000"));
-			FS_EXPREG2_FEE = Integer.parseInt(fortSiegeSettings.getProperty("FortressExpRegenerationFeeLvl2", "10000"));
-			
-			FS_BLOOD_OATH_COUNT = Integer.parseInt(fortSiegeSettings.getProperty("FortressBloodOathCount", "1"));
-			FS_BLOOD_OATH_FRQ = Integer.parseInt(fortSiegeSettings.getProperty("FortressBloodOathFrequency", "360"));
+			WorldServices.publish(settings -> settings.withFortSiege(FortSiegeSettings.from(fortSiegeSettings)));
 		}
 	}
 	
@@ -2425,27 +2359,7 @@ public final class Config
 	// *******************************************************************************************
 	public static final String SEVENSIGNS_FILE = "./config/sevensigns.properties";
 	// *******************************************************************************************
-	public static boolean ALT_GAME_CASTLE_DAWN; // Alternative gaming - players must be in a castle-owning clan or ally to sign up for Dawn.
-	public static boolean ALT_GAME_CASTLE_DUSK; // Alternative gaming - players being in a castle-owning clan or ally cannot sign up for Dusk.
-	public static int ALT_FESTIVAL_MIN_PLAYER; // Minimum number of player to participate in SevenSigns Festival
-	public static long ALT_MAXIMUM_PLAYER_CONTRIB; // Maximum of player contrib during Festival
-	public static long ALT_FESTIVAL_MANAGER_START; // Festival Manager start time.
-	public static long ALT_FESTIVAL_LENGTH; // Festival Length
-	public static long ALT_FESTIVAL_CYCLE_LENGTH; // Festival Cycle Length
-	public static long ALT_FESTIVAL_FIRST_SPAWN; // Festival First Spawn
-	public static long ALT_FESTIVAL_FIRST_SWARM; // Festival First Swarm
-	public static long ALT_FESTIVAL_SECOND_SPAWN; // Festival Second Spawn
-	public static long ALT_FESTIVAL_SECOND_SWARM; // Festival Second Swarm
-	public static long ALT_FESTIVAL_CHEST_SPAWN; // Festival Chest Spawn
-	public static int ALT_FESTIVAL_ARCHER_AGGRO; // Aggro value of Archer in SevenSigns Festival
-	public static int ALT_FESTIVAL_CHEST_AGGRO; // Aggro value of Chest in SevenSigns Festival
-	public static int ALT_FESTIVAL_MONSTER_AGGRO; // Aggro value of Monster in SevenSigns Festival
-	public static long ALT_DAWN_JOIN_COST; // Amount of adena to pay to join Dawn Cabal
 	
-	public static double ALT_SIEGE_DAWN_GATES_PDEF_MULT;
-	public static double ALT_SIEGE_DUSK_GATES_PDEF_MULT;
-	public static double ALT_SIEGE_DAWN_GATES_MDEF_MULT;
-	public static double ALT_SIEGE_DUSK_GATES_MDEF_MULT;
 	
 	// *******************************************************************************************
 	private static final class SevenSignsConfig extends ConfigPropertiesLoader
@@ -2459,31 +2373,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties SevenSettings)
 		{
-			ALT_GAME_CASTLE_DAWN = Boolean.parseBoolean(SevenSettings.getProperty("AltCastleForDawn", "True"));
-			ALT_GAME_CASTLE_DUSK = Boolean.parseBoolean(SevenSettings.getProperty("AltCastleForDusk", "True"));
-			ALT_FESTIVAL_MIN_PLAYER = Integer.parseInt(SevenSettings.getProperty("AltFestivalMinPlayer", "5"));
-			ALT_MAXIMUM_PLAYER_CONTRIB = Long.parseLong(SevenSettings.getProperty("AltMaxPlayerContrib", "1000000"));
-			ALT_FESTIVAL_MANAGER_START = Long.parseLong(SevenSettings.getProperty("AltFestivalManagerStart", "120000"));
-			ALT_FESTIVAL_LENGTH = Long.parseLong(SevenSettings.getProperty("AltFestivalLength", "1080000"));
-			ALT_FESTIVAL_CYCLE_LENGTH = Long.parseLong(SevenSettings.getProperty("AltFestivalCycleLength", "2280000"));
-			ALT_FESTIVAL_FIRST_SPAWN = Long.parseLong(SevenSettings.getProperty("AltFestivalFirstSpawn", "120000"));
-			ALT_FESTIVAL_FIRST_SWARM = Long.parseLong(SevenSettings.getProperty("AltFestivalFirstSwarm", "300000"));
-			ALT_FESTIVAL_SECOND_SPAWN = Long.parseLong(SevenSettings.getProperty("AltFestivalSecondSpawn", "540000"));
-			ALT_FESTIVAL_SECOND_SWARM = Long.parseLong(SevenSettings.getProperty("AltFestivalSecondSwarm", "720000"));
-			ALT_FESTIVAL_CHEST_SPAWN = Long.parseLong(SevenSettings.getProperty("AltFestivalChestSpawn", "900000"));
-			ALT_FESTIVAL_ARCHER_AGGRO = Integer.parseInt(SevenSettings.getProperty("AltFestivalArcherAggro", "200"));
-			ALT_FESTIVAL_CHEST_AGGRO = Integer.parseInt(SevenSettings.getProperty("AltFestivalChestAggro", "0"));
-			ALT_FESTIVAL_MONSTER_AGGRO = Integer.parseInt(SevenSettings.getProperty("AltFestivalMonsterAggro", "200"));
-			ALT_DAWN_JOIN_COST = Long.parseLong(SevenSettings.getProperty("AltJoinDawnCost", "50000"));
-			
-			ALT_SIEGE_DAWN_GATES_PDEF_MULT =
-					Double.parseDouble(SevenSettings.getProperty("AltDawnGatesPdefMult", "1.1"));
-			ALT_SIEGE_DUSK_GATES_PDEF_MULT =
-					Double.parseDouble(SevenSettings.getProperty("AltDuskGatesPdefMult", "0.8"));
-			ALT_SIEGE_DAWN_GATES_MDEF_MULT =
-					Double.parseDouble(SevenSettings.getProperty("AltDawnGatesMdefMult", "1.1"));
-			ALT_SIEGE_DUSK_GATES_MDEF_MULT =
-					Double.parseDouble(SevenSettings.getProperty("AltDuskGatesMdefMult", "0.8"));
+			WorldServices.publish(settings -> settings.withSevenSigns(SevenSignsSettings.from(SevenSettings)));
 		}
 	}
 	
@@ -3498,9 +3388,9 @@ public final class Config
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanUseWareHouse"))
 			ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE = Boolean.parseBoolean(pValue);
 		else if (pName.equalsIgnoreCase("AltCastleForDawn"))
-			ALT_GAME_CASTLE_DAWN = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withSevenSigns(settings.sevenSigns().withCastleForDawn(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltCastleForDusk"))
-			ALT_GAME_CASTLE_DUSK = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withSevenSigns(settings.sevenSigns().withCastleForDusk(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltFreeTeleporting"))
 			ALT_GAME_FREE_TELEPORT = Boolean.parseBoolean(pValue);
 		else if (pName.equalsIgnoreCase("AltSubClassWithoutQuests"))

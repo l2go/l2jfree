@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.TeleportLocationTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -325,17 +325,17 @@ public class L2FortManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 300:
-										cost = Config.FS_HPREG1_FEE;
+										cost = Settings.current().fortSiege().fortressHpRegenerationFeeLvl1();
 										break;
 									default: // 400
-										cost = Config.FS_HPREG2_FEE;
+										cost = Settings.current().fortSiege().fortressHpRegenerationFeeLvl2();
 										break;
 								}
 								
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.FS_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().fortSiege().fortressHpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Provides additional HP recovery for clan members in the fortress.<font color=\"00FFFF\">"
@@ -355,16 +355,16 @@ public class L2FortManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 40:
-										cost = Config.FS_MPREG1_FEE;
+										cost = Settings.current().fortSiege().fortressMpRegenerationFeeLvl1();
 										break;
 									default: // 50
-										cost = Config.FS_MPREG2_FEE;
+										cost = Settings.current().fortSiege().fortressMpRegenerationFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.FS_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().fortSiege().fortressMpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Provides additional MP recovery for clan members in the fortress.<font color=\"00FFFF\">"
@@ -384,16 +384,16 @@ public class L2FortManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 45:
-										cost = Config.FS_EXPREG1_FEE;
+										cost = Settings.current().fortSiege().fortressExpRegenerationFeeLvl1();
 										break;
 									default: // 50
-										cost = Config.FS_EXPREG2_FEE;
+										cost = Settings.current().fortSiege().fortressExpRegenerationFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.FS_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().fortSiege().fortressExpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Restores the Exp of any clan member who is resurrected in the fortress.<font color=\"00FFFF\">"
@@ -431,14 +431,14 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/fortress/functions-cancel_confirmed.htm");
 											break;
 										case 300:
-											fee = Config.FS_HPREG1_FEE;
+											fee = Settings.current().fortSiege().fortressHpRegenerationFeeLvl1();
 											break;
 										default: // 400
-											fee = Config.FS_HPREG2_FEE;
+											fee = Settings.current().fortSiege().fortressHpRegenerationFeeLvl2();
 											break;
 									}
 									if (!getFort().updateFunctions(player, Fort.FUNC_RESTORE_HP, percent, fee,
-											Config.FS_HPREG_FEE_RATIO,
+											Settings.current().fortSiege().fortressHpRegenerationFunctionFeeRatio(),
 											(getFort().getFunction(Fort.FUNC_RESTORE_HP) == null)))
 									{
 										html.setFile("data/html/fortress/low_adena.htm");
@@ -477,14 +477,14 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/fortress/functions-cancel_confirmed.htm");
 											break;
 										case 40:
-											fee = Config.FS_MPREG1_FEE;
+											fee = Settings.current().fortSiege().fortressMpRegenerationFeeLvl1();
 											break;
 										default: // 50
-											fee = Config.FS_MPREG2_FEE;
+											fee = Settings.current().fortSiege().fortressMpRegenerationFeeLvl2();
 											break;
 									}
 									if (!getFort().updateFunctions(player, Fort.FUNC_RESTORE_MP, percent, fee,
-											Config.FS_MPREG_FEE_RATIO,
+											Settings.current().fortSiege().fortressMpRegenerationFunctionFeeRatio(),
 											(getFort().getFunction(Fort.FUNC_RESTORE_MP) == null)))
 									{
 										html.setFile("data/html/fortress/low_adena.htm");
@@ -523,14 +523,14 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/fortress/functions-cancel_confirmed.htm");
 											break;
 										case 45:
-											fee = Config.FS_EXPREG1_FEE;
+											fee = Settings.current().fortSiege().fortressExpRegenerationFeeLvl1();
 											break;
 										default: // 50
-											fee = Config.FS_EXPREG2_FEE;
+											fee = Settings.current().fortSiege().fortressExpRegenerationFeeLvl2();
 											break;
 									}
 									if (!getFort().updateFunctions(player, Fort.FUNC_RESTORE_EXP, percent, fee,
-											Config.FS_EXPREG_FEE_RATIO,
+											Settings.current().fortSiege().fortressExpRegenerationFunctionFeeRatio(),
 											(getFort().getFunction(Fort.FUNC_RESTORE_EXP) == null)))
 									{
 										html.setFile("data/html/fortress/low_adena.htm");
@@ -557,7 +557,7 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getFort().getFunction(Fort.FUNC_RESTORE_HP).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.FS_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().fortSiege().fortressHpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%hp_period%",
 									"Withdraw the fee for the next time at "
@@ -580,7 +580,7 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getFort().getFunction(Fort.FUNC_RESTORE_EXP).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.FS_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().fortSiege().fortressExpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%exp_period%",
@@ -604,7 +604,7 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getFort().getFunction(Fort.FUNC_RESTORE_MP).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.FS_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().fortSiege().fortressMpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%mp_period%",
 									"Withdraw the fee for the next time at "
@@ -658,16 +658,16 @@ public class L2FortManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.FS_SUPPORT1_FEE;
+										cost = Settings.current().fortSiege().fortressSupportFeeLvl1();
 										break;
 									default:
-										cost = Config.FS_SUPPORT2_FEE;
+										cost = Settings.current().fortSiege().fortressSupportFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.FS_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().fortSiege().fortressSupportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%", "Enables the use of supplementary magic.");
 								html.replace("%apply%", "other support " + String.valueOf(stage));
@@ -685,16 +685,16 @@ public class L2FortManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.FS_TELE1_FEE;
+										cost = Settings.current().fortSiege().fortressTeleportFunctionFeeLvl1();
 										break;
 									default:
-										cost = Config.FS_TELE2_FEE;
+										cost = Settings.current().fortSiege().fortressTeleportFunctionFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.FS_TELE_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().fortSiege().fortressTeleportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Teleports clan members in a fort to the target <font color=\"00FFFF\">Stage "
@@ -731,14 +731,14 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/fortress/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.FS_TELE1_FEE;
+											fee = Settings.current().fortSiege().fortressTeleportFunctionFeeLvl1();
 											break;
 										default:
-											fee = Config.FS_TELE2_FEE;
+											fee = Settings.current().fortSiege().fortressTeleportFunctionFeeLvl2();
 											break;
 									}
 									if (!getFort().updateFunctions(player, Fort.FUNC_TELEPORT, lvl, fee,
-											Config.FS_TELE_FEE_RATIO,
+											Settings.current().fortSiege().fortressTeleportFunctionFeeRatio(),
 											(getFort().getFunction(Fort.FUNC_TELEPORT) == null)))
 									{
 										html.setFile("data/html/fortress/low_adena.htm");
@@ -776,14 +776,14 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/fortress/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.FS_SUPPORT1_FEE;
+											fee = Settings.current().fortSiege().fortressSupportFeeLvl1();
 											break;
 										default:
-											fee = Config.FS_SUPPORT2_FEE;
+											fee = Settings.current().fortSiege().fortressSupportFeeLvl2();
 											break;
 									}
 									if (!getFort().updateFunctions(player, Fort.FUNC_SUPPORT, lvl, fee,
-											Config.FS_SUPPORT_FEE_RATIO,
+											Settings.current().fortSiege().fortressSupportFunctionFeeRatio(),
 											(getFort().getFunction(Fort.FUNC_SUPPORT) == null)))
 									{
 										html.setFile("data/html/fortress/low_adena.htm");
@@ -809,7 +809,7 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getFort().getFunction(Fort.FUNC_TELEPORT).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.FS_TELE_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().fortSiege().fortressTeleportFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%tele_period%",
 									"Withdraw the fee for the next time at "
@@ -832,7 +832,7 @@ public class L2FortManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getFort().getFunction(Fort.FUNC_SUPPORT).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.FS_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().fortSiege().fortressSupportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%support_period%",

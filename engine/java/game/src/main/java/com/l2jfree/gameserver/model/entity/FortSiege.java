@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -31,7 +32,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -289,7 +289,7 @@ public class FortSiege extends AbstractSiege
 			getFort().resetDoors(); // Respawn door to fort
 			updatePlayerSiegeStateFlags(true);
 			ThreadPoolManager.getInstance().schedule(new ScheduleSuspicoiusMerchantSpawn(getFort()),
-					Config.FORTSIEGE_MERCHANT_DELAY * 60 * 1000); // Prepare 3hr task for suspicious merchant respawn
+					Settings.current().fortSiege().suspiciousMerchantRespawnDelay() * 60 * 1000); // Prepare 3hr task for suspicious merchant respawn
 			if (_siegeEnd != null)
 				_siegeEnd.cancel(false);
 			if (_siegeRestore != null)
@@ -330,7 +330,7 @@ public class FortSiege extends AbstractSiege
 			// Schedule a task to prepare auto siege end
 			_siegeEnd =
 					ThreadPoolManager.getInstance().schedule(new ScheduleEndSiegeTask(getFort()),
-							Config.FORTSIEGE_LENGTH_MINUTES * 60 * 1000); // Prepare auto end task
+							Settings.current().fortSiege().siegeLength() * 60 * 1000); // Prepare auto end task
 			
 			announceToPlayer(new SystemMessage(SystemMessageId.THE_FORTRESS_BATTLE_S1_HAS_BEGUN),
 					getFort().getFortId(), true);
@@ -613,7 +613,7 @@ public class FortSiege extends AbstractSiege
 					getFort().getSiege().announceToPlayer(SystemMessageId.SEIZED_BARRACKS.getSystemMessage(), 0, false);
 					_siegeRestore =
 							ThreadPoolManager.getInstance().schedule(new ScheduleSiegeRestore(getFort()),
-									Config.FORTSIEGE_COUNTDOWN_LENGTH * 60 * 1000);
+									Settings.current().fortSiege().countDownLength() * 60 * 1000);
 				}
 				else
 					getFort().getSiege().announceToPlayer(SystemMessageId.SEIZED_BARRACKS.getSystemMessage(), 0, false);
@@ -810,10 +810,10 @@ public class FortSiege extends AbstractSiege
 	public boolean checkIfCanRegister(L2Player player)
 	{
 		boolean b = true;
-		if (player.getClan() == null || player.getClan().getLevel() < Config.FORTSIEGE_CLAN_MIN_LEVEL)
+		if (player.getClan() == null || player.getClan().getLevel() < Settings.current().fortSiege().siegeClanMinLevel())
 		{
 			b = false;
-			player.sendMessage("Only clans with Level " + Config.FORTSIEGE_CLAN_MIN_LEVEL
+			player.sendMessage("Only clans with Level " + Settings.current().fortSiege().siegeClanMinLevel()
 					+ " and higher may register for a fortress siege.");
 		}
 		else if (!player.isClanLeader())
@@ -994,7 +994,7 @@ public class FortSiege extends AbstractSiege
 		Connection con = null;
 		try
 		{
-			if (getAttackerClans().size() >= Config.FORTSIEGE_MAX_ATTACKER)
+			if (getAttackerClans().size() >= Settings.current().fortSiege().attackerMaxClans())
 				return;
 			
 			con = L2DatabaseFactory.getInstance().getConnection(con);

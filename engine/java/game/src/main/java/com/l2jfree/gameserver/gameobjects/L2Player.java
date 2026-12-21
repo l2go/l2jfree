@@ -4595,7 +4595,7 @@ public final class L2Player extends L2Playable
 			
 			boolean srcInPvP = isInsideZone(L2Zone.FLAG_PVP) && !isInSiege();
 			
-			if (killer instanceof L2Player && srcInPvP && Config.ARENA_ENABLED)
+			if (killer instanceof L2Player && srcInPvP && Settings.current().funEngines().arenaEnabled())
 			{
 				ArenaManager.getInstance().onKill(killer.getObjectId(), killer.getName());
 				ArenaManager.getInstance().onDeath(getObjectId(), getName());

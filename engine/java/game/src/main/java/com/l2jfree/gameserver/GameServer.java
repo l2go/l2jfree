@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -358,9 +359,9 @@ public final class GameServer extends L2AutoInitialization
 		
 		EventDroplist.getInstance();
 		
-		if (Config.ARENA_ENABLED)
+		if (Settings.current().funEngines().arenaEnabled())
 			ArenaManager.getInstance().engineInit();
-		if (Config.FISHERMAN_ENABLED)
+		if (Settings.current().funEngines().fishermanEnabled())
 			FishermanManager.getInstance().engineInit();
 		
 		Util.printSection("Economy");
