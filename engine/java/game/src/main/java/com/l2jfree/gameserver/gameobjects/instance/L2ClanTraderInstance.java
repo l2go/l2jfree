@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.PledgeShowInfoUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class L2ClanTraderInstance extends L2Npc
 {
@@ -81,15 +81,15 @@ public final class L2ClanTraderInstance extends L2Npc
 			switch (itemId)
 			{
 				case 9911:
-					reputation = Config.BLOODALLIANCE_POINTS;
+					reputation = Settings.current().clans().bloodAlliancePoints();
 					itemCount = 1;
 					break;
 				case 9910:
-					reputation = Config.BLOODOATH_POINTS;
+					reputation = Settings.current().clans().bloodOathPoints();
 					itemCount = 10;
 					break;
 				case 9912:
-					reputation = Config.KNIGHTSEPAULETTE_POINTS;
+					reputation = Settings.current().clans().knightsEpaulettePoints();
 					itemCount = 100;
 					break;
 			}

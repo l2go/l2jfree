@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.party;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -838,7 +839,7 @@ public class L2Party
 		for (L2Playable character : validMembers)
 			sqLevelSum += (character.getLevel() * character.getLevel());
 		
-		final float vitalityPoints = target.getVitalityPoints(partyDmg) * Config.RATE_PARTY_XP / validMembers.size();
+		final float vitalityPoints = target.getVitalityPoints(partyDmg) * Settings.current().rates().ratePartyXp() / validMembers.size();
 		final boolean useVitalityRate = target.useVitalityRate();
 		
 		// Go through the L2Players and L2PetInstances (not L2SummonInstances) that must be rewarded
@@ -1013,7 +1014,7 @@ public class L2Party
 			return getBaseExpSpBonus(membersCount);
 		}
 		
-		return getBaseExpSpBonus(membersCount) * Config.RATE_PARTY_XP;
+		return getBaseExpSpBonus(membersCount) * Settings.current().rates().ratePartyXp();
 	}
 	
 	private double getSpBonus(int membersCount)
@@ -1023,7 +1024,7 @@ public class L2Party
 			//not is a valid party
 			return getBaseExpSpBonus(membersCount);
 		}
-		return getBaseExpSpBonus(membersCount) * Config.RATE_PARTY_SP;
+		return getBaseExpSpBonus(membersCount) * Settings.current().rates().ratePartySp();
 	}
 	
 	public int getLevel()

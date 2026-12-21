@@ -1,7 +1,7 @@
 # Made by Mr. Have fun! - Version 0.3 by DrLecter
 
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -140,7 +140,7 @@ class Quest (JQuest) :
    if npcId in [20517,20518,20455] :
       bones = st.getQuestItemsCount(BONE_FRAGMENT1_ID)
       if st.getQuestItemsCount(CECKTINONS_VOUCHER2_ID) == 1 and bones < 10 :
-         numItems, chance = divmod(30*Config.RATE_DROP_QUEST,100)
+         numItems, chance = divmod(30*Settings.current().rates().rateDropQuest(),100)
          if st.getRandom(100) <= chance :
             numItems += 1
          numItems = int(numItems)
@@ -154,7 +154,7 @@ class Quest (JQuest) :
             st.giveItems(BONE_FRAGMENT1_ID,int(numItems))
    elif npcId in [20015,20020] :
       if st.getQuestItemsCount(PRESERVE_OIL_ID) == 1 :
-         if st.getRandom(10)<3*Config.RATE_DROP_QUEST :
+         if st.getRandom(10)<3*Settings.current().rates().rateDropQuest() :
             st.set("cond","7")
             st.giveItems(ZOMBIE_HEAD_ID,1)
             st.playSound("ItemSound.quest_middle")

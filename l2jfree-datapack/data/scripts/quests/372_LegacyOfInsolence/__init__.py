@@ -1,7 +1,7 @@
 # Legacy of Insolence version 0.1 
 # by DrLecter
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -159,7 +159,7 @@ class Quest (JQuest) :
      
      npcId = npc.getNpcId()
      item,chance=MOB[npcId]
-     chance*=Config.RATE_DROP_QUEST
+     chance*=Settings.current().rates().rateDropQuest()
      chance = int(chance)
      numItems,chance = divmod(chance,100)
      if st.getRandom(100) < chance :

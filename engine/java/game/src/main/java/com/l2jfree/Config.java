@@ -41,6 +41,8 @@ import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
 import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.settings.RatesSettings;
+import com.l2jfree.gameserver.settings.ClansSettings;
 import com.l2jfree.gameserver.settings.EnchantSettings;
 import com.l2jfree.gameserver.settings.PvpSettings;
 import com.l2jfree.gameserver.settings.FortSiegeSettings;
@@ -298,71 +300,12 @@ public final class Config
 	// *******************************************************************************************
 	public static final String CLANS_FILE = "./config/clans.properties";
 	// *******************************************************************************************
-	public static int ALT_CLAN_MEMBERS_FOR_WAR; // Number of members needed to request a clan war
-	public static int ALT_CLAN_JOIN_DAYS; // Number of days before joining a new clan
-	public static int ALT_CLAN_CREATE_DAYS; // Number of days before creating a new clan
-	public static int ALT_CLAN_DISSOLVE_DAYS; // Number of days it takes to dissolve a clan
-	public static int ALT_ALLY_JOIN_DAYS_WHEN_LEAVED; // Number of days before joining a new alliance when clan voluntarily leave an alliance
-	public static int ALT_ALLY_JOIN_DAYS_WHEN_DISMISSED; // Number of days before joining a new alliance when clan was dismissed from an
 	// alliance
-	public static int ALT_ACCEPT_CLAN_DAYS_WHEN_DISMISSED; // Number of days before accepting a new clan for alliance when clan was dismissed
 	// from an alliance
-	public static int ALT_CREATE_ALLY_DAYS_WHEN_DISSOLVED; // Number of days before creating a new alliance when dissolved an alliance
-	public static int ALT_MAX_NUM_OF_CLANS_IN_ALLY; // Maximum number of clans in ally
 	
-	public static enum ClanLeaderColored
-	{
-		name,
-		title
-	} // Clan leader name color
 	
-	public static boolean CLAN_LEADER_COLOR_ENABLED;
-	public static ClanLeaderColored CLAN_LEADER_COLORED;
-	public static int CLAN_LEADER_COLOR;
-	public static int CLAN_LEADER_COLOR_CLAN_LEVEL;
-	public static int MEMBER_FOR_LEVEL_SIX; // Number of members to level up a clan to lvl 6
-	public static int MEMBER_FOR_LEVEL_SEVEN; // Number of members to level up a clan to lvl 7
-	public static int MEMBER_FOR_LEVEL_EIGHT; // Number of members to level up a clan to lvl 8
-	public static int MEMBER_FOR_LEVEL_NINE; // Number of members to level up a clan to lvl 9
-	public static int MEMBER_FOR_LEVEL_TEN; // Number of members to level up a clan to lvl 10
-	public static int MEMBER_FOR_LEVEL_ELEVEN; // Number of members to level up a clan to lvl 11
 	
 	// Clan Fame
-	public static int TAKE_FORT_POINTS;
-	public static int LOOSE_FORT_POINTS;
-	public static int TAKE_CASTLE_POINTS;
-	public static int LOOSE_CASTLE_POINTS;
-	public static int CASTLE_DEFENDED_POINTS;
-	public static int FESTIVAL_WIN_POINTS;
-	public static int HERO_POINTS;
-	public static int ROYAL_GUARD_COST;
-	public static int KNIGHT_UNIT_COST;
-	public static int KNIGHT_REINFORCE_COST;
-	public static int BALLISTA_POINTS;
-	public static int BLOODALLIANCE_POINTS;
-	public static int BLOODOATH_POINTS;
-	public static int KNIGHTSEPAULETTE_POINTS;
-	public static int REPUTATION_SCORE_PER_KILL;
-	public static int JOIN_ACADEMY_MIN_REP_SCORE;
-	public static int JOIN_ACADEMY_MAX_REP_SCORE;
-	public static int RAID_RANKING_1ST;
-	public static int RAID_RANKING_2ND;
-	public static int RAID_RANKING_3RD;
-	public static int RAID_RANKING_4TH;
-	public static int RAID_RANKING_5TH;
-	public static int RAID_RANKING_6TH;
-	public static int RAID_RANKING_7TH;
-	public static int RAID_RANKING_8TH;
-	public static int RAID_RANKING_9TH;
-	public static int RAID_RANKING_10TH;
-	public static int RAID_RANKING_UP_TO_50TH;
-	public static int RAID_RANKING_UP_TO_100TH;
-	public static int CLAN_LEVEL_6_COST;
-	public static int CLAN_LEVEL_7_COST;
-	public static int CLAN_LEVEL_8_COST;
-	public static int CLAN_LEVEL_9_COST;
-	public static int CLAN_LEVEL_10_COST;
-	public static int CLAN_LEVEL_11_COST;
 	
 	// *******************************************************************************************
 	/** The arena and fishing leaderboards, from fun_engines.properties. */
@@ -394,68 +337,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties clansSettings)
 		{
-			ALT_CLAN_MEMBERS_FOR_WAR = Integer.parseInt(clansSettings.getProperty("AltClanMembersForWar", "15"));
-			ALT_CLAN_JOIN_DAYS = Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAClan", "5"));
-			ALT_CLAN_CREATE_DAYS = Integer.parseInt(clansSettings.getProperty("DaysBeforeCreateAClan", "10"));
-			ALT_CLAN_DISSOLVE_DAYS = Integer.parseInt(clansSettings.getProperty("DaysToPassToDissolveAClan", "7"));
-			ALT_ALLY_JOIN_DAYS_WHEN_LEAVED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAllyWhenLeaved", "1"));
-			ALT_ALLY_JOIN_DAYS_WHEN_DISMISSED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAllyWhenDismissed", "1"));
-			ALT_ACCEPT_CLAN_DAYS_WHEN_DISMISSED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeAcceptNewClanWhenDismissed", "1"));
-			ALT_CREATE_ALLY_DAYS_WHEN_DISSOLVED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeCreateNewAllyWhenDissolved", "1"));
-			ALT_MAX_NUM_OF_CLANS_IN_ALLY = Integer.parseInt(clansSettings.getProperty("AltMaxNumOfClansInAlly", "3"));
-			CLAN_LEADER_COLOR_ENABLED =
-					Boolean.parseBoolean(clansSettings.getProperty("ClanLeaderNameColorEnabled", "True"));
-			CLAN_LEADER_COLORED = ClanLeaderColored.valueOf(clansSettings.getProperty("ClanLeaderColored", "name"));
-			CLAN_LEADER_COLOR = Integer.decode("0x" + clansSettings.getProperty("ClanLeaderColor", "00FFFF"));
-			CLAN_LEADER_COLOR_CLAN_LEVEL =
-					Integer.parseInt(clansSettings.getProperty("ClanLeaderColorAtClanLevel", "1"));
-			MEMBER_FOR_LEVEL_SIX = Integer.parseInt(clansSettings.getProperty("MemberForLevel6", "30"));
-			MEMBER_FOR_LEVEL_SEVEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel7", "80"));
-			MEMBER_FOR_LEVEL_EIGHT = Integer.parseInt(clansSettings.getProperty("MemberForLevel8", "120"));
-			MEMBER_FOR_LEVEL_NINE = Integer.parseInt(clansSettings.getProperty("MemberForLevel9", "120"));
-			MEMBER_FOR_LEVEL_TEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel10", "140"));
-			MEMBER_FOR_LEVEL_ELEVEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel11", "170"));
-			
-			// Clan Fame
-			TAKE_FORT_POINTS = Integer.parseInt(clansSettings.getProperty("TakeFortPoints", "200"));
-			LOOSE_FORT_POINTS = Integer.parseInt(clansSettings.getProperty("LooseFortPoints", "400"));
-			TAKE_CASTLE_POINTS = Integer.parseInt(clansSettings.getProperty("TakeCastlePoints", "1500"));
-			LOOSE_CASTLE_POINTS = Integer.parseInt(clansSettings.getProperty("LooseCastlePoints", "3000"));
-			CASTLE_DEFENDED_POINTS = Integer.parseInt(clansSettings.getProperty("CastleDefendedPoints", "750"));
-			FESTIVAL_WIN_POINTS = Integer.parseInt(clansSettings.getProperty("FestivalOfDarknessWin", "200"));
-			HERO_POINTS = Integer.parseInt(clansSettings.getProperty("HeroPoints", "1000"));
-			ROYAL_GUARD_COST = Integer.parseInt(clansSettings.getProperty("CreateRoyalGuardCost", "5000"));
-			KNIGHT_UNIT_COST = Integer.parseInt(clansSettings.getProperty("CreateKnightUnitCost", "10000"));
-			KNIGHT_REINFORCE_COST = Integer.parseInt(clansSettings.getProperty("ReinforceKnightUnitCost", "5000"));
-			BALLISTA_POINTS = Integer.parseInt(clansSettings.getProperty("KillBallistaPoints", "30"));
-			BLOODALLIANCE_POINTS = Integer.parseInt(clansSettings.getProperty("BloodAlliancePoints", "500"));
-			BLOODOATH_POINTS = Integer.parseInt(clansSettings.getProperty("BloodOathPoints", "200"));
-			KNIGHTSEPAULETTE_POINTS = Integer.parseInt(clansSettings.getProperty("KnightsEpaulettePoints", "20"));
-			REPUTATION_SCORE_PER_KILL = Integer.parseInt(clansSettings.getProperty("ReputationScorePerKill", "1"));
-			JOIN_ACADEMY_MIN_REP_SCORE = Integer.parseInt(clansSettings.getProperty("CompleteAcademyMinPoints", "190"));
-			JOIN_ACADEMY_MAX_REP_SCORE = Integer.parseInt(clansSettings.getProperty("CompleteAcademyMaxPoints", "650"));
-			RAID_RANKING_1ST = Integer.parseInt(clansSettings.getProperty("1stRaidRankingPoints", "1250"));
-			RAID_RANKING_2ND = Integer.parseInt(clansSettings.getProperty("2ndRaidRankingPoints", "900"));
-			RAID_RANKING_3RD = Integer.parseInt(clansSettings.getProperty("3rdRaidRankingPoints", "700"));
-			RAID_RANKING_4TH = Integer.parseInt(clansSettings.getProperty("4thRaidRankingPoints", "600"));
-			RAID_RANKING_5TH = Integer.parseInt(clansSettings.getProperty("5thRaidRankingPoints", "450"));
-			RAID_RANKING_6TH = Integer.parseInt(clansSettings.getProperty("6thRaidRankingPoints", "350"));
-			RAID_RANKING_7TH = Integer.parseInt(clansSettings.getProperty("7thRaidRankingPoints", "300"));
-			RAID_RANKING_8TH = Integer.parseInt(clansSettings.getProperty("8thRaidRankingPoints", "200"));
-			RAID_RANKING_9TH = Integer.parseInt(clansSettings.getProperty("9thRaidRankingPoints", "150"));
-			RAID_RANKING_10TH = Integer.parseInt(clansSettings.getProperty("10thRaidRankingPoints", "100"));
-			RAID_RANKING_UP_TO_50TH = Integer.parseInt(clansSettings.getProperty("UpTo50thRaidRankingPoints", "25"));
-			RAID_RANKING_UP_TO_100TH = Integer.parseInt(clansSettings.getProperty("UpTo100thRaidRankingPoints", "12"));
-			CLAN_LEVEL_6_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel6Cost", "10000"));
-			CLAN_LEVEL_7_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel7Cost", "20000"));
-			CLAN_LEVEL_8_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel8Cost", "40000"));
-			CLAN_LEVEL_9_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel9Cost", "40000"));
-			CLAN_LEVEL_10_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel10Cost", "40000"));
-			CLAN_LEVEL_11_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel11Cost", "75000"));
+			WorldServices.publish(settings -> settings.withClans(ClansSettings.from(clansSettings)));
 		}
 	}
 	
@@ -463,59 +345,10 @@ public final class Config
 	// *******************************************************************************************
 	public static final String RATES_CONFIG_FILE = "./config/rates.properties";
 	// *******************************************************************************************
-	public static float RATE_XP;
-	public static float RATE_SP;
-	public static float RATE_PARTY_XP;
-	public static float RATE_PARTY_SP;
-	public static float RATE_QUESTS_REWARD_EXPSP;
-	public static float RATE_QUESTS_REWARD_ADENA;
-	public static float RATE_QUESTS_REWARD_ITEMS;
-	public static float RATE_DROP_SEALSTONE;
-	public static float RATE_DROP_ADENA;
-	public static float RATE_DROP_ADENA_RAID;
-	public static float RATE_DROP_ADENA_GRAND_BOSS;
-	public static float RATE_CONSUMABLE_COST;
-	public static float RATE_CRAFT_COST;
-	public static int RATE_MASTERWORK;
-	public static int RATE_CRITICAL_CRAFT_CHANCE;
-	public static int RATE_CRITICAL_CRAFT_MULTIPLIER;
-	public static float RATE_DROP_ITEMS;
-	public static float RATE_DROP_ITEMS_RAID;
-	public static float RATE_DROP_ITEMS_GRAND_BOSS;
-	public static float RATE_DROP_ITEMS_JEWEL;
-	public static float RATE_DROP_SPOIL;
-	public static float RATE_DROP_SPOIL_RAID;
-	public static float RATE_DROP_SPOIL_GRAND_BOSS;
-	public static int RATE_DROP_MANOR;
-	public static float RATE_DROP_QUEST;
-	public static int RATE_EXTR_FISH;
-	public static float RATE_KARMA_EXP_LOST;
-	public static float RATE_SIEGE_GUARDS_PRICE;
-	public static float RATE_RUN_SPEED;
 	public static float ALT_GAME_EXPONENT_XP; // Alternative Xp/Sp rewards, if not 0, then calculated as
 	// 2^((mob.level-player.level) / coef
 	public static float ALT_GAME_EXPONENT_SP;
-	public static int PLAYER_DROP_LIMIT;
-	public static int PLAYER_RATE_DROP;
-	public static int PLAYER_RATE_DROP_ITEM;
-	public static int PLAYER_RATE_DROP_EQUIP;
-	public static int PLAYER_RATE_DROP_EQUIP_WEAPON;
-	public static float PET_XP_RATE;
-	public static float PET_FOOD_RATE;
-	public static float SINEATER_XP_RATE;
-	public static float RATE_DROP_COMMON_HERBS;
-	public static float RATE_DROP_MP_HP_HERBS;
-	public static float RATE_DROP_GREATER_HERBS;
-	public static float RATE_DROP_SUPERIOR_HERBS;
-	public static float RATE_DROP_SPECIAL_HERBS;
-	public static int KARMA_DROP_LIMIT;
-	public static int KARMA_RATE_DROP;
-	public static int KARMA_RATE_DROP_ITEM;
-	public static int KARMA_RATE_DROP_EQUIP;
-	public static int KARMA_RATE_DROP_EQUIP_WEAPON;
-	public static double[] PLAYER_XP_PERCENT_LOST;
 	
-	public static boolean COMPENSATE_QUEST_ITEM_REWARDS;
 	
 	// *******************************************************************************************
 	private static final class RatesConfig extends ConfigPropertiesLoader
@@ -529,102 +362,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties ratesSettings)
 		{
-			RATE_XP = Float.parseFloat(ratesSettings.getProperty("RateXp", "1."));
-			RATE_SP = Float.parseFloat(ratesSettings.getProperty("RateSp", "1."));
-			RATE_PARTY_XP = Float.parseFloat(ratesSettings.getProperty("RatePartyXp", "1."));
-			RATE_PARTY_SP = Float.parseFloat(ratesSettings.getProperty("RatePartySp", "1."));
-			
-			RATE_QUESTS_REWARD_EXPSP = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardExpSp", "1."));
-			RATE_QUESTS_REWARD_ADENA = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardAdena", "1."));
-			RATE_QUESTS_REWARD_ITEMS = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardItems", "1."));
-			
-			RATE_DROP_SEALSTONE = Float.parseFloat(ratesSettings.getProperty("RateDropSealStone", "1."));
-			RATE_DROP_ADENA = Float.parseFloat(ratesSettings.getProperty("RateDropAdena", "1."));
-			RATE_DROP_ADENA_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropAdenaRaid", "1."));
-			RATE_DROP_ADENA_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropAdenaGrandBoss", "1."));
-			RATE_CONSUMABLE_COST = Float.parseFloat(ratesSettings.getProperty("RateConsumableCost", "1."));
-			RATE_CRAFT_COST = Float.parseFloat(ratesSettings.getProperty("RateCraftCost", "1."));
-			RATE_MASTERWORK = Integer.parseInt(ratesSettings.getProperty("RateMasterwork", "20"));
-			RATE_CRITICAL_CRAFT_CHANCE = Integer.parseInt(ratesSettings.getProperty("RateCriticalCraftChance", "5"));
-			RATE_CRITICAL_CRAFT_MULTIPLIER =
-					Integer.parseInt(ratesSettings.getProperty("RateCriticalCraftMutliplier", "2"));
-			RATE_DROP_ITEMS = Float.parseFloat(ratesSettings.getProperty("RateDropItems", "1."));
-			RATE_DROP_ITEMS_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropItemsRaid", "1."));
-			RATE_DROP_ITEMS_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropItemsGrandBoss", "1."));
-			RATE_DROP_ITEMS_JEWEL = Float.parseFloat(ratesSettings.getProperty("RateDropItemsJewel", "1."));
-			RATE_DROP_SPOIL = Float.parseFloat(ratesSettings.getProperty("RateDropSpoil", "1."));
-			RATE_DROP_SPOIL_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropSpoilRaid", "1."));
-			RATE_DROP_SPOIL_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropSpoilGrandBoss", "1."));
-			RATE_DROP_MANOR = Integer.parseInt(ratesSettings.getProperty("RateDropManor", "1"));
-			RATE_DROP_QUEST = Float.parseFloat(ratesSettings.getProperty("RateDropQuest", "1."));
-			RATE_EXTR_FISH = Integer.parseInt(ratesSettings.getProperty("RateExtractFish", "1"));
-			RATE_RUN_SPEED = Float.parseFloat(ratesSettings.getProperty("RateRunSpeed", "1."));
-			RATE_KARMA_EXP_LOST = Float.parseFloat(ratesSettings.getProperty("RateKarmaExpLost", "1."));
-			RATE_SIEGE_GUARDS_PRICE = Float.parseFloat(ratesSettings.getProperty("RateSiegeGuardsPrice", "1."));
-			
-			RATE_DROP_COMMON_HERBS = Float.parseFloat(ratesSettings.getProperty("RateCommonHerbs", "15."));
-			RATE_DROP_MP_HP_HERBS = Float.parseFloat(ratesSettings.getProperty("RateHpMpHerbs", "10."));
-			RATE_DROP_GREATER_HERBS = Float.parseFloat(ratesSettings.getProperty("RateGreaterHerbs", "4."));
-			RATE_DROP_SUPERIOR_HERBS = Float.parseFloat(ratesSettings.getProperty("RateSuperiorHerbs", "0.8")) * 10;
-			RATE_DROP_SPECIAL_HERBS = Float.parseFloat(ratesSettings.getProperty("RateSpecialHerbs", "0.2")) * 10;
-			
-			PLAYER_DROP_LIMIT = Integer.parseInt(ratesSettings.getProperty("PlayerDropLimit", "3"));
-			PLAYER_RATE_DROP = Integer.parseInt(ratesSettings.getProperty("PlayerRateDrop", "5"));
-			PLAYER_RATE_DROP_ITEM = Integer.parseInt(ratesSettings.getProperty("PlayerRateDropItem", "70"));
-			PLAYER_RATE_DROP_EQUIP = Integer.parseInt(ratesSettings.getProperty("PlayerRateDropEquip", "25"));
-			PLAYER_RATE_DROP_EQUIP_WEAPON =
-					Integer.parseInt(ratesSettings.getProperty("PlayerRateDropEquipWeapon", "5"));
-			
-			PET_XP_RATE = Float.parseFloat(ratesSettings.getProperty("PetXpRate", "1."));
-			PET_FOOD_RATE = Float.parseFloat(ratesSettings.getProperty("PetFoodRate", "1"));
-			SINEATER_XP_RATE = Float.parseFloat(ratesSettings.getProperty("SinEaterXpRate", "1."));
-			
-			KARMA_DROP_LIMIT = Integer.parseInt(ratesSettings.getProperty("KarmaDropLimit", "10"));
-			KARMA_RATE_DROP = Integer.parseInt(ratesSettings.getProperty("KarmaRateDrop", "70"));
-			KARMA_RATE_DROP_ITEM = Integer.parseInt(ratesSettings.getProperty("KarmaRateDropItem", "50"));
-			KARMA_RATE_DROP_EQUIP = Integer.parseInt(ratesSettings.getProperty("KarmaRateDropEquip", "40"));
-			KARMA_RATE_DROP_EQUIP_WEAPON =
-					Integer.parseInt(ratesSettings.getProperty("KarmaRateDropEquipWeapon", "10"));
-			
-			// Initializing table
-			PLAYER_XP_PERCENT_LOST = new double[Byte.MAX_VALUE + 1];
-			
-			// Default value
-			for (int i = 0; i <= Byte.MAX_VALUE; i++)
-				PLAYER_XP_PERCENT_LOST[i] = 1.;
-			
-			// Now loading into table parsed values
-			try
-			{
-				String[] values =
-						ratesSettings.getProperty("PlayerXPPercentLost",
-								"0,39-7.0;40,75-4.0;76,76-2.5;77,77-2.0;78,78-1.5").split(";");
-				
-				for (String s : values)
-				{
-					int min;
-					int max;
-					double val;
-					
-					String[] vals = s.split("-");
-					String[] mM = vals[0].split(",");
-					
-					min = Integer.parseInt(mM[0]);
-					max = Integer.parseInt(mM[1]);
-					val = Double.parseDouble(vals[1]);
-					
-					for (int i = min; i <= max; i++)
-						PLAYER_XP_PERCENT_LOST[i] = val;
-				}
-			}
-			catch (Exception e)
-			{
-				_log.warn("Error while loading Player XP percent lost");
-				_log.error("loadImpl failed", e);
-			}
-			
-			COMPENSATE_QUEST_ITEM_REWARDS =
-					Boolean.parseBoolean(ratesSettings.getProperty("AdenaInsteadOfMoreItems", "False"));
+			WorldServices.publish(settings -> settings.withRates(RatesSettings.from(ratesSettings)));
 		}
 	}
 	
@@ -2851,57 +2589,57 @@ public final class Config
 	{
 		// Server settings
 		if (pName.equalsIgnoreCase("RateXp"))
-			RATE_XP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateXp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateSp"))
-			RATE_SP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateSp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RatePartyXp"))
-			RATE_PARTY_XP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRatePartyXp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RatePartySp"))
-			RATE_PARTY_SP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRatePartySp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardExpSp"))
-			RATE_QUESTS_REWARD_EXPSP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardExpSp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardAdena"))
-			RATE_QUESTS_REWARD_ADENA = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardAdena(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardItems"))
-			RATE_QUESTS_REWARD_ITEMS = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardItems(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropAdena"))
-			RATE_DROP_ADENA = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropAdena(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateConsumableCost"))
-			RATE_CONSUMABLE_COST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateConsumableCost(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropItems"))
-			RATE_DROP_ITEMS = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropItems(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropSpoil"))
-			RATE_DROP_SPOIL = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropSpoil(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropManor"))
-			RATE_DROP_MANOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropManor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropQuest"))
-			RATE_DROP_QUEST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropQuest(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateKarmaExpLost"))
-			RATE_KARMA_EXP_LOST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateKarmaExpLost(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateSiegeGuardsPrice"))
-			RATE_SIEGE_GUARDS_PRICE = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateSiegeGuardsPrice(Float.parseFloat(pValue))));
 		
 		else if (pName.equalsIgnoreCase("PlayerDropLimit"))
-			PLAYER_DROP_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerDropLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDrop"))
-			PLAYER_RATE_DROP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDrop(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropItem"))
-			PLAYER_RATE_DROP_ITEM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropItem(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropEquip"))
-			PLAYER_RATE_DROP_EQUIP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropEquip(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropEquipWeapon"))
-			PLAYER_RATE_DROP_EQUIP_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropEquipWeapon(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("KarmaDropLimit"))
-			KARMA_DROP_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaDropLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDrop"))
-			KARMA_RATE_DROP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDrop(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropItem"))
-			KARMA_RATE_DROP_ITEM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropItem(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropEquip"))
-			KARMA_RATE_DROP_EQUIP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropEquip(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropEquipWeapon"))
-			KARMA_RATE_DROP_EQUIP_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropEquipWeapon(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AutoDestroyDroppedItemAfter"))
 			AUTODESTROY_ITEM_AFTER = Integer.parseInt(pValue);

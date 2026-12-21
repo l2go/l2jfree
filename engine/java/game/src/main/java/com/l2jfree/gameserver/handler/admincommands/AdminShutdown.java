@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.ShutdownMode;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class handles following admin commands:
@@ -81,10 +81,10 @@ public class AdminShutdown implements IAdminCommandHandler
 		adminReply.replace("%count%", String.valueOf(L2World.getInstance().getAllPlayersCount()));
 		adminReply.replace("%used%",
 				String.valueOf(Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()));
-		adminReply.replace("%xp%", String.valueOf(Config.RATE_XP));
-		adminReply.replace("%sp%", String.valueOf(Config.RATE_SP));
-		adminReply.replace("%adena%", String.valueOf(Config.RATE_DROP_ADENA));
-		adminReply.replace("%drop%", String.valueOf(Config.RATE_DROP_ITEMS));
+		adminReply.replace("%xp%", String.valueOf(Settings.current().rates().rateXp()));
+		adminReply.replace("%sp%", String.valueOf(Settings.current().rates().rateSp()));
+		adminReply.replace("%adena%", String.valueOf(Settings.current().rates().rateDropAdena()));
+		adminReply.replace("%drop%", String.valueOf(Settings.current().rates().rateDropItems()));
 		adminReply.replace("%time%", String.valueOf(GameTimeManager.getInstance().getFormattedGameTime()));
 		activeChar.sendPacket(adminReply);
 	}

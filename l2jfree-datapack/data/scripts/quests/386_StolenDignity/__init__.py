@@ -1,7 +1,7 @@
 # Stolen Dignity version 0.1 
 # by DrLecter
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -11,7 +11,7 @@ QUEST_NUMBER,QUEST_NAME,QUEST_DESCRIPTION = 386,"StolenDignity","Stolen Dignity"
 qn = "386_StolenDignity"
 
 #Variables
-DROP_RATE=15*Config.RATE_DROP_QUEST
+DROP_RATE=15*Settings.current().rates().rateDropQuest()
 REQUIRED_ORE=100 #how many items will be paid for a game (affects onkill sounds too)
 
 #Quest items
@@ -199,7 +199,7 @@ class Quest (JQuest) :
      partyMember = self.getRandomPartyMemberState(player, State.STARTED)
      if not partyMember : return
      st = partyMember.getQuestState(qn)
-     numItems,chance = divmod(MOB[npc.getNpcId()]*Config.RATE_DROP_QUEST,MAX)
+     numItems,chance = divmod(MOB[npc.getNpcId()]*Settings.current().rates().rateDropQuest(),MAX)
      prevItems = st.getQuestItemsCount(SI_ORE)
      if st.getRandom(MAX) < chance :
         numItems = numItems + 1

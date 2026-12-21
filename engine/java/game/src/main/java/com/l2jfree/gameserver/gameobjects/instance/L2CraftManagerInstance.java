@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 
@@ -595,7 +596,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 					if ((_item == null) || (_item.getCount() < _quantity * _recipeItem.getQuantity()))
 						_quantityState =
 								"<font color=\"FF5555\">"
-										+ (int)(_quantity * _recipeItem.getQuantity() * Config.RATE_CRAFT_COST)
+										+ (int)(_quantity * _recipeItem.getQuantity() * Settings.current().rates().rateCraftCost())
 										+ "</font>";
 					
 					replyMSG.append("<tr><td width=220>"
@@ -651,7 +652,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				{
 					L2ItemInstance _item = _inventory.getItemByItemId(_recipeItem.getItemId());
 					if ((_item == null)
-							|| (_item.getCount() < (int)(_quantity * _recipeItem.getQuantity() * Config.RATE_CRAFT_COST)))
+							|| (_item.getCount() < (int)(_quantity * _recipeItem.getQuantity() * Settings.current().rates().rateCraftCost())))
 						_enoughtMaterials = false;
 				}
 				
@@ -684,7 +685,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				for (L2RecipeInstance _recipeItem : _recipeItems)
 				{
 					player.destroyItemByItemId("CraftManager", _recipeItem.getItemId(),
-							(int)(_quantity * _recipeItem.getQuantity() * Config.RATE_CRAFT_COST), player, true);
+							(int)(_quantity * _recipeItem.getQuantity() * Settings.current().rates().rateCraftCost()), player, true);
 					iu.addModifiedItem(player.getInventory().getItemByItemId(_recipeItem.getItemId()));
 				}
 				

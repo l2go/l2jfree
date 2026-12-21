@@ -1,5 +1,6 @@
 # Author Psycho(killer1888) / L2jFree
 
+from com.l2jfree.gameserver.settings import Settings
 import sys
 
 from com.l2jfree                                  import Config
@@ -105,7 +106,7 @@ REWARDS = [
 TEXTS = ["Don't pass up the chance to win an S80 Weapon.","Care to challenge fate and test your luck?"]
 
 if RATEADENA == 0:
-    RATE = int(Config.RATE_DROP_ADENA)
+    RATE = int(Settings.current().rates().rateDropAdena())
 else:
     RATE = RATEADENA
 

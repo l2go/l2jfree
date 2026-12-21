@@ -1,8 +1,8 @@
 # version 0.2
 # by DrLecter, with fixes from Ryo_Saeba
 
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -244,7 +244,7 @@ class Quest (JQuest):
             npcs = [ SPIDER_K1 ]
             item = SPIDER_LEG6
          if npcId in npcs :
-            chance = SPIDER_LEG_DROP * Config.RATE_DROP_QUEST
+            chance = SPIDER_LEG_DROP * Settings.current().rates().rateDropQuest()
             numItems, chance = divmod(chance,100)
             count = st.getQuestItemsCount(item)
             if st.getRandom(100) < chance :

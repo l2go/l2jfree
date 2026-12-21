@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -22,7 +23,6 @@ import java.sql.SQLException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
 import com.l2jfree.gameserver.gameobjects.templates.L2PlayerTemplate;
@@ -123,7 +123,7 @@ public class CharTemplateTable
 				set.set("basePAtkSpd", rset.getInt("base_attack_speed"));
 				set.set("baseMAtkSpd", /*classId.isMage()? 166 : 333*/rset.getInt("base_casting_speed"));
 				set.set("baseCritRate", rset.getInt("base_critical_rate") / 10);
-				set.set("baseRunSpd", rset.getInt("base_run_speed") * Config.RATE_RUN_SPEED);
+				set.set("baseRunSpd", rset.getInt("base_run_speed") * Settings.current().rates().rateRunSpeed());
 				set.set("baseWalkSpd", 0);
 				set.set("baseShldDef", 0);
 				set.set("baseShldRate", 0);

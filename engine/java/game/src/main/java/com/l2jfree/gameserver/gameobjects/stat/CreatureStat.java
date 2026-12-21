@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.stat;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -435,7 +436,7 @@ public class CreatureStat
 		if (baseRunSpd == 0)
 			return 0;
 		
-		return (int)(calcStat(Stats.RUN_SPEED, baseRunSpd, null, null) * Config.RATE_RUN_SPEED);
+		return (int)(calcStat(Stats.RUN_SPEED, baseRunSpd, null, null) * Settings.current().rates().rateRunSpeed());
 	}
 	
 	protected int getBaseRunSpd()

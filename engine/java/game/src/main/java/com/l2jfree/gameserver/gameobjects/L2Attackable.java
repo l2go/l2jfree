@@ -1361,35 +1361,35 @@ public class L2Attackable extends L2Npc
 		if (drop != null && drop.getItemId() == PlayerInventory.ADENA_ID)
 		{
 			if (this instanceof L2RaidBossInstance)
-				chance *= Config.RATE_DROP_ADENA_RAID;
+				chance *= Settings.current().rates().rateDropAdenaRaid();
 			else if (this instanceof L2GrandBossInstance)
-				chance *= Config.RATE_DROP_ADENA_GRAND_BOSS;
+				chance *= Settings.current().rates().rateDropAdenaGrandBoss();
 			else
-				chance *= Config.RATE_DROP_ADENA;
+				chance *= Settings.current().rates().rateDropAdena();
 		}
 		else if (drop != null && ItemTable.isSealStone(drop.getItemId()))
 		{
-			chance *= Config.RATE_DROP_SEALSTONE;
+			chance *= Settings.current().rates().rateDropSealStone();
 		}
 		else if (isSweep)
 		{
 			if (this instanceof L2RaidBossInstance)
-				chance *= Config.RATE_DROP_SPOIL_RAID;
+				chance *= Settings.current().rates().rateDropSpoilRaid();
 			else if (this instanceof L2GrandBossInstance)
-				chance *= Config.RATE_DROP_SPOIL_GRAND_BOSS;
+				chance *= Settings.current().rates().rateDropSpoilGrandBoss();
 			else
-				chance *= Config.RATE_DROP_SPOIL;
+				chance *= Settings.current().rates().rateDropSpoil();
 		}
 		else
 		{
 			if (drop != null && isBossJewel(drop.getItemId()))
-				chance *= Config.RATE_DROP_ITEMS_JEWEL;
+				chance *= Settings.current().rates().rateDropItemsJewel();
 			else if (this instanceof L2RaidBossInstance)
-				chance *= Config.RATE_DROP_ITEMS_RAID;
+				chance *= Settings.current().rates().rateDropItemsRaid();
 			else if (this instanceof L2GrandBossInstance)
-				chance *= Config.RATE_DROP_ITEMS_GRAND_BOSS;
+				chance *= Settings.current().rates().rateDropItemsGrandBoss();
 			else
-				chance *= Config.RATE_DROP_ITEMS;
+				chance *= Settings.current().rates().rateDropItems();
 		}
 		
 		if (shouldPunishDeepBlueDrops())
@@ -1399,8 +1399,8 @@ public class L2Attackable extends L2Npc
 				// We should multiply by the server's drop rate, so we always get a low chance of drop for deep blue mobs.
 				// NOTE: This is valid only for adena drops! Others drops will still obey server's rate
 				chance /= 3;
-				if (drop != null && drop.getItemId() == PlayerInventory.ADENA_ID && Config.RATE_DROP_ITEMS != 0)
-					chance /= Config.RATE_DROP_ITEMS;
+				if (drop != null && drop.getItemId() == PlayerInventory.ADENA_ID && Settings.current().rates().rateDropItems() != 0)
+					chance /= Settings.current().rates().rateDropItems();
 			}
 			
 			chance *= (100.0 - levelModifier) / 100.0;
@@ -1656,7 +1656,7 @@ public class L2Attackable extends L2Npc
 			
 			//ptk - patk type enhance
 			int random = WorldRandom.current().get(1000); // note *10
-			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec) // && !_spec useless yet
+			if ((random < Settings.current().rates().rateSpecialHerbs()) && !_spec) // && !_spec useless yet
 			{
 				RewardItem item = new RewardItem(8612, 1); // Herb of Warrior
 				
@@ -1667,7 +1667,7 @@ public class L2Attackable extends L2Npc
 				for (int i = 0; i < 5; i++)
 				{
 					random = WorldRandom.current().get(100);
-					if (random < Config.RATE_DROP_COMMON_HERBS)
+					if (random < Settings.current().rates().rateCommonHerbs())
 					{
 						RewardItem item = null;
 						switch (i)
@@ -1695,7 +1695,7 @@ public class L2Attackable extends L2Npc
 				}
 			//mtk - matk type enhance
 			random = WorldRandom.current().get(1000); // note *10
-			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec)
+			if ((random < Settings.current().rates().rateSpecialHerbs()) && !_spec)
 			{
 				RewardItem item = new RewardItem(8613, 1); // Herb of Mystic
 				
@@ -1706,7 +1706,7 @@ public class L2Attackable extends L2Npc
 				for (int i = 0; i < 2; i++)
 				{
 					random = WorldRandom.current().get(100);
-					if (random < Config.RATE_DROP_COMMON_HERBS)
+					if (random < Settings.current().rates().rateCommonHerbs())
 					{
 						RewardItem item = null;
 						
@@ -1721,7 +1721,7 @@ public class L2Attackable extends L2Npc
 				}
 			//hp+mp type
 			random = WorldRandom.current().get(1000); // note *10
-			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec)
+			if ((random < Settings.current().rates().rateSpecialHerbs()) && !_spec)
 			{
 				RewardItem item = new RewardItem(8614, 1); // Herb of Recovery
 				
@@ -1734,7 +1734,7 @@ public class L2Attackable extends L2Npc
 			if (!_hp)
 			{
 				random = WorldRandom.current().get(100);
-				if (random < Config.RATE_DROP_MP_HP_HERBS)
+				if (random < Settings.current().rates().rateHpMpHerbs())
 				{
 					RewardItem item = new RewardItem(8600, 1); // Herb of Life
 					
@@ -1745,7 +1745,7 @@ public class L2Attackable extends L2Npc
 			if (!_hp)
 			{
 				random = WorldRandom.current().get(100);
-				if (random < Config.RATE_DROP_GREATER_HERBS)
+				if (random < Settings.current().rates().rateGreaterHerbs())
 				{
 					RewardItem item = new RewardItem(8601, 1); // Greater Herb of Life
 					
@@ -1756,7 +1756,7 @@ public class L2Attackable extends L2Npc
 			if (!_hp)
 			{
 				random = WorldRandom.current().get(1000); // note *10
-				if (random < Config.RATE_DROP_SUPERIOR_HERBS)
+				if (random < Settings.current().rates().rateSuperiorHerbs())
 				{
 					RewardItem item = new RewardItem(8602, 1); // Superior Herb of Life
 					
@@ -1767,7 +1767,7 @@ public class L2Attackable extends L2Npc
 			if (!_mp)
 			{
 				random = WorldRandom.current().get(100);
-				if (random < Config.RATE_DROP_MP_HP_HERBS)
+				if (random < Settings.current().rates().rateHpMpHerbs())
 				{
 					RewardItem item = new RewardItem(8603, 1); // Herb of Manna
 					
@@ -1778,7 +1778,7 @@ public class L2Attackable extends L2Npc
 			if (!_mp)
 			{
 				random = WorldRandom.current().get(100);
-				if (random < Config.RATE_DROP_GREATER_HERBS)
+				if (random < Settings.current().rates().rateGreaterHerbs())
 				{
 					RewardItem item = new RewardItem(8604, 1); // Greater Herb of Mana
 					
@@ -1789,7 +1789,7 @@ public class L2Attackable extends L2Npc
 			if (!_mp)
 			{
 				random = WorldRandom.current().get(1000); // note *10
-				if (random < Config.RATE_DROP_SUPERIOR_HERBS)
+				if (random < Settings.current().rates().rateSuperiorHerbs())
 				{
 					RewardItem item = new RewardItem(8605, 1); // Superior Herb of Mana
 					
@@ -1798,7 +1798,7 @@ public class L2Attackable extends L2Npc
 			}
 			// speed enhance type
 			random = WorldRandom.current().get(100);
-			if (random < Config.RATE_DROP_COMMON_HERBS)
+			if (random < Settings.current().rates().rateCommonHerbs())
 			{
 				RewardItem item = new RewardItem(8611, 1); // Herb of Speed
 				
@@ -1806,7 +1806,7 @@ public class L2Attackable extends L2Npc
 			}
 			// Enlarge Head type
 			random = WorldRandom.current().get(100);
-			if (random < Config.RATE_DROP_COMMON_HERBS)
+			if (random < Settings.current().rates().rateCommonHerbs())
 			{
 				RewardItem item = new RewardItem(10657, 1); // Herb of Doubt
 				
@@ -2587,7 +2587,7 @@ public class L2Attackable extends L2Npc
 		
 		_harvestItems =
 				new RewardItem[] { new RewardItem(L2Manor.getInstance().getCropType(_seedType), count
-						* Config.RATE_DROP_MANOR) };
+						* Settings.current().rates().rateDropManor()) };
 	}
 	
 	public void setSeeded(boolean seeded)

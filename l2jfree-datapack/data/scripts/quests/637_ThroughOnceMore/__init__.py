@@ -1,7 +1,7 @@
 # Made by BiTi! v0.2
 # v0.2.1 by DrLecter
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -71,7 +71,7 @@ class Quest (JQuest) :
      if st.getState() == State.STARTED :
        count = st.getQuestItemsCount(NECROHEART)
        if count < 10 :
-          chance = DROP_CHANCE * Config.RATE_DROP_QUEST
+          chance = DROP_CHANCE * Settings.current().rates().rateDropQuest()
           numItems, chance = divmod(int(chance),100)
           if st.getRandom(100) < chance : 
              numItems += 1

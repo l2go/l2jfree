@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestOustAlly extends L2ClientPacket
 {
@@ -77,14 +77,14 @@ public class RequestOustAlly extends L2ClientPacket
 		}
 		
 		long currentTime = System.currentTimeMillis();
-		leaderClan.setAllyPenaltyExpiryTime(currentTime + Config.ALT_ACCEPT_CLAN_DAYS_WHEN_DISMISSED * 86400000L,
+		leaderClan.setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeAcceptNewClanWhenDismissed() * 86400000L,
 				L2Clan.PENALTY_TYPE_DISMISS_CLAN);
 		leaderClan.updateClanInDB();
 		
 		clan.setAllyId(0);
 		clan.setAllyName(null);
 		clan.setAllyCrestId(0);
-		clan.setAllyPenaltyExpiryTime(currentTime + Config.ALT_ALLY_JOIN_DAYS_WHEN_DISMISSED * 86400000L,
+		clan.setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeJoinAllyWhenDismissed() * 86400000L,
 				L2Clan.PENALTY_TYPE_CLAN_DISMISSED);
 		clan.updateClanInDB();
 		sendPacket(SystemMessageId.YOU_HAVE_EXPELED_A_CLAN);

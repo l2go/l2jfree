@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.L2TradeList;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
@@ -76,8 +76,8 @@ public final class BuyList extends L2ServerPacket
 				writeH(item.getEnchantLevel()); // enchant level
 				writeH(item.getCustomType2()); // custom type2
 				writeH(0x00);
-				if (item.getItemId() >= 3960 && item.getItemId() <= 4026)//Config.RATE_SIEGE_GUARDS_PRICE-//'
-					writeCompQ((long)(item.getPriceToSell() * Config.RATE_SIEGE_GUARDS_PRICE * _taxRate));
+				if (item.getItemId() >= 3960 && item.getItemId() <= 4026)//Settings.current().rates().rateSiegeGuardsPrice()-//'
+					writeCompQ((long)(item.getPriceToSell() * Settings.current().rates().rateSiegeGuardsPrice() * _taxRate));
 				else
 					writeCompQ((long)(item.getPriceToSell() * _taxRate));
 				writeElementalInfo(item);

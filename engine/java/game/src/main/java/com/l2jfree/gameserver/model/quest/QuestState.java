@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.quest;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,7 +26,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -657,9 +657,9 @@ public final class QuestState
 			return;
 		
 		if (itemId == PlayerInventory.ADENA_ID)
-			count = (long)(count * Config.RATE_QUESTS_REWARD_ADENA);
-		else if (!Config.COMPENSATE_QUEST_ITEM_REWARDS)
-			count = (long)(count * Config.RATE_QUESTS_REWARD_ITEMS);
+			count = (long)(count * Settings.current().rates().rateQuestsRewardAdena());
+		else if (!Settings.current().rates().adenaInsteadOfMoreItems())
+			count = (long)(count * Settings.current().rates().rateQuestsRewardItems());
 		
 		// Add items to player's inventory
 		L2ItemInstance item =
@@ -668,12 +668,12 @@ public final class QuestState
 			return;
 		else if (enchantlevel > 0)
 			item.setEnchantLevel(enchantlevel);
-		else if (Config.COMPENSATE_QUEST_ITEM_REWARDS && !item.isStackable()
+		else if (Settings.current().rates().adenaInsteadOfMoreItems() && !item.isStackable()
 				&& item.getItem().getType2() != L2Item.TYPE2_QUEST)
 		{
 			long price = item.getReferencePrice();
 			if (price > 0)
-				getPlayer().addAdena(Quest.QUEST, (long)(price * (count * Config.RATE_QUESTS_REWARD_ITEMS - count)),
+				getPlayer().addAdena(Quest.QUEST, (long)(price * (count * Settings.current().rates().rateQuestsRewardItems() - count)),
 						getPlayer().getTarget(), true);
 		}
 		
@@ -705,7 +705,7 @@ public final class QuestState
 	}
 	
 	/**
-	 * Drop Quest item using Config.RATE_DROP_QUEST
+	 * Drop Quest item using Settings.current().rates().rateDropQuest()
 	 * @param itemId Item Identifier of the item to be dropped
 	 * @param count Quantity of items to be dropped
 	 * @param neededCount Quantity of items needed for quest
@@ -733,7 +733,7 @@ public final class QuestState
 	public boolean dropQuestItems(int itemId, long minCount, long maxCount, long neededCount, int dropChance,
 			boolean sound, boolean party)
 	{
-		dropChance = (int) (dropChance * Config.RATE_DROP_QUEST);
+		dropChance = (int) (dropChance * Settings.current().rates().rateDropQuest());
 		if (party)
 		{
 			L2Party p = getPlayer().getParty();
@@ -864,8 +864,8 @@ public final class QuestState
 	public void addExpAndSp(int exp, int sp)
 	{
 		getPlayer().addExpAndSp(
-				(int)getPlayer().calcStat(Stats.EXPSP_RATE, exp * Config.RATE_QUESTS_REWARD_EXPSP, null, null),
-				(int)getPlayer().calcStat(Stats.EXPSP_RATE, sp * Config.RATE_QUESTS_REWARD_EXPSP, null, null));
+				(int)getPlayer().calcStat(Stats.EXPSP_RATE, exp * Settings.current().rates().rateQuestsRewardExpSp(), null, null),
+				(int)getPlayer().calcStat(Stats.EXPSP_RATE, sp * Settings.current().rates().rateQuestsRewardExpSp(), null, null));
 	}
 	
 	/**

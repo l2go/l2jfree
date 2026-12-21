@@ -1,6 +1,6 @@
 #Made by Emperorc
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -127,7 +127,7 @@ def giveReward(st,item,chance,MAX,drop) :
   if st.getQuestItemsCount(item) > 0 :
     count = st.getQuestItemsCount(drop)
     if count < MAX or drop == Mane :
-      numItems,chance = divmod(chance*Config.RATE_DROP_QUEST,1000)
+      numItems,chance = divmod(chance*Settings.current().rates().rateDropQuest(),1000)
       if st.getRandom(1000) < chance :
         numItems += 1
       numItems = int(numItems)

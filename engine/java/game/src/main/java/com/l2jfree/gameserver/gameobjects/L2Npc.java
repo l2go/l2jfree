@@ -1446,7 +1446,7 @@ public class L2Npc extends L2Creature
 			{
 				int cmdChoice = Integer.parseInt(command.substring(10, 11).trim());
 				int[] pen_clear_price = { 3600, 8640, 25200, 50400, 86400, 144000, 144000, 144000 };
-				int price = pen_clear_price[player.getExpertiseIndex()] * (int)Config.RATE_DROP_ADENA;
+				int price = pen_clear_price[player.getExpertiseIndex()] * (int)Settings.current().rates().rateDropAdena();
 				switch (cmdChoice)
 				{
 					case 1:
@@ -2347,7 +2347,7 @@ public class L2Npc extends L2Creature
 	public int getExpReward()
 	{
 		double rateXp = getStat().calcStat(Stats.MAX_HP, 1, this, null);
-		return (int)(getTemplate().getRewardExp() * rateXp * Config.RATE_XP);
+		return (int)(getTemplate().getRewardExp() * rateXp * Settings.current().rates().rateXp());
 	}
 	
 	/**
@@ -2356,7 +2356,7 @@ public class L2Npc extends L2Creature
 	public int getSpReward()
 	{
 		double rateSp = getStat().calcStat(Stats.MAX_HP, 1, this, null);
-		return (int)(getTemplate().getRewardSp() * rateSp * Config.RATE_SP);
+		return (int)(getTemplate().getRewardSp() * rateSp * Settings.current().rates().rateSp());
 	}
 	
 	/**

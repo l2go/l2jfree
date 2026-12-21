@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.network.packets.client;
 import static com.l2jfree.gameserver.gameobjects.L2Npc.INTERACTION_DISTANCE;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.MAX_ADENA;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -241,7 +242,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				if (i.getItemId() == item)
 				{
-					price = MercTicketManager.ratedPrice(price, Config.RATE_SIEGE_GUARDS_PRICE);
+					price = MercTicketManager.ratedPrice(price, Settings.current().rates().rateSiegeGuardsPrice());
 					break;
 				}
 			}
@@ -326,7 +327,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				if (i.getItemId() == ticket)
 				{
-					price = (long)(price * Config.RATE_SIEGE_GUARDS_PRICE);
+					price = (long)(price * Settings.current().rates().rateSiegeGuardsPrice());
 					break;
 				}
 			}

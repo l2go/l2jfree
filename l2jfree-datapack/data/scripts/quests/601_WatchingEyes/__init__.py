@@ -1,6 +1,6 @@
 # by disKret
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -78,7 +78,7 @@ class Quest (JQuest) :
      if st.getState() == State.STARTED :
        count = st.getQuestItemsCount(PROOF_OF_AVENGER)
        if st.getInt("cond") == 1 and count < 100 :
-         chance = DROP_CHANCE * Config.RATE_DROP_QUEST
+         chance = DROP_CHANCE * Settings.current().rates().rateDropQuest()
          numItems, chance = divmod(chance,100)
          if st.getRandom(100) < chance : 
            numItems = numItems + 1

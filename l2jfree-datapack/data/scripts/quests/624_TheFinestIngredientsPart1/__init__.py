@@ -1,6 +1,6 @@
 # by disKret
+from com.l2jfree.gameserver.settings import Settings
 import sys
-from com.l2jfree import Config
 from com.l2jfree.tools.random import Rnd
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -79,7 +79,7 @@ class Quest (JQuest) :
    partyMember2 = self.getRandomPartyMemberState(player, State.COMPLETED)
    if not partyMember1 and not partyMember2 : return
    partyMember = partyMember1
-   numItems,chance = divmod(100*Config.RATE_DROP_QUEST,100)
+   numItems,chance = divmod(100*Settings.current().rates().rateDropQuest(),100)
    dropchance = Rnd.get(100)
    if dropchance < chance:
     # player who has State.COMPLETED up to 2 out of 3 item collections may consume the party drop

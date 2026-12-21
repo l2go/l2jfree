@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class L2FortBallistaInstance extends L2Npc
 {
@@ -50,7 +50,7 @@ public class L2FortBallistaInstance extends L2Npc
 				L2Player player = ((L2Player)killer);
 				if (player.getClan() != null && player.getClan().getLevel() >= 5)
 				{
-					player.getClan().setReputationScore(player.getClan().getReputationScore() + Config.BALLISTA_POINTS,
+					player.getClan().setReputationScore(player.getClan().getReputationScore() + Settings.current().clans().killBallistaPoints(),
 							true);
 				}
 				player.sendPacket(SystemMessageId.BALLISTA_DESTROYED_CLAN_REPU_INCREASED);
