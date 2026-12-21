@@ -226,8 +226,8 @@
       "com.l2jfree.util.concurrent.RunnableStatsManager": 1,
       "com.l2jfree.versionning.Locator": 2
     } },
-    "classLineBudget": { "total": 86913, "classes": {
-      "com.l2jfree.Config": 3559,
+    "classLineBudget": { "total": 86743, "classes": {
+      "com.l2jfree.Config": 3389,
       "com.l2jfree.gameserver.gameobjects.L2Attackable": 2700,
       "com.l2jfree.gameserver.gameobjects.L2Creature": 6896,
       "com.l2jfree.gameserver.gameobjects.L2Npc": 2577,
@@ -527,8 +527,8 @@
       "com.l2jfree.loginserver.network.packets.client.RequestSubmitCardNo": 1
     } },
     "commentedCode": { "total": 0, "classes": {} },
-    "configAccess": { "total": 2701, "classes": {
-      "com.l2jfree.Config": 1232,
+    "configAccess": { "total": 2542, "classes": {
+      "com.l2jfree.Config": 1136,
       "com.l2jfree.L2DatabaseFactory": 9,
       "com.l2jfree.gameserver.GameServer": 15,
       "com.l2jfree.gameserver.LoginLink": 24,
@@ -536,7 +536,7 @@
       "com.l2jfree.gameserver.Shutdown": 9,
       "com.l2jfree.gameserver.cache.HtmCache": 4,
       "com.l2jfree.gameserver.cache.WarehouseCacheManager": 1,
-      "com.l2jfree.gameserver.datatables.AugmentationData": 14,
+      "com.l2jfree.gameserver.datatables.AugmentationData": 3,
       "com.l2jfree.gameserver.datatables.CharTemplateTable": 1,
       "com.l2jfree.gameserver.datatables.ClanTable": 1,
       "com.l2jfree.gameserver.datatables.DoorTable": 1,
@@ -557,8 +557,8 @@
       "com.l2jfree.gameserver.gameobjects.L2Attackable": 45,
       "com.l2jfree.gameserver.gameobjects.L2Boss": 1,
       "com.l2jfree.gameserver.gameobjects.L2Creature": 27,
-      "com.l2jfree.gameserver.gameobjects.L2Npc": 22,
-      "com.l2jfree.gameserver.gameobjects.L2Player": 125,
+      "com.l2jfree.gameserver.gameobjects.L2Npc": 21,
+      "com.l2jfree.gameserver.gameobjects.L2Player": 100,
       "com.l2jfree.gameserver.gameobjects.L2Summon": 2,
       "com.l2jfree.gameserver.gameobjects.ai.AbstractAI": 1,
       "com.l2jfree.gameserver.gameobjects.ai.L2AttackableAI": 6,
@@ -628,7 +628,6 @@
       "com.l2jfree.gameserver.handler.chat.ChatShout": 6,
       "com.l2jfree.gameserver.handler.chat.ChatTrade": 6,
       "com.l2jfree.gameserver.handler.chat.ChatWhisper": 1,
-      "com.l2jfree.gameserver.handler.items.EnchantScrolls": 1,
       "com.l2jfree.gameserver.handler.items.ExtractableItems": 1,
       "com.l2jfree.gameserver.handler.items.PetFood": 1,
       "com.l2jfree.gameserver.handler.items.Potions": 2,
@@ -723,8 +722,6 @@
       "com.l2jfree.gameserver.network.L2Client": 7,
       "com.l2jfree.gameserver.network.L2ClientPacketHandlerFinal": 6,
       "com.l2jfree.gameserver.network.L2ClientSelectorThread": 8,
-      "com.l2jfree.gameserver.network.packets.client.AbstractEnchantPacket": 22,
-      "com.l2jfree.gameserver.network.packets.client.AbstractRefinePacket": 1,
       "com.l2jfree.gameserver.network.packets.client.AddTradeItem": 3,
       "com.l2jfree.gameserver.network.packets.client.AnswerTradeRequest": 3,
       "com.l2jfree.gameserver.network.packets.client.AttackRequest": 1,
@@ -748,7 +745,6 @@
       "com.l2jfree.gameserver.network.packets.client.RequestDestroyItem": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestDropItem": 8,
       "com.l2jfree.gameserver.network.packets.client.RequestEnchantItem": 3,
-      "com.l2jfree.gameserver.network.packets.client.RequestExEnchantItemAttribute": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestExEnchantSkill": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestExEnchantSkillRouteChange": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestExEnchantSkillSafe": 2,
@@ -1491,8 +1487,8 @@
       "com.l2jfree.gameserver.taskmanager.tasks.TaskManager": 1,
       "com.l2jfree.gameserver.util.OfflineTradeManager": 1
     } },
-    "mutableStatics": { "total": 1223, "classes": {
-      "com.l2jfree.Config": 703,
+    "mutableStatics": { "total": 1169, "classes": {
+      "com.l2jfree.Config": 649,
       "com.l2jfree.L2AutoInitialization": 1,
       "com.l2jfree.L2Registry": 3,
       "com.l2jfree.config.ConfigOverlay": 1,
