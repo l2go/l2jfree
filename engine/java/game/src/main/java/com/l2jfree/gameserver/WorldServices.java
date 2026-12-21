@@ -15,12 +15,15 @@
 package com.l2jfree.gameserver;
 
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.UnaryOperator;
 
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.tools.random.Rnd;
 
 /**
- * The clock and the dice of the world, behind {@link WorldClock#current()} and {@link WorldRandom#current()}. The server
- * runs on the system clock and on {@code Rnd}; a test replaces them and puts them back.
+ * The clock, the dice and the settings of the world, behind {@link WorldClock#current()},
+ * {@link WorldRandom#current()} and {@link Settings#current()}. The server runs on the system clock, on {@code Rnd} and
+ * on what its files say; a test replaces them and puts them back.
  */
 public final class WorldServices
 {
@@ -79,6 +82,8 @@ public final class WorldServices
 	
 	private static final AtomicReference<WorldRandom> RANDOM = new AtomicReference<>(new RndRandom());
 	
+	private static final AtomicReference<Settings> SETTINGS = new AtomicReference<>(Settings.defaults());
+	
 	private WorldServices()
 	{
 	}
@@ -91,6 +96,17 @@ public final class WorldServices
 	static WorldRandom random()
 	{
 		return RANDOM.get();
+	}
+	
+	public static Settings settings()
+	{
+		return SETTINGS.get();
+	}
+	
+	/** A loader of a configuration file publishes what it read; the change is applied to the settings of that moment. */
+	public static void publish(UnaryOperator<Settings> change)
+	{
+		SETTINGS.updateAndGet(change);
 	}
 	
 	/** For a test: the clock the world runs on from now. Returns the one to put back. */

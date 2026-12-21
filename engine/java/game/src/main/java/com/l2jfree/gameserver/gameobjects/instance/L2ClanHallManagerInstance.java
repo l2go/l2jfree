@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.StringTokenizer;
 
@@ -314,50 +315,50 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 20:
-										cost = Config.CH_HPREG1_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl1();
 										break;
 									case 40:
-										cost = Config.CH_HPREG2_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl2();
 										break;
 									case 80:
-										cost = Config.CH_HPREG3_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl3();
 										break;
 									case 100:
-										cost = Config.CH_HPREG4_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl4();
 										break;
 									case 120:
-										cost = Config.CH_HPREG5_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl5();
 										break;
 									case 140:
-										cost = Config.CH_HPREG6_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl6();
 										break;
 									case 160:
-										cost = Config.CH_HPREG7_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl7();
 										break;
 									case 180:
-										cost = Config.CH_HPREG8_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl8();
 										break;
 									case 200:
-										cost = Config.CH_HPREG9_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl9();
 										break;
 									case 220:
-										cost = Config.CH_HPREG10_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl10();
 										break;
 									case 240:
-										cost = Config.CH_HPREG11_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl11();
 										break;
 									case 260:
-										cost = Config.CH_HPREG12_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl12();
 										break;
 									default:
-										cost = Config.CH_HPREG13_FEE;
+										cost = Settings.current().clanHall().hpRegenerationFeeLvl13();
 										break;
 								}
 								
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().hpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Provides additional HP recovery for clan members in the clan hall.<font color=\"00FFFF\">"
@@ -377,25 +378,25 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 5:
-										cost = Config.CH_MPREG1_FEE;
+										cost = Settings.current().clanHall().mpRegenerationFeeLvl1();
 										break;
 									case 10:
-										cost = Config.CH_MPREG2_FEE;
+										cost = Settings.current().clanHall().mpRegenerationFeeLvl2();
 										break;
 									case 15:
-										cost = Config.CH_MPREG3_FEE;
+										cost = Settings.current().clanHall().mpRegenerationFeeLvl3();
 										break;
 									case 30:
-										cost = Config.CH_MPREG4_FEE;
+										cost = Settings.current().clanHall().mpRegenerationFeeLvl4();
 										break;
 									default:
-										cost = Config.CH_MPREG5_FEE;
+										cost = Settings.current().clanHall().mpRegenerationFeeLvl5();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().mpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Provides additional MP recovery for clan members in the clan hall.<font color=\"00FFFF\">"
@@ -415,31 +416,31 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (percent)
 								{
 									case 5:
-										cost = Config.CH_EXPREG1_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl1();
 										break;
 									case 10:
-										cost = Config.CH_EXPREG2_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl2();
 										break;
 									case 15:
-										cost = Config.CH_EXPREG3_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl3();
 										break;
 									case 25:
-										cost = Config.CH_EXPREG4_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl4();
 										break;
 									case 35:
-										cost = Config.CH_EXPREG5_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl5();
 										break;
 									case 40:
-										cost = Config.CH_EXPREG6_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl6();
 										break;
 									default:
-										cost = Config.CH_EXPREG7_FEE;
+										cost = Settings.current().clanHall().expRegenerationFeeLvl7();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().expRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Restores the Exp of any clan member who is resurrected in the clan hall.<font color=\"00FFFF\">"
@@ -477,47 +478,47 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 20:
-											fee = Config.CH_HPREG1_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl1();
 											break;
 										case 40:
-											fee = Config.CH_HPREG2_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl2();
 											break;
 										case 80:
-											fee = Config.CH_HPREG3_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl3();
 											break;
 										case 100:
-											fee = Config.CH_HPREG4_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl4();
 											break;
 										case 120:
-											fee = Config.CH_HPREG5_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl5();
 											break;
 										case 140:
-											fee = Config.CH_HPREG6_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl6();
 											break;
 										case 160:
-											fee = Config.CH_HPREG7_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl7();
 											break;
 										case 180:
-											fee = Config.CH_HPREG8_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl8();
 											break;
 										case 200:
-											fee = Config.CH_HPREG9_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl9();
 											break;
 										case 220:
-											fee = Config.CH_HPREG10_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl10();
 											break;
 										case 240:
-											fee = Config.CH_HPREG11_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl11();
 											break;
 										case 260:
-											fee = Config.CH_HPREG12_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl12();
 											break;
 										default:
-											fee = Config.CH_HPREG13_FEE;
+											fee = Settings.current().clanHall().hpRegenerationFeeLvl13();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_RESTORE_HP, percent, fee,
-											Config.CH_HPREG_FEE_RATIO,
+											Settings.current().clanHall().hpRegenerationFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_RESTORE_HP) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -558,23 +559,23 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 5:
-											fee = Config.CH_MPREG1_FEE;
+											fee = Settings.current().clanHall().mpRegenerationFeeLvl1();
 											break;
 										case 10:
-											fee = Config.CH_MPREG2_FEE;
+											fee = Settings.current().clanHall().mpRegenerationFeeLvl2();
 											break;
 										case 15:
-											fee = Config.CH_MPREG3_FEE;
+											fee = Settings.current().clanHall().mpRegenerationFeeLvl3();
 											break;
 										case 30:
-											fee = Config.CH_MPREG4_FEE;
+											fee = Settings.current().clanHall().mpRegenerationFeeLvl4();
 											break;
 										default:
-											fee = Config.CH_MPREG5_FEE;
+											fee = Settings.current().clanHall().mpRegenerationFeeLvl5();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_RESTORE_MP, percent, fee,
-											Config.CH_MPREG_FEE_RATIO,
+											Settings.current().clanHall().mpRegenerationFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_RESTORE_MP) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -614,29 +615,29 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 5:
-											fee = Config.CH_EXPREG1_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl1();
 											break;
 										case 10:
-											fee = Config.CH_EXPREG2_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl2();
 											break;
 										case 15:
-											fee = Config.CH_EXPREG3_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl3();
 											break;
 										case 25:
-											fee = Config.CH_EXPREG4_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl4();
 											break;
 										case 35:
-											fee = Config.CH_EXPREG5_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl5();
 											break;
 										case 40:
-											fee = Config.CH_EXPREG6_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl6();
 											break;
 										default:
-											fee = Config.CH_EXPREG7_FEE;
+											fee = Settings.current().clanHall().expRegenerationFeeLvl7();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_RESTORE_EXP, percent, fee,
-											Config.CH_EXPREG_FEE_RATIO,
+											Settings.current().clanHall().expRegenerationFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_RESTORE_EXP) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -682,7 +683,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_RESTORE_HP)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().clanHall().hpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%hp_period%",
 									"Withdraw the fee for the next time at "
@@ -742,7 +743,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_RESTORE_EXP)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().clanHall().expRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%exp_period%",
@@ -803,7 +804,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_RESTORE_MP)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().clanHall().mpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%mp_period%",
 									"Withdraw the fee for the next time at "
@@ -902,19 +903,19 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.CH_ITEM1_FEE;
+										cost = Settings.current().clanHall().itemCreationFunctionFeeLvl1();
 										break;
 									case 2:
-										cost = Config.CH_ITEM2_FEE;
+										cost = Settings.current().clanHall().itemCreationFunctionFeeLvl2();
 										break;
 									default:
-										cost = Config.CH_ITEM3_FEE;
+										cost = Settings.current().clanHall().itemCreationFunctionFeeLvl3();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_ITEM_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().itemCreationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%", "Allow the purchase of special items at fixed intervals.");
 								html.replace("%apply%", "other item " + String.valueOf(stage));
@@ -932,34 +933,34 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.CH_SUPPORT1_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl1();
 										break;
 									case 2:
-										cost = Config.CH_SUPPORT2_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl2();
 										break;
 									case 3:
-										cost = Config.CH_SUPPORT3_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl3();
 										break;
 									case 4:
-										cost = Config.CH_SUPPORT4_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl4();
 										break;
 									case 5:
-										cost = Config.CH_SUPPORT5_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl5();
 										break;
 									case 6:
-										cost = Config.CH_SUPPORT6_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl6();
 										break;
 									case 7:
-										cost = Config.CH_SUPPORT7_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl7();
 										break;
 									default:
-										cost = Config.CH_SUPPORT8_FEE;
+										cost = Settings.current().clanHall().supportFeeLvl8();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().supportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%", "Enables the use of supplementary magic.");
 								html.replace("%apply%", "other support " + String.valueOf(stage));
@@ -977,16 +978,16 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.CH_TELE1_FEE;
+										cost = Settings.current().clanHall().teleportFunctionFeeLvl1();
 										break;
 									default:
-										cost = Config.CH_TELE2_FEE;
+										cost = Settings.current().clanHall().teleportFunctionFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_TELE_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().teleportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%",
 										"Teleports clan members in a clan hall to the target <font color=\"00FFFF\">Stage "
@@ -1029,17 +1030,17 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.CH_ITEM1_FEE;
+											fee = Settings.current().clanHall().itemCreationFunctionFeeLvl1();
 											break;
 										case 2:
-											fee = Config.CH_ITEM2_FEE;
+											fee = Settings.current().clanHall().itemCreationFunctionFeeLvl2();
 											break;
 										default:
-											fee = Config.CH_ITEM3_FEE;
+											fee = Settings.current().clanHall().itemCreationFunctionFeeLvl3();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_ITEM_CREATE, lvl, fee,
-											Config.CH_ITEM_FEE_RATIO,
+											Settings.current().clanHall().itemCreationFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_ITEM_CREATE) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -1079,14 +1080,14 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.CH_TELE1_FEE;
+											fee = Settings.current().clanHall().teleportFunctionFeeLvl1();
 											break;
 										default:
-											fee = Config.CH_TELE2_FEE;
+											fee = Settings.current().clanHall().teleportFunctionFeeLvl2();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_TELEPORT, lvl, fee,
-											Config.CH_TELE_FEE_RATIO,
+											Settings.current().clanHall().teleportFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_TELEPORT) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -1126,32 +1127,32 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.CH_SUPPORT1_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl1();
 											break;
 										case 2:
-											fee = Config.CH_SUPPORT2_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl2();
 											break;
 										case 3:
-											fee = Config.CH_SUPPORT3_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl3();
 											break;
 										case 4:
-											fee = Config.CH_SUPPORT4_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl4();
 											break;
 										case 5:
-											fee = Config.CH_SUPPORT5_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl5();
 											break;
 										case 6:
-											fee = Config.CH_SUPPORT6_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl6();
 											break;
 										case 7:
-											fee = Config.CH_SUPPORT7_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl7();
 											break;
 										default:
-											fee = Config.CH_SUPPORT8_FEE;
+											fee = Settings.current().clanHall().supportFeeLvl8();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_SUPPORT, lvl, fee,
-											Config.CH_SUPPORT_FEE_RATIO,
+											Settings.current().clanHall().supportFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_SUPPORT) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -1186,7 +1187,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_TELEPORT)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_TELE_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().clanHall().teleportFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%tele_period%",
 									"Withdraw the fee for the next time at "
@@ -1211,7 +1212,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_SUPPORT)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().clanHall().supportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%support_period%",
@@ -1274,7 +1275,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_ITEM_CREATE)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_ITEM_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().clanHall().itemCreationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%item_period%",
 									"Withdraw the fee for the next time at "
@@ -1329,16 +1330,16 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.CH_CURTAIN1_FEE;
+										cost = Settings.current().clanHall().curtainFunctionFeeLvl1();
 										break;
 									default:
-										cost = Config.CH_CURTAIN2_FEE;
+										cost = Settings.current().clanHall().curtainFunctionFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_CURTAIN_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().curtainFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%", "These curtains can be used to decorate the clan hall.");
 								html.replace("%apply%", "deco curtains " + String.valueOf(stage));
@@ -1356,16 +1357,16 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 								switch (stage)
 								{
 									case 1:
-										cost = Config.CH_FRONT1_FEE;
+										cost = Settings.current().clanHall().frontPlatformFunctionFeeLvl1();
 										break;
 									default:
-										cost = Config.CH_FRONT2_FEE;
+										cost = Settings.current().clanHall().frontPlatformFunctionFeeLvl2();
 										break;
 								}
 								html.replace(
 										"%cost%",
 										String.valueOf(cost) + "</font>Adena /"
-												+ String.valueOf(Config.CH_FRONT_FEE_RATIO / 1000 / 60 / 60 / 24)
+												+ String.valueOf(Settings.current().clanHall().frontPlatformFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 												+ " Day</font>)");
 								html.replace("%use%", "Used to decorate the clan hall.");
 								html.replace("%apply%", "deco fixtures " + String.valueOf(stage));
@@ -1401,14 +1402,14 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.CH_CURTAIN1_FEE;
+											fee = Settings.current().clanHall().curtainFunctionFeeLvl1();
 											break;
 										default:
-											fee = Config.CH_CURTAIN2_FEE;
+											fee = Settings.current().clanHall().curtainFunctionFeeLvl2();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_DECO_CURTAINS, lvl, fee,
-											Config.CH_CURTAIN_FEE_RATIO,
+											Settings.current().clanHall().curtainFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_DECO_CURTAINS) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -1448,14 +1449,14 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											html.setFile("data/html/clanHallManager/functions-cancel_confirmed.htm");
 											break;
 										case 1:
-											fee = Config.CH_FRONT1_FEE;
+											fee = Settings.current().clanHall().frontPlatformFunctionFeeLvl1();
 											break;
 										default:
-											fee = Config.CH_FRONT2_FEE;
+											fee = Settings.current().clanHall().frontPlatformFunctionFeeLvl2();
 											break;
 									}
 									if (!getClanHall().updateFunctions(player, ClanHall.FUNC_DECO_FRONTPLATEFORM, lvl,
-											fee, Config.CH_FRONT_FEE_RATIO,
+											fee, Settings.current().clanHall().frontPlatformFunctionFeeRatio(),
 											(getClanHall().getFunction(ClanHall.FUNC_DECO_FRONTPLATEFORM) == null)))
 									{
 										html.setFile("data/html/clanHallManager/low_adena.htm");
@@ -1483,7 +1484,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(ClanHall.FUNC_DECO_CURTAINS)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_CURTAIN_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().clanHall().curtainFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%curtain_period%",
@@ -1510,7 +1511,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getClanHall().getFunction(
 													ClanHall.FUNC_DECO_FRONTPLATEFORM).getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CH_FRONT_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().clanHall().frontPlatformFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%fixture_period%",
 									"Withdraw the fee for the next time at "

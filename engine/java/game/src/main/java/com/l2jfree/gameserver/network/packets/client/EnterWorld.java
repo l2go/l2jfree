@@ -72,6 +72,7 @@ import com.l2jfree.gameserver.network.packets.server.ShortCutRegister;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class EnterWorld extends L2ClientPacket
 {
@@ -116,10 +117,10 @@ public class EnterWorld extends L2ClientPacket
 		}
 		
 		// Restore Vitality
-		if (Config.ENABLE_VITALITY && Config.RECOVER_VITALITY_ON_RECONNECT)
+		if (Settings.current().vitality().enableVitality() && Settings.current().vitality().recoverVitalityOnReconnect())
 		{
 			float points =
-					Config.RATE_RECOVERY_ON_RECONNECT * (System.currentTimeMillis() - activeChar.getLastAccess())
+					Settings.current().vitality().rateRecoveryOnReconnect() * (System.currentTimeMillis() - activeChar.getLastAccess())
 							/ 60000;
 			if (points > 0)
 				activeChar.updateVitalityPoints(points, false, true);

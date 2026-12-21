@@ -37,6 +37,7 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class PlayerStat extends PlayableStat
 {
@@ -159,25 +160,25 @@ public class PlayerStat extends PlayableStat
 	
 	public boolean addExpAndSp(long addToExp, int addToSp, boolean useVitality)
 	{
-		if (useVitality && Config.ENABLE_VITALITY)
+		if (useVitality && Settings.current().vitality().enableVitality())
 		{
 			switch (_vitalityLevel)
 			{
 				case 1:
-					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_1);
-					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_1);
+					addToExp = (long)(addToExp * Settings.current().vitality().rateVitalityLevel1());
+					addToSp = (int)(addToSp * Settings.current().vitality().rateVitalityLevel1());
 					break;
 				case 2:
-					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_2);
-					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_2);
+					addToExp = (long)(addToExp * Settings.current().vitality().rateVitalityLevel2());
+					addToSp = (int)(addToSp * Settings.current().vitality().rateVitalityLevel2());
 					break;
 				case 3:
-					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_3);
-					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_3);
+					addToExp = (long)(addToExp * Settings.current().vitality().rateVitalityLevel3());
+					addToSp = (int)(addToSp * Settings.current().vitality().rateVitalityLevel3());
 					break;
 				case 4:
-					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_4);
-					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_4);
+					addToExp = (long)(addToExp * Settings.current().vitality().rateVitalityLevel4());
+					addToSp = (int)(addToSp * Settings.current().vitality().rateVitalityLevel4());
 					break;
 			}
 		}
@@ -592,7 +593,7 @@ public class PlayerStat extends PlayableStat
 	
 	public void updateVitalityPoints(float points, boolean useRates, boolean quiet)
 	{
-		if (points == 0 || !Config.ENABLE_VITALITY)
+		if (points == 0 || !Settings.current().vitality().enableVitality())
 			return;
 		
 		if (useRates)
@@ -619,12 +620,12 @@ public class PlayerStat extends PlayableStat
 			if (points > 0)
 			{
 				// vitality increased
-				points *= Config.RATE_VITALITY_GAIN;
+				points *= Settings.current().vitality().rateVitalityGain();
 			}
 			else
 			{
 				// vitality decreased
-				points *= Config.RATE_VITALITY_LOST;
+				points *= Settings.current().vitality().rateVitalityLost();
 			}
 		}
 		

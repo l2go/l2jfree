@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.NoSuchElementException;
@@ -615,25 +616,25 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (percent)
 							{
 								case 80:
-									cost = Config.CS_HPREG1_FEE;
+									cost = Settings.current().castle().hpRegenerationFeeLvl1();
 									break;
 								case 120:
-									cost = Config.CS_HPREG2_FEE;
+									cost = Settings.current().castle().hpRegenerationFeeLvl2();
 									break;
 								case 180:
-									cost = Config.CS_HPREG3_FEE;
+									cost = Settings.current().castle().hpRegenerationFeeLvl3();
 									break;
 								case 240:
-									cost = Config.CS_HPREG4_FEE;
+									cost = Settings.current().castle().hpRegenerationFeeLvl4();
 									break;
 								default: // 300
-									cost = Config.CS_HPREG5_FEE;
+									cost = Settings.current().castle().hpRegenerationFeeLvl5();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font>Adena /"
-											+ String.valueOf(Config.CS_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().hpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%",
 									"Provides additional HP recovery for clan members in the castle.<font color=\"00FFFF\">"
@@ -652,22 +653,22 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (percent)
 							{
 								case 5:
-									cost = Config.CS_MPREG1_FEE;
+									cost = Settings.current().castle().mpRegenerationFeeLvl1();
 									break;
 								case 15:
-									cost = Config.CS_MPREG2_FEE;
+									cost = Settings.current().castle().mpRegenerationFeeLvl2();
 									break;
 								case 30:
-									cost = Config.CS_MPREG3_FEE;
+									cost = Settings.current().castle().mpRegenerationFeeLvl3();
 									break;
 								default: // 40
-									cost = Config.CS_MPREG4_FEE;
+									cost = Settings.current().castle().mpRegenerationFeeLvl4();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font>Adena /"
-											+ String.valueOf(Config.CS_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().mpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%",
 									"Provides additional MP recovery for clan members in the castle.<font color=\"00FFFF\">"
@@ -686,22 +687,22 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (percent)
 							{
 								case 15:
-									cost = Config.CS_EXPREG1_FEE;
+									cost = Settings.current().castle().expRegenerationFeeLvl1();
 									break;
 								case 25:
-									cost = Config.CS_EXPREG2_FEE;
+									cost = Settings.current().castle().expRegenerationFeeLvl2();
 									break;
 								case 35:
-									cost = Config.CS_EXPREG3_FEE;
+									cost = Settings.current().castle().expRegenerationFeeLvl3();
 									break;
 								default: // 50
-									cost = Config.CS_EXPREG4_FEE;
+									cost = Settings.current().castle().expRegenerationFeeLvl4();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font>Adena /"
-											+ String.valueOf(Config.CS_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().expRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%",
 									"Restores the Exp of any clan member who is resurrected in the castle.<font color=\"00FFFF\">"
@@ -738,23 +739,23 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 80:
-										fee = Config.CS_HPREG1_FEE;
+										fee = Settings.current().castle().hpRegenerationFeeLvl1();
 										break;
 									case 120:
-										fee = Config.CS_HPREG2_FEE;
+										fee = Settings.current().castle().hpRegenerationFeeLvl2();
 										break;
 									case 180:
-										fee = Config.CS_HPREG3_FEE;
+										fee = Settings.current().castle().hpRegenerationFeeLvl3();
 										break;
 									case 240:
-										fee = Config.CS_HPREG4_FEE;
+										fee = Settings.current().castle().hpRegenerationFeeLvl4();
 										break;
 									default: // 300
-										fee = Config.CS_HPREG5_FEE;
+										fee = Settings.current().castle().hpRegenerationFeeLvl5();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_RESTORE_HP, percent, fee,
-										Config.CS_HPREG_FEE_RATIO,
+										Settings.current().castle().hpRegenerationFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_RESTORE_HP) == null)))
 								{
 									html.setFile("data/html/chamberlain/chamberlain-noadena.htm");
@@ -792,20 +793,20 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 5:
-										fee = Config.CS_MPREG1_FEE;
+										fee = Settings.current().castle().mpRegenerationFeeLvl1();
 										break;
 									case 15:
-										fee = Config.CS_MPREG2_FEE;
+										fee = Settings.current().castle().mpRegenerationFeeLvl2();
 										break;
 									case 30:
-										fee = Config.CS_MPREG3_FEE;
+										fee = Settings.current().castle().mpRegenerationFeeLvl3();
 										break;
 									default: // 40
-										fee = Config.CS_MPREG4_FEE;
+										fee = Settings.current().castle().mpRegenerationFeeLvl4();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_RESTORE_MP, percent, fee,
-										Config.CS_MPREG_FEE_RATIO,
+										Settings.current().castle().mpRegenerationFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_RESTORE_MP) == null)))
 								{
 									html.setFile("data/html/chamberlain/chamberlain-noadena.htm");
@@ -843,20 +844,20 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 15:
-										fee = Config.CS_EXPREG1_FEE;
+										fee = Settings.current().castle().expRegenerationFeeLvl1();
 										break;
 									case 25:
-										fee = Config.CS_EXPREG2_FEE;
+										fee = Settings.current().castle().expRegenerationFeeLvl2();
 										break;
 									case 35:
-										fee = Config.CS_EXPREG3_FEE;
+										fee = Settings.current().castle().expRegenerationFeeLvl3();
 										break;
 									default: // 50
-										fee = Config.CS_EXPREG4_FEE;
+										fee = Settings.current().castle().expRegenerationFeeLvl4();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_RESTORE_EXP, percent, fee,
-										Config.CS_EXPREG_FEE_RATIO,
+										Settings.current().castle().expRegenerationFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_RESTORE_EXP) == null)))
 								{
 									html.setFile("data/html/chamberlain/chamberlain-noadena.htm");
@@ -895,7 +896,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_RESTORE_HP).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.CS_HPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().castle().hpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%hp_period%",
 									"Withdraw the fee for the next time at "
@@ -920,7 +921,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_RESTORE_EXP)
 													.getLease()) + "</font>Adena /"
-											+ String.valueOf(Config.CS_EXPREG_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().expRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%exp_period%",
@@ -946,7 +947,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "%</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_RESTORE_MP).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.CS_MPREG_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().castle().mpRegenerationFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%mp_period%",
 									"Withdraw the fee for the next time at "
@@ -1007,22 +1008,22 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (stage)
 							{
 								case 1:
-									cost = Config.CS_SUPPORT1_FEE;
+									cost = Settings.current().castle().supportFeeLvl1();
 									break;
 								case 2:
-									cost = Config.CS_SUPPORT2_FEE;
+									cost = Settings.current().castle().supportFeeLvl2();
 									break;
 								case 3:
-									cost = Config.CS_SUPPORT3_FEE;
+									cost = Settings.current().castle().supportFeeLvl3();
 									break;
 								default:
-									cost = Config.CS_SUPPORT4_FEE;
+									cost = Settings.current().castle().supportFeeLvl4();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font>Adena /"
-											+ String.valueOf(Config.CS_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().supportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%", "Enables the use of supplementary magic.");
 							html.replace("%apply%", "other support " + String.valueOf(stage));
@@ -1039,16 +1040,16 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (stage)
 							{
 								case 1:
-									cost = Config.CS_TELE1_FEE;
+									cost = Settings.current().castle().teleportFunctionFeeLvl1();
 									break;
 								default:
-									cost = Config.CS_TELE2_FEE;
+									cost = Settings.current().castle().teleportFunctionFeeLvl2();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font>Adena /"
-											+ String.valueOf(Config.CS_TELE_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().teleportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%",
 									"Teleports clan members in a castle to the target <font color=\"00FFFF\">Stage "
@@ -1067,19 +1068,19 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (stage)
 							{
 								case 1:
-									cost = Config.CS_SECURITY1_FEE;
+									cost = Settings.current().castle().securityFeeLvl1();
 									break;
 								case 2:
-									cost = Config.CS_SECURITY2_FEE;
+									cost = Settings.current().castle().securityFeeLvl2();
 									break;
 								default:
-									cost = Config.CS_SECURITY3_FEE;
+									cost = Settings.current().castle().securityFeeLvl3();
 									break;
 							}
 							html.replace(
 									"%cost%",
 									String.valueOf(cost) + "</font> Adena /"
-											+ String.valueOf(Config.CS_SECURITY_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().securityFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day</font>)");
 							html.replace("%use%", "Enables the use of security system.");
 							html.replace("%apply%", "other security " + String.valueOf(stage));
@@ -1113,14 +1114,14 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 1:
-										fee = Config.CS_TELE1_FEE;
+										fee = Settings.current().castle().teleportFunctionFeeLvl1();
 										break;
 									default:
-										fee = Config.CS_TELE2_FEE;
+										fee = Settings.current().castle().teleportFunctionFeeLvl2();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_TELEPORT, lvl, fee,
-										Config.CS_TELE_FEE_RATIO,
+										Settings.current().castle().teleportFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_TELEPORT) == null)))
 								{
 									html.setFile("data/html/chamberlain/chamberlain-noadena.htm");
@@ -1157,20 +1158,20 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 1:
-										fee = Config.CS_SUPPORT1_FEE;
+										fee = Settings.current().castle().supportFeeLvl1();
 										break;
 									case 2:
-										fee = Config.CS_SUPPORT2_FEE;
+										fee = Settings.current().castle().supportFeeLvl2();
 										break;
 									case 3:
-										fee = Config.CS_SUPPORT3_FEE;
+										fee = Settings.current().castle().supportFeeLvl3();
 										break;
 									default:
-										fee = Config.CS_SUPPORT4_FEE;
+										fee = Settings.current().castle().supportFeeLvl4();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_SUPPORT, lvl, fee,
-										Config.CS_SUPPORT_FEE_RATIO,
+										Settings.current().castle().supportFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_SUPPORT) == null)))
 								{
 									html.setFile("data/html/chamberlain/chamberlain-noadena.htm");
@@ -1208,17 +1209,17 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 										html.setFile("data/html/chamberlain/functions-cancel_confirmed.htm");
 										break;
 									case 1:
-										fee = Config.CS_SECURITY1_FEE;
+										fee = Settings.current().castle().securityFeeLvl1();
 										break;
 									case 2:
-										fee = Config.CS_SECURITY2_FEE;
+										fee = Settings.current().castle().securityFeeLvl2();
 										break;
 									default:
-										fee = Config.CS_SECURITY3_FEE;
+										fee = Settings.current().castle().securityFeeLvl3();
 										break;
 								}
 								if (!getCastle().updateFunctions(player, Castle.FUNC_SECURITY, lvl, fee,
-										Config.CS_SECURITY_FEE_RATIO,
+										Settings.current().castle().securityFunctionFeeRatio(),
 										(getCastle().getFunction(Castle.FUNC_SECURITY) == null)))
 								{
 									html.setFile("data/html/chamberlain/low_adena.htm");
@@ -1253,7 +1254,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_TELEPORT).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.CS_TELE_FEE_RATIO / 1000 / 60 / 60 / 24) + " Day)");
+											+ String.valueOf(Settings.current().castle().teleportFunctionFeeRatio() / 1000 / 60 / 60 / 24) + " Day)");
 							html.replace(
 									"%tele_period%",
 									"Withdraw the fee for the next time at "
@@ -1277,7 +1278,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_SUPPORT).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.CS_SUPPORT_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().supportFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%support_period%",
@@ -1302,7 +1303,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 											+ "</font> (<font color=\"FFAABB\">"
 											+ String.valueOf(getCastle().getFunction(Castle.FUNC_SECURITY).getLease())
 											+ "</font>Adena /"
-											+ String.valueOf(Config.CS_SECURITY_FEE_RATIO / 1000 / 60 / 60 / 24)
+											+ String.valueOf(Settings.current().castle().securityFunctionFeeRatio() / 1000 / 60 / 60 / 24)
 											+ " Day)");
 							html.replace(
 									"%security_period%",
@@ -1621,16 +1622,16 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 								switch (request[2])
 								{
 									case 1:
-										price = Config.CS_TRAP1_FEE;
+										price = Settings.current().castle().trapFeeLvl1();
 										break;
 									case 2:
-										price = Config.CS_TRAP2_FEE;
+										price = Settings.current().castle().trapFeeLvl2();
 										break;
 									case 3:
-										price = Config.CS_TRAP3_FEE;
+										price = Settings.current().castle().trapFeeLvl3();
 										break;
 									case 4:
-										price = Config.CS_TRAP4_FEE;
+										price = Settings.current().castle().trapFeeLvl4();
 										break;
 								}
 								html.replace("%dmgzone_price%", String.valueOf(price));
@@ -1660,16 +1661,16 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 							switch (request[2])
 							{
 								case 1:
-									price = Config.CS_TRAP1_FEE;
+									price = Settings.current().castle().trapFeeLvl1();
 									break;
 								case 2:
-									price = Config.CS_TRAP2_FEE;
+									price = Settings.current().castle().trapFeeLvl2();
 									break;
 								case 3:
-									price = Config.CS_TRAP3_FEE;
+									price = Settings.current().castle().trapFeeLvl3();
 									break;
 								case 4:
-									price = Config.CS_TRAP4_FEE;
+									price = Settings.current().castle().trapFeeLvl4();
 									break;
 							}
 							if (!player.reduceAdena("Castle - Trap Deployment", price, this, false))

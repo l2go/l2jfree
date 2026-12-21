@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -1812,10 +1813,10 @@ public class L2Attackable extends L2Npc
 				player.doAutoLoot(this, item);
 			}
 			// Vitality Herb
-			if (Config.ENABLE_VITALITY && Config.ENABLE_DROP_VITALITY_HERBS)
+			if (Settings.current().vitality().enableVitality() && Settings.current().vitality().enableVitalityHerbs())
 			{
 				random = WorldRandom.current().get(100);
-				if (random < Config.RATE_DROP_VITALITY_HERBS)
+				if (random < Settings.current().vitality().rateVitalityHerbs())
 				{
 					RewardItem item = new RewardItem(13028, 1);
 					
