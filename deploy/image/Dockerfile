@@ -10,7 +10,7 @@
 # lives in volumes: the work directory, the operator configuration,
 # the log, and the secrets.
 
-FROM debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f AS jre
+FROM debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS jre
 
 ARG TARGETARCH
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
@@ -25,7 +25,7 @@ RUN set -eu; \
     echo "$checksum  /tmp/jre.tar.gz" | sha256sum -c -; \
     mkdir -p /opt/jre; tar -xzf /tmp/jre.tar.gz -C /opt/jre --strip-components=1
 
-FROM debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+FROM debian:trixie-20261218-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 # The registry links the package to this repository from this label.
 LABEL org.opencontainers.image.source="https://github.com/l2go/l2jfree"
