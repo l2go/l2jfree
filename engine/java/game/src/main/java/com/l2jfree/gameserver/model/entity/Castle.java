@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -1306,24 +1307,24 @@ public class Castle extends Siegeable<Siege>
 			if (_formerOwner != ClanTable.getInstance().getClan(getOwnerId()))
 			{
 				int maxreward = Math.max(0, _formerOwner.getReputationScore());
-				_formerOwner.setReputationScore(_formerOwner.getReputationScore() - Config.LOOSE_CASTLE_POINTS, true);
+				_formerOwner.setReputationScore(_formerOwner.getReputationScore() - Settings.current().clans().looseCastlePoints(), true);
 				L2Clan owner = ClanTable.getInstance().getClan(getOwnerId());
 				if (owner != null)
 				{
 					owner.setReputationScore(
-							owner.getReputationScore() + Math.min(Config.TAKE_CASTLE_POINTS, maxreward), true);
+							owner.getReputationScore() + Math.min(Settings.current().clans().takeCastlePoints(), maxreward), true);
 				}
 			}
 			else
 				_formerOwner
-						.setReputationScore(_formerOwner.getReputationScore() + Config.CASTLE_DEFENDED_POINTS, true);
+						.setReputationScore(_formerOwner.getReputationScore() + Settings.current().clans().castleDefendedPoints(), true);
 		}
 		else
 		{
 			L2Clan owner = ClanTable.getInstance().getClan(getOwnerId());
 			if (owner != null)
 			{
-				owner.setReputationScore(owner.getReputationScore() + Config.TAKE_CASTLE_POINTS, true);
+				owner.setReputationScore(owner.getReputationScore() + Settings.current().clans().takeCastlePoints(), true);
 			}
 		}
 	}

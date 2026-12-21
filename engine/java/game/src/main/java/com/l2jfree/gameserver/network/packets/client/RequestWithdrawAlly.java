@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestWithdrawAlly extends L2ClientPacket
 {
@@ -63,7 +63,7 @@ public class RequestWithdrawAlly extends L2ClientPacket
 		clan.setAllyId(0);
 		clan.setAllyName(null);
 		clan.setAllyCrestId(0);
-		clan.setAllyPenaltyExpiryTime(currentTime + Config.ALT_ALLY_JOIN_DAYS_WHEN_LEAVED * 86400000L,
+		clan.setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeJoinAllyWhenLeaved() * 86400000L,
 				L2Clan.PENALTY_TYPE_CLAN_LEAVED);
 		clan.updateClanInDB();
 		sendPacket(SystemMessageId.YOU_HAVE_WITHDRAWN_FROM_ALLIANCE);

@@ -29,7 +29,6 @@ import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -958,9 +957,9 @@ public class Fort extends Siegeable<FortSiege>
 		if (owner != null)
 		{
 			if (removePoints)
-				owner.setReputationScore(owner.getReputationScore() - Config.LOOSE_FORT_POINTS, true);
+				owner.setReputationScore(owner.getReputationScore() - Settings.current().clans().looseFortPoints(), true);
 			else
-				owner.setReputationScore(owner.getReputationScore() + Config.TAKE_FORT_POINTS, true);
+				owner.setReputationScore(owner.getReputationScore() + Settings.current().clans().takeFortPoints(), true);
 		}
 	}
 	
