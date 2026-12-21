@@ -21,6 +21,9 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 - The slots that a warehouse, freight, seed, crop or trade request needs are counted with a cap, so a 64-bit item count can no longer wrap the 32-bit sum and pass the capacity check. No way to reach this with the shipped data is known.
 - The price of a mercenary ticket at `RateSiegeGuardsPrice` is computed in double: a float rounded prices above 16,777,216 even at rate 1.
+### Security
+
+- The image is built on the Debian 13 slim snapshot of 2026-12-18. The security updates are applied in a layer that the build cache keeps for as long as the base does not change, so the image of 3.3.3 still carried `login.defs` and `passwd` with CVE-2026-150246.
 
 ## [3.3.3] - 2026-12-14
 
