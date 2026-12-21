@@ -42,6 +42,10 @@ import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
 import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.settings.CastleSettings;
+import com.l2jfree.gameserver.settings.ClanHallSettings;
+import com.l2jfree.gameserver.settings.VitalitySettings;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.network.PacketFinalKey;
@@ -2487,56 +2491,6 @@ public final class Config
 	public static final String CLANHALL_CONFIG_FILE = "./config/clanhall.properties";
 	// *******************************************************************************************
 	/** Clan Hall function related configs */
-	public static long CH_TELE_FEE_RATIO;
-	public static int CH_TELE1_FEE;
-	public static int CH_TELE2_FEE;
-	public static long CH_ITEM_FEE_RATIO;
-	public static int CH_ITEM1_FEE;
-	public static int CH_ITEM2_FEE;
-	public static int CH_ITEM3_FEE;
-	public static long CH_MPREG_FEE_RATIO;
-	public static int CH_MPREG1_FEE;
-	public static int CH_MPREG2_FEE;
-	public static int CH_MPREG3_FEE;
-	public static int CH_MPREG4_FEE;
-	public static int CH_MPREG5_FEE;
-	public static long CH_HPREG_FEE_RATIO;
-	public static int CH_HPREG1_FEE;
-	public static int CH_HPREG2_FEE;
-	public static int CH_HPREG3_FEE;
-	public static int CH_HPREG4_FEE;
-	public static int CH_HPREG5_FEE;
-	public static int CH_HPREG6_FEE;
-	public static int CH_HPREG7_FEE;
-	public static int CH_HPREG8_FEE;
-	public static int CH_HPREG9_FEE;
-	public static int CH_HPREG10_FEE;
-	public static int CH_HPREG11_FEE;
-	public static int CH_HPREG12_FEE;
-	public static int CH_HPREG13_FEE;
-	public static long CH_EXPREG_FEE_RATIO;
-	public static int CH_EXPREG1_FEE;
-	public static int CH_EXPREG2_FEE;
-	public static int CH_EXPREG3_FEE;
-	public static int CH_EXPREG4_FEE;
-	public static int CH_EXPREG5_FEE;
-	public static int CH_EXPREG6_FEE;
-	public static int CH_EXPREG7_FEE;
-	public static long CH_SUPPORT_FEE_RATIO;
-	public static int CH_SUPPORT1_FEE;
-	public static int CH_SUPPORT2_FEE;
-	public static int CH_SUPPORT3_FEE;
-	public static int CH_SUPPORT4_FEE;
-	public static int CH_SUPPORT5_FEE;
-	public static int CH_SUPPORT6_FEE;
-	public static int CH_SUPPORT7_FEE;
-	public static int CH_SUPPORT8_FEE;
-	public static long CH_CURTAIN_FEE_RATIO;
-	public static int CH_CURTAIN1_FEE;
-	public static int CH_CURTAIN2_FEE;
-	public static long CH_FRONT_FEE_RATIO;
-	public static int CH_FRONT1_FEE;
-	public static int CH_FRONT2_FEE;
 	
 	// *******************************************************************************************
 	private static final class ClanHallConfig extends ConfigPropertiesLoader
@@ -2550,69 +2504,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties clanhallSettings)
 		{
-			CH_TELE_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallTeleportFunctionFeeRatio", "604800000"));
-			CH_TELE1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallTeleportFunctionFeeLvl1", "7000"));
-			CH_TELE2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallTeleportFunctionFeeLvl2", "14000"));
-			CH_SUPPORT_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallSupportFunctionFeeRatio", "86400000"));
-			CH_SUPPORT1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl1", "2500"));
-			CH_SUPPORT2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl2", "5000"));
-			CH_SUPPORT3_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl3", "7000"));
-			CH_SUPPORT4_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl4", "11000"));
-			CH_SUPPORT5_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl5", "21000"));
-			CH_SUPPORT6_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl6", "36000"));
-			CH_SUPPORT7_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl7", "37000"));
-			CH_SUPPORT8_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallSupportFeeLvl8", "52000"));
-			CH_MPREG_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallMpRegenerationFunctionFeeRatio", "86400000"));
-			CH_MPREG1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallMpRegenerationFeeLvl1", "2000"));
-			CH_MPREG2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallMpRegenerationFeeLvl2", "3750"));
-			CH_MPREG3_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallMpRegenerationFeeLvl3", "6500"));
-			CH_MPREG4_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallMpRegenerationFeeLvl4", "13750"));
-			CH_MPREG5_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallMpRegenerationFeeLvl5", "20000"));
-			CH_HPREG_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallHpRegenerationFunctionFeeRatio", "86400000"));
-			CH_HPREG1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl1", "700"));
-			CH_HPREG2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl2", "800"));
-			CH_HPREG3_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl3", "1000"));
-			CH_HPREG4_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl4", "1166"));
-			CH_HPREG5_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl5", "1500"));
-			CH_HPREG6_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl6", "1750"));
-			CH_HPREG7_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl7", "2000"));
-			CH_HPREG8_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl8", "2250"));
-			CH_HPREG9_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl9", "2500"));
-			CH_HPREG10_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl10", "3250"));
-			CH_HPREG11_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl11", "3270"));
-			CH_HPREG12_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl12", "4250"));
-			CH_HPREG13_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallHpRegenerationFeeLvl13", "5166"));
-			CH_EXPREG_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallExpRegenerationFunctionFeeRatio", "86400000"));
-			CH_EXPREG1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl1", "3000"));
-			CH_EXPREG2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl2", "6000"));
-			CH_EXPREG3_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl3", "9000"));
-			CH_EXPREG4_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl4", "15000"));
-			CH_EXPREG5_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl5", "21000"));
-			CH_EXPREG6_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl6", "23330"));
-			CH_EXPREG7_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallExpRegenerationFeeLvl7", "30000"));
-			CH_ITEM_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallItemCreationFunctionFeeRatio", "86400000"));
-			CH_ITEM1_FEE =
-					Integer.parseInt(clanhallSettings.getProperty("ClanHallItemCreationFunctionFeeLvl1", "30000"));
-			CH_ITEM2_FEE =
-					Integer.parseInt(clanhallSettings.getProperty("ClanHallItemCreationFunctionFeeLvl2", "70000"));
-			CH_ITEM3_FEE =
-					Integer.parseInt(clanhallSettings.getProperty("ClanHallItemCreationFunctionFeeLvl3", "140000"));
-			CH_CURTAIN_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallCurtainFunctionFeeRatio", "86400000"));
-			CH_CURTAIN1_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallCurtainFunctionFeeLvl1", "2000"));
-			CH_CURTAIN2_FEE = Integer.parseInt(clanhallSettings.getProperty("ClanHallCurtainFunctionFeeLvl2", "2500"));
-			CH_FRONT_FEE_RATIO =
-					Long.parseLong(clanhallSettings.getProperty("ClanHallFrontPlatformFunctionFeeRatio", "259200000"));
-			CH_FRONT1_FEE =
-					Integer.parseInt(clanhallSettings.getProperty("ClanHallFrontPlatformFunctionFeeLvl1", "1300"));
-			CH_FRONT2_FEE =
-					Integer.parseInt(clanhallSettings.getProperty("ClanHallFrontPlatformFunctionFeeLvl2", "4000"));
+			WorldServices.publish(settings -> settings.withClanHall(ClanHallSettings.from(clanhallSettings)));
 		}
 	}
 	
@@ -2620,47 +2512,6 @@ public final class Config
 	public static final String CASTLE_CONFIG_FILE = "./config/castle.properties";
 	// *******************************************************************************************
 	/** Clan Hall function related configs */
-	public static long CS_TELE_FEE_RATIO;
-	public static int CS_TELE1_FEE;
-	public static int CS_TELE2_FEE;
-	public static long CS_MPREG_FEE_RATIO;
-	public static int CS_MPREG1_FEE;
-	public static int CS_MPREG2_FEE;
-	public static int CS_MPREG3_FEE;
-	public static int CS_MPREG4_FEE;
-	public static long CS_HPREG_FEE_RATIO;
-	public static int CS_HPREG1_FEE;
-	public static int CS_HPREG2_FEE;
-	public static int CS_HPREG3_FEE;
-	public static int CS_HPREG4_FEE;
-	public static int CS_HPREG5_FEE;
-	public static long CS_EXPREG_FEE_RATIO;
-	public static int CS_EXPREG1_FEE;
-	public static int CS_EXPREG2_FEE;
-	public static int CS_EXPREG3_FEE;
-	public static int CS_EXPREG4_FEE;
-	public static long CS_SUPPORT_FEE_RATIO;
-	public static int CS_SUPPORT1_FEE;
-	public static int CS_SUPPORT2_FEE;
-	public static int CS_SUPPORT3_FEE;
-	public static int CS_SUPPORT4_FEE;
-	public static int CS_TRAP1_FEE;
-	public static int CS_TRAP2_FEE;
-	public static int CS_TRAP3_FEE;
-	public static int CS_TRAP4_FEE;
-	public static int CS_REINFORCE_OUTER1_FEE;
-	public static int CS_REINFORCE_OUTER2_FEE;
-	public static int CS_REINFORCE_OUTER3_FEE;
-	public static int CS_REINFORCE_INNER1_FEE;
-	public static int CS_REINFORCE_INNER2_FEE;
-	public static int CS_REINFORCE_INNER3_FEE;
-	public static int CS_REINFORCE_WALL1_FEE;
-	public static int CS_REINFORCE_WALL2_FEE;
-	public static int CS_REINFORCE_WALL3_FEE;
-	public static long CS_SECURITY_FEE_RATIO;
-	public static int CS_SECURITY1_FEE;
-	public static int CS_SECURITY2_FEE;
-	public static int CS_SECURITY3_FEE;
 	
 	// *******************************************************************************************
 	private static final class CastleConfig extends ConfigPropertiesLoader
@@ -2674,62 +2525,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties castleSettings)
 		{
-			CS_TELE_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleTeleportFunctionFeeRatio", "604800000"));
-			CS_TELE1_FEE = Integer.parseInt(castleSettings.getProperty("CastleTeleportFunctionFeeLvl1", "7000"));
-			CS_TELE2_FEE = Integer.parseInt(castleSettings.getProperty("CastleTeleportFunctionFeeLvl2", "14000"));
-			CS_SUPPORT_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleSupportFunctionFeeRatio", "86400000"));
-			CS_SUPPORT1_FEE = Integer.parseInt(castleSettings.getProperty("CastleSupportFeeLvl1", "7000"));
-			CS_SUPPORT2_FEE = Integer.parseInt(castleSettings.getProperty("CastleSupportFeeLvl2", "21000"));
-			CS_SUPPORT3_FEE = Integer.parseInt(castleSettings.getProperty("CastleSupportFeeLvl3", "37000"));
-			CS_SUPPORT4_FEE = Integer.parseInt(castleSettings.getProperty("CastleSupportFeeLvl4", "52000"));
-			CS_MPREG_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleMpRegenerationFunctionFeeRatio", "86400000"));
-			CS_MPREG1_FEE = Integer.parseInt(castleSettings.getProperty("CastleMpRegenerationFeeLvl1", "2000"));
-			CS_MPREG2_FEE = Integer.parseInt(castleSettings.getProperty("CastleMpRegenerationFeeLvl2", "6500"));
-			CS_MPREG3_FEE = Integer.parseInt(castleSettings.getProperty("CastleMpRegenerationFeeLvl3", "13750"));
-			CS_MPREG4_FEE = Integer.parseInt(castleSettings.getProperty("CastleMpRegenerationFeeLvl4", "20000"));
-			CS_HPREG_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleHpRegenerationFunctionFeeRatio", "86400000"));
-			CS_HPREG1_FEE = Integer.parseInt(castleSettings.getProperty("CastleHpRegenerationFeeLvl1", "1000"));
-			CS_HPREG2_FEE = Integer.parseInt(castleSettings.getProperty("CastleHpRegenerationFeeLvl2", "1500"));
-			CS_HPREG3_FEE = Integer.parseInt(castleSettings.getProperty("CastleHpRegenerationFeeLvl3", "2250"));
-			CS_HPREG4_FEE = Integer.parseInt(castleSettings.getProperty("CastleHpRegenerationFeeLvl4", "3270"));
-			CS_HPREG5_FEE = Integer.parseInt(castleSettings.getProperty("CastleHpRegenerationFeeLvl5", "5166"));
-			CS_EXPREG_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleExpRegenerationFunctionFeeRatio", "86400000"));
-			CS_EXPREG1_FEE = Integer.parseInt(castleSettings.getProperty("CastleExpRegenerationFeeLvl1", "9000"));
-			CS_EXPREG2_FEE = Integer.parseInt(castleSettings.getProperty("CastleExpRegenerationFeeLvl2", "15000"));
-			CS_EXPREG3_FEE = Integer.parseInt(castleSettings.getProperty("CastleExpRegenerationFeeLvl3", "21000"));
-			CS_EXPREG4_FEE = Integer.parseInt(castleSettings.getProperty("CastleExpRegenerationFeeLvl4", "30000"));
-			CS_TRAP1_FEE = Integer.parseInt(castleSettings.getProperty("CastleTrapFeeLvl1", "3000000"));
-			CS_TRAP2_FEE = Integer.parseInt(castleSettings.getProperty("CastleTrapFeeLvl2", "6000000"));
-			CS_TRAP3_FEE = Integer.parseInt(castleSettings.getProperty("CastleTrapFeeLvl3", "9000000"));
-			CS_TRAP4_FEE = Integer.parseInt(castleSettings.getProperty("CastleTrapFeeLvl4", "12000000"));
-			CS_REINFORCE_OUTER1_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceOuterFeeLvl1", "750000"));
-			CS_REINFORCE_OUTER2_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceOuterFeeLvl2", "4000000"));
-			CS_REINFORCE_OUTER3_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceOuterFeeLvl3", "5000000"));
-			CS_REINFORCE_INNER1_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceInnerFeeLvl1", "1600000"));
-			CS_REINFORCE_INNER2_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceInnerFeeLvl2", "1800000"));
-			CS_REINFORCE_INNER3_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceInnerFeeLvl3", "3000000"));
-			CS_REINFORCE_WALL1_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceWallsFeeLvl1", "1600000"));
-			CS_REINFORCE_WALL2_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceWallsFeeLvl2", "1800000"));
-			CS_REINFORCE_WALL3_FEE =
-					Integer.parseInt(castleSettings.getProperty("CastleReinforceWallsFeeLvl3", "3000000"));
-			CS_SECURITY_FEE_RATIO =
-					Long.parseLong(castleSettings.getProperty("CastleSecurityFunctionFeeRatio", "86400000"));
-			CS_SECURITY1_FEE = Integer.parseInt(castleSettings.getProperty("CastleSecurityFeeLvl1", "1000000"));
-			CS_SECURITY2_FEE = Integer.parseInt(castleSettings.getProperty("CastleSecurityFeeLvl2", "1000000"));
-			CS_SECURITY3_FEE = Integer.parseInt(castleSettings.getProperty("CastleSecurityFeeLvl3", "1000000"));
+			WorldServices.publish(settings -> settings.withCastle(CastleSettings.from(castleSettings)));
 		}
 	}
 	
@@ -3146,18 +2942,6 @@ public final class Config
 	// *******************************************************************************************
 	public static final String VITALITY_FILE = "./config/vitality.properties";
 	// *******************************************************************************************
-	public static boolean ENABLE_VITALITY;
-	public static boolean RECOVER_VITALITY_ON_RECONNECT;
-	public static boolean ENABLE_DROP_VITALITY_HERBS;
-	public static float RATE_VITALITY_LEVEL_1;
-	public static float RATE_VITALITY_LEVEL_2;
-	public static float RATE_VITALITY_LEVEL_3;
-	public static float RATE_VITALITY_LEVEL_4;
-	public static float RATE_DROP_VITALITY_HERBS;
-	public static float RATE_RECOVERY_VITALITY_PEACE_ZONE;
-	public static float RATE_VITALITY_LOST;
-	public static float RATE_VITALITY_GAIN;
-	public static float RATE_RECOVERY_ON_RECONNECT;
 	
 	// *******************************************************************************************
 	private static final class VitalityConfig extends ConfigPropertiesLoader
@@ -3171,22 +2955,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties vitalitySettings)
 		{
-			ENABLE_VITALITY = Boolean.parseBoolean(vitalitySettings.getProperty("EnableVitality", "False"));
-			RECOVER_VITALITY_ON_RECONNECT =
-					Boolean.parseBoolean(vitalitySettings.getProperty("RecoverVitalityOnReconnect", "True"));
-			ENABLE_DROP_VITALITY_HERBS =
-					Boolean.parseBoolean(vitalitySettings.getProperty("EnableVitalityHerbs", "True"));
-			RATE_VITALITY_LEVEL_1 = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLevel1", "1.5"));
-			RATE_VITALITY_LEVEL_2 = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLevel2", "2."));
-			RATE_VITALITY_LEVEL_3 = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLevel3", "2.5"));
-			RATE_VITALITY_LEVEL_4 = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLevel4", "3."));
-			RATE_DROP_VITALITY_HERBS = Float.parseFloat(vitalitySettings.getProperty("RateVitalityHerbs", "2."));
-			RATE_RECOVERY_VITALITY_PEACE_ZONE =
-					Float.parseFloat(vitalitySettings.getProperty("RateRecoveryPeaceZone", "1."));
-			RATE_VITALITY_LOST = Float.parseFloat(vitalitySettings.getProperty("RateVitalityLost", "1."));
-			RATE_VITALITY_GAIN = Float.parseFloat(vitalitySettings.getProperty("RateVitalityGain", "1."));
-			RATE_RECOVERY_ON_RECONNECT =
-					Float.parseFloat(vitalitySettings.getProperty("RateRecoveryOnReconnect", "4."));
+			WorldServices.publish(settings -> settings.withVitality(VitalitySettings.from(vitalitySettings)));
 		}
 	}
 	

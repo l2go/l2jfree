@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.stat.PlayerStat;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
@@ -37,7 +37,7 @@ public class AdminVitality implements IAdminCommandHandler
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
 	{
-		if (!Config.ENABLE_VITALITY)
+		if (!Settings.current().vitality().enableVitality())
 			activeChar.sendMessage("Vitality is not enabled on the server!");
 		
 		StringTokenizer st = new StringTokenizer(command, " ");

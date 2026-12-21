@@ -24,6 +24,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.file.Files;
@@ -36,6 +37,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.HuntTestPlayers;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.stat.NpcStat;
@@ -49,6 +51,7 @@ class DefaultRewardRatesTest
 	private static final int SAMPLE_SP = 10;
 
 	private final Map<Field, Object> saved = new LinkedHashMap<>();
+	private Settings savedSettings;
 
 	@BeforeEach
 	void loadShippedRewardDefaults() throws Exception
@@ -58,6 +61,7 @@ class DefaultRewardRatesTest
 		for (Field field : Config.class.getFields())
 			if (Modifier.isStatic(field.getModifiers()) && !Modifier.isFinal(field.getModifiers()))
 				saved.put(field, field.get(null));
+		savedSettings = Settings.current();
 		load("RatesConfig", properties("rates.properties"));
 		load("VitalityConfig", properties("vitality.properties"));
 	}
@@ -67,12 +71,13 @@ class DefaultRewardRatesTest
 	{
 		for (Map.Entry<Field, Object> entry : saved.entrySet())
 			entry.getKey().set(null, entry.getValue());
+		WorldServices.publish(settings -> savedSettings);
 	}
 
 	@Test
 	void shippedDefaultsKeepRewardMultipliersAtOne() throws Exception
 	{
-		assertThat(Config.ENABLE_VITALITY).isFalse();
+		assertThat(Settings.current().vitality().enableVitality()).isFalse();
 		for (String name : new String[] {
 				"RATE_XP", "RATE_SP", "RATE_PARTY_XP", "RATE_PARTY_SP",
 				"RATE_QUESTS_REWARD_EXPSP", "RATE_QUESTS_REWARD_ADENA", "RATE_QUESTS_REWARD_ITEMS",
@@ -86,7 +91,7 @@ class DefaultRewardRatesTest
 	void missingVitalityKeyKeepsTheDefaultOff() throws Exception
 	{
 		load("VitalityConfig", new L2Properties().setLog(false));
-		assertThat(Config.ENABLE_VITALITY).isFalse();
+		assertThat(Settings.current().vitality().enableVitality()).isFalse();
 	}
 
 	@Test
@@ -106,7 +111,7 @@ class DefaultRewardRatesTest
 		L2Properties operator = properties("vitality.properties");
 		operator.setProperty("EnableVitality", "True");
 		load("VitalityConfig", operator);
-		assertThat(Config.ENABLE_VITALITY).isTrue();
+		assertThat(Settings.current().vitality().enableVitality()).isTrue();
 		PlayerStat player = fullVitality();
 		player.addExpAndSp(SAMPLE_XP, SAMPLE_SP, true);
 		verify(player).addExpAndSp(SAMPLE_XP * 3, SAMPLE_SP * 3);

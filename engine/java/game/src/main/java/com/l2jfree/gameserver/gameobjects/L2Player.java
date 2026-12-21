@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -812,7 +813,7 @@ public final class L2Player extends L2Playable
 			if (_player.getVitalityPoints() >= PlayerStat.MAX_VITALITY_POINTS)
 				return;
 			
-			_player.updateVitalityPoints(Config.RATE_RECOVERY_VITALITY_PEACE_ZONE, false, false);
+			_player.updateVitalityPoints(Settings.current().vitality().rateRecoveryPeaceZone(), false, false);
 			_player.sendPacket(new ExVitalityPointInfo(getVitalityPoints()));
 		}
 	}
@@ -12619,7 +12620,7 @@ public final class L2Player extends L2Playable
 	
 	private void startVitalityTask()
 	{
-		if (Config.ENABLE_VITALITY && _vitalityTask == null)
+		if (Settings.current().vitality().enableVitality() && _vitalityTask == null)
 		{
 			_vitalityTask =
 					ThreadPoolManager.getInstance().scheduleAtFixedRate(new VitalityTask(this), 1000, 60000);
