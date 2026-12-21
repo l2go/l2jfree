@@ -30,7 +30,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -923,13 +922,13 @@ public class SevenSignsFestival implements SpawnListener
 		{
 			if (player.getClan() != null)
 			{
-				player.getClan().setReputationScore(player.getClan().getReputationScore() + Config.FESTIVAL_WIN_POINTS,
+				player.getClan().setReputationScore(player.getClan().getReputationScore() + Settings.current().clans().festivalOfDarknessWin(),
 						true);
 				SystemMessage sm =
 						new SystemMessage(
 								SystemMessageId.CLAN_MEMBER_C1_WAS_IN_HIGHEST_RANKED_FESTIVAL_PARTY_GAINED_S2_REPUTATION);
 				sm.addString(partyMemberName);
-				sm.addNumber(Config.FESTIVAL_WIN_POINTS);
+				sm.addNumber(Settings.current().clans().festivalOfDarknessWin());
 				player.getClan().broadcastToOnlineMembers(sm);
 			}
 		}
@@ -951,12 +950,12 @@ public class SevenSignsFestival implements SpawnListener
 						L2Clan clan = ClanTable.getInstance().getClanByName(clanName);
 						if (clan != null)
 						{
-							clan.setReputationScore(clan.getReputationScore() + Config.FESTIVAL_WIN_POINTS, true);
+							clan.setReputationScore(clan.getReputationScore() + Settings.current().clans().festivalOfDarknessWin(), true);
 							SystemMessage sm =
 									new SystemMessage(
 											SystemMessageId.CLAN_MEMBER_C1_WAS_IN_HIGHEST_RANKED_FESTIVAL_PARTY_GAINED_S2_REPUTATION);
 							sm.addString(partyMemberName);
-							sm.addNumber(Config.FESTIVAL_WIN_POINTS);
+							sm.addNumber(Settings.current().clans().festivalOfDarknessWin());
 							clan.broadcastToOnlineMembers(sm);
 						}
 					}

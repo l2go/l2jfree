@@ -1997,12 +1997,12 @@ public final class L2Player extends L2Playable
 				&& ClassId.values()[Id].getLevel() == ClassLevel.Third)
 		{
 			if (getLvlJoinedAcademy() <= 16)
-				_clan.setReputationScore(_clan.getReputationScore() + Config.JOIN_ACADEMY_MAX_REP_SCORE, true);
+				_clan.setReputationScore(_clan.getReputationScore() + Settings.current().clans().completeAcademyMaxPoints(), true);
 			else if (getLvlJoinedAcademy() >= 39)
-				_clan.setReputationScore(_clan.getReputationScore() + Config.JOIN_ACADEMY_MIN_REP_SCORE, true);
+				_clan.setReputationScore(_clan.getReputationScore() + Settings.current().clans().completeAcademyMinPoints(), true);
 			else
 				_clan.setReputationScore(_clan.getReputationScore()
-						+ (Config.JOIN_ACADEMY_MAX_REP_SCORE - (getLvlJoinedAcademy() - 16) * 20), true);
+						+ (Settings.current().clans().completeAcademyMaxPoints() - (getLvlJoinedAcademy() - 16) * 20), true);
 			setLvlJoinedAcademy(0);
 			
 			// Oust pledge member from the academy, cuz he has finished his 2nd class transfer
@@ -4606,10 +4606,10 @@ public final class L2Player extends L2Playable
 				// When your reputation score is 0 or below, the other clan cannot acquire any reputation points
 				if (getClan().getReputationScore() > 0)
 					pk.getClan().setReputationScore(
-							pk.getClan().getReputationScore() + Config.REPUTATION_SCORE_PER_KILL, true);
+							pk.getClan().getReputationScore() + Settings.current().clans().reputationScorePerKill(), true);
 				// When the opposing sides reputation score is 0 or below, your clans reputation score does not decrease
 				if (pk.getClan().getReputationScore() > 0)
-					_clan.setReputationScore(_clan.getReputationScore() - Config.REPUTATION_SCORE_PER_KILL, true);
+					_clan.setReputationScore(_clan.getReputationScore() - Settings.current().clans().reputationScorePerKill(), true);
 			}
 			
 			if (!srcInPvP)
@@ -8639,13 +8639,13 @@ public final class L2Player extends L2Playable
 		int nameColor = getAppearance().getNameColor();
 		int titleColor = getAppearance().getTitleColor();
 		
-		if (isClanLeader() && Config.CLAN_LEADER_COLOR_ENABLED
-				&& getClan().getLevel() >= Config.CLAN_LEADER_COLOR_CLAN_LEVEL)
+		if (isClanLeader() && Settings.current().clans().clanLeaderNameColorEnabled()
+				&& getClan().getLevel() >= Settings.current().clans().clanLeaderColorAtClanLevel())
 		{
-			if (Config.CLAN_LEADER_COLORED == Config.ClanLeaderColored.name)
-				nameColor = Config.CLAN_LEADER_COLOR;
+			if (!Settings.current().clans().colorsClanLeaderTitle())
+				nameColor = Settings.current().clans().clanLeaderColor();
 			else
-				titleColor = Config.CLAN_LEADER_COLOR;
+				titleColor = Settings.current().clans().clanLeaderColor();
 		}
 		
 		if (Config.CHAR_VIP_COLOR_ENABLED)

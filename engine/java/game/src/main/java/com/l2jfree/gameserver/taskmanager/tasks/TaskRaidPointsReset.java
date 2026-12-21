@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.taskmanager.tasks;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Calendar;
 import java.util.Map;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.instancemanager.RaidPointsManager;
 import com.l2jfree.gameserver.model.clan.L2Clan;
@@ -47,40 +47,40 @@ final class TaskRaidPointsReset extends TaskHandler
 						switch (entry.getValue())
 						{
 							case 1:
-								reputation = Config.RAID_RANKING_1ST;
+								reputation = Settings.current().clans().firstRaidRankingPoints();
 								break;
 							case 2:
-								reputation = Config.RAID_RANKING_2ND;
+								reputation = Settings.current().clans().secondRaidRankingPoints();
 								break;
 							case 3:
-								reputation = Config.RAID_RANKING_3RD;
+								reputation = Settings.current().clans().thirdRaidRankingPoints();
 								break;
 							case 4:
-								reputation = Config.RAID_RANKING_4TH;
+								reputation = Settings.current().clans().fourthRaidRankingPoints();
 								break;
 							case 5:
-								reputation = Config.RAID_RANKING_5TH;
+								reputation = Settings.current().clans().fifthRaidRankingPoints();
 								break;
 							case 6:
-								reputation = Config.RAID_RANKING_6TH;
+								reputation = Settings.current().clans().sixthRaidRankingPoints();
 								break;
 							case 7:
-								reputation = Config.RAID_RANKING_7TH;
+								reputation = Settings.current().clans().seventhRaidRankingPoints();
 								break;
 							case 8:
-								reputation = Config.RAID_RANKING_8TH;
+								reputation = Settings.current().clans().eighthRaidRankingPoints();
 								break;
 							case 9:
-								reputation = Config.RAID_RANKING_9TH;
+								reputation = Settings.current().clans().ninthRaidRankingPoints();
 								break;
 							case 10:
-								reputation = Config.RAID_RANKING_10TH;
+								reputation = Settings.current().clans().tenthRaidRankingPoints();
 								break;
 							default:
 								if (entry.getValue() <= 50)
-									reputation = Config.RAID_RANKING_UP_TO_50TH;
+									reputation = Settings.current().clans().upTo50thRaidRankingPoints();
 								else
-									reputation = Config.RAID_RANKING_UP_TO_100TH;
+									reputation = Settings.current().clans().upTo100thRaidRankingPoints();
 								break;
 						}
 						

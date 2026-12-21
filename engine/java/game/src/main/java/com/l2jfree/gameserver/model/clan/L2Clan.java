@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.clan;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -533,7 +534,7 @@ public class L2Clan
 			if (player.isClanLeader())
 			{
 				SiegeManager.getInstance().removeSiegeSkills(player);
-				player.setClanCreateExpiryTime(WorldClock.current().millis() + Config.ALT_CLAN_CREATE_DAYS * 86400000L); //24*60*60*1000 = 86400000
+				player.setClanCreateExpiryTime(WorldClock.current().millis() + Settings.current().clans().daysBeforeCreateAClan() * 86400000L); //24*60*60*1000 = 86400000
 			}
 			
 			// remove Clanskills from Player
@@ -557,7 +558,7 @@ public class L2Clan
 		else
 		{
 			removeMemberInDatabase(exMember, clanJoinExpiryTime, getLeaderId() == objectId ? WorldClock.current().millis()
-					+ Config.ALT_CLAN_CREATE_DAYS * 86400000L : 0);
+					+ Settings.current().clans().daysBeforeCreateAClan() * 86400000L : 0);
 		}
 	}
 	
@@ -889,7 +890,7 @@ public class L2Clan
 					setAllyPenaltyExpiryTime(0, 0);
 				}
 				setCharPenaltyExpiryTime(clanData.memberPenaltyExpiryTime());
-				if (getCharPenaltyExpiryTime() + Config.ALT_CLAN_JOIN_DAYS * 86400000L < WorldClock.current().millis()) //24*60*60*1000 = 86400000
+				if (getCharPenaltyExpiryTime() + Settings.current().clans().daysBeforeJoinAClan() * 86400000L < WorldClock.current().millis()) //24*60*60*1000 = 86400000
 				{
 					setCharPenaltyExpiryTime(0);
 				}
@@ -1378,15 +1379,15 @@ public class L2Clan
 			return null;
 		}
 		
-		//TODO: clan lvl9 or more can reinforce knights cheaper if first knight unit already created, use Config.KNIGHT_REINFORCE_COST
+		//TODO: clan lvl9 or more can reinforce knights cheaper if first knight unit already created, use Settings.current().clans().reinforceKnightUnitCost()
 		
 		int neededRepu = 0;
 		if (subPledgeType != -1)
 		{
 			if (subPledgeType < L2Clan.SUBUNIT_KNIGHT1)
-				neededRepu = Config.ROYAL_GUARD_COST;
+				neededRepu = Settings.current().clans().createRoyalGuardCost();
 			else if (subPledgeType > L2Clan.SUBUNIT_ROYAL2)
-				neededRepu = Config.KNIGHT_UNIT_COST;
+				neededRepu = Settings.current().clans().createKnightUnitCost();
 		}
 		
 		// Royal Guard 5000 points per each
@@ -1826,7 +1827,7 @@ public class L2Clan
 			if (clan.getAllyId() == activeChar.getAllyId())
 				++numOfClansInAlly;
 		
-		if (numOfClansInAlly >= Config.ALT_MAX_NUM_OF_CLANS_IN_ALLY)
+		if (numOfClansInAlly >= Settings.current().clans().altMaxNumOfClansInAlly())
 		{
 			activeChar.sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_THE_LIMIT);
 			return false;
@@ -1971,7 +1972,7 @@ public class L2Clan
 			setAllyId(0);
 			setAllyName(null);
 			setAllyCrestId(0);
-			setAllyPenaltyExpiryTime(currentTime + Config.ALT_CREATE_ALLY_DAYS_WHEN_DISSOLVED * 86400000L,
+			setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeCreateNewAllyWhenDissolved() * 86400000L,
 					L2Clan.PENALTY_TYPE_DISSOLVE_ALLY); //24*60*60*1000 = 86400000
 			updateClanInDB();
 		});
@@ -2095,12 +2096,12 @@ public class L2Clan
 			case 5:
 			{
 				// Upgrade to 6
-				if (getReputationScore() >= Config.CLAN_LEVEL_6_COST
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_SIX)
+				if (getReputationScore() >= Settings.current().clans().clanLevel6Cost()
+						&& getMembersCount() >= Settings.current().clans().memberForLevel6())
 				{
-					setReputationScore(getReputationScore() - Config.CLAN_LEVEL_6_COST, true);
+					setReputationScore(getReputationScore() - Settings.current().clans().clanLevel6Cost(), true);
 					SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-					sm.addNumber(Config.CLAN_LEVEL_6_COST);
+					sm.addNumber(Settings.current().clans().clanLevel6Cost());
 					player.sendPacket(sm);
 					increaseClanLevel = true;
 				}
@@ -2109,12 +2110,12 @@ public class L2Clan
 			case 6:
 			{
 				// Upgrade to 7
-				if (getReputationScore() >= Config.CLAN_LEVEL_7_COST
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_SEVEN)
+				if (getReputationScore() >= Settings.current().clans().clanLevel7Cost()
+						&& getMembersCount() >= Settings.current().clans().memberForLevel7())
 				{
-					setReputationScore(getReputationScore() - Config.CLAN_LEVEL_7_COST, true);
+					setReputationScore(getReputationScore() - Settings.current().clans().clanLevel7Cost(), true);
 					SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-					sm.addNumber(Config.CLAN_LEVEL_7_COST);
+					sm.addNumber(Settings.current().clans().clanLevel7Cost());
 					player.sendPacket(sm);
 					increaseClanLevel = true;
 				}
@@ -2123,12 +2124,12 @@ public class L2Clan
 			case 7:
 			{
 				// Upgrade to 8
-				if (getReputationScore() >= Config.CLAN_LEVEL_8_COST
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_EIGHT)
+				if (getReputationScore() >= Settings.current().clans().clanLevel8Cost()
+						&& getMembersCount() >= Settings.current().clans().memberForLevel8())
 				{
-					setReputationScore(getReputationScore() - Config.CLAN_LEVEL_8_COST, true);
+					setReputationScore(getReputationScore() - Settings.current().clans().clanLevel8Cost(), true);
 					SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-					sm.addNumber(Config.CLAN_LEVEL_8_COST);
+					sm.addNumber(Settings.current().clans().clanLevel8Cost());
 					player.sendPacket(sm);
 					increaseClanLevel = true;
 				}
@@ -2137,16 +2138,16 @@ public class L2Clan
 			case 8:
 			{
 				// Upgrade to 9
-				if (getReputationScore() >= Config.CLAN_LEVEL_9_COST
+				if (getReputationScore() >= Settings.current().clans().clanLevel9Cost()
 						&& player.getInventory().getItemByItemId(9910) != null
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_NINE)
+						&& getMembersCount() >= Settings.current().clans().memberForLevel9())
 				{
 					// itemId 9910 == Blood Oath
 					if (player.destroyItemByItemId("ClanLvl", 9910, 150, player.getTarget(), false))
 					{
-						setReputationScore(getReputationScore() - Config.CLAN_LEVEL_9_COST, true);
+						setReputationScore(getReputationScore() - Settings.current().clans().clanLevel9Cost(), true);
 						SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-						sm.addNumber(Config.CLAN_LEVEL_9_COST);
+						sm.addNumber(Settings.current().clans().clanLevel9Cost());
 						player.sendPacket(sm);
 						sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 						sm.addItemName(9910);
@@ -2160,16 +2161,16 @@ public class L2Clan
 			case 9:
 			{
 				// Upgrade to 10
-				if (getReputationScore() >= Config.CLAN_LEVEL_10_COST
+				if (getReputationScore() >= Settings.current().clans().clanLevel10Cost()
 						&& player.getInventory().getItemByItemId(9911) != null
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_TEN)
+						&& getMembersCount() >= Settings.current().clans().memberForLevel10())
 				{
 					// itemId 9911 == Blood Alliance
 					if (player.destroyItemByItemId("ClanLvl", 9911, 5, player.getTarget(), false))
 					{
-						setReputationScore(getReputationScore() - Config.CLAN_LEVEL_10_COST, true);
+						setReputationScore(getReputationScore() - Settings.current().clans().clanLevel10Cost(), true);
 						SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-						sm.addNumber(Config.CLAN_LEVEL_10_COST);
+						sm.addNumber(Settings.current().clans().clanLevel10Cost());
 						player.sendPacket(sm);
 						sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 						sm.addItemName(9911);
@@ -2184,12 +2185,12 @@ public class L2Clan
 			{
 				// Upgrade to 11
 				// Missing check for territory
-				if (getReputationScore() >= Config.CLAN_LEVEL_11_COST
-						&& getMembersCount() >= Config.MEMBER_FOR_LEVEL_ELEVEN)
+				if (getReputationScore() >= Settings.current().clans().clanLevel11Cost()
+						&& getMembersCount() >= Settings.current().clans().memberForLevel11())
 				{
-					setReputationScore(getReputationScore() - Config.CLAN_LEVEL_11_COST, true);
+					setReputationScore(getReputationScore() - Settings.current().clans().clanLevel11Cost(), true);
 					SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
-					sm.addNumber(Config.CLAN_LEVEL_11_COST);
+					sm.addNumber(Settings.current().clans().clanLevel11Cost());
 					player.sendPacket(sm);
 					increaseClanLevel = true;
 				}

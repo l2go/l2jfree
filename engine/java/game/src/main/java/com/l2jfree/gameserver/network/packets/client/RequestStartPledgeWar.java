@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestStartPledgeWar extends L2ClientPacket
 {
@@ -47,7 +47,7 @@ public class RequestStartPledgeWar extends L2ClientPacket
 			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
-		else if (clan.getLevel() < 3 || clan.getMembersCount() < Config.ALT_CLAN_MEMBERS_FOR_WAR)
+		else if (clan.getLevel() < 3 || clan.getMembersCount() < Settings.current().clans().altClanMembersForWar())
 		{
 			requestFailed(SystemMessageId.CLAN_WAR_DECLARED_IF_CLAN_LVL3_OR_15_MEMBER);
 			return;
@@ -64,7 +64,7 @@ public class RequestStartPledgeWar extends L2ClientPacket
 			requestFailed(SystemMessageId.CLAN_WAR_AGAINST_A_ALLIED_CLAN_NOT_WORK);
 			return;
 		}
-		else if (warClan.getLevel() < 3 || warClan.getMembersCount() < Config.ALT_CLAN_MEMBERS_FOR_WAR)
+		else if (warClan.getLevel() < 3 || warClan.getMembersCount() < Settings.current().clans().altClanMembersForWar())
 		{
 			SystemMessage sm =
 					new SystemMessage(SystemMessageId.S1_CANNOT_DECLARE_WAR_TOO_LOW_LEVEL_OR_NOT_ENOUGH_MEMBERS);

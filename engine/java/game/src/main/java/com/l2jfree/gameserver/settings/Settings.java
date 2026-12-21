@@ -24,6 +24,7 @@ import com.l2jfree.gameserver.WorldServices;
 public record Settings(
 		CastleSettings castle,
 		ClanHallSettings clanHall,
+		ClansSettings clans,
 		EnchantSettings enchant,
 		FortSiegeSettings fortSiege,
 		FunEnginesSettings funEngines,
@@ -44,6 +45,7 @@ public record Settings(
 		return new Settings(
 				CastleSettings.from(empty),
 				ClanHallSettings.from(empty),
+				ClansSettings.from(empty),
 				EnchantSettings.from(empty),
 				FortSiegeSettings.from(empty),
 				FunEnginesSettings.from(empty),
@@ -54,41 +56,46 @@ public record Settings(
 	
 	public Settings withCastle(CastleSettings value)
 	{
-		return new Settings(value, clanHall, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(value, clanHall, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
 	}
 	
 	public Settings withClanHall(ClanHallSettings value)
 	{
-		return new Settings(castle, value, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, value, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+	}
+	
+	public Settings withClans(ClansSettings value)
+	{
+		return new Settings(castle, clanHall, value, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
 	}
 	
 	public Settings withEnchant(EnchantSettings value)
 	{
-		return new Settings(castle, clanHall, value, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, value, fortSiege, funEngines, pvp, sevenSigns, vitality);
 	}
 	
 	public Settings withFortSiege(FortSiegeSettings value)
 	{
-		return new Settings(castle, clanHall, enchant, value, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, enchant, value, funEngines, pvp, sevenSigns, vitality);
 	}
 	
 	public Settings withFunEngines(FunEnginesSettings value)
 	{
-		return new Settings(castle, clanHall, enchant, fortSiege, value, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, enchant, fortSiege, value, pvp, sevenSigns, vitality);
 	}
 	
 	public Settings withPvp(PvpSettings value)
 	{
-		return new Settings(castle, clanHall, enchant, fortSiege, funEngines, value, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, value, sevenSigns, vitality);
 	}
 	
 	public Settings withSevenSigns(SevenSignsSettings value)
 	{
-		return new Settings(castle, clanHall, enchant, fortSiege, funEngines, pvp, value, vitality);
+		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, pvp, value, vitality);
 	}
 	
 	public Settings withVitality(VitalitySettings value)
 	{
-		return new Settings(castle, clanHall, enchant, fortSiege, funEngines, pvp, sevenSigns, value);
+		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, value);
 	}
 }

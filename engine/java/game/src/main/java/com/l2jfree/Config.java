@@ -41,6 +41,7 @@ import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
 import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.settings.ClansSettings;
 import com.l2jfree.gameserver.settings.EnchantSettings;
 import com.l2jfree.gameserver.settings.PvpSettings;
 import com.l2jfree.gameserver.settings.FortSiegeSettings;
@@ -298,71 +299,12 @@ public final class Config
 	// *******************************************************************************************
 	public static final String CLANS_FILE = "./config/clans.properties";
 	// *******************************************************************************************
-	public static int ALT_CLAN_MEMBERS_FOR_WAR; // Number of members needed to request a clan war
-	public static int ALT_CLAN_JOIN_DAYS; // Number of days before joining a new clan
-	public static int ALT_CLAN_CREATE_DAYS; // Number of days before creating a new clan
-	public static int ALT_CLAN_DISSOLVE_DAYS; // Number of days it takes to dissolve a clan
-	public static int ALT_ALLY_JOIN_DAYS_WHEN_LEAVED; // Number of days before joining a new alliance when clan voluntarily leave an alliance
-	public static int ALT_ALLY_JOIN_DAYS_WHEN_DISMISSED; // Number of days before joining a new alliance when clan was dismissed from an
 	// alliance
-	public static int ALT_ACCEPT_CLAN_DAYS_WHEN_DISMISSED; // Number of days before accepting a new clan for alliance when clan was dismissed
 	// from an alliance
-	public static int ALT_CREATE_ALLY_DAYS_WHEN_DISSOLVED; // Number of days before creating a new alliance when dissolved an alliance
-	public static int ALT_MAX_NUM_OF_CLANS_IN_ALLY; // Maximum number of clans in ally
 	
-	public static enum ClanLeaderColored
-	{
-		name,
-		title
-	} // Clan leader name color
 	
-	public static boolean CLAN_LEADER_COLOR_ENABLED;
-	public static ClanLeaderColored CLAN_LEADER_COLORED;
-	public static int CLAN_LEADER_COLOR;
-	public static int CLAN_LEADER_COLOR_CLAN_LEVEL;
-	public static int MEMBER_FOR_LEVEL_SIX; // Number of members to level up a clan to lvl 6
-	public static int MEMBER_FOR_LEVEL_SEVEN; // Number of members to level up a clan to lvl 7
-	public static int MEMBER_FOR_LEVEL_EIGHT; // Number of members to level up a clan to lvl 8
-	public static int MEMBER_FOR_LEVEL_NINE; // Number of members to level up a clan to lvl 9
-	public static int MEMBER_FOR_LEVEL_TEN; // Number of members to level up a clan to lvl 10
-	public static int MEMBER_FOR_LEVEL_ELEVEN; // Number of members to level up a clan to lvl 11
 	
 	// Clan Fame
-	public static int TAKE_FORT_POINTS;
-	public static int LOOSE_FORT_POINTS;
-	public static int TAKE_CASTLE_POINTS;
-	public static int LOOSE_CASTLE_POINTS;
-	public static int CASTLE_DEFENDED_POINTS;
-	public static int FESTIVAL_WIN_POINTS;
-	public static int HERO_POINTS;
-	public static int ROYAL_GUARD_COST;
-	public static int KNIGHT_UNIT_COST;
-	public static int KNIGHT_REINFORCE_COST;
-	public static int BALLISTA_POINTS;
-	public static int BLOODALLIANCE_POINTS;
-	public static int BLOODOATH_POINTS;
-	public static int KNIGHTSEPAULETTE_POINTS;
-	public static int REPUTATION_SCORE_PER_KILL;
-	public static int JOIN_ACADEMY_MIN_REP_SCORE;
-	public static int JOIN_ACADEMY_MAX_REP_SCORE;
-	public static int RAID_RANKING_1ST;
-	public static int RAID_RANKING_2ND;
-	public static int RAID_RANKING_3RD;
-	public static int RAID_RANKING_4TH;
-	public static int RAID_RANKING_5TH;
-	public static int RAID_RANKING_6TH;
-	public static int RAID_RANKING_7TH;
-	public static int RAID_RANKING_8TH;
-	public static int RAID_RANKING_9TH;
-	public static int RAID_RANKING_10TH;
-	public static int RAID_RANKING_UP_TO_50TH;
-	public static int RAID_RANKING_UP_TO_100TH;
-	public static int CLAN_LEVEL_6_COST;
-	public static int CLAN_LEVEL_7_COST;
-	public static int CLAN_LEVEL_8_COST;
-	public static int CLAN_LEVEL_9_COST;
-	public static int CLAN_LEVEL_10_COST;
-	public static int CLAN_LEVEL_11_COST;
 	
 	// *******************************************************************************************
 	/** The arena and fishing leaderboards, from fun_engines.properties. */
@@ -394,68 +336,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties clansSettings)
 		{
-			ALT_CLAN_MEMBERS_FOR_WAR = Integer.parseInt(clansSettings.getProperty("AltClanMembersForWar", "15"));
-			ALT_CLAN_JOIN_DAYS = Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAClan", "5"));
-			ALT_CLAN_CREATE_DAYS = Integer.parseInt(clansSettings.getProperty("DaysBeforeCreateAClan", "10"));
-			ALT_CLAN_DISSOLVE_DAYS = Integer.parseInt(clansSettings.getProperty("DaysToPassToDissolveAClan", "7"));
-			ALT_ALLY_JOIN_DAYS_WHEN_LEAVED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAllyWhenLeaved", "1"));
-			ALT_ALLY_JOIN_DAYS_WHEN_DISMISSED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeJoinAllyWhenDismissed", "1"));
-			ALT_ACCEPT_CLAN_DAYS_WHEN_DISMISSED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeAcceptNewClanWhenDismissed", "1"));
-			ALT_CREATE_ALLY_DAYS_WHEN_DISSOLVED =
-					Integer.parseInt(clansSettings.getProperty("DaysBeforeCreateNewAllyWhenDissolved", "1"));
-			ALT_MAX_NUM_OF_CLANS_IN_ALLY = Integer.parseInt(clansSettings.getProperty("AltMaxNumOfClansInAlly", "3"));
-			CLAN_LEADER_COLOR_ENABLED =
-					Boolean.parseBoolean(clansSettings.getProperty("ClanLeaderNameColorEnabled", "True"));
-			CLAN_LEADER_COLORED = ClanLeaderColored.valueOf(clansSettings.getProperty("ClanLeaderColored", "name"));
-			CLAN_LEADER_COLOR = Integer.decode("0x" + clansSettings.getProperty("ClanLeaderColor", "00FFFF"));
-			CLAN_LEADER_COLOR_CLAN_LEVEL =
-					Integer.parseInt(clansSettings.getProperty("ClanLeaderColorAtClanLevel", "1"));
-			MEMBER_FOR_LEVEL_SIX = Integer.parseInt(clansSettings.getProperty("MemberForLevel6", "30"));
-			MEMBER_FOR_LEVEL_SEVEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel7", "80"));
-			MEMBER_FOR_LEVEL_EIGHT = Integer.parseInt(clansSettings.getProperty("MemberForLevel8", "120"));
-			MEMBER_FOR_LEVEL_NINE = Integer.parseInt(clansSettings.getProperty("MemberForLevel9", "120"));
-			MEMBER_FOR_LEVEL_TEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel10", "140"));
-			MEMBER_FOR_LEVEL_ELEVEN = Integer.parseInt(clansSettings.getProperty("MemberForLevel11", "170"));
-			
-			// Clan Fame
-			TAKE_FORT_POINTS = Integer.parseInt(clansSettings.getProperty("TakeFortPoints", "200"));
-			LOOSE_FORT_POINTS = Integer.parseInt(clansSettings.getProperty("LooseFortPoints", "400"));
-			TAKE_CASTLE_POINTS = Integer.parseInt(clansSettings.getProperty("TakeCastlePoints", "1500"));
-			LOOSE_CASTLE_POINTS = Integer.parseInt(clansSettings.getProperty("LooseCastlePoints", "3000"));
-			CASTLE_DEFENDED_POINTS = Integer.parseInt(clansSettings.getProperty("CastleDefendedPoints", "750"));
-			FESTIVAL_WIN_POINTS = Integer.parseInt(clansSettings.getProperty("FestivalOfDarknessWin", "200"));
-			HERO_POINTS = Integer.parseInt(clansSettings.getProperty("HeroPoints", "1000"));
-			ROYAL_GUARD_COST = Integer.parseInt(clansSettings.getProperty("CreateRoyalGuardCost", "5000"));
-			KNIGHT_UNIT_COST = Integer.parseInt(clansSettings.getProperty("CreateKnightUnitCost", "10000"));
-			KNIGHT_REINFORCE_COST = Integer.parseInt(clansSettings.getProperty("ReinforceKnightUnitCost", "5000"));
-			BALLISTA_POINTS = Integer.parseInt(clansSettings.getProperty("KillBallistaPoints", "30"));
-			BLOODALLIANCE_POINTS = Integer.parseInt(clansSettings.getProperty("BloodAlliancePoints", "500"));
-			BLOODOATH_POINTS = Integer.parseInt(clansSettings.getProperty("BloodOathPoints", "200"));
-			KNIGHTSEPAULETTE_POINTS = Integer.parseInt(clansSettings.getProperty("KnightsEpaulettePoints", "20"));
-			REPUTATION_SCORE_PER_KILL = Integer.parseInt(clansSettings.getProperty("ReputationScorePerKill", "1"));
-			JOIN_ACADEMY_MIN_REP_SCORE = Integer.parseInt(clansSettings.getProperty("CompleteAcademyMinPoints", "190"));
-			JOIN_ACADEMY_MAX_REP_SCORE = Integer.parseInt(clansSettings.getProperty("CompleteAcademyMaxPoints", "650"));
-			RAID_RANKING_1ST = Integer.parseInt(clansSettings.getProperty("1stRaidRankingPoints", "1250"));
-			RAID_RANKING_2ND = Integer.parseInt(clansSettings.getProperty("2ndRaidRankingPoints", "900"));
-			RAID_RANKING_3RD = Integer.parseInt(clansSettings.getProperty("3rdRaidRankingPoints", "700"));
-			RAID_RANKING_4TH = Integer.parseInt(clansSettings.getProperty("4thRaidRankingPoints", "600"));
-			RAID_RANKING_5TH = Integer.parseInt(clansSettings.getProperty("5thRaidRankingPoints", "450"));
-			RAID_RANKING_6TH = Integer.parseInt(clansSettings.getProperty("6thRaidRankingPoints", "350"));
-			RAID_RANKING_7TH = Integer.parseInt(clansSettings.getProperty("7thRaidRankingPoints", "300"));
-			RAID_RANKING_8TH = Integer.parseInt(clansSettings.getProperty("8thRaidRankingPoints", "200"));
-			RAID_RANKING_9TH = Integer.parseInt(clansSettings.getProperty("9thRaidRankingPoints", "150"));
-			RAID_RANKING_10TH = Integer.parseInt(clansSettings.getProperty("10thRaidRankingPoints", "100"));
-			RAID_RANKING_UP_TO_50TH = Integer.parseInt(clansSettings.getProperty("UpTo50thRaidRankingPoints", "25"));
-			RAID_RANKING_UP_TO_100TH = Integer.parseInt(clansSettings.getProperty("UpTo100thRaidRankingPoints", "12"));
-			CLAN_LEVEL_6_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel6Cost", "10000"));
-			CLAN_LEVEL_7_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel7Cost", "20000"));
-			CLAN_LEVEL_8_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel8Cost", "40000"));
-			CLAN_LEVEL_9_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel9Cost", "40000"));
-			CLAN_LEVEL_10_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel10Cost", "40000"));
-			CLAN_LEVEL_11_COST = Integer.parseInt(clansSettings.getProperty("ClanLevel11Cost", "75000"));
+			WorldServices.publish(settings -> settings.withClans(ClansSettings.from(clansSettings)));
 		}
 	}
 	
