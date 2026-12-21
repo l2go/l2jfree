@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -547,35 +548,35 @@ public class AugmentationData
 		switch (lifeStoneGrade)
 		{
 			case AbstractRefinePacket.GRADE_NONE:
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_NG_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationNGSkillChance())
 					generateSkill = true;
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_NG_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationNGGlowChance())
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_MID:
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_MID_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationMidSkillChance())
 					generateSkill = true;
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_MID_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationMidGlowChance())
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_HIGH:
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_HIGH_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationHighSkillChance())
 					generateSkill = true;
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_HIGH_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationHighGlowChance())
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_TOP:
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_TOP_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationTopSkillChance())
 					generateSkill = true;
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_TOP_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationTopGlowChance())
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_ACC:
-				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationAccSkillChance())
 					generateSkill = true;
 		}
 		
-		if (!generateSkill && WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_BASESTAT_CHANCE)
+		if (!generateSkill && WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationBaseStatChance())
 			stat34 = WorldRandom.current().get(BASESTAT_STR, BASESTAT_MEN);
 		
 		// Second: decide which grade the augmentation result is going to have:
@@ -713,7 +714,7 @@ public class AugmentationData
 		// first augmentation (stats only)
 		stat12 = WorldRandom.current().get(ACC_STAT_SUBBLOCKSIZE);
 		
-		if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
+		if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationAccSkillChance())
 		{
 			// second augmentation (skill)
 			stat34 = base + WorldRandom.current().get(skillsLength);

@@ -14,11 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import java.util.Arrays;
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Armor;
@@ -293,7 +292,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 			return false; // neither weapon nor armor ?
 			
 		// blacklist check
-		if (Arrays.binarySearch(Config.AUGMENTATION_BLACKLIST, item.getItemId()) >= 0)
+		if (Settings.current().enchant().augmentationBlackList().contains(item.getItemId()))
 			return false;
 		
 		return true;

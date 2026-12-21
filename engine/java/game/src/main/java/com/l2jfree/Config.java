@@ -22,7 +22,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -42,6 +41,8 @@ import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
 import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.settings.EnchantSettings;
+import com.l2jfree.gameserver.settings.PvpSettings;
 import com.l2jfree.gameserver.settings.FortSiegeSettings;
 import com.l2jfree.gameserver.settings.FunEnginesSettings;
 import com.l2jfree.gameserver.settings.SevenSignsSettings;
@@ -630,43 +631,7 @@ public final class Config
 	// *******************************************************************************************
 	public static final String ENCHANT_CONFIG_FILE = "./config/enchant.properties";
 	// *******************************************************************************************
-	public static int ENCHANT_CHANCE_WEAPON;
-	public static int ENCHANT_CHANCE_ARMOR;
-	public static int ENCHANT_CHANCE_JEWELRY;
-	public static int ENCHANT_CHANCE_WEAPON_CRYSTAL;
-	public static int ENCHANT_CHANCE_ARMOR_CRYSTAL;
-	public static int ENCHANT_CHANCE_JEWELRY_CRYSTAL;
-	public static int BLESSED_ENCHANT_CHANCE_WEAPON;
-	public static int BLESSED_ENCHANT_CHANCE_ARMOR;
-	public static int BLESSED_ENCHANT_CHANCE_JEWELRY;
-	public static int ENCHANT_CHANCE_ELEMENT;
-	public static boolean ALLOW_CRYSTAL_SCROLL;
-	public static boolean ENCHANT_HERO_WEAPONS; // Enchant hero weapons?
-	public static boolean ENCHANT_DWARF_SYSTEM; // Dwarf enchant System?
-	public static int ENCHANT_MAX_WEAPON; // Maximum level of enchantment
-	public static int ENCHANT_MAX_ARMOR;
-	public static int ENCHANT_MAX_JEWELRY;
-	public static int ENCHANT_SAFE_MAX; // maximum level of safe enchantment
-	public static int ENCHANT_SAFE_MAX_FULL;
-	public static int ENCHANT_DWARF_1_ENCHANTLEVEL; // Dwarf enchant System Dwarf 1 Enchantlevel?
-	public static int ENCHANT_DWARF_2_ENCHANTLEVEL; // Dwarf enchant System Dwarf 2 Enchantlevel?
-	public static int ENCHANT_DWARF_3_ENCHANTLEVEL; // Dwarf enchant System Dwarf 3 Enchantlevel?
-	public static int ENCHANT_DWARF_1_CHANCE; // Dwarf enchant System Dwarf 1 chance?
-	public static int ENCHANT_DWARF_2_CHANCE; // Dwarf enchant System Dwarf 2 chance?
-	public static int ENCHANT_DWARF_3_CHANCE; // Dwarf enchant System Dwarf 3 chance?
 	
-	public static boolean AUGMENT_EXCLUDE_NOTDONE;
-	public static int AUGMENTATION_NG_SKILL_CHANCE; // Chance to get a skill while using a NoGrade Life Stone
-	public static int AUGMENTATION_NG_GLOW_CHANCE; // Chance to get a Glow effect while using a NoGrade Life Stone(only if you get a skill)
-	public static int AUGMENTATION_MID_SKILL_CHANCE; // Chance to get a skill while using a MidGrade Life Stone
-	public static int AUGMENTATION_MID_GLOW_CHANCE; // Chance to get a Glow effect while using a MidGrade Life Stone(only if you get a skill)
-	public static int AUGMENTATION_HIGH_SKILL_CHANCE; // Chance to get a skill while using a HighGrade Life Stone
-	public static int AUGMENTATION_HIGH_GLOW_CHANCE; // Chance to get a Glow effect while using a HighGrade Life Stone
-	public static int AUGMENTATION_TOP_SKILL_CHANCE; // Chance to get a skill while using a TopGrade Life Stone
-	public static int AUGMENTATION_TOP_GLOW_CHANCE; // Chance to get a Glow effect while using a TopGrade Life Stone
-	public static int AUGMENTATION_BASESTAT_CHANCE; // Chance to get a BaseStatModifier in the augmentation process
-	public static int AUGMENTATION_ACC_SKILL_CHANCE;
-	public static int[] AUGMENTATION_BLACKLIST;
 	
 	// *******************************************************************************************
 	private static final class EnchantConfig extends ConfigPropertiesLoader
@@ -680,102 +645,15 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties enchantSettings)
 		{
-			/* chance to enchant an item normal scroll */
-			ENCHANT_CHANCE_WEAPON = Integer.parseInt(enchantSettings.getProperty("EnchantChanceWeapon", "65"));
-			ENCHANT_CHANCE_ARMOR = Integer.parseInt(enchantSettings.getProperty("EnchantChanceArmor", "65"));
-			ENCHANT_CHANCE_JEWELRY = Integer.parseInt(enchantSettings.getProperty("EnchantChanceJewelry", "65"));
-			/* chance to enchant an item crystal scroll */
-			ALLOW_CRYSTAL_SCROLL = Boolean.parseBoolean(enchantSettings.getProperty("AllowCrystalScroll", "False"));
-			ENCHANT_CHANCE_WEAPON_CRYSTAL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceWeaponCrystal", "75"));
-			ENCHANT_CHANCE_ARMOR_CRYSTAL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceArmorCrystal", "75"));
-			ENCHANT_CHANCE_JEWELRY_CRYSTAL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceJewelryCrystal", "75"));
-			/* chance to enchant an item blessed scroll */
-			BLESSED_ENCHANT_CHANCE_WEAPON =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceWeaponBlessed", "65"));
-			BLESSED_ENCHANT_CHANCE_ARMOR =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceArmorBlessed", "65"));
-			BLESSED_ENCHANT_CHANCE_JEWELRY =
-					Integer.parseInt(enchantSettings.getProperty("EnchantChanceJewelryBlessed", "65"));
-			/* chance to enchant an item with elemental attribute */
-			ENCHANT_CHANCE_ELEMENT = Integer.parseInt(enchantSettings.getProperty("EnchantChanceElement", "50"));
-			/* enchat hero weapons? */
-			ENCHANT_HERO_WEAPONS = Boolean.parseBoolean(enchantSettings.getProperty("EnchantHeroWeapons", "False"));
-			/* enchant dwarf system */
-			ENCHANT_DWARF_SYSTEM = Boolean.parseBoolean(enchantSettings.getProperty("EnchantDwarfSystem", "False"));
-			/* limit on enchant */
-			ENCHANT_MAX_WEAPON = Integer.parseInt(enchantSettings.getProperty("EnchantMaxWeapon", "255"));
-			ENCHANT_MAX_ARMOR = Integer.parseInt(enchantSettings.getProperty("EnchantMaxArmor", "255"));
-			ENCHANT_MAX_JEWELRY = Integer.parseInt(enchantSettings.getProperty("EnchantMaxJewelry", "255"));
-			/* limit of safe enchant */
-			ENCHANT_SAFE_MAX = Integer.parseInt(enchantSettings.getProperty("EnchantSafeMax", "3"));
-			ENCHANT_SAFE_MAX_FULL = Integer.parseInt(enchantSettings.getProperty("EnchantSafeMaxFull", "4"));
-			ENCHANT_DWARF_1_ENCHANTLEVEL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantDwarf1Enchantlevel", "8"));
-			ENCHANT_DWARF_2_ENCHANTLEVEL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantDwarf2Enchantlevel", "10"));
-			ENCHANT_DWARF_3_ENCHANTLEVEL =
-					Integer.parseInt(enchantSettings.getProperty("EnchantDwarf3Enchantlevel", "12"));
-			ENCHANT_DWARF_1_CHANCE = Integer.parseInt(enchantSettings.getProperty("EnchantDwarf1Chance", "15"));
-			ENCHANT_DWARF_2_CHANCE = Integer.parseInt(enchantSettings.getProperty("EnchantDwarf2Chance", "15"));
-			ENCHANT_DWARF_3_CHANCE = Integer.parseInt(enchantSettings.getProperty("EnchantDwarf3Chance", "15"));
-			
-			AUGMENT_EXCLUDE_NOTDONE =
-					Boolean.parseBoolean(enchantSettings.getProperty("AugmentExcludeNotdone", "False"));
-			AUGMENTATION_NG_SKILL_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationNGSkillChance", "15"));
-			AUGMENTATION_NG_GLOW_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationNGGlowChance", "0"));
-			AUGMENTATION_MID_SKILL_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationMidSkillChance", "30"));
-			AUGMENTATION_MID_GLOW_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationMidGlowChance", "40"));
-			AUGMENTATION_HIGH_SKILL_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationHighSkillChance", "45"));
-			AUGMENTATION_HIGH_GLOW_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationHighGlowChance", "70"));
-			AUGMENTATION_TOP_SKILL_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationTopSkillChance", "60"));
-			AUGMENTATION_TOP_GLOW_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationTopGlowChance", "100"));
-			AUGMENTATION_BASESTAT_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationBaseStatChance", "1"));
-			AUGMENTATION_ACC_SKILL_CHANCE =
-					Integer.parseInt(enchantSettings.getProperty("AugmentationAccSkillChance", "0"));
-			StringTokenizer st =
-					new StringTokenizer(enchantSettings.getProperty("AugmentationBlackList",
-							"6656,6657,6658,6659,6660,6661,6662,8191,10170,10314"), ",");
-			AUGMENTATION_BLACKLIST = new int[st.countTokens()];
-			for (int i = 0; st.hasMoreTokens(); i++)
-				AUGMENTATION_BLACKLIST[i] = Integer.parseInt(st.nextToken());
+			WorldServices.publish(settings -> settings.withEnchant(EnchantSettings.from(enchantSettings)));
 		}
 	}
 	
 	// *******************************************************************************************
 	public static final String PVP_CONFIG_FILE = "./config/pvp.properties";
 	// *******************************************************************************************
-	public static int KARMA_MIN_KARMA;
-	public static int KARMA_MAX_KARMA;
-	public static float KARMA_RATE;
-	public static int KARMA_XP_DIVIDER;
-	public static int KARMA_LOST_BASE;
-	public static boolean KARMA_DROP_GM;
-	public static boolean KARMA_AWARD_PK_KILL;
-	public static int KARMA_PK_LIMIT;
-	public static int[] KARMA_LIST_NONDROPPABLE_PET_ITEMS;
-	public static int[] KARMA_LIST_NONDROPPABLE_ITEMS;
-	public static int PVP_TIME;
-	public static boolean ALT_PLAYER_CAN_DROP_ADENA; // Player can drop adena ?
-	public static boolean ALT_ANNOUNCE_PK; // Announce Pks ?
-	public static boolean ALT_ANNOUNCE_PK_NORMAL_MESSAGE;
-	public static int PLAYER_RATE_DROP_ADENA;
-	public static int PVP_NORMAL_TIME; // Duration (in ms) while a player stay in PVP mode
 	// after hitting an innocent
-	public static int PVP_PVP_TIME; // Duration (in ms) while a player stay in PVP mode
 	// after hitting a purple player
-	public static boolean CURSED_WEAPON_NPC_INTERACT;
 	
 	// *******************************************************************************************
 	private static final class PvPConfig extends ConfigPropertiesLoader
@@ -789,52 +667,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties pvpSettings)
 		{
-			/* KARMA SYSTEM */
-			KARMA_MIN_KARMA = Integer.parseInt(pvpSettings.getProperty("MinKarma", "240"));
-			KARMA_MAX_KARMA = Integer.parseInt(pvpSettings.getProperty("MaxKarma", "10000"));
-			KARMA_RATE = Float.parseFloat(pvpSettings.getProperty("KarmaRate", "1."));
-			KARMA_XP_DIVIDER = Integer.parseInt(pvpSettings.getProperty("XPDivider", "260"));
-			KARMA_LOST_BASE = Integer.parseInt(pvpSettings.getProperty("BaseKarmaLost", "0"));
-			
-			KARMA_DROP_GM = Boolean.parseBoolean(pvpSettings.getProperty("CanGMDropEquipment", "false"));
-			KARMA_AWARD_PK_KILL = Boolean.parseBoolean(pvpSettings.getProperty("AwardPKKillPVPPoint", "true"));
-			
-			KARMA_PK_LIMIT = Integer.parseInt(pvpSettings.getProperty("MinimumPKRequiredToDrop", "5"));
-			
-			String KARMA_NONDROPPABLE_PET_ITEMS =
-					pvpSettings.getProperty("ListOfPetItems",
-							"2375,3500,3501,3502,4422,4423,4424,4425,6648,6649,6650,9882");
-			String KARMA_NONDROPPABLE_ITEMS =
-					pvpSettings.getProperty("ListOfNonDroppableItems", "57,1147,425,1146,461,10,2368,7,6,2370,2369");
-			
-			String[] ids = KARMA_NONDROPPABLE_PET_ITEMS.trim().split(",");
-			KARMA_LIST_NONDROPPABLE_PET_ITEMS = new int[ids.length];
-			for (int i = 0; i < ids.length; i++)
-			{
-				KARMA_LIST_NONDROPPABLE_PET_ITEMS[i] = Integer.parseInt(ids[i].trim());
-			}
-			
-			ids = KARMA_NONDROPPABLE_ITEMS.trim().split(",");
-			KARMA_LIST_NONDROPPABLE_ITEMS = new int[ids.length];
-			for (int i = 0; i < ids.length; i++)
-			{
-				KARMA_LIST_NONDROPPABLE_ITEMS[i] = Integer.parseInt(ids[i].trim());
-			}
-			
-			// sorting so binarySearch can be used later
-			Arrays.sort(KARMA_LIST_NONDROPPABLE_PET_ITEMS);
-			Arrays.sort(KARMA_LIST_NONDROPPABLE_ITEMS);
-			
-			ALT_PLAYER_CAN_DROP_ADENA = Boolean.parseBoolean(pvpSettings.getProperty("PlayerCanDropAdena", "false"));
-			PLAYER_RATE_DROP_ADENA = Integer.parseInt(pvpSettings.getProperty("PlayerRateDropAdena", "1"));
-			ALT_ANNOUNCE_PK = Boolean.parseBoolean(pvpSettings.getProperty("AnnouncePk", "false"));
-			ALT_ANNOUNCE_PK_NORMAL_MESSAGE =
-					Boolean.parseBoolean(pvpSettings.getProperty("AnnouncePkNormalMessage", "false"));
-			PVP_NORMAL_TIME = Integer.parseInt(pvpSettings.getProperty("PvPVsNormalTime", "120000"));
-			PVP_PVP_TIME = Integer.parseInt(pvpSettings.getProperty("PvPVsPvPTime", "60000"));
-			PVP_TIME = PVP_NORMAL_TIME;
-			CURSED_WEAPON_NPC_INTERACT =
-					Boolean.parseBoolean(pvpSettings.getProperty("CursedWeaponNpcInteract", "false"));
+			WorldServices.publish(settings -> settings.withPvp(PvpSettings.from(pvpSettings)));
 		}
 	}
 	
@@ -3153,62 +2986,62 @@ public final class Config
 			FREIGHT_SLOTS = Integer.parseInt(pValue);
 		
 		else if (pName.equalsIgnoreCase("EnchantChanceWeapon"))
-			ENCHANT_CHANCE_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceWeapon(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceArmor"))
-			ENCHANT_CHANCE_ARMOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceArmor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AllowCrystalScroll"))
-			ALLOW_CRYSTAL_SCROLL = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAllowCrystalScroll(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceWeaponCrystal"))
-			ENCHANT_CHANCE_WEAPON_CRYSTAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceWeaponCrystal(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceArmorCrystal"))
-			ENCHANT_CHANCE_ARMOR_CRYSTAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceArmorCrystal(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceWeaponBlessed"))
-			BLESSED_ENCHANT_CHANCE_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceWeaponBlessed(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceArmorBlessed"))
-			BLESSED_ENCHANT_CHANCE_ARMOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceArmorBlessed(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceJewelryBlessed"))
-			BLESSED_ENCHANT_CHANCE_JEWELRY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceJewelryBlessed(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantChanceElement"))
-			ENCHANT_CHANCE_ELEMENT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceElement(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantMaxWeapon"))
-			ENCHANT_MAX_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantMaxWeapon(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantMaxArmor"))
-			ENCHANT_MAX_ARMOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantMaxArmor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantSafeMax"))
-			ENCHANT_SAFE_MAX = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantSafeMax(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantSafeMaxFull"))
-			ENCHANT_SAFE_MAX_FULL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantSafeMaxFull(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf1Enchantlevel"))
-			ENCHANT_DWARF_1_ENCHANTLEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf1Enchantlevel(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf2Enchantlevel"))
-			ENCHANT_DWARF_2_ENCHANTLEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf2Enchantlevel(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf3Enchantlevel"))
-			ENCHANT_DWARF_3_ENCHANTLEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf3Enchantlevel(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf1Chance"))
-			ENCHANT_DWARF_1_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf1Chance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf2Chance"))
-			ENCHANT_DWARF_2_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf2Chance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantDwarf3Chance"))
-			ENCHANT_DWARF_3_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantDwarf3Chance(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AugmentationNGSkillChance"))
-			AUGMENTATION_NG_SKILL_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationNGSkillChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationNGGlowChance"))
-			AUGMENTATION_NG_GLOW_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationNGGlowChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationMidSkillChance"))
-			AUGMENTATION_MID_SKILL_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationMidSkillChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationMidGlowChance"))
-			AUGMENTATION_MID_GLOW_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationMidGlowChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationHighSkillChance"))
-			AUGMENTATION_HIGH_SKILL_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationHighSkillChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationHighGlowChance"))
-			AUGMENTATION_HIGH_GLOW_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationHighGlowChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationTopSkillChance"))
-			AUGMENTATION_TOP_SKILL_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationTopSkillChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationTopGlowChance"))
-			AUGMENTATION_TOP_GLOW_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationTopGlowChance(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AugmentationBaseStatChance"))
-			AUGMENTATION_BASESTAT_CHANCE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationBaseStatChance(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("NPCHpRegenMultiplier"))
 			NPC_HP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
@@ -3422,23 +3255,21 @@ public final class Config
 		
 		// PvP settings
 		else if (pName.equalsIgnoreCase("MinKarma"))
-			KARMA_MIN_KARMA = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withMinKarma(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxKarma"))
-			KARMA_MAX_KARMA = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withMaxKarma(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("XPDivider"))
-			KARMA_XP_DIVIDER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withXPDivider(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("BaseKarmaLost"))
-			KARMA_LOST_BASE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withBaseKarmaLost(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("CanGMDropEquipment"))
-			KARMA_DROP_GM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withCanGMDropEquipment(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AwardPKKillPVPPoint"))
-			KARMA_AWARD_PK_KILL = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withAwardPKKillPVPPoint(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("MinimumPKRequiredToDrop"))
-			KARMA_PK_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withMinimumPKRequiredToDrop(Integer.parseInt(pValue))));
 		
-		else if (pName.equalsIgnoreCase("PvPTime"))
-			PVP_TIME = Integer.parseInt(pValue);
 		else if (pName.equalsIgnoreCase("GlobalChat"))
 			DEFAULT_GLOBAL_CHAT = ChatMode.valueOf(pValue.toUpperCase());
 		else if (pName.equalsIgnoreCase("TradeChat"))
