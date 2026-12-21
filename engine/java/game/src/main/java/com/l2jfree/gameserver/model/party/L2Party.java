@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.party;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -328,7 +329,7 @@ public class L2Party
 		if (getPartyMembers().contains(player))
 			return false;
 		
-		if (Config.MAX_PARTY_LEVEL_DIFFERENCE > 0)
+		if (Settings.current().other().partyMaxLevelDifference() > 0)
 		{
 			int _min = _partyLvl;
 			int _max = _partyLvl;
@@ -345,9 +346,9 @@ public class L2Party
 			}
 			
 			if (player.getLevel() > _max)
-				invalidMember = (player.getLevel() - _min) > Config.MAX_PARTY_LEVEL_DIFFERENCE;
+				invalidMember = (player.getLevel() - _min) > Settings.current().other().partyMaxLevelDifference();
 			if (player.getLevel() < _min)
-				invalidMember = (_max - player.getLevel()) > Config.MAX_PARTY_LEVEL_DIFFERENCE;
+				invalidMember = (_max - player.getLevel()) > Settings.current().other().partyMaxLevelDifference();
 			
 			if (invalidMember)
 			{
@@ -838,7 +839,7 @@ public class L2Party
 		for (L2Playable character : validMembers)
 			sqLevelSum += (character.getLevel() * character.getLevel());
 		
-		final float vitalityPoints = target.getVitalityPoints(partyDmg) * Config.RATE_PARTY_XP / validMembers.size();
+		final float vitalityPoints = target.getVitalityPoints(partyDmg) * Settings.current().rates().ratePartyXp() / validMembers.size();
 		final boolean useVitalityRate = target.useVitalityRate();
 		
 		// Go through the L2Players and L2PetInstances (not L2SummonInstances) that must be rewarded
@@ -945,16 +946,16 @@ public class L2Party
 		List<L2Playable> validMembers = new ArrayList<L2Playable>(members.size());
 		
 		//Fixed LevelDiff cutoff point
-		if (Config.PARTY_XP_CUTOFF_METHOD.equalsIgnoreCase("level"))
+		if (Settings.current().other().partyXpCutoffMethod().equalsIgnoreCase("level"))
 		{
 			for (L2Playable member : members)
 			{
-				if (topLvl - member.getLevel() <= Config.PARTY_XP_CUTOFF_LEVEL)
+				if (topLvl - member.getLevel() <= Settings.current().other().partyXpCutoffLevel())
 					validMembers.add(member);
 			}
 		}
 		//Fixed MinPercentage cutoff point
-		else if (Config.PARTY_XP_CUTOFF_METHOD.equalsIgnoreCase("percentage"))
+		else if (Settings.current().other().partyXpCutoffMethod().equalsIgnoreCase("percentage"))
 		{
 			int sqLevelSum = 0;
 			for (L2Playable member : members)
@@ -965,12 +966,12 @@ public class L2Party
 			for (L2Playable member : members)
 			{
 				int sqLevel = member.getLevel() * member.getLevel();
-				if (sqLevel * 100 >= sqLevelSum * Config.PARTY_XP_CUTOFF_PERCENT)
+				if (sqLevel * 100 >= sqLevelSum * Settings.current().other().partyXpCutoffPercent())
 					validMembers.add(member);
 			}
 		}
 		//Automatic cutoff method
-		else if (Config.PARTY_XP_CUTOFF_METHOD.equalsIgnoreCase("auto"))
+		else if (Settings.current().other().partyXpCutoffMethod().equalsIgnoreCase("auto"))
 		{
 			int sqLevelSum = 0;
 			for (L2Playable member : members)
@@ -1013,7 +1014,7 @@ public class L2Party
 			return getBaseExpSpBonus(membersCount);
 		}
 		
-		return getBaseExpSpBonus(membersCount) * Config.RATE_PARTY_XP;
+		return getBaseExpSpBonus(membersCount) * Settings.current().rates().ratePartyXp();
 	}
 	
 	private double getSpBonus(int membersCount)
@@ -1023,7 +1024,7 @@ public class L2Party
 			//not is a valid party
 			return getBaseExpSpBonus(membersCount);
 		}
-		return getBaseExpSpBonus(membersCount) * Config.RATE_PARTY_SP;
+		return getBaseExpSpBonus(membersCount) * Settings.current().rates().ratePartySp();
 	}
 	
 	public int getLevel()

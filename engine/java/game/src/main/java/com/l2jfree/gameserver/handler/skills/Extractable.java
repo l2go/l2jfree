@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ExtractableSkillsData;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -75,7 +75,7 @@ public class Extractable implements ISkillHandler
 					
 					if ((itemID >= 6411 && itemID <= 6518) || (itemID >= 7726 && itemID <= 7860)
 							|| (itemID >= 8403 && itemID <= 8483))
-						createAmount[i] = (expi.getAmmount()[i] * Config.RATE_EXTR_FISH);
+						createAmount[i] = (expi.getAmmount()[i] * Settings.current().rates().rateExtractFish());
 					else
 						createAmount[i] = expi.getAmmount()[i];
 				}

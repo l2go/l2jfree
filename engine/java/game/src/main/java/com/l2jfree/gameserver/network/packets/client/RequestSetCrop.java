@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.network.packets.client;
 import static com.l2jfree.gameserver.gameobjects.L2Npc.INTERACTION_DISTANCE;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.MAX_ADENA;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,7 +60,7 @@ public class RequestSetCrop extends L2ClientPacket
 	{
 		_manorId = readD();
 		int count = readD();
-		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
+		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
 				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;

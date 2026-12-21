@@ -26,6 +26,7 @@ import com.l2jfree.gameserver.model.items.ItemRequest;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 import com.l2jfree.gameserver.util.Util;
@@ -48,7 +49,7 @@ public class RequestPrivateStoreBuy extends L2ClientPacket
 	{
 		_storePlayerId = readD();
 		int count = readD();
-		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
+		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
 				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;

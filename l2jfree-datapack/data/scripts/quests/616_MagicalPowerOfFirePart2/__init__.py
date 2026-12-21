@@ -1,7 +1,7 @@
 #Made by Emperorc
 import sys
 from java.lang import System
-from com.l2jfree import Config 
+from com.l2jfree.gameserver.scripting.api import RaidBosses 
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -126,8 +126,8 @@ class Quest (JQuest) :
  def onKill(self,npc,player,isPet):
     npcId = npc.getNpcId()
     if npcId == Nastron :
-        respawnMinDelay = 43200000  * int(Config.RAID_MIN_RESPAWN_MULTIPLIER)
-        respawnMaxDelay = 129600000 * int(Config.RAID_MAX_RESPAWN_MULTIPLIER)
+        respawnMinDelay = 43200000  * int(RaidBosses.minRespawnMultiplier())
+        respawnMaxDelay = 129600000 * int(RaidBosses.maxRespawnMultiplier())
         respawn_delay = Rnd.get(respawnMinDelay,respawnMaxDelay)
         self.saveGlobalQuestVar("616_respawn", str(System.currentTimeMillis()+respawn_delay))
         self.startQuestTimer("spawn_npc", respawn_delay, None, None)

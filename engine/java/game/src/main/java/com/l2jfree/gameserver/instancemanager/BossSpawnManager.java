@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
@@ -23,7 +24,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -117,8 +117,8 @@ public abstract class BossSpawnManager
 			int RespawnMinDelay = boss.getSpawn().getRespawnMinDelay();
 			int RespawnMaxDelay = boss.getSpawn().getRespawnMaxDelay();
 			long respawn_delay =
-					WorldRandom.current().get((int)(RespawnMinDelay * 1000 * Config.RAID_MIN_RESPAWN_MULTIPLIER),
-							(int)(RespawnMaxDelay * 1000 * Config.RAID_MAX_RESPAWN_MULTIPLIER));
+					WorldRandom.current().get((int)(RespawnMinDelay * 1000 * Settings.current().other().raidMinRespawnMultiplier()),
+							(int)(RespawnMaxDelay * 1000 * Settings.current().other().raidMaxRespawnMultiplier()));
 			respawnTime = WorldClock.current().millis() + respawn_delay;
 			
 			info.set("currentHp", boss.getMaxHp());

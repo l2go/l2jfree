@@ -1,6 +1,6 @@
 #Author: Psycho(killer1888) / L2jFree
 import sys
-from com.l2jfree                                             import Config
+from com.l2jfree.gameserver.scripting.api import LastImperialTomb
 from com.l2jfree.gameserver.instancemanager.lastimperialtomb import LastImperialTombManager
 from com.l2jfree.gameserver.model.quest                      import State
 from com.l2jfree.gameserver.model.quest                      import QuestState
@@ -14,10 +14,10 @@ class Quest (JQuest) :
         JQuest.__init__(self,id,name,descr)
  
     def onTalk (self,npc,player):
-        if Config.LIT_REGISTRATION_MODE == 0:
+        if LastImperialTomb.registrationMode() == 0:
             if LastImperialTombManager.getInstance().tryRegistrationCc(player):
                 LastImperialTombManager.getInstance().registration(player, npc)
-        elif Config.LIT_REGISTRATION_MODE == 1:
+        elif LastImperialTomb.registrationMode() == 1:
             if LastImperialTombManager.getInstance().tryRegistrationPt(player):
                 LastImperialTombManager.getInstance().registration(player, npc)
         else:

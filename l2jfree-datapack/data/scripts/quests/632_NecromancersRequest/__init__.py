@@ -2,7 +2,7 @@
 # this script is part of the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -62,7 +62,7 @@ class Quest (JQuest):
            if not partyMember: return
            st = partyMember.getQuestState(qn)
            if not st: return
-           chance = Z_BRAIN_CHANCE * Config.RATE_DROP_QUEST
+           chance = Z_BRAIN_CHANCE * Rates.dropQuest()
            numItems, chance = divmod(chance,100)
            if st.getRandom(100) < chance:
               numItems += 1
@@ -74,7 +74,7 @@ class Quest (JQuest):
            if not partyMember: return
            st = partyMember.getQuestState(qn)
            if not st: return
-           chance = V_HEART_CHANCE * Config.RATE_DROP_QUEST
+           chance = V_HEART_CHANCE * Rates.dropQuest()
            numItems, chance = divmod(chance,100)
            count = st.getQuestItemsCount(V_HEART)
            if st.getRandom(100) < chance:

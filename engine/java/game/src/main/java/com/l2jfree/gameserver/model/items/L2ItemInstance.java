@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.model.items;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.ADENA_ID;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.MAX_ADENA;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
@@ -617,7 +618,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	 */
 	public long getPriceToSell()
 	{
-		return (isConsumable() ? (long)(_priceSell * Config.RATE_CONSUMABLE_COST) : _priceSell);
+		return (isConsumable() ? (long)(_priceSell * Settings.current().rates().rateConsumableCost()) : _priceSell);
 	}
 	
 	/**
@@ -640,7 +641,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	 */
 	public long getPriceToBuy()
 	{
-		return (isConsumable() ? (long)(_priceBuy * Config.RATE_CONSUMABLE_COST) : _priceBuy);
+		return (isConsumable() ? (long)(_priceBuy * Settings.current().rates().rateConsumableCost()) : _priceBuy);
 	}
 	
 	/**

@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PetitionManager;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestPetition extends L2ClientPacket
 {
@@ -61,14 +61,14 @@ public class RequestPetition extends L2ClientPacket
 			return;
 		}
 		
-		if (PetitionManager.getInstance().getPendingPetitionCount() == Config.MAX_PETITIONS_PENDING)
+		if (PetitionManager.getInstance().getPendingPetitionCount() == Settings.current().other().maxPetitionsPending())
 		{
 			sendPacket(SystemMessageId.PETITION_UNAVAILABLE);
 			return;
 		}
 		
 		int totalPetitions = PetitionManager.getInstance().getPlayerTotalPetitionCount(activeChar) + 1;
-		if (totalPetitions > Config.MAX_PETITIONS_PER_PLAYER)
+		if (totalPetitions > Settings.current().other().maxPetitionsPerPlayer())
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.WE_HAVE_RECEIVED_S1_PETITIONS_TODAY);
 			sm.addNumber(totalPetitions);
@@ -90,7 +90,7 @@ public class RequestPetition extends L2ClientPacket
 		
 		sm = new SystemMessage(SystemMessageId.SUBMITTED_YOU_S1_TH_PETITION_S2_LEFT);
 		sm.addNumber(totalPetitions);
-		sm.addNumber(Config.MAX_PETITIONS_PER_PLAYER - totalPetitions);
+		sm.addNumber(Settings.current().other().maxPetitionsPerPlayer() - totalPetitions);
 		sendPacket(sm);
 		
 		sm = new SystemMessage(SystemMessageId.S1_PETITION_ON_WAITING_LIST);

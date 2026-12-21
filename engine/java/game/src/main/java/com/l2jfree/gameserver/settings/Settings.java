@@ -25,10 +25,14 @@ public record Settings(
 		CastleSettings castle,
 		ClanHallSettings clanHall,
 		ClansSettings clans,
+		DimensionalMerchantsSettings dimensionalMerchants,
 		EnchantSettings enchant,
 		FortSiegeSettings fortSiege,
 		FunEnginesSettings funEngines,
+		LastImperialTombSettings lastImperialTomb,
+		OtherSettings other,
 		PvpSettings pvp,
+		RatesSettings rates,
 		SevenSignsSettings sevenSigns,
 		VitalitySettings vitality)
 {
@@ -46,56 +50,80 @@ public record Settings(
 				CastleSettings.from(empty),
 				ClanHallSettings.from(empty),
 				ClansSettings.from(empty),
+				DimensionalMerchantsSettings.from(empty),
 				EnchantSettings.from(empty),
 				FortSiegeSettings.from(empty),
 				FunEnginesSettings.from(empty),
+				LastImperialTombSettings.from(empty),
+				OtherSettings.from(empty),
 				PvpSettings.from(empty),
+				RatesSettings.from(empty),
 				SevenSignsSettings.from(empty),
 				VitalitySettings.from(empty));
 	}
 	
 	public Settings withCastle(CastleSettings value)
 	{
-		return new Settings(value, clanHall, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(value, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withClanHall(ClanHallSettings value)
 	{
-		return new Settings(castle, value, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, value, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withClans(ClansSettings value)
 	{
-		return new Settings(castle, clanHall, value, enchant, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, value, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
+	}
+	
+	public Settings withDimensionalMerchants(DimensionalMerchantsSettings value)
+	{
+		return new Settings(castle, clanHall, clans, value, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withEnchant(EnchantSettings value)
 	{
-		return new Settings(castle, clanHall, clans, value, fortSiege, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, value, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withFortSiege(FortSiegeSettings value)
 	{
-		return new Settings(castle, clanHall, clans, enchant, value, funEngines, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, value, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withFunEngines(FunEnginesSettings value)
 	{
-		return new Settings(castle, clanHall, clans, enchant, fortSiege, value, pvp, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, value, lastImperialTomb, other, pvp, rates, sevenSigns, vitality);
+	}
+	
+	public Settings withLastImperialTomb(LastImperialTombSettings value)
+	{
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, value, other, pvp, rates, sevenSigns, vitality);
+	}
+	
+	public Settings withOther(OtherSettings value)
+	{
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, value, pvp, rates, sevenSigns, vitality);
 	}
 	
 	public Settings withPvp(PvpSettings value)
 	{
-		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, value, sevenSigns, vitality);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, value, rates, sevenSigns, vitality);
+	}
+	
+	public Settings withRates(RatesSettings value)
+	{
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, value, sevenSigns, vitality);
 	}
 	
 	public Settings withSevenSigns(SevenSignsSettings value)
 	{
-		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, pvp, value, vitality);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, value, vitality);
 	}
 	
 	public Settings withVitality(VitalitySettings value)
 	{
-		return new Settings(castle, clanHall, clans, enchant, fortSiege, funEngines, pvp, sevenSigns, value);
+		return new Settings(castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, other, pvp, rates, sevenSigns, value);
 	}
 }

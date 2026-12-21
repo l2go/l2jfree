@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PetitionManager;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * <p>Format: (c) d
@@ -65,7 +65,7 @@ public class RequestPetitionCancel extends L2ClientPacket
 				if (PetitionManager.getInstance().cancelActivePetition(activeChar))
 				{
 					int numRemaining =
-							Config.MAX_PETITIONS_PER_PLAYER
+							Settings.current().other().maxPetitionsPerPlayer()
 									- PetitionManager.getInstance().getPlayerTotalPetitionCount(activeChar);
 					
 					SystemMessage sm = new SystemMessage(SystemMessageId.PETITION_CANCELED_SUBMIT_S1_MORE_TODAY);

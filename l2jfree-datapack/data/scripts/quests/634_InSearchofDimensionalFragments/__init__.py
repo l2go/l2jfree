@@ -1,5 +1,5 @@
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -49,7 +49,7 @@ class Quest (JQuest) :
     st = partyMember.getQuestState(qn)
     if st :
         if st.getState() == State.STARTED :
-            itemMultiplier,chance = divmod(15*Config.RATE_DROP_QUEST,1000)
+            itemMultiplier,chance = divmod(15*Rates.dropQuest(),1000)
             if st.getRandom(1000) < chance :
                 itemMultiplier += 1
             numItems = int(itemMultiplier * (npc.getLevel() * 0.15 +1.6))

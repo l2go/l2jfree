@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.handler.voicedcommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
 import com.l2jfree.gameserver.handler.IVoicedCommandHandler;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class trades Gold Bars for Adena and vice versa.
@@ -36,55 +36,55 @@ public class Banking implements IVoicedCommandHandler
 	@Override
 	public boolean useVoicedCommand(String command, L2Player activeChar, String target)
 	{
-		if (!Config.BANKING_SYSTEM_ENABLED)
+		if (!Settings.current().other().bankingEnabled())
 			return false;
 		
 		if (command.equalsIgnoreCase("bank"))
 		{
-			activeChar.sendMessage(".deposit (" + Config.BANKING_SYSTEM_ADENA + " Adena = "
-					+ Config.BANKING_SYSTEM_GOLDBARS + " Goldbar) / .withdraw (" + Config.BANKING_SYSTEM_GOLDBARS
-					+ " Goldbar = " + Config.BANKING_SYSTEM_ADENA + " Adena)");
+			activeChar.sendMessage(".deposit (" + Settings.current().other().bankingAdenaCount() + " Adena = "
+					+ Settings.current().other().bankingGoldbarCount() + " Goldbar) / .withdraw (" + Settings.current().other().bankingGoldbarCount()
+					+ " Goldbar = " + Settings.current().other().bankingAdenaCount() + " Adena)");
 			return true;
 		}
 		else if (command.equalsIgnoreCase("deposit"))
 		{
-			if (activeChar.getInventory().getInventoryItemCount(PlayerInventory.ADENA_ID, 0) >= Config.BANKING_SYSTEM_ADENA)
+			if (activeChar.getInventory().getInventoryItemCount(PlayerInventory.ADENA_ID, 0) >= Settings.current().other().bankingAdenaCount())
 			{
 				InventoryUpdate iu = new InventoryUpdate();
-				activeChar.getInventory().reduceAdena("Goldbar", Config.BANKING_SYSTEM_ADENA, activeChar, null);
-				activeChar.getInventory().addItem("Goldbar", 3470, Config.BANKING_SYSTEM_GOLDBARS, activeChar, null);
+				activeChar.getInventory().reduceAdena("Goldbar", Settings.current().other().bankingAdenaCount(), activeChar, null);
+				activeChar.getInventory().addItem("Goldbar", 3470, Settings.current().other().bankingGoldbarCount(), activeChar, null);
 				
 				// No need to update every item in the inventory
 				
 				activeChar.sendPacket(iu);
-				activeChar.sendMessage("Thank you, you now have " + Config.BANKING_SYSTEM_GOLDBARS
-						+ " Goldbar(s), and " + Config.BANKING_SYSTEM_ADENA + " less adena.");
+				activeChar.sendMessage("Thank you, you now have " + Settings.current().other().bankingGoldbarCount()
+						+ " Goldbar(s), and " + Settings.current().other().bankingAdenaCount() + " less adena.");
 			}
 			else
 			{
 				activeChar.sendMessage("You do not have enough Adena to convert to Goldbar(s), you need "
-						+ Config.BANKING_SYSTEM_ADENA + " Adena.");
+						+ Settings.current().other().bankingAdenaCount() + " Adena.");
 			}
 			return true;
 		}
 		else if (command.equalsIgnoreCase("withdraw"))
 		{
-			if (activeChar.getInventory().getInventoryItemCount(3470, 0) >= Config.BANKING_SYSTEM_GOLDBARS)
+			if (activeChar.getInventory().getInventoryItemCount(3470, 0) >= Settings.current().other().bankingGoldbarCount())
 			{
 				InventoryUpdate iu = new InventoryUpdate();
-				activeChar.getInventory().destroyItemByItemId("Adena", 3470, Config.BANKING_SYSTEM_GOLDBARS,
+				activeChar.getInventory().destroyItemByItemId("Adena", 3470, Settings.current().other().bankingGoldbarCount(),
 						activeChar, null);
-				activeChar.getInventory().addAdena("Adena", Config.BANKING_SYSTEM_ADENA, activeChar, null);
+				activeChar.getInventory().addAdena("Adena", Settings.current().other().bankingAdenaCount(), activeChar, null);
 				
 				// No need to update every item in the inventory
 				
 				activeChar.sendPacket(iu);
-				activeChar.sendMessage("Thank you, you now have " + Config.BANKING_SYSTEM_ADENA + " Adena, and "
-						+ Config.BANKING_SYSTEM_GOLDBARS + " less Goldbar(s).");
+				activeChar.sendMessage("Thank you, you now have " + Settings.current().other().bankingAdenaCount() + " Adena, and "
+						+ Settings.current().other().bankingGoldbarCount() + " less Goldbar(s).");
 			}
 			else
 			{
-				activeChar.sendMessage("You do not have any Goldbars to turn into " + Config.BANKING_SYSTEM_ADENA
+				activeChar.sendMessage("You do not have any Goldbars to turn into " + Settings.current().other().bankingAdenaCount()
 						+ " Adena.");
 			}
 			return true;

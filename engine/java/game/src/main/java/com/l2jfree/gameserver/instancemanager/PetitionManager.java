@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -25,7 +26,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
@@ -417,7 +417,7 @@ public final class PetitionManager
 	
 	public boolean isPetitioningAllowed()
 	{
-		return Config.PETITIONING_ALLOWED;
+		return Settings.current().other().petitioningAllowed();
 	}
 	
 	public boolean isPlayerPetitionPending(L2Player petitioner)

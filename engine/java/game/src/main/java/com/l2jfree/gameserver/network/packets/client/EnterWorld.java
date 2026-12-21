@@ -126,7 +126,7 @@ public class EnterWorld extends L2ClientPacket
 				activeChar.updateVitalityPoints(points, false, true);
 		}
 		
-		if (Config.PLAYER_SPAWN_PROTECTION > 0)
+		if (Settings.current().other().playerSpawnProtection() > 0)
 			activeChar.setProtection(true);
 		activeChar.spawnMe(activeChar.getX(), activeChar.getY(), activeChar.getZ());
 		

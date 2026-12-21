@@ -1,7 +1,7 @@
 # For Sleepless Deadmen version 0.1 
 # by DrLecter
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -84,7 +84,7 @@ class Quest (JQuest) :
    
      count = st.getQuestItemsCount(REMAINS)
      if count < REQUIRED :
-        chance = DROP_RATE * Config.RATE_DROP_QUEST
+        chance = DROP_RATE * Rates.dropQuest()
         numItems, chance = divmod(chance,100)
         if st.getRandom(DROP_MAX) < chance :
            numItems += 1

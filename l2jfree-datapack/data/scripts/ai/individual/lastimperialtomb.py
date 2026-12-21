@@ -1,6 +1,6 @@
 # L2J_JP CREATE SANDMAN
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import LastImperialTomb
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -26,13 +26,13 @@ class lastimperialtomb (JQuest):
     if npcId == GUIDE : # Frintezza Teleporter
       if player.isFlying() :
         return "<html><body>Imperial Tomb Guide:<br>To enter, get off the wyvern.</body></html>"
-      if Config.LIT_REGISTRATION_MODE == 0 :
+      if LastImperialTomb.registrationMode() == 0 :
         if LastImperialTombManager.getInstance().tryRegistrationCc(player) :
           LastImperialTombManager.getInstance().registration(player,npc)
-      elif Config.LIT_REGISTRATION_MODE == 1 :
+      elif LastImperialTomb.registrationMode() == 1 :
         if LastImperialTombManager.getInstance().tryRegistrationPt(player) :
           LastImperialTombManager.getInstance().registration(player,npc)
-      elif Config.LIT_REGISTRATION_MODE == 2 :
+      elif LastImperialTomb.registrationMode() == 2 :
         if LastImperialTombManager.getInstance().tryRegistrationPc(player) :
           LastImperialTombManager.getInstance().registration(player,npc)
     return

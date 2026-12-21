@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.items.L2ItemInstance.ItemLocation;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class ClanWarehouse extends Warehouse
 {
@@ -55,6 +55,6 @@ public final class ClanWarehouse extends Warehouse
 	@Override
 	public boolean validateCapacity(int slots)
 	{
-		return (_items.size() + slots <= Config.WAREHOUSE_SLOTS_CLAN);
+		return (_items.size() + slots <= Settings.current().other().maximumWarehouseSlotsForClan());
 	}
 }

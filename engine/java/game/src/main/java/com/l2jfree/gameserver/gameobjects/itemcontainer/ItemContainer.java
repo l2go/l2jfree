@@ -15,12 +15,12 @@
 package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -610,7 +610,7 @@ public abstract class ItemContainer
 	 */
 	static boolean isSmallAdenaGain(int itemId, long count)
 	{
-		return itemId == PlayerInventory.ADENA_ID && count < 10000 * Config.RATE_DROP_ADENA;
+		return itemId == PlayerInventory.ADENA_ID && count < 10000 * Settings.current().rates().rateDropAdena();
 	}
 	
 	/**

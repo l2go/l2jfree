@@ -17,6 +17,10 @@ package com.l2jfree;
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
+import com.l2jfree.gameserver.settings.RatesSettings;
+import com.l2jfree.gameserver.settings.OtherSettings;
+import com.l2jfree.gameserver.settings.DimensionalMerchantsSettings;
+import com.l2jfree.gameserver.settings.LastImperialTombSettings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -344,59 +348,10 @@ public final class Config
 	// *******************************************************************************************
 	public static final String RATES_CONFIG_FILE = "./config/rates.properties";
 	// *******************************************************************************************
-	public static float RATE_XP;
-	public static float RATE_SP;
-	public static float RATE_PARTY_XP;
-	public static float RATE_PARTY_SP;
-	public static float RATE_QUESTS_REWARD_EXPSP;
-	public static float RATE_QUESTS_REWARD_ADENA;
-	public static float RATE_QUESTS_REWARD_ITEMS;
-	public static float RATE_DROP_SEALSTONE;
-	public static float RATE_DROP_ADENA;
-	public static float RATE_DROP_ADENA_RAID;
-	public static float RATE_DROP_ADENA_GRAND_BOSS;
-	public static float RATE_CONSUMABLE_COST;
-	public static float RATE_CRAFT_COST;
-	public static int RATE_MASTERWORK;
-	public static int RATE_CRITICAL_CRAFT_CHANCE;
-	public static int RATE_CRITICAL_CRAFT_MULTIPLIER;
-	public static float RATE_DROP_ITEMS;
-	public static float RATE_DROP_ITEMS_RAID;
-	public static float RATE_DROP_ITEMS_GRAND_BOSS;
-	public static float RATE_DROP_ITEMS_JEWEL;
-	public static float RATE_DROP_SPOIL;
-	public static float RATE_DROP_SPOIL_RAID;
-	public static float RATE_DROP_SPOIL_GRAND_BOSS;
-	public static int RATE_DROP_MANOR;
-	public static float RATE_DROP_QUEST;
-	public static int RATE_EXTR_FISH;
-	public static float RATE_KARMA_EXP_LOST;
-	public static float RATE_SIEGE_GUARDS_PRICE;
-	public static float RATE_RUN_SPEED;
 	public static float ALT_GAME_EXPONENT_XP; // Alternative Xp/Sp rewards, if not 0, then calculated as
 	// 2^((mob.level-player.level) / coef
 	public static float ALT_GAME_EXPONENT_SP;
-	public static int PLAYER_DROP_LIMIT;
-	public static int PLAYER_RATE_DROP;
-	public static int PLAYER_RATE_DROP_ITEM;
-	public static int PLAYER_RATE_DROP_EQUIP;
-	public static int PLAYER_RATE_DROP_EQUIP_WEAPON;
-	public static float PET_XP_RATE;
-	public static float PET_FOOD_RATE;
-	public static float SINEATER_XP_RATE;
-	public static float RATE_DROP_COMMON_HERBS;
-	public static float RATE_DROP_MP_HP_HERBS;
-	public static float RATE_DROP_GREATER_HERBS;
-	public static float RATE_DROP_SUPERIOR_HERBS;
-	public static float RATE_DROP_SPECIAL_HERBS;
-	public static int KARMA_DROP_LIMIT;
-	public static int KARMA_RATE_DROP;
-	public static int KARMA_RATE_DROP_ITEM;
-	public static int KARMA_RATE_DROP_EQUIP;
-	public static int KARMA_RATE_DROP_EQUIP_WEAPON;
-	public static double[] PLAYER_XP_PERCENT_LOST;
 	
-	public static boolean COMPENSATE_QUEST_ITEM_REWARDS;
 	
 	// *******************************************************************************************
 	private static final class RatesConfig extends ConfigPropertiesLoader
@@ -410,102 +365,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties ratesSettings)
 		{
-			RATE_XP = Float.parseFloat(ratesSettings.getProperty("RateXp", "1."));
-			RATE_SP = Float.parseFloat(ratesSettings.getProperty("RateSp", "1."));
-			RATE_PARTY_XP = Float.parseFloat(ratesSettings.getProperty("RatePartyXp", "1."));
-			RATE_PARTY_SP = Float.parseFloat(ratesSettings.getProperty("RatePartySp", "1."));
-			
-			RATE_QUESTS_REWARD_EXPSP = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardExpSp", "1."));
-			RATE_QUESTS_REWARD_ADENA = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardAdena", "1."));
-			RATE_QUESTS_REWARD_ITEMS = Float.parseFloat(ratesSettings.getProperty("RateQuestsRewardItems", "1."));
-			
-			RATE_DROP_SEALSTONE = Float.parseFloat(ratesSettings.getProperty("RateDropSealStone", "1."));
-			RATE_DROP_ADENA = Float.parseFloat(ratesSettings.getProperty("RateDropAdena", "1."));
-			RATE_DROP_ADENA_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropAdenaRaid", "1."));
-			RATE_DROP_ADENA_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropAdenaGrandBoss", "1."));
-			RATE_CONSUMABLE_COST = Float.parseFloat(ratesSettings.getProperty("RateConsumableCost", "1."));
-			RATE_CRAFT_COST = Float.parseFloat(ratesSettings.getProperty("RateCraftCost", "1."));
-			RATE_MASTERWORK = Integer.parseInt(ratesSettings.getProperty("RateMasterwork", "20"));
-			RATE_CRITICAL_CRAFT_CHANCE = Integer.parseInt(ratesSettings.getProperty("RateCriticalCraftChance", "5"));
-			RATE_CRITICAL_CRAFT_MULTIPLIER =
-					Integer.parseInt(ratesSettings.getProperty("RateCriticalCraftMutliplier", "2"));
-			RATE_DROP_ITEMS = Float.parseFloat(ratesSettings.getProperty("RateDropItems", "1."));
-			RATE_DROP_ITEMS_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropItemsRaid", "1."));
-			RATE_DROP_ITEMS_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropItemsGrandBoss", "1."));
-			RATE_DROP_ITEMS_JEWEL = Float.parseFloat(ratesSettings.getProperty("RateDropItemsJewel", "1."));
-			RATE_DROP_SPOIL = Float.parseFloat(ratesSettings.getProperty("RateDropSpoil", "1."));
-			RATE_DROP_SPOIL_RAID = Float.parseFloat(ratesSettings.getProperty("RateDropSpoilRaid", "1."));
-			RATE_DROP_SPOIL_GRAND_BOSS = Float.parseFloat(ratesSettings.getProperty("RateDropSpoilGrandBoss", "1."));
-			RATE_DROP_MANOR = Integer.parseInt(ratesSettings.getProperty("RateDropManor", "1"));
-			RATE_DROP_QUEST = Float.parseFloat(ratesSettings.getProperty("RateDropQuest", "1."));
-			RATE_EXTR_FISH = Integer.parseInt(ratesSettings.getProperty("RateExtractFish", "1"));
-			RATE_RUN_SPEED = Float.parseFloat(ratesSettings.getProperty("RateRunSpeed", "1."));
-			RATE_KARMA_EXP_LOST = Float.parseFloat(ratesSettings.getProperty("RateKarmaExpLost", "1."));
-			RATE_SIEGE_GUARDS_PRICE = Float.parseFloat(ratesSettings.getProperty("RateSiegeGuardsPrice", "1."));
-			
-			RATE_DROP_COMMON_HERBS = Float.parseFloat(ratesSettings.getProperty("RateCommonHerbs", "15."));
-			RATE_DROP_MP_HP_HERBS = Float.parseFloat(ratesSettings.getProperty("RateHpMpHerbs", "10."));
-			RATE_DROP_GREATER_HERBS = Float.parseFloat(ratesSettings.getProperty("RateGreaterHerbs", "4."));
-			RATE_DROP_SUPERIOR_HERBS = Float.parseFloat(ratesSettings.getProperty("RateSuperiorHerbs", "0.8")) * 10;
-			RATE_DROP_SPECIAL_HERBS = Float.parseFloat(ratesSettings.getProperty("RateSpecialHerbs", "0.2")) * 10;
-			
-			PLAYER_DROP_LIMIT = Integer.parseInt(ratesSettings.getProperty("PlayerDropLimit", "3"));
-			PLAYER_RATE_DROP = Integer.parseInt(ratesSettings.getProperty("PlayerRateDrop", "5"));
-			PLAYER_RATE_DROP_ITEM = Integer.parseInt(ratesSettings.getProperty("PlayerRateDropItem", "70"));
-			PLAYER_RATE_DROP_EQUIP = Integer.parseInt(ratesSettings.getProperty("PlayerRateDropEquip", "25"));
-			PLAYER_RATE_DROP_EQUIP_WEAPON =
-					Integer.parseInt(ratesSettings.getProperty("PlayerRateDropEquipWeapon", "5"));
-			
-			PET_XP_RATE = Float.parseFloat(ratesSettings.getProperty("PetXpRate", "1."));
-			PET_FOOD_RATE = Float.parseFloat(ratesSettings.getProperty("PetFoodRate", "1"));
-			SINEATER_XP_RATE = Float.parseFloat(ratesSettings.getProperty("SinEaterXpRate", "1."));
-			
-			KARMA_DROP_LIMIT = Integer.parseInt(ratesSettings.getProperty("KarmaDropLimit", "10"));
-			KARMA_RATE_DROP = Integer.parseInt(ratesSettings.getProperty("KarmaRateDrop", "70"));
-			KARMA_RATE_DROP_ITEM = Integer.parseInt(ratesSettings.getProperty("KarmaRateDropItem", "50"));
-			KARMA_RATE_DROP_EQUIP = Integer.parseInt(ratesSettings.getProperty("KarmaRateDropEquip", "40"));
-			KARMA_RATE_DROP_EQUIP_WEAPON =
-					Integer.parseInt(ratesSettings.getProperty("KarmaRateDropEquipWeapon", "10"));
-			
-			// Initializing table
-			PLAYER_XP_PERCENT_LOST = new double[Byte.MAX_VALUE + 1];
-			
-			// Default value
-			for (int i = 0; i <= Byte.MAX_VALUE; i++)
-				PLAYER_XP_PERCENT_LOST[i] = 1.;
-			
-			// Now loading into table parsed values
-			try
-			{
-				String[] values =
-						ratesSettings.getProperty("PlayerXPPercentLost",
-								"0,39-7.0;40,75-4.0;76,76-2.5;77,77-2.0;78,78-1.5").split(";");
-				
-				for (String s : values)
-				{
-					int min;
-					int max;
-					double val;
-					
-					String[] vals = s.split("-");
-					String[] mM = vals[0].split(",");
-					
-					min = Integer.parseInt(mM[0]);
-					max = Integer.parseInt(mM[1]);
-					val = Double.parseDouble(vals[1]);
-					
-					for (int i = min; i <= max; i++)
-						PLAYER_XP_PERCENT_LOST[i] = val;
-				}
-			}
-			catch (Exception e)
-			{
-				_log.warn("Error while loading Player XP percent lost");
-				_log.error("loadImpl failed", e);
-			}
-			
-			COMPENSATE_QUEST_ITEM_REWARDS =
-					Boolean.parseBoolean(ratesSettings.getProperty("AdenaInsteadOfMoreItems", "False"));
+			WorldServices.publish(settings -> settings.withRates(RatesSettings.from(ratesSettings)));
 		}
 	}
 	
@@ -587,56 +447,10 @@ public final class Config
 	// *******************************************************************************************
 	public static final String OTHER_CONFIG_FILE = "./config/other.properties";
 	// *******************************************************************************************
-	public static boolean JAIL_IS_PVP; // Jail config
-	public static boolean JAIL_DISABLE_CHAT; // Jail config
-	public static int GREAT_WOLF_MOUNT_LEVEL;
-	public static boolean ALLOW_WYVERN_UPGRADER;
-	public static boolean PETITIONING_ALLOWED;
-	public static int MAX_PETITIONS_PER_PLAYER;
-	public static int MAX_PETITIONS_PENDING;
-	public static boolean STORE_EFFECTS; // Store skills cooltime on char exit/relogin
-	public static boolean STORE_EFFECTS_ON_SUBCLASS_CHANGE;
-	public static int SEND_NOTDONE_SKILLS;
-	public static boolean ANNOUNCE_MAMMON_SPAWN;
-	public static double RESPAWN_RESTORE_CP; // Percent CP is restore on respawn
-	public static double RESPAWN_RESTORE_HP; // Percent HP is restore on respawn
-	public static double RESPAWN_RESTORE_MP; // Percent MP is restore on respawn
-	public static boolean RESPAWN_RANDOM_ENABLED; // Allow randomizing of the respawn point in towns.
-	public static int RESPAWN_RANDOM_MAX_OFFSET; // The maximum offset from the base respawn point to allow.
 	
 	// Slot limits for private store
-	public static int MAX_PVTSTORESELL_SLOTS_DWARF;
-	public static int MAX_PVTSTORESELL_SLOTS_OTHER;
-	public static int MAX_PVTSTOREBUY_SLOTS_DWARF;
-	public static int MAX_PVTSTOREBUY_SLOTS_OTHER;
 	
-	public static String PARTY_XP_CUTOFF_METHOD; // Define Party XP cutoff point method - Possible values: level and
 	// percentage
-	public static int PARTY_XP_CUTOFF_LEVEL; // Define the cutoff point value for the "level" method
-	public static double PARTY_XP_CUTOFF_PERCENT; // Define the cutoff point value for the "percentage" method
-	public static int MAX_PARTY_LEVEL_DIFFERENCE; // Maximum level difference between party members in levels
-	public static double RAID_HP_REGEN_MULTIPLIER; // Multiplier for Raid boss HP regeneration
-	public static double RAID_MP_REGEN_MULTIPLIER; // Mulitplier for Raid boss MP regeneration
-	public static double RAID_PDEFENCE_MULTIPLIER; // Multiplier for Raid boss power defense multiplier
-	public static double RAID_MDEFENCE_MULTIPLIER; // Multiplier for Raid boss magic defense multiplier
-	public static double RAID_MINION_RESPAWN_TIMER; // Raid Boss Minin Spawn Timer
-	public static float RAID_MIN_RESPAWN_MULTIPLIER; // Mulitplier for Raid boss minimum time respawn
-	public static float RAID_MAX_RESPAWN_MULTIPLIER; // Mulitplier for Raid boss maximum time respawn
-	public static long STARTING_ADENA; // Amount of adenas when starting a new character
-	public static byte STARTING_LEVEL;
-	public static int STARTING_SP;
-	public static boolean DEEPBLUE_DROP_RULES; // Deep Blue Mobs' Drop Rules Enabled
-	public static boolean DEEPBLUE_DROP_RULES_RAID; // Deep Blue Mobs' Drop Rules Enabled
-	public static int UNSTUCK_INTERVAL;
-	public static int TELEPORT_WATCHDOG_TIMEOUT;
-	public static int PLAYER_SPAWN_PROTECTION; // Player Protection control
-	public static int PLAYER_FAKEDEATH_UP_PROTECTION;
-	public static double NPC_HP_REGEN_MULTIPLIER; // NPC regen multipliers
-	public static double NPC_MP_REGEN_MULTIPLIER; // NPC regen multipliers
-	public static double PLAYER_HP_REGEN_MULTIPLIER; // Player regen multipliers
-	public static double PLAYER_MP_REGEN_MULTIPLIER; // Player regen multipliers
-	public static double PLAYER_CP_REGEN_MULTIPLIER; // Player regen multipliers
-	public static int MAX_ITEM_IN_PACKET;
 	
 	/**
 	 * Allow lesser effects to be canceled if stronger effects are used when
@@ -644,22 +458,7 @@ public final class Config
 	 * New effects that are added will be canceled if they are of lesser
 	 * priority to the old one.
 	 */
-	public static boolean EFFECT_CANCELING;
 	public static String NONDROPPABLE_ITEMS;
-	public static String PET_RENT_NPC;
-	public static final Set<Integer> LIST_PET_RENT_NPC = new L2FastSet<Integer>();
-	public static boolean LEVEL_ADD_LOAD;
-	public static int WAREHOUSE_SLOTS_NO_DWARF; // Warehouse slots limits
-	public static int WAREHOUSE_SLOTS_DWARF; // Warehouse slots limits
-	public static int WAREHOUSE_SLOTS_CLAN; // Warehouse slots limits
-	public static int FREIGHT_SLOTS; // Freight slots limits
-	public static int INVENTORY_MAXIMUM_NO_DWARF; // Inventory slots limits
-	public static int INVENTORY_MAXIMUM_DWARF; // Inventory slots limits
-	public static int INVENTORY_MAXIMUM_GM; // Inventory slots limits
-	public static int DEATH_PENALTY_CHANCE; // Death Penalty chance
-	public static boolean BANKING_SYSTEM_ENABLED;
-	public static int BANKING_SYSTEM_GOLDBARS;
-	public static int BANKING_SYSTEM_ADENA;
 	
 	// *******************************************************************************************
 	// *******************************************************************************************
@@ -674,121 +473,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties otherSettings)
 		{
-			DEEPBLUE_DROP_RULES = Boolean.parseBoolean(otherSettings.getProperty("UseDeepBlueDropRules", "True"));
-			DEEPBLUE_DROP_RULES_RAID =
-					Boolean.parseBoolean(otherSettings.getProperty("UseDeepBlueDropRulesRaid", "True"));
-			EFFECT_CANCELING = Boolean.parseBoolean(otherSettings.getProperty("CancelLesserEffect", "True"));
-			
-			GREAT_WOLF_MOUNT_LEVEL = Integer.parseInt(otherSettings.getProperty("GreatWolfMountLevel", "70"));
-			
-			ALLOW_WYVERN_UPGRADER = Boolean.parseBoolean(otherSettings.getProperty("AllowWyvernUpgrader", "False"));
-			
-			/* Inventory slots limits */
-			INVENTORY_MAXIMUM_NO_DWARF = Integer.parseInt(otherSettings.getProperty("MaximumSlotsForNoDwarf", "80"));
-			INVENTORY_MAXIMUM_DWARF = Integer.parseInt(otherSettings.getProperty("MaximumSlotsForDwarf", "100"));
-			INVENTORY_MAXIMUM_GM = Integer.parseInt(otherSettings.getProperty("MaximumSlotsForGMPlayer", "250"));
-			
-			/* Config weight limit */
-			LEVEL_ADD_LOAD = Boolean.parseBoolean(otherSettings.getProperty("IncreaseWeightLimitByLevel", "false"));
-			
-			/* Inventory slots limits */
-			WAREHOUSE_SLOTS_NO_DWARF =
-					Integer.parseInt(otherSettings.getProperty("MaximumWarehouseSlotsForNoDwarf", "100"));
-			WAREHOUSE_SLOTS_DWARF = Integer.parseInt(otherSettings.getProperty("MaximumWarehouseSlotsForDwarf", "120"));
-			WAREHOUSE_SLOTS_CLAN = Integer.parseInt(otherSettings.getProperty("MaximumWarehouseSlotsForClan", "150"));
-			FREIGHT_SLOTS = Integer.parseInt(otherSettings.getProperty("MaximumFreightSlots", "20"));
-			MAX_ITEM_IN_PACKET =
-					Math.max(INVENTORY_MAXIMUM_NO_DWARF, Math.max(INVENTORY_MAXIMUM_DWARF, INVENTORY_MAXIMUM_GM));
-			
-			/* if different from 100 (ie 100%) heal rate is modified acordingly */
-			NPC_HP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("NPCHpRegenMultiplier", "100")) / 100;
-			NPC_MP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("NPCMpRegenMultiplier", "100")) / 100;
-			
-			PLAYER_HP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("PlayerHpRegenMultiplier", "100")) / 100;
-			PLAYER_MP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("PlayerMpRegenMultiplier", "100")) / 100;
-			PLAYER_CP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("PlayerCpRegenMultiplier", "100")) / 100;
-			
-			RAID_HP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("RaidHpRegenMultiplier", "100")) / 100;
-			RAID_MP_REGEN_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("RaidMpRegenMultiplier", "100")) / 100;
-			RAID_PDEFENCE_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("RaidPDefenceMultiplier", "100")) / 100;
-			RAID_MDEFENCE_MULTIPLIER =
-					Double.parseDouble(otherSettings.getProperty("RaidMDefenceMultiplier", "100")) / 100;
-			RAID_MINION_RESPAWN_TIMER = Integer.parseInt(otherSettings.getProperty("RaidMinionRespawnTime", "300000"));
-			
-			RAID_MIN_RESPAWN_MULTIPLIER =
-					Float.parseFloat(otherSettings.getProperty("RaidMinRespawnMultiplier", "1.0"));
-			RAID_MAX_RESPAWN_MULTIPLIER =
-					Float.parseFloat(otherSettings.getProperty("RaidMaxRespawnMultiplier", "1.0"));
-			
-			STARTING_ADENA = Long.parseLong(otherSettings.getProperty("StartingAdena", "100"));
-			STARTING_LEVEL = Byte.parseByte(otherSettings.getProperty("StartingLevel", "1"));
-			STARTING_SP = Integer.parseInt(otherSettings.getProperty("StartingSP", "0"));
-			UNSTUCK_INTERVAL = Integer.parseInt(otherSettings.getProperty("UnstuckInterval", "300"));
-			TELEPORT_WATCHDOG_TIMEOUT = Integer.parseInt(otherSettings.getProperty("TeleportWatchdogTimeout", "0"));
-			
-			/* Player protection after teleport or login */
-			PLAYER_SPAWN_PROTECTION = Integer.parseInt(otherSettings.getProperty("PlayerSpawnProtection", "0"));
-			
-			/* Player protection after recovering from fake death (works against mobs only) */
-			PLAYER_FAKEDEATH_UP_PROTECTION =
-					Integer.parseInt(otherSettings.getProperty("PlayerFakeDeathUpProtection", "0"));
-			
-			/* Defines some Party XP related values */
-			PARTY_XP_CUTOFF_METHOD = otherSettings.getProperty("PartyXpCutoffMethod", "percentage");
-			PARTY_XP_CUTOFF_PERCENT = Double.parseDouble(otherSettings.getProperty("PartyXpCutoffPercent", "3."));
-			PARTY_XP_CUTOFF_LEVEL = Integer.parseInt(otherSettings.getProperty("PartyXpCutoffLevel", "30"));
-			MAX_PARTY_LEVEL_DIFFERENCE = Integer.parseInt(otherSettings.getProperty("PartyMaxLevelDifference", "20"));
-			
-			/* Amount of HP, MP, and CP is restored */
-			RESPAWN_RESTORE_CP = Double.parseDouble(otherSettings.getProperty("RespawnRestoreCP", "0")) / 100;
-			RESPAWN_RESTORE_HP = Double.parseDouble(otherSettings.getProperty("RespawnRestoreHP", "70")) / 100;
-			RESPAWN_RESTORE_MP = Double.parseDouble(otherSettings.getProperty("RespawnRestoreMP", "70")) / 100;
-			
-			RESPAWN_RANDOM_ENABLED = Boolean.parseBoolean(otherSettings.getProperty("RespawnRandomInTown", "False"));
-			RESPAWN_RANDOM_MAX_OFFSET = Integer.parseInt(otherSettings.getProperty("RespawnRandomMaxOffset", "50"));
-			
-			/* Maximum number of available slots for pvt stores */
-			MAX_PVTSTORESELL_SLOTS_DWARF =
-					Integer.parseInt(otherSettings.getProperty("MaxPvtStoreSellSlotsDwarf", "4"));
-			MAX_PVTSTORESELL_SLOTS_OTHER =
-					Integer.parseInt(otherSettings.getProperty("MaxPvtStoreSellSlotsOther", "3"));
-			MAX_PVTSTOREBUY_SLOTS_DWARF = Integer.parseInt(otherSettings.getProperty("MaxPvtStoreBuySlotsDwarf", "5"));
-			MAX_PVTSTOREBUY_SLOTS_OTHER = Integer.parseInt(otherSettings.getProperty("MaxPvtStoreBuySlotsOther", "4"));
-			
-			STORE_EFFECTS = Boolean.parseBoolean(otherSettings.getProperty("StoreSkillCooltime", "true"));
-			STORE_EFFECTS_ON_SUBCLASS_CHANGE =
-					Boolean.parseBoolean(otherSettings.getProperty("SubclassStoreSkillCooltime", "false"));
-			
-			SEND_NOTDONE_SKILLS = Integer.parseInt(otherSettings.getProperty("SendNOTDONESkills", "2"));
-			
-			PET_RENT_NPC = otherSettings.getProperty("ListPetRentNpc", "30827");
-			LIST_PET_RENT_NPC.clear();
-			for (String id : PET_RENT_NPC.split(","))
-			{
-				LIST_PET_RENT_NPC.add(Integer.parseInt(id));
-			}
-			
-			ANNOUNCE_MAMMON_SPAWN = Boolean.parseBoolean(otherSettings.getProperty("AnnounceMammonSpawn", "True"));
-			
-			PETITIONING_ALLOWED = Boolean.parseBoolean(otherSettings.getProperty("PetitioningAllowed", "True"));
-			MAX_PETITIONS_PER_PLAYER = Integer.parseInt(otherSettings.getProperty("MaxPetitionsPerPlayer", "5"));
-			MAX_PETITIONS_PENDING = Integer.parseInt(otherSettings.getProperty("MaxPetitionsPending", "25"));
-			
-			JAIL_IS_PVP = Boolean.parseBoolean(otherSettings.getProperty("JailIsPvp", "True"));
-			JAIL_DISABLE_CHAT = Boolean.parseBoolean(otherSettings.getProperty("JailDisableChat", "True"));
-			DEATH_PENALTY_CHANCE = Integer.parseInt(otherSettings.getProperty("DeathPenaltyChance", "20"));
-			
-			BANKING_SYSTEM_ENABLED = Boolean.parseBoolean(otherSettings.getProperty("BankingEnabled", "false"));
-			BANKING_SYSTEM_GOLDBARS = Integer.parseInt(otherSettings.getProperty("BankingGoldbarCount", "1"));
-			BANKING_SYSTEM_ADENA = Integer.parseInt(otherSettings.getProperty("BankingAdenaCount", "500000000"));
+			WorldServices.publish(settings -> settings.withOther(OtherSettings.from(otherSettings)));
 		}
 	}
 	
@@ -1363,7 +1048,6 @@ public final class Config
 	public static boolean ALT_SHOW_FULL_HENNA_LIST;
 	public static boolean ALT_SHOW_RESTART_TOWN;
 	public static boolean ALT_AUTO_FISHING_SHOT;
-	public static boolean ALT_ENABLE_DIMENSIONAL_MERCHANTS;
 	public static boolean ALT_MONSTER_HAVE_ENCHANTED_WEAPONS;
 	
 	public static boolean ALT_KEEP_ITEM_BUFFS;
@@ -1637,8 +1321,7 @@ public final class Config
 			ALT_SHOW_FULL_HENNA_LIST = Boolean.parseBoolean(altSettings.getProperty("AltShowFullHennaList", "false"));
 			ALT_SHOW_RESTART_TOWN = Boolean.parseBoolean(altSettings.getProperty("AltShowRestartTown", "false"));
 			ALT_AUTO_FISHING_SHOT = Boolean.parseBoolean(altSettings.getProperty("AltAllowAutoFishShot", "false"));
-			ALT_ENABLE_DIMENSIONAL_MERCHANTS =
-					Boolean.parseBoolean(altSettings.getProperty("AltEnableDimensionalMerchants", "false"));
+			WorldServices.publish(settings -> settings.withDimensionalMerchants(DimensionalMerchantsSettings.from(altSettings)));
 			ALT_MONSTER_HAVE_ENCHANTED_WEAPONS =
 					Boolean.parseBoolean(altSettings.getProperty("AltEnableEnchantedWeaponOnMonsters", "false"));
 			
@@ -2227,7 +1910,6 @@ public final class Config
 	/***************************************************************************
 	 * JP Attack Last Imperial Tomb Custom CONFIG *
 	 **************************************************************************/
-	public static int LIT_REGISTRATION_MODE;
 	public static int LIT_REGISTRATION_TIME;
 	public static int LIT_MIN_PARTY_CNT;
 	public static int LIT_MAX_PARTY_CNT;
@@ -2482,7 +2164,7 @@ public final class Config
 			HPH_TIMEOFLOCKUPDOOROFALTAR *= 6000;
 			
 			// Last imperial tomb
-			LIT_REGISTRATION_MODE = Integer.parseInt(bossSettings.getProperty("RegistrationMode", "0"));
+			WorldServices.publish(settings -> settings.withLastImperialTomb(LastImperialTombSettings.from(bossSettings)));
 			LIT_REGISTRATION_TIME = Integer.parseInt(bossSettings.getProperty("RegistrationTime", "10"));
 			LIT_MIN_PARTY_CNT = Integer.parseInt(bossSettings.getProperty("MinPartyCount", "4"));
 			LIT_MAX_PARTY_CNT = Integer.parseInt(bossSettings.getProperty("MaxPartyCount", "5"));
@@ -2732,57 +2414,57 @@ public final class Config
 	{
 		// Server settings
 		if (pName.equalsIgnoreCase("RateXp"))
-			RATE_XP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateXp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateSp"))
-			RATE_SP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateSp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RatePartyXp"))
-			RATE_PARTY_XP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRatePartyXp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RatePartySp"))
-			RATE_PARTY_SP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRatePartySp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardExpSp"))
-			RATE_QUESTS_REWARD_EXPSP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardExpSp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardAdena"))
-			RATE_QUESTS_REWARD_ADENA = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardAdena(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateQuestsRewardItems"))
-			RATE_QUESTS_REWARD_ITEMS = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateQuestsRewardItems(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropAdena"))
-			RATE_DROP_ADENA = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropAdena(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateConsumableCost"))
-			RATE_CONSUMABLE_COST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateConsumableCost(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropItems"))
-			RATE_DROP_ITEMS = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropItems(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropSpoil"))
-			RATE_DROP_SPOIL = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropSpoil(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropManor"))
-			RATE_DROP_MANOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropManor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RateDropQuest"))
-			RATE_DROP_QUEST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateDropQuest(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateKarmaExpLost"))
-			RATE_KARMA_EXP_LOST = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateKarmaExpLost(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("RateSiegeGuardsPrice"))
-			RATE_SIEGE_GUARDS_PRICE = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withRateSiegeGuardsPrice(Float.parseFloat(pValue))));
 		
 		else if (pName.equalsIgnoreCase("PlayerDropLimit"))
-			PLAYER_DROP_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerDropLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDrop"))
-			PLAYER_RATE_DROP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDrop(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropItem"))
-			PLAYER_RATE_DROP_ITEM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropItem(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropEquip"))
-			PLAYER_RATE_DROP_EQUIP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropEquip(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerRateDropEquipWeapon"))
-			PLAYER_RATE_DROP_EQUIP_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withPlayerRateDropEquipWeapon(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("KarmaDropLimit"))
-			KARMA_DROP_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaDropLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDrop"))
-			KARMA_RATE_DROP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDrop(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropItem"))
-			KARMA_RATE_DROP_ITEM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropItem(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropEquip"))
-			KARMA_RATE_DROP_EQUIP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropEquip(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("KarmaRateDropEquipWeapon"))
-			KARMA_RATE_DROP_EQUIP_WEAPON = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropEquipWeapon(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AutoDestroyDroppedItemAfter"))
 			AUTODESTROY_ITEM_AFTER = Integer.parseInt(pValue);
@@ -2844,27 +2526,27 @@ public final class Config
 		
 		// Other settings
 		else if (pName.equalsIgnoreCase("UseDeepBlueDropRules"))
-			DEEPBLUE_DROP_RULES = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withUseDeepBlueDropRules(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("UseDeepBlueDropRulesRaid"))
-			DEEPBLUE_DROP_RULES_RAID = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withUseDeepBlueDropRulesRaid(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("CancelLesserEffect"))
-			EFFECT_CANCELING = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withCancelLesserEffect(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("MaximumSlotsForNoDwarf"))
-			INVENTORY_MAXIMUM_NO_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumSlotsForNoDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaximumSlotsForDwarf"))
-			INVENTORY_MAXIMUM_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumSlotsForDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaximumSlotsForGMPlayer"))
-			INVENTORY_MAXIMUM_GM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumSlotsForGMPlayer(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("MaximumWarehouseSlotsForNoDwarf"))
-			WAREHOUSE_SLOTS_NO_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumWarehouseSlotsForNoDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaximumWarehouseSlotsForDwarf"))
-			WAREHOUSE_SLOTS_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumWarehouseSlotsForDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaximumWarehouseSlotsForClan"))
-			WAREHOUSE_SLOTS_CLAN = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumWarehouseSlotsForClan(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaximumFreightSlots"))
-			FREIGHT_SLOTS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaximumFreightSlots(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("EnchantChanceWeapon"))
 			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withEnchantChanceWeapon(Integer.parseInt(pValue))));
@@ -2925,70 +2607,70 @@ public final class Config
 			WorldServices.publish(settings -> settings.withEnchant(settings.enchant().withAugmentationBaseStatChance(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("NPCHpRegenMultiplier"))
-			NPC_HP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withNPCHpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("NPCMpRegenMultiplier"))
-			NPC_MP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withNPCMpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerHpRegenMultiplier"))
-			PLAYER_HP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPlayerHpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerMpRegenMultiplier"))
-			PLAYER_MP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPlayerMpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerCpRegenMultiplier"))
-			PLAYER_CP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPlayerCpRegenMultiplier(Double.parseDouble(pValue))));
 		
 		else if (pName.equalsIgnoreCase("RaidHpRegenMultiplier"))
-			RAID_HP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRaidHpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("RaidMpRegenMultiplier"))
-			RAID_MP_REGEN_MULTIPLIER = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRaidMpRegenMultiplier(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("RaidPDefenceMultiplier"))
-			RAID_PDEFENCE_MULTIPLIER = Double.parseDouble(pValue) / 100;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRaidPDefenceMultiplier(Double.parseDouble(pValue) / 100)));
 		else if (pName.equalsIgnoreCase("RaidMDefenceMultiplier"))
-			RAID_MDEFENCE_MULTIPLIER = Double.parseDouble(pValue) / 100;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRaidMDefenceMultiplier(Double.parseDouble(pValue) / 100)));
 		else if (pName.equalsIgnoreCase("RaidMinionRespawnTime"))
-			RAID_MINION_RESPAWN_TIMER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRaidMinionRespawnTime(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("StartingAdena"))
-			STARTING_ADENA = Long.parseLong(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withStartingAdena(Long.parseLong(pValue))));
 		else if (pName.equalsIgnoreCase("StartingLevel"))
-			STARTING_LEVEL = Byte.parseByte(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withStartingLevel(Byte.parseByte(pValue))));
 		else if (pName.equalsIgnoreCase("StartingSP"))
-			STARTING_SP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withStartingSP(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("UnstuckInterval"))
-			UNSTUCK_INTERVAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withUnstuckInterval(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("TeleportWatchdogTimeout"))
-			TELEPORT_WATCHDOG_TIMEOUT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withTeleportWatchdogTimeout(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("PlayerSpawnProtection"))
-			PLAYER_SPAWN_PROTECTION = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPlayerSpawnProtection(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("PlayerFakeDeathUpProtection"))
-			PLAYER_FAKEDEATH_UP_PROTECTION = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPlayerFakeDeathUpProtection(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("PartyXpCutoffMethod"))
-			PARTY_XP_CUTOFF_METHOD = pValue;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPartyXpCutoffMethod(pValue)));
 		else if (pName.equalsIgnoreCase("PartyXpCutoffPercent"))
-			PARTY_XP_CUTOFF_PERCENT = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPartyXpCutoffPercent(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("PartyXpCutoffLevel"))
-			PARTY_XP_CUTOFF_LEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withPartyXpCutoffLevel(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("RespawnRestoreCP"))
-			RESPAWN_RESTORE_CP = Double.parseDouble(pValue) / 100;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRespawnRestoreCP(Double.parseDouble(pValue) / 100)));
 		else if (pName.equalsIgnoreCase("RespawnRestoreHP"))
-			RESPAWN_RESTORE_HP = Double.parseDouble(pValue) / 100;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRespawnRestoreHP(Double.parseDouble(pValue) / 100)));
 		else if (pName.equalsIgnoreCase("RespawnRestoreMP"))
-			RESPAWN_RESTORE_MP = Double.parseDouble(pValue) / 100;
+			WorldServices.publish(settings -> settings.withOther(settings.other().withRespawnRestoreMP(Double.parseDouble(pValue) / 100)));
 		
 		else if (pName.equalsIgnoreCase("MaxPvtStoreSellSlotsDwarf"))
-			MAX_PVTSTORESELL_SLOTS_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaxPvtStoreSellSlotsDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxPvtStoreSellSlotsOther"))
-			MAX_PVTSTORESELL_SLOTS_OTHER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaxPvtStoreSellSlotsOther(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxPvtStoreBuySlotsDwarf"))
-			MAX_PVTSTOREBUY_SLOTS_DWARF = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaxPvtStoreBuySlotsDwarf(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxPvtStoreBuySlotsOther"))
-			MAX_PVTSTOREBUY_SLOTS_OTHER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withMaxPvtStoreBuySlotsOther(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("StoreSkillCooltime"))
-			STORE_EFFECTS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withStoreSkillCooltime(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AnnounceMammonSpawn"))
-			ANNOUNCE_MAMMON_SPAWN = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOther(settings.other().withAnnounceMammonSpawn(Boolean.parseBoolean(pValue))));
 		
 		// Alternative settings
 		else if (pName.equalsIgnoreCase("AltGameTiredness"))

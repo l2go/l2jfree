@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.effects;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -276,7 +277,7 @@ public class CreatureEffects
 			if (index == 0)
 				_queue.get(0).setInUse(true);
 			
-			// TODO: Config.EFFECT_CANCELING
+			// TODO: Settings.current().other().cancelLesserEffect()
 		}
 		
 		private synchronized void remove(final L2Effect effect)

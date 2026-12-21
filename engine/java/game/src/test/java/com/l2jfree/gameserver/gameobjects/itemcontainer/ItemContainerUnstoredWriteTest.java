@@ -8,6 +8,10 @@ package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.l2jfree.gameserver.settings.Settings;
+import com.l2jfree.gameserver.settings.RatesSettings;
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.config.L2Properties;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -17,7 +21,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItem;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
@@ -43,7 +46,7 @@ class ItemContainerUnstoredWriteTest
 	private static final int CLEAN = 1_960_000_403;
 	private static final String PREFIX = "ItemContainerUnstoredWriteTest";
 	
-	private float _rate;
+	private Settings _settings;
 	
 	@BeforeAll
 	static void startTheDatabase()
@@ -54,14 +57,14 @@ class ItemContainerUnstoredWriteTest
 	@BeforeEach
 	void dropRateOne()
 	{
-		_rate = Config.RATE_DROP_ADENA;
-		Config.RATE_DROP_ADENA = 1;
+		_settings = Settings.current();
+		adenaRate("1");
 	}
 	
 	@AfterEach
 	void removeWhatTheTestAdded()
 	{
-		Config.RATE_DROP_ADENA = _rate;
+		WorldServices.publish(settings -> _settings);
 		WorldDatabase.execute("DELETE FROM item WHERE id IN (" + ADENA + ", " + FRESH + ", " + CLEAN + ")");
 		WorldDatabase.execute("DELETE FROM player WHERE id = " + PLAYER);
 	}
@@ -75,7 +78,7 @@ class ItemContainerUnstoredWriteTest
 		assertThat(ItemContainer.isSmallAdenaGain(PlayerInventory.ANCIENT_ADENA_ID, 1)).isFalse();
 		assertThat(ItemContainer.isSmallAdenaGain(1060, 1)).isFalse();
 		
-		Config.RATE_DROP_ADENA = 2;
+		adenaRate("2");
 		assertThat(ItemContainer.isSmallAdenaGain(PlayerInventory.ADENA_ID, 19_999)).isTrue();
 		assertThat(ItemContainer.isSmallAdenaGain(PlayerInventory.ADENA_ID, 20_000)).isFalse();
 	}
@@ -163,5 +166,13 @@ class ItemContainerUnstoredWriteTest
 				return row;
 		}
 		return null;
+	}
+
+	
+	private static void adenaRate(String rate)
+	{
+		L2Properties properties = new L2Properties().setLog(false);
+		properties.setProperty("RateDropAdena", rate);
+		WorldServices.publish(settings -> settings.withRates(RatesSettings.from(properties)));
 	}
 }

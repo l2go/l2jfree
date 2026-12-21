@@ -1,6 +1,6 @@
 #quest by zerghase
 import sys
-from com.l2jfree import Config 
+from com.l2jfree.gameserver.scripting.api import Rates 
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -93,7 +93,7 @@ class Quest (JQuest) :
     npcId = npc.getNpcId()
     cond=st.getInt("cond")
     if cond==2:
-      numItems,chance = divmod(100*Config.RATE_QUESTS_REWARD_ITEMS,100)
+      numItems,chance = divmod(100*Rates.questRewardItems(),100)
       if st.getRandom(100) < chance :
         numItems = numItems +1  
       pieces=st.getQuestItemsCount(GEMSTONE_FRAGMENT)

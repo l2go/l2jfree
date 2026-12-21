@@ -27,7 +27,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -229,7 +228,7 @@ public class SevenSigns
 			
 			if (getSealOwner(SEAL_GNOSIS) == getCabalHighestScore() && getSealOwner(SEAL_GNOSIS) != CABAL_NULL)
 			{
-				if (!Config.ANNOUNCE_MAMMON_SPAWN)
+				if (!Settings.current().other().announceMammonSpawn())
 					_blacksmithSpawn.setBroadcast(false);
 				
 				if (!AutoSpawnManager.getInstance().getAutoSpawnInstance(_blacksmithSpawn.getObjectId(), true)
@@ -265,7 +264,7 @@ public class SevenSigns
 			
 			if (getSealOwner(SEAL_AVARICE) == getCabalHighestScore() && getSealOwner(SEAL_AVARICE) != CABAL_NULL)
 			{
-				if (!Config.ANNOUNCE_MAMMON_SPAWN)
+				if (!Settings.current().other().announceMammonSpawn())
 					_merchantSpawn.setBroadcast(false);
 				
 				if (!AutoSpawnManager.getInstance().getAutoSpawnInstance(_merchantSpawn.getObjectId(), true)

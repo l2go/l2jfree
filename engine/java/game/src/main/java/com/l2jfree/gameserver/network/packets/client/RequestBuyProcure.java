@@ -34,6 +34,7 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestBuyProcure extends L2ClientPacket
 {
@@ -54,7 +55,7 @@ public class RequestBuyProcure extends L2ClientPacket
 		/* _listId = */readD();
 		
 		int count = readD();
-		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
+		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
 				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;

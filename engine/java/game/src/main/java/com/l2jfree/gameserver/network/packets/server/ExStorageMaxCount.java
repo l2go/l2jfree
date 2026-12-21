@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.skills.Stats;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * Format: (ch)ddddddd
@@ -51,7 +51,7 @@ public class ExStorageMaxCount extends L2ServerPacket
 		_warehouse = _activeChar.getWareHouseLimit();
 		_privateSell = _activeChar.getPrivateSellStoreLimit();
 		_privateBuy = _activeChar.getPrivateBuyStoreLimit();
-		_clan = Config.WAREHOUSE_SLOTS_CLAN;
+		_clan = Settings.current().other().maximumWarehouseSlotsForClan();
 		_receipeD = _activeChar.getDwarfRecipeLimit();
 		_recipe = _activeChar.getCommonRecipeLimit();
 		_inventoryExtraSlots = (int)_activeChar.getStat().calcStat(Stats.INV_LIM, 0, null, null);

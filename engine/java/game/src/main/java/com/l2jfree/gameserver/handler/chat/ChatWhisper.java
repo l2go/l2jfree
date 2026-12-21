@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.chat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.model.BlockList;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  *
@@ -58,7 +58,7 @@ public class ChatWhisper implements IChatHandler
 					activeChar.sendMessage(receiver.getName() + " is in offline mode!");
 					return;
 				}
-				if (Config.JAIL_DISABLE_CHAT && receiver.isInJail())
+				if (Settings.current().other().jailDisableChat() && receiver.isInJail())
 				{
 					activeChar.sendMessage(receiver.getName() + " is currently in jail.");
 					return;

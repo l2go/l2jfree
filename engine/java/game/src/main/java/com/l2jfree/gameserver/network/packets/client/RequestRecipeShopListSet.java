@@ -16,9 +16,9 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.MAX_ADENA;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.RecipeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.manufacture.L2ManufactureItem;
@@ -41,7 +41,7 @@ public class RequestRecipeShopListSet extends L2ClientPacket
 	protected void readImpl()
 	{
 		int count = readD();
-		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
+		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
 				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;

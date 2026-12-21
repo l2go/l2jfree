@@ -19,6 +19,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_F
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_MOVE_TO;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -605,10 +606,10 @@ public abstract class L2Creature extends L2Object
 		getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE);
 		setIsTeleporting(true);
 		
-		if (Config.RESPAWN_RANDOM_ENABLED && allowRandomOffset)
+		if (Settings.current().other().respawnRandomInTown() && allowRandomOffset)
 		{
-			x += WorldRandom.current().get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
-			y += WorldRandom.current().get(-Config.RESPAWN_RANDOM_MAX_OFFSET, Config.RESPAWN_RANDOM_MAX_OFFSET);
+			x += WorldRandom.current().get(-Settings.current().other().respawnRandomMaxOffset(), Settings.current().other().respawnRandomMaxOffset());
+			y += WorldRandom.current().get(-Settings.current().other().respawnRandomMaxOffset(), Settings.current().other().respawnRandomMaxOffset());
 		}
 		
 		z += 5;
@@ -2110,7 +2111,7 @@ public abstract class L2Creature extends L2Object
 			}
 			else
 			{
-				_status.setCurrentHp(getMaxHp() * Config.RESPAWN_RESTORE_HP);
+				_status.setCurrentHp(getMaxHp() * Settings.current().other().respawnRestoreHP());
 			}
 			
 			// Start broadcast status

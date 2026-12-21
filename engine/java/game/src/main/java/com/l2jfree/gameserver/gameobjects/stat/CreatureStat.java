@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.stat;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -331,7 +332,7 @@ public class CreatureStat
 		
 		// Calculate modifier for Raid Bosses
 		if (_activeChar.isRaid())
-			defence *= Config.RAID_MDEFENCE_MULTIPLIER;
+			defence *= Settings.current().other().raidMDefenceMultiplier();
 		
 		// Calculate modifiers Magic Attack
 		return (int)calcStat(Stats.MAGIC_DEFENCE, defence, target, skill);
@@ -408,7 +409,7 @@ public class CreatureStat
 	public int getPDef(L2Creature target)
 	{
 		return (int)calcStat(Stats.POWER_DEFENCE, (_activeChar.isRaid()) ? _activeChar.getTemplate().getBasePDef()
-				* Config.RAID_PDEFENCE_MULTIPLIER : _activeChar.getTemplate().getBasePDef(), target, null);
+				* Settings.current().other().raidPDefenceMultiplier() : _activeChar.getTemplate().getBasePDef(), target, null);
 	}
 	
 	/** Return the Physical Attack range (base+modifier) of the L2Creature. */
@@ -435,7 +436,7 @@ public class CreatureStat
 		if (baseRunSpd == 0)
 			return 0;
 		
-		return (int)(calcStat(Stats.RUN_SPEED, baseRunSpd, null, null) * Config.RATE_RUN_SPEED);
+		return (int)(calcStat(Stats.RUN_SPEED, baseRunSpd, null, null) * Settings.current().rates().rateRunSpeed());
 	}
 	
 	protected int getBaseRunSpd()

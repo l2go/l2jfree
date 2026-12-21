@@ -2,7 +2,7 @@
 # this script is part of the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -87,7 +87,7 @@ class Quest (JQuest) :
       if not st : return
       count = st.getQuestItemsCount(VACUALITE_ORE)
       if st.getInt("cond") == 2 and count < 50 :
-         chance = CHANCE_FOR_QUEST_ITEMS * Config.RATE_DROP_QUEST
+         chance = CHANCE_FOR_QUEST_ITEMS * Rates.dropQuest()
          numItems, chance = divmod(chance,100)
          if st.getRandom(100) < chance : 
             numItems += 1
