@@ -47,34 +47,34 @@ final class TaskRaidPointsReset extends TaskHandler
 						switch (entry.getValue())
 						{
 							case 1:
-								reputation = Settings.current().clans().1stRaidRankingPoints();
+								reputation = Settings.current().clans().firstRaidRankingPoints();
 								break;
 							case 2:
-								reputation = Settings.current().clans().2ndRaidRankingPoints();
+								reputation = Settings.current().clans().secondRaidRankingPoints();
 								break;
 							case 3:
-								reputation = Settings.current().clans().3rdRaidRankingPoints();
+								reputation = Settings.current().clans().thirdRaidRankingPoints();
 								break;
 							case 4:
-								reputation = Settings.current().clans().4thRaidRankingPoints();
+								reputation = Settings.current().clans().fourthRaidRankingPoints();
 								break;
 							case 5:
-								reputation = Settings.current().clans().5thRaidRankingPoints();
+								reputation = Settings.current().clans().fifthRaidRankingPoints();
 								break;
 							case 6:
-								reputation = Settings.current().clans().6thRaidRankingPoints();
+								reputation = Settings.current().clans().sixthRaidRankingPoints();
 								break;
 							case 7:
-								reputation = Settings.current().clans().7thRaidRankingPoints();
+								reputation = Settings.current().clans().seventhRaidRankingPoints();
 								break;
 							case 8:
-								reputation = Settings.current().clans().8thRaidRankingPoints();
+								reputation = Settings.current().clans().eighthRaidRankingPoints();
 								break;
 							case 9:
-								reputation = Settings.current().clans().9thRaidRankingPoints();
+								reputation = Settings.current().clans().ninthRaidRankingPoints();
 								break;
 							case 10:
-								reputation = Settings.current().clans().10thRaidRankingPoints();
+								reputation = Settings.current().clans().tenthRaidRankingPoints();
 								break;
 							default:
 								if (entry.getValue() <= 50)
