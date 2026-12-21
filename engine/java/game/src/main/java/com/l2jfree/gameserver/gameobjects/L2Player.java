@@ -4637,7 +4637,7 @@ public final class L2Player extends L2Playable
 				}
 				if (pk != null)
 				{
-					if (Config.ALT_ANNOUNCE_PK)
+					if (Settings.current().pvp().announcePk())
 					{
 						String announcetext = "";
 						// Build announce text
@@ -4647,16 +4647,16 @@ public final class L2Player extends L2Playable
 							announcetext = pk.getName() + " has defeated " + getName();
 						
 						// Announce to player
-						if (Config.ALT_ANNOUNCE_PK_NORMAL_MESSAGE)
+						if (Settings.current().pvp().announcePkNormalMessage())
 							Announcements.getInstance().announceToPlayers(announcetext);
 						else
 							Announcements.getInstance().announceToAll(announcetext);
 					}
 				}
 			}
-			else if (pk != null && Config.ALT_ANNOUNCE_PK)
+			else if (pk != null && Settings.current().pvp().announcePk())
 			{
-				if (Config.ALT_ANNOUNCE_PK_NORMAL_MESSAGE)
+				if (Settings.current().pvp().announcePkNormalMessage())
 					Announcements.getInstance().announceToPlayers(pk.getName() + " has defeated " + getName());
 				else
 					Announcements.getInstance().announceToAll(pk.getName() + " has defeated " + getName());
@@ -4741,11 +4741,11 @@ public final class L2Player extends L2Playable
 				))
 			return;
 		
-		if ((!isInsideZone(L2Zone.FLAG_PVP) || pk == null) && (!isGM() || Config.KARMA_DROP_GM))
+		if ((!isInsideZone(L2Zone.FLAG_PVP) || pk == null) && (!isGM() || Settings.current().pvp().canGMDropEquipment()))
 		{
 			boolean isKarmaDrop = false;
 			boolean isKillerNpc = (killer instanceof L2Npc);
-			int pkLimit = Config.KARMA_PK_LIMIT;
+			int pkLimit = Settings.current().pvp().minimumPKRequiredToDrop();
 			
 			int dropEquip = 0;
 			int dropEquipWeapon = 0;
@@ -4788,9 +4788,9 @@ public final class L2Player extends L2Playable
 							// Control Item of active pet
 							|| getPet() != null && getPet().getControlItemId() == itemDrop.getItemId()
 							// Item listed in the non droppable item list
-							|| Arrays.binarySearch(Config.KARMA_LIST_NONDROPPABLE_ITEMS, itemDrop.getItemId()) >= 0
+							|| Settings.current().pvp().listOfNonDroppableItems().contains(itemDrop.getItemId())
 							// Item listed in the non droppable pet item list
-							|| Arrays.binarySearch(Config.KARMA_LIST_NONDROPPABLE_PET_ITEMS, itemDrop.getItemId()) >= 0)
+							|| Settings.current().pvp().listOfPetItems().contains(itemDrop.getItemId()))
 						continue;
 					
 					if (itemDrop.isEquipped())
@@ -4822,14 +4822,14 @@ public final class L2Player extends L2Playable
 				}
 			}
 			// Player can drop adena against other player
-			if (Config.ALT_PLAYER_CAN_DROP_ADENA && !isKillerNpc && Config.PLAYER_RATE_DROP_ADENA > 0
-					&& 100 >= Config.PLAYER_RATE_DROP_ADENA
+			if (Settings.current().pvp().playerCanDropAdena() && !isKillerNpc && Settings.current().pvp().playerRateDropAdena() > 0
+					&& 100 >= Settings.current().pvp().playerRateDropAdena()
 					&& !(killer instanceof L2Player && ((L2Player)killer).isGM()))
 			{
 				L2ItemInstance itemDrop = getInventory().getAdenaInstance();
 				long iCount = getInventory().getAdena();
 				// Adena count depends on config
-				iCount = iCount * Config.PLAYER_RATE_DROP_ADENA / 100;
+				iCount = iCount * Settings.current().pvp().playerRateDropAdena() / 100;
 				// Drop only adena this time
 				if (itemDrop != null && itemDrop.getItemId() == PlayerInventory.ADENA_ID) // Adena
 				{
@@ -4848,7 +4848,7 @@ public final class L2Player extends L2Playable
 			// This formula seems to work relatively well:
 			// baseKarma * thisLVL * (thisLVL/100)
 			// Calculate the new Karma of the attacker : newKarma = baseKarma*pkCountMulti*lvlDiffMulti
-			double karmaLost = Config.KARMA_LOST_BASE;
+			double karmaLost = Settings.current().pvp().baseKarmaLost();
 			karmaLost *= getLevel(); // Multiply by char lvl
 			karmaLost *= (getLevel() / 100.0); // Divide by 0.charLVL
 			karmaLost = Math.round(karmaLost);
@@ -4923,7 +4923,7 @@ public final class L2Player extends L2Playable
 			// 'No war' or 'One way war' -> 'Normal PK'
 			if (targetPlayer.getKarma() > 0) // Target player has karma
 			{
-				if (Config.KARMA_AWARD_PK_KILL)
+				if (Settings.current().pvp().awardPKKillPVPPoint())
 				{
 					if (target instanceof L2Player)
 						increasePvpKills();
@@ -4973,9 +4973,9 @@ public final class L2Player extends L2Playable
 	 */
 	private void increasePkKillsAndKarma(int targLVL, boolean increasePk)
 	{
-		int baseKarma = (int)(Config.KARMA_MIN_KARMA * Config.KARMA_RATE);
+		int baseKarma = (int)(Settings.current().pvp().minKarma() * Settings.current().pvp().karmaRate());
 		int newKarma = baseKarma;
-		int karmaLimit = (int)(Config.KARMA_MAX_KARMA * Config.KARMA_RATE);
+		int karmaLimit = (int)(Settings.current().pvp().maxKarma() * Settings.current().pvp().karmaRate());
 		
 		int pkLVL = getLevel();
 		int pkPKCount = getPkKills();
@@ -5000,7 +5000,7 @@ public final class L2Player extends L2Playable
 			lvlDiffMulti = 1;
 		
 		// Calculate the new Karma of the attacker : newKarma = baseKarma*pkCountMulti*lvlDiffMulti
-		newKarma = (int)(newKarma * pkCountMulti * lvlDiffMulti * Config.KARMA_RATE);
+		newKarma = (int)(newKarma * pkCountMulti * lvlDiffMulti * Settings.current().pvp().karmaRate());
 		
 		// Make sure newKarma is less than karmaLimit and higher than baseKarma
 		if (newKarma < baseKarma)
@@ -5030,7 +5030,7 @@ public final class L2Player extends L2Playable
 		// NOTE: exp for death (if delevel is allowed) is based on the players level
 		
 		long expGained = Math.abs(exp);
-		expGained /= Config.KARMA_XP_DIVIDER;
+		expGained /= Settings.current().pvp().xPDivider();
 		
 		int karmaLost = 0;
 		if (expGained > Integer.MAX_VALUE)
@@ -5038,8 +5038,8 @@ public final class L2Player extends L2Playable
 		else
 			karmaLost = (int)expGained;
 		
-		if (karmaLost < Config.KARMA_LOST_BASE)
-			karmaLost = Config.KARMA_LOST_BASE;
+		if (karmaLost < Settings.current().pvp().baseKarmaLost())
+			karmaLost = Settings.current().pvp().baseKarmaLost();
 		if (karmaLost > getKarma())
 			karmaLost = getKarma();
 		
@@ -5143,7 +5143,7 @@ public final class L2Player extends L2Playable
 		if (isInsideZone(L2Zone.FLAG_PVP))
 			return;
 		
-		setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_NORMAL_TIME);
+		setPvpFlagLasts(WorldClock.current().millis() + Settings.current().pvp().pvPVsNormalTime());
 		
 		if (getPvpFlag() == 0)
 			startPvPFlag();
@@ -5162,9 +5162,9 @@ public final class L2Player extends L2Playable
 				&& player_target.getKarma() == 0)
 		{
 			if (checkIfPvP(player_target))
-				setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_PVP_TIME);
+				setPvpFlagLasts(WorldClock.current().millis() + Settings.current().pvp().pvPVsPvPTime());
 			else
-				setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_NORMAL_TIME);
+				setPvpFlagLasts(WorldClock.current().millis() + Settings.current().pvp().pvPVsNormalTime());
 			if (getPvpFlag() == 0)
 				startPvPFlag();
 		}

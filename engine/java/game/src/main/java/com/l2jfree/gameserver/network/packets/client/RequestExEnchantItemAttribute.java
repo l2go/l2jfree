@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -29,6 +28,7 @@ import com.l2jfree.gameserver.network.packets.server.ExAttributeEnchantResult;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.tools.random.Rnd;
@@ -104,7 +104,7 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 		
 		//can't enchant rods, shadow items, adventurers', PvP items, hero items, cloaks, bracelets, underwear (e.g. shirt), belt, necklace, earring, ring
 		if (item.getItem().getItemType() == L2WeaponType.ROD || item.isShadowItem() || item.isPvp()
-				|| (!Config.ENCHANT_HERO_WEAPONS && item.isHeroItem()) || item.isTimeLimitedItem()
+				|| (!Settings.current().enchant().enchantHeroWeapons() && item.isHeroItem()) || item.isTimeLimitedItem()
 				|| (itemId >= 7816 && itemId <= 7831) || (item.getItem().getItemType() == L2WeaponType.NONE)
 				|| item.getItem().getItemGradeSPlus() != L2Item.CRYSTAL_S
 				|| item.getItem().getBodyPart() == L2Item.SLOT_BACK
@@ -180,7 +180,7 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 			return;
 		}
 		
-		if (Rnd.get(100) < Config.ENCHANT_CHANCE_ELEMENT)
+		if (Rnd.get(100) < Settings.current().enchant().enchantChanceElement())
 		{
 			SystemMessage sm;
 			if (item.getEnchantLevel() == 0)

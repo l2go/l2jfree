@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IItemHandler;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.packets.server.ChooseInventoryItem;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class EnchantScrolls implements IItemHandler
 {
@@ -65,7 +65,7 @@ public class EnchantScrolls implements IItemHandler
 		
 		int itemId = item.getItemId();
 		
-		if (Config.ALLOW_CRYSTAL_SCROLL && (itemId == 957 || itemId == 958 || itemId == 953 || itemId == 954 || // Crystal scrolls D and C Grades
+		if (Settings.current().enchant().allowCrystalScroll() && (itemId == 957 || itemId == 958 || itemId == 953 || itemId == 954 || // Crystal scrolls D and C Grades
 				itemId == 949 || itemId == 950 || itemId == 731 || itemId == 732 || // Crystal scrolls B and A Grades
 				itemId == 961 || itemId == 962)) // Crystal scrolls S Grade
 			activeChar.sendPacket(new ChooseInventoryItem(itemId - 2));

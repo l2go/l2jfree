@@ -21,6 +21,7 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 ### Fixed
 
 - The slots that a warehouse, freight, seed, crop or trade request needs are counted with a cap, so a 64-bit item count can no longer wrap the 32-bit sum and pass the capacity check. No way to reach this with the shipped data is known.
+- `AugmentationBlackList` excludes every item it names in any order: an unsorted list let listed items be augmented.
 - The price of a mercenary ticket at `RateSiegeGuardsPrice` is computed in double: a float rounded prices above 16,777,216 even at rate 1.
 
 ### Security

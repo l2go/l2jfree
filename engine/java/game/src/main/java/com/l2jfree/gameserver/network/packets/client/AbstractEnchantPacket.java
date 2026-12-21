@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.base.Race;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
@@ -73,19 +73,19 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 				case L2Item.TYPE2_WEAPON:
 					if (!_isWeapon)
 						return false;
-					if ((Config.ENCHANT_MAX_WEAPON > 0 && enchantItem.getEnchantLevel() >= Config.ENCHANT_MAX_WEAPON)
+					if ((Settings.current().enchant().enchantMaxWeapon() > 0 && enchantItem.getEnchantLevel() >= Settings.current().enchant().enchantMaxWeapon())
 							&& enchantItem.getItemId() != 13539)
 						return false;
 					break;
 				// armor scrolls can enchant only accessory and armors
 				case L2Item.TYPE2_SHIELD_ARMOR:
 					if (_isWeapon
-							|| (Config.ENCHANT_MAX_ARMOR > 0 && enchantItem.getEnchantLevel() >= Config.ENCHANT_MAX_ARMOR))
+							|| (Settings.current().enchant().enchantMaxArmor() > 0 && enchantItem.getEnchantLevel() >= Settings.current().enchant().enchantMaxArmor()))
 						return false;
 					break;
 				case L2Item.TYPE2_ACCESSORY:
 					if (_isWeapon
-							|| (Config.ENCHANT_MAX_JEWELRY > 0 && enchantItem.getEnchantLevel() >= Config.ENCHANT_MAX_JEWELRY))
+							|| (Settings.current().enchant().enchantMaxJewelry() > 0 && enchantItem.getEnchantLevel() >= Settings.current().enchant().enchantMaxJewelry()))
 						return false;
 					break;
 				default:
@@ -177,7 +177,7 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 			int itemLevel = enchantItem.getEnchantLevel();
 			
 			boolean fullBody = enchantItem.getItem().getBodyPart() == L2Item.SLOT_FULL_ARMOR;
-			if (itemLevel < Config.ENCHANT_SAFE_MAX || (fullBody && itemLevel < Config.ENCHANT_SAFE_MAX_FULL))
+			if (itemLevel < Settings.current().enchant().enchantSafeMax() || (fullBody && itemLevel < Settings.current().enchant().enchantSafeMaxFull()))
 				return 100;
 			
 			boolean isAccessory = enchantItem.getItem().getType2() == L2Item.TYPE2_ACCESSORY;
@@ -190,20 +190,20 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 					return -1;
 				
 				if (_isWeapon)
-					chance = Config.BLESSED_ENCHANT_CHANCE_WEAPON;
+					chance = Settings.current().enchant().enchantChanceWeaponBlessed();
 				else if (isAccessory)
-					chance = Config.BLESSED_ENCHANT_CHANCE_JEWELRY;
+					chance = Settings.current().enchant().enchantChanceJewelryBlessed();
 				else
-					chance = Config.BLESSED_ENCHANT_CHANCE_ARMOR;
+					chance = Settings.current().enchant().enchantChanceArmorBlessed();
 			}
 			else
 			{
 				if (_isWeapon)
-					chance = Config.ENCHANT_CHANCE_WEAPON;
+					chance = Settings.current().enchant().enchantChanceWeapon();
 				else if (isAccessory)
-					chance = Config.ENCHANT_CHANCE_JEWELRY;
+					chance = Settings.current().enchant().enchantChanceJewelry();
 				else
-					chance = Config.ENCHANT_CHANCE_ARMOR;
+					chance = Settings.current().enchant().enchantChanceArmor();
 			}
 			
 			chance += _chanceAdd;
@@ -211,15 +211,15 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 			if (supportItem != null)
 				chance += supportItem.getChanceAdd();
 			
-			if (player.getRace() == Race.Dwarf && Config.ENCHANT_DWARF_SYSTEM)
+			if (player.getRace() == Race.Dwarf && Settings.current().enchant().enchantDwarfSystem())
 			{
 				int charlevel = player.getLevel();
-				if (charlevel >= 20 && itemLevel <= Config.ENCHANT_DWARF_1_ENCHANTLEVEL)
-					chance = chance + Config.ENCHANT_DWARF_1_CHANCE;
-				else if (charlevel >= 40 && itemLevel <= Config.ENCHANT_DWARF_2_ENCHANTLEVEL)
-					chance = chance + Config.ENCHANT_DWARF_2_CHANCE;
-				else if (charlevel >= 76 && itemLevel <= Config.ENCHANT_DWARF_3_ENCHANTLEVEL)
-					chance = chance + Config.ENCHANT_DWARF_3_CHANCE;
+				if (charlevel >= 20 && itemLevel <= Settings.current().enchant().enchantDwarf1Enchantlevel())
+					chance = chance + Settings.current().enchant().enchantDwarf1Chance();
+				else if (charlevel >= 40 && itemLevel <= Settings.current().enchant().enchantDwarf2Enchantlevel())
+					chance = chance + Settings.current().enchant().enchantDwarf2Chance();
+				else if (charlevel >= 76 && itemLevel <= Settings.current().enchant().enchantDwarf3Enchantlevel())
+					chance = chance + Settings.current().enchant().enchantDwarf3Chance();
 			}
 			
 			return chance;
@@ -325,7 +325,7 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 	 */
 	protected static final boolean isEnchantable(L2ItemInstance item)
 	{
-		if (!Config.ENCHANT_HERO_WEAPONS && item.isHeroItem())
+		if (!Settings.current().enchant().enchantHeroWeapons() && item.isHeroItem())
 			return false;
 		if (item.isShadowItem())
 			return false;

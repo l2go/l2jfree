@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects;
 
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_ACTIVE;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -2608,7 +2609,7 @@ public class L2Npc extends L2Creature
 	
 	private boolean cwCheck(L2Player player)
 	{
-		return Config.CURSED_WEAPON_NPC_INTERACT || !player.isCursedWeaponEquipped();
+		return Settings.current().pvp().cursedWeaponNpcInteract() || !player.isCursedWeaponEquipped();
 	}
 	
 	@Override
