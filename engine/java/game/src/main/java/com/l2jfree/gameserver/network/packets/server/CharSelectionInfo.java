@@ -300,7 +300,6 @@ public class CharSelectionInfo extends L2ServerPacket
 		final int baseClassId = chardata.getInt("base_class_id");
 		final int activeClassId = chardata.getInt("active_class_id");
 		
-		// if is in subclass, load subclass exp, sp, lvl info
 		if (baseClassId != activeClassId)
 			loadCharacterSubclassInfo(charInfopackage, objectId, activeClassId);
 		

@@ -57,7 +57,6 @@ public abstract class L2AutoInitialization
 	// protocol 1 does not support connection filtering
 	public static final int LOGIN_PROTOCOL_CURRENT = 2;
 	
-	public static final String TELNET_FILE = "./config/telnet.properties";
 	
 	public static Level EXTENDED_LOG_LEVEL = Level.OFF;
 	

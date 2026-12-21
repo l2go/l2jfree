@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.server.PledgeReceivePowerInfo;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestPledgeMemberPowerInfo extends L2ClientPacket
 {
@@ -49,12 +48,8 @@ public class RequestPledgeMemberPowerInfo extends L2ClientPacket
 			if (cm != null && cm.isOnline())
 			{
 				getClient().getActiveChar().sendPacket(new PledgeReceivePowerInfo(cm));
-				//_log.warn("Everything is Ok with this packet: "+_target);
 			}
-			//else
-			//_log.warn("Wtf is worng with this packet");
 		}
-		//_log.warn("Wtf is worng with this packet, no clan?!?!?!?!?");
 	}
 	
 	/* (non-Javadoc)

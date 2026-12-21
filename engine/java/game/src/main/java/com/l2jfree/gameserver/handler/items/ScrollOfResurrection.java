@@ -30,7 +30,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 /**
  * This class ...
  * 
- * @version $Revision: 1.1.2.2.2.7 $ $Date: 2005/04/05 19:41:13 $
  */
 public class ScrollOfResurrection implements IItemHandler
 {

@@ -86,8 +86,6 @@ public class PlayerStat extends PlayableStat
 		}
 		
 		//StatusUpdate su = new StatusUpdate(activeChar.getObjectId());
-		//su.addAttribute(StatusUpdate.EXP, getExp());
-		//activeChar.sendPacket(su);
 		activeChar.sendPacket(new UserInfo(activeChar));
 		
 		return true;
@@ -116,7 +114,6 @@ public class PlayerStat extends PlayableStat
 		if (activeChar.isGM() && activeChar.getAccessLevel() <= Config.GM_DONT_TAKE_EXPSP && activeChar.isInParty())
 			return false;
 		
-		// if this player has a pet that takes from the owner's Exp, give the pet Exp now
 		
 		if (activeChar.getPet() instanceof L2PetInstance)
 		{
@@ -167,20 +164,20 @@ public class PlayerStat extends PlayableStat
 			switch (_vitalityLevel)
 			{
 				case 1:
-					addToExp *= Config.RATE_VITALITY_LEVEL_1;
-					addToSp *= Config.RATE_VITALITY_LEVEL_1;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_1);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_1);
 					break;
 				case 2:
-					addToExp *= Config.RATE_VITALITY_LEVEL_2;
-					addToSp *= Config.RATE_VITALITY_LEVEL_2;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_2);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_2);
 					break;
 				case 3:
-					addToExp *= Config.RATE_VITALITY_LEVEL_3;
-					addToSp *= Config.RATE_VITALITY_LEVEL_3;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_3);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_3);
 					break;
 				case 4:
-					addToExp *= Config.RATE_VITALITY_LEVEL_4;
-					addToSp *= Config.RATE_VITALITY_LEVEL_4;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_4);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_4);
 					break;
 			}
 		}

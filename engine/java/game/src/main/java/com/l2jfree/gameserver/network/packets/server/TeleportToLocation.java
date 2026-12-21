@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 
@@ -25,7 +24,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  * 0000: 3a  69 08 10 48  02 c1 00 00  f7 56 00 00  89 ea ff    :i..H.....V.....
  * 0010: ff  0c b2 d8 61                                     ....a
  *
- * @version $Revision: 1.3.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class TeleportToLocation extends L2ServerPacket
 {
@@ -56,11 +54,8 @@ public class TeleportToLocation extends L2ServerPacket
 		writeD(_x);
 		writeD(_y);
 		writeD(_z);
-		if (Config.PACKET_FINAL)
-		{
-			writeD(0x00); // isValidation ??
-			writeD(_heading); // nYaw
-		}
+		writeD(0x00); // isValidation ??
+		writeD(_heading); // nYaw
 	}
 	
 	/* (non-Javadoc)

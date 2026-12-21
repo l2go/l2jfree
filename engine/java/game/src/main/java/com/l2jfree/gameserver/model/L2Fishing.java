@@ -19,6 +19,7 @@ import java.util.concurrent.Future;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -30,7 +31,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ExFishingHpRegen;
 import com.l2jfree.gameserver.network.packets.server.ExFishingStartCombat;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public class L2Fishing implements Runnable
 {
@@ -89,7 +89,7 @@ public class L2Fishing implements Runnable
 		_isUpperGrade = isUpperGrade;
 		if (isUpperGrade)
 		{
-			_deceptiveMode = Rnd.get(100) >= 90 ? 1 : 0;
+			_deceptiveMode = WorldRandom.current().get(100) >= 90 ? 1 : 0;
 			_lureType = 2;
 		}
 		else
@@ -97,7 +97,7 @@ public class L2Fishing implements Runnable
 			_deceptiveMode = 0;
 			_lureType = isNoob ? 0 : 1;
 		}
-		_mode = Rnd.get(100) >= 80 ? 1 : 0;
+		_mode = WorldRandom.current().get(100) >= 80 ? 1 : 0;
 		
 		ExFishingStartCombat efsc =
 				new ExFishingStartCombat(_fisher, _time, _fishMaxHp, _mode, _lureType, _deceptiveMode);
@@ -108,7 +108,7 @@ public class L2Fishing implements Runnable
 		
 		if (_fishAiTask == null)
 		{
-			_fishAiTask = ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(this, 1000, 1000);
+			_fishAiTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(this, 1000, 1000);
 		}
 		
 	}
@@ -147,7 +147,7 @@ public class L2Fishing implements Runnable
 		
 		if (win)
 		{
-			int check = Rnd.get(100);
+			int check = WorldRandom.current().get(100);
 			if (check <= 5)
 			{
 				spawnPenaltyMonster();
@@ -189,14 +189,14 @@ public class L2Fishing implements Runnable
 			if (_stop == 0)
 			{
 				_stop = 1;
-				int check = Rnd.get(100);
+				int check = WorldRandom.current().get(100);
 				if (check >= 70)
 				{
 					_mode = _mode == 0 ? 1 : 0;
 				}
 				if (_isUpperGrade)
 				{
-					check = Rnd.get(100);
+					check = WorldRandom.current().get(100);
 					if (check >= 90)
 						_deceptiveMode = _deceptiveMode == 0 ? 1 : 0;
 				}
@@ -221,7 +221,7 @@ public class L2Fishing implements Runnable
 	public void useRealing(int dmg, int pen)
 	{
 		_anim = 2;
-		if (Rnd.get(100) > 90)
+		if (WorldRandom.current().get(100) > 90)
 		{
 			_fisher.sendPacket(SystemMessageId.FISH_RESISTED_ATTEMPT_TO_BRING_IT_IN);
 			_goodUse = 0;
@@ -289,7 +289,7 @@ public class L2Fishing implements Runnable
 	public void usePomping(int dmg, int pen)
 	{
 		_anim = 1;
-		if (Rnd.get(100) > 90)
+		if (WorldRandom.current().get(100) > 90)
 		{
 			_fisher.sendPacket(SystemMessageId.FISH_RESISTED_ATTEMPT_TO_BRING_IT_IN);
 			_goodUse = 0;

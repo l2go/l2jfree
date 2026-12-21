@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.L2CharPosition;
@@ -22,7 +23,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author  Kerberos
@@ -109,7 +109,7 @@ public class L2CastleMagicianInstance extends L2NpcInstance
 		else if (command.startsWith("ExchangeKE"))
 		{
 			String filename = null;
-			int item = TalismanIds[Rnd.get(TalismanIds.length)];
+			int item = TalismanIds[WorldRandom.current().get(TalismanIds.length)];
 			
 			if (player.destroyItemByItemId("ExchangeKE", 9912, 10, this, false))
 			{

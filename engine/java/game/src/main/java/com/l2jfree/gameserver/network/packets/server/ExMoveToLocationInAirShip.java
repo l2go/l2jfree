@@ -33,7 +33,6 @@ public class ExMoveToLocationInAirShip extends L2ServerPacket
 	{
 		_activeChar = player;
 		_destination = destination;
-		//_origin = origin;
 	}
 	
 	/* (non-Javadoc)

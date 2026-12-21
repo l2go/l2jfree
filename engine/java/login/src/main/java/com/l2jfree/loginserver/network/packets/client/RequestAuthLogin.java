@@ -20,7 +20,6 @@ import javax.crypto.Cipher;
 
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.loginserver.LoginConfig;
-import com.l2jfree.loginserver.LoginModule;
 import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.manager.LoginManager.AuthLoginResult;
 import com.l2jfree.loginserver.network.L2Client;
@@ -39,6 +38,8 @@ import com.l2jfree.loginserver.services.exception.IPRestrictedException;
  */
 public class RequestAuthLogin extends L2ClientPacket
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RequestAuthLogin.class);
+	
 	private final byte[] _raw = new byte[128];
 	
 	private String _user;
@@ -94,7 +95,7 @@ public class RequestAuthLogin extends L2ClientPacket
 		}
 		catch (GeneralSecurityException e)
 		{
-			e.printStackTrace();
+			LOG.error("runImpl failed", e);
 			return;
 		}
 		
@@ -106,8 +107,8 @@ public class RequestAuthLogin extends L2ClientPacket
 		_ncotp |= decrypted[0x7e] << 16;
 		_ncotp |= decrypted[0x7f] << 24;
 		
-		LoginManager lc = LoginManager.getInstance();
 		L2Client client = getClient();
+		LoginManager lc = client.logins();
 		try
 		{
 			AuthLoginResult result = lc.tryAuthLogin(_user, _password, client);
@@ -147,7 +148,7 @@ public class RequestAuthLogin extends L2ClientPacket
 						client.closeLogin(LoginFail.REASON_ALREADY_IN_USE);
 						
 						// kick from there
-						WorldPort world = LoginModule.currentWorld();
+						WorldPort world = lc.world();
 						if (world != null)
 							world.kick(_user);
 					}
@@ -158,12 +159,7 @@ public class RequestAuthLogin extends L2ClientPacket
 					
 			}
 		}
-		// catch (HackingException e)
-		// {
 		// 	InetAddress address = getClient().getSocket().getInetAddress();
-		// 	BanManager.getInstance().addBanForAddress(address, LoginConfig.LOGIN_BLOCK_AFTER_BAN * 1000);
-		// 	_log.info("Banned (" + address + ") for " + LoginConfig.LOGIN_BLOCK_AFTER_BAN + " seconds, due to " + e.getConnects() + " incorrect login attempts.");
-		// }
 		catch (AccountBannedException e)
 		{
 			client.closeBanned();
@@ -174,7 +170,6 @@ public class RequestAuthLogin extends L2ClientPacket
 		}
 		catch (IPRestrictedException e)
 		{
-			//client.closeBanned(e.getMinutesLeft());
 			client.closeBanned(-1);
 		}
 	}

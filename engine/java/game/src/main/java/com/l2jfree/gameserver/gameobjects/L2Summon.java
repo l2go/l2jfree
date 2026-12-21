@@ -135,7 +135,6 @@ public abstract class L2Summon extends L2Playable
 		}
 		
 		setShowSummonAnimation(false); // addVisibleObject created the info packets with summon animation
-		// if someone comes into range now, the animation shouldnt show any more
 	}
 	
 	@Override
@@ -478,11 +477,6 @@ public abstract class L2Summon extends L2Playable
 	}
 	
 	//public void setAttackRange(int range)
-	//{
-	//	if (range < 36)
-	//		range = 36;
-	//	_attackRange = range;
-	//}
 	
 	public void setFollowStatus(boolean state)
 	{
@@ -653,7 +647,6 @@ public abstract class L2Summon extends L2Playable
 			
 			if (getOwner() != null && getOwner().isInOlympiadMode() && !getOwner().isOlympiadStart())
 			{
-				// if L2Player is in Olympia and the match isn't already start, send a Server->Client packet ActionFailed
 				getOwner().sendPacket(ActionFailed.STATIC_PACKET);
 				return false;
 			}
@@ -723,13 +716,11 @@ public abstract class L2Summon extends L2Playable
 		if (value)
 		{
 			_previousFollowStatus = getFollowStatus();
-			// if immobilized temporarly disable follow mode
 			if (_previousFollowStatus)
 				setFollowStatus(false);
 		}
 		else
 		{
-			// if not more immobilized restore previous follow mode
 			setFollowStatus(_previousFollowStatus);
 		}
 	}

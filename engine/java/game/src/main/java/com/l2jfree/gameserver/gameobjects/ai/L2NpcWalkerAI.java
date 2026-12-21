@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects.ai;
 
 import java.util.ArrayList;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcWalkerRoutesTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -57,7 +58,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	
 	private long _nextMoveTime;
 	
-	private volatile boolean _walkingToNextPoint = false;
+	private boolean _walkingToNextPoint = false;
 	
 	/**
 	 * home points for xyz
@@ -72,7 +73,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	/**
 	 * current node
 	 */
-	private volatile int _currentPos;
+	private int _currentPos;
 	
 	/**
 	 * Constructor of L2CreatureAI.<BR>
@@ -120,21 +121,6 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 		return true;
 	}
 	
-	/**
-	 * The think moves on to the next node and marks the walk as begun before its move is applied. When that move is
-	 * dropped the walker has not left, so it goes back one node and tries again at its next think; left as it is, it
-	 * would wait for an arrival that cannot come.
-	 */
-	@Override
-	void onDecisionDropped()
-	{
-		if (_walkingToNextPoint && !getActor().isMoving())
-		{
-			_currentPos = (_currentPos + _route.length - 1) % _route.length;
-			_walkingToNextPoint = false;
-		}
-	}
-	
 	@Override
 	protected void onEvtThink()
 	{
@@ -147,7 +133,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 			return;
 		}
 		
-		if (_nextMoveTime < System.currentTimeMillis())
+		if (_nextMoveTime < WorldClock.current().millis())
 			walkToLocation();
 	}
 	
@@ -198,7 +184,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 				delay = DEFAULT_MOVE_DELAY;
 			}
 			
-			_nextMoveTime = System.currentTimeMillis() + delay;
+			_nextMoveTime = WorldClock.current().millis() + delay;
 			
 			setWalkingToNextPoint(false);
 		}

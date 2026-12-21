@@ -45,10 +45,7 @@ public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2Clie
 			
 			try
 			{
-				if (Config.PACKET_FINAL)
-					INSTANCE = new L2ClientSelectorThread(sc, new L2ClientPacketHandlerFinal());
-				else
-					INSTANCE = new L2ClientSelectorThread(sc, new L2ClientPacketHandler());
+				INSTANCE = new L2ClientSelectorThread(sc, new L2ClientPacketHandlerFinal());
 			}
 			catch (Exception e)
 			{

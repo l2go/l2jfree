@@ -47,7 +47,6 @@ public class RequestPetGetItem extends L2ClientPacket
 		if (obj == null)
 		{
 			obj = L2World.getInstance().findObject(_objectId);
-			//_log.warn("Player "+player.getName()+" requested pet to pickup item from outside of his knownlist.");
 		}
 		if (!(obj instanceof L2ItemInstance))
 		{

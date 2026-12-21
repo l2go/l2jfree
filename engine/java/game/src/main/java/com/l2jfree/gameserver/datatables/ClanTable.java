@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentSkipListMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -135,7 +136,7 @@ public class ClanTable
 			player.sendPacket(SystemMessageId.FAILED_TO_CREATE_CLAN);
 			return null;
 		}
-		if (System.currentTimeMillis() < player.getClanCreateExpiryTime())
+		if (WorldClock.current().millis() < player.getClanCreateExpiryTime())
 		{
 			player.sendPacket(SystemMessageId.YOU_MUST_WAIT_XX_DAYS_BEFORE_CREATING_A_NEW_CLAN);
 			return null;
@@ -262,7 +263,7 @@ public class ClanTable
 	
 	public void scheduleRemoveClan(final int clanId)
 	{
-		ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+		ThreadPoolManager.getInstance().schedule(new Runnable() {
 			@Override
 			public void run()
 			{
@@ -275,7 +276,7 @@ public class ClanTable
 					destroyClan(clanId);
 				}
 			}
-		}, Math.max(getClan(clanId).getDissolvingExpiryTime() - System.currentTimeMillis(), 300000));
+		}, Math.max(getClan(clanId).getDissolvingExpiryTime() - WorldClock.current().millis(), 300000));
 	}
 	
 	public boolean isAllyExists(String allyName)

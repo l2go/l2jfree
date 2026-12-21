@@ -28,6 +28,7 @@ import java.util.Calendar;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.util.HandlerRegistry;
@@ -97,7 +98,7 @@ public final class TaskManager extends HandlerRegistry<String, TaskHandler>
 					}
 					case TYPE_TIME:
 					{
-						long diff = DateFormat.getInstance().parse(_params[0]).getTime() - System.currentTimeMillis();
+						long diff = DateFormat.getInstance().parse(_params[0]).getTime() - WorldClock.current().millis();
 						
 						if (diff >= 0)
 							_scheduled = ThreadPoolManager.getInstance().schedule(this, diff);
@@ -122,12 +123,12 @@ public final class TaskManager extends HandlerRegistry<String, TaskHandler>
 						min.set(Calendar.MINUTE, Integer.parseInt(hour[1]));
 						min.set(Calendar.SECOND, Integer.parseInt(hour[2]));
 						
-						while (min.getTimeInMillis() < System.currentTimeMillis())
+						while (min.getTimeInMillis() < WorldClock.current().millis())
 						{
 							min.add(Calendar.DAY_OF_YEAR, days);
 						}
 						
-						long delay = min.getTimeInMillis() - System.currentTimeMillis();
+						long delay = min.getTimeInMillis() - WorldClock.current().millis();
 						
 						_scheduled = ThreadPoolManager.getInstance().scheduleAtFixedRate(this, delay, interval);
 						break;
@@ -161,7 +162,7 @@ public final class TaskManager extends HandlerRegistry<String, TaskHandler>
 				con = L2DatabaseFactory.getInstance().getConnection();
 				PreparedStatement statement =
 						con.prepareStatement("UPDATE global_task SET last_run_at = ? WHERE id = ?");
-				_lastActivation = System.currentTimeMillis();
+				_lastActivation = WorldClock.current().millis();
 				statement.setTimestamp(1, new Timestamp(_lastActivation));
 				statement.setLong(2, _id);
 				statement.executeUpdate();
@@ -229,7 +230,6 @@ public final class TaskManager extends HandlerRegistry<String, TaskHandler>
 		registerTaskHandler(new TaskRaidPointsReset());
 		registerTaskHandler(new TaskRestart());
 		registerTaskHandler(new TaskSevenSignsUpdate());
-		registerTaskHandler(new TaskMailCleanUp());
 		
 		Connection con = null;
 		try

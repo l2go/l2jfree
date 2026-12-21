@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * This class handles following admin commands: - mons = handles monster race
  * on/off
  * 
- * @version $Revision: 1.1.6.4 $ $Date: 2007/07/31 10:06:00 $
  */
 public class AdminMonsterRace implements IAdminCommandHandler
 {
@@ -91,7 +90,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
 			
-			ThreadPoolManager.getInstance().scheduleGeneral(new RunRace(codes, activeChar), 5000);
+			ThreadPoolManager.getInstance().schedule(new RunRace(codes, activeChar), 5000);
 		}
 		
 	}
@@ -112,7 +111,6 @@ public class AdminMonsterRace implements IAdminCommandHandler
 		public void run()
 		{
 			//int[][] speeds1 = MonsterRace.getInstance().getSpeeds();
-			//MonsterRace.getInstance().newSpeeds();
 			//int[][] speeds2 = MonsterRace.getInstance().getSpeeds();
 			/*
 			 int[] speed = new int[8];
@@ -120,7 +118,6 @@ public class AdminMonsterRace implements IAdminCommandHandler
 			 {
 			 for (int j=0; j<20; j++)
 			 {
-			 //_log.debugr("Adding "+speeds1[i][j] +" and "+ speeds2[i][j]);
 			 speed[i] += (speeds1[i][j]*1);// + (speeds2[i][j]*1);
 			 }
 			 _log.debugr("Total speed for "+(i+1)+" = "+speed[i]);
@@ -131,7 +128,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 							.getInstance().getSpeeds());
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
-			ThreadPoolManager.getInstance().scheduleGeneral(new RunEnd(activeChar), 30000);
+			ThreadPoolManager.getInstance().schedule(new RunEnd(activeChar), 30000);
 		}
 	}
 	

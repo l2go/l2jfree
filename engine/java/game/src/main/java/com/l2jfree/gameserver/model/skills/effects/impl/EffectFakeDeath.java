@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.skills.effects.impl;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.model.skills.Env;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
 import com.l2jfree.gameserver.model.skills.effects.templates.EffectTemplate;
@@ -82,7 +83,7 @@ public final class EffectFakeDeath extends L2Effect
 		 * ((L2Player)obj).isInsideRadius(getEffected(),130,true,false))
 		 * //check if PC you Train is Close to you { if
 		 * (((L2Player)obj).isMoving() && (NPC.getTemplate().aggroRange > 0) &&
-		 * (Rnd.get(100) < 75)); //If PC is moving give a chance to move agrro
+		 * (WorldRandom.current().get(100) < 75)); //If PC is moving give a chance to move agrro
 		 * mobs on him. { NPC.setTarget(((L2Player)obj));
 		 * NPC.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK); //Train
 		 * him! } }

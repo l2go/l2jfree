@@ -1,0 +1,4 @@
+# Recorded cases that proved to depend on the clock: they differ from one run to the next. path, a tab, the reason.
+engine/java/game/src/test/resources/golden/server/ExReplyDominionInfo/noargs.hex	the packet writes a time derived from the current time
+engine/java/game/src/test/resources/golden/server/ExShowDominionRegistry/int-int-int.hex	the packet writes a time derived from the current time
+engine/java/game/src/test/resources/golden/server/SiegeInfo/ClanHall.hex	the packet writes a time derived from the current time

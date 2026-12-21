@@ -110,7 +110,7 @@ public final class Util
 	public static void handleIllegalPlayerAction(L2Player actor, String message, int punishment)
 	{
 		actor.setIllegalWaiting(true);
-		ThreadPoolManager.getInstance().scheduleGeneral(new IllegalPlayerAction(actor, message, punishment), 5000);
+		ThreadPoolManager.getInstance().schedule(new IllegalPlayerAction(actor, message, punishment), 5000);
 	}
 	
 	public static String getRelativePath(File base, File file)

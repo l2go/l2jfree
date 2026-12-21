@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.model.skills;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -58,7 +59,6 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.gameserver.util.Util.Direction;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Global calculations, can be modified by server admins
@@ -437,7 +437,6 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			L2Creature p = env.player;
-			//[Square(DEX)]*6 + lvl + weapon hitbonus;
 			env.value += Math.sqrt(p.getStat().getDEX()) * 6;
 			env.value += p.getLevel();
 			if (p instanceof L2Summon)
@@ -467,7 +466,6 @@ public final class Formulas
 		public void calc(Env env)
 		{
 			L2Creature p = env.player;
-			//[Square(DEX)]*6 + lvl;
 			env.value += Math.sqrt(p.getStat().getDEX()) * 6;
 			env.value += p.getLevel();
 			if (p.getLevel() > 77)
@@ -1006,14 +1004,8 @@ public final class Formulas
 			cha.addStatFunc(FuncMaxCpMul.getInstance());
 			cha.addStatFunc(FuncMaxMpAdd.getInstance());
 			cha.addStatFunc(FuncMaxMpMul.getInstance());
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_HP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_CP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_MP_RATE));
 			cha.addStatFunc(FuncBowAtkRange.getInstance());
 			cha.addStatFunc(FuncCrossBowAtkRange.getInstance());
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.POWER_ATTACK));
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.POWER_DEFENCE));
-			//cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.MAGIC_DEFENCE));
 			if (Config.LEVEL_ADD_LOAD)
 				cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.MAX_LOAD));
 			cha.addStatFunc(FuncPAtkMod.getInstance());
@@ -1045,8 +1037,6 @@ public final class Formulas
 		}
 		else if (cha instanceof L2Summon)
 		{
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_HP_RATE));
-			//cha.addStatFunc(FuncMultRegenResting.getInstance(Stats.REGENERATE_MP_RATE));
 			cha.addStatFunc(FuncAtkCritical.getInstance());
 			cha.addStatFunc(FuncMAtkCritical.getInstance());
 			cha.addStatFunc(FuncAtkAccuracy.getInstance());
@@ -1071,9 +1061,6 @@ public final class Formulas
 			hpRegenMultiplier = Config.PLAYER_HP_REGEN_MULTIPLIER;
 		else
 			hpRegenMultiplier = Config.NPC_HP_REGEN_MULTIPLIER;
-		
-		if (cha.isChampion())
-			hpRegenMultiplier *= Config.CHAMPION_HP_REGEN;
 		
 		// The recovery power of Zaken decreases under sunlight.
 		// The recovery power of Zaken increases during night.
@@ -1481,7 +1468,7 @@ public final class Formulas
 		}
 		
 		// +/- 5..20%
-		damage *= 1 + (2 * Rnd.nextDouble() - 1) * randomDamageMulti;
+		damage *= 1 + (2 * WorldRandom.current().nextDouble() - 1) * randomDamageMulti;
 		
 		if (shld > 0 && Config.ALT_GAME_SHIELD_BLOCKS)
 		{
@@ -1562,7 +1549,7 @@ public final class Formulas
 				if (mcrit)
 					damage = 1;
 				else
-					damage = Rnd.nextBoolean() ? 1 : 0;
+					damage = WorldRandom.current().nextBoolean() ? 1 : 0;
 			}
 		}
 		
@@ -1626,7 +1613,7 @@ public final class Formulas
 					if (mcrit)
 						damage = 1;
 					else
-						damage = Rnd.nextBoolean() ? 1 : 0;
+						damage = WorldRandom.current().nextBoolean() ? 1 : 0;
 				}
 			}
 		}
@@ -1641,7 +1628,7 @@ public final class Formulas
 		}
 		
 		//random magic damage
-		damage *= 1 + (2 * Rnd.nextDouble() - 1) * 0.2;
+		damage *= 1 + (2 * WorldRandom.current().nextDouble() - 1) * 0.2;
 		
 		// CT2.3 general magic vuln
 		damage *= target.calcStat(Stats.MAGIC_DAMAGE_VULN, 1, null, null);
@@ -1701,14 +1688,13 @@ public final class Formulas
 			return false;
 		
 		// support for critical damage evasion
-		return Rnd.calcChance(200 - target.getStat().calcStat(Stats.CRIT_DAMAGE_EVASION, 100, attacker, null), 100);
+		return WorldRandom.current().calcChance(200 - target.getStat().calcStat(Stats.CRIT_DAMAGE_EVASION, 100, attacker, null), 100);
 		
 		// l2jserver's version:
 		//With default value 1.0 for CRIT_DAMAGE_EVASION critical hits will never be evaded at all.
-		//After got buff with CRIT_DAMAGE_EVASION increase (1.3 for exabple) Rnd.get(130) will generate 30% chance to evade crit hit.
+		//After got buff with CRIT_DAMAGE_EVASION increase (1.3 for exabple) WorldRandom.current().get(130) will generate 30% chance to evade crit hit.
 		
 		// little weird, but remember what CRIT_DAMAGE_EVASION > 1 increase chances to _evade_ crit hits
-		// return Rnd.get((int)target.getStat().calcStat(Stats.CRIT_DAMAGE_EVASION, 100, null, null)) < 100;
 	}
 	
 	private static boolean calcCrit(L2Creature attacker, L2Creature target, double rate)
@@ -1725,7 +1711,7 @@ public final class Formulas
 		
 		rate *= 1 + getHeightModifier(attacker, target, 0.15);
 		
-		return Rnd.calcChance(rate, 1000);
+		return WorldRandom.current().calcChance(rate, 1000);
 	}
 	
 	private static double getHeightModifier(L2Creature attacker, L2Creature target, double base)
@@ -1755,7 +1741,7 @@ public final class Formulas
 		
 		chance += 2 * getMagicLevelDifference(attacker, target, skill);
 		
-		return Rnd.calcChance(chance, 100);
+		return WorldRandom.current().calcChance(chance, 100);
 	}
 	
 	/**
@@ -1771,10 +1757,6 @@ public final class Formulas
 		int targetLvlmod = target.getLevel();
 		
 		// this was definitely overdrawn too
-		//if (attackerLvlmod > 75)
-		//	attackerLvlmod = 75 + (attackerLvlmod - 75) / 2;
-		//if (targetLvlmod > 75)
-		//	targetLvlmod = 75 + (targetLvlmod - 75) / 2;
 		
 		if (skill.getMagicLevel() > 0)
 			return (skill.getMagicLevel() + attackerLvlmod) / 2 - targetLvlmod;
@@ -1821,7 +1803,7 @@ public final class Formulas
 		if (target instanceof L2Npc && ((L2Npc)target).getNpcId() == 35062)
 			return false;
 		
-		final int chance = Rnd.get(1000);
+		final int chance = WorldRandom.current().get(1000);
 		
 		// 2nd lethal effect activate (cp,hp to 1 or if target is npc then hp to 1)
 		if (chance < calcLethal(activeChar, target, skill.getLethalChance2(), skill))
@@ -1861,7 +1843,7 @@ public final class Formulas
 	
 	public static final boolean calcMCrit(double mRate)
 	{
-		return mRate > Rnd.get(1000);
+		return mRate > WorldRandom.current().get(1000);
 	}
 	
 	/** Returns true in case when ATTACK is canceled due to hit */
@@ -1897,7 +1879,7 @@ public final class Formulas
 		// Adjust the rate to be between 1 and 99
 		rate = L2Math.limit(1, rate, 99);
 		
-		return Rnd.get(100) < rate;
+		return WorldRandom.current().get(100) < rate;
 	}
 	
 	/** Calculate delay (in milliseconds) before next ATTACK */
@@ -1943,7 +1925,7 @@ public final class Formulas
 		
 		chance *= 1 + getHeightModifier(attacker, target, 0.05);
 		
-		return !Rnd.calcChance(chance, 1000);
+		return !WorldRandom.current().calcChance(chance, 1000);
 	}
 	
 	private static int getBaseHitChance(L2Creature attacker, L2Creature target)
@@ -2051,7 +2033,6 @@ public final class Formulas
 		if (skill != null && skill.ignoreShld())
 			return SHIELD_DEFENSE_FAILED;
 		
-		// if shield not exists
 		Inventory inv = target.getInventory();
 		if (inv != null && inv.getPaperdollItem(Inventory.PAPERDOLL_LHAND) == null)
 			return SHIELD_DEFENSE_FAILED;
@@ -2063,16 +2044,15 @@ public final class Formulas
 		if (shldRate == 0.0)
 			return SHIELD_DEFENSE_FAILED;
 		
-		// if attacker use bow and target wear shield, shield block rate is multiplied by 1.3 (30%)
 		L2Weapon weapon = attacker.getActiveWeaponItem();
 		if (weapon != null && weapon.getItemType().isBowType())
 			shldRate *= 1.3;
 		
-		if (!Rnd.calcChance(shldRate, 100))
+		if (!WorldRandom.current().calcChance(shldRate, 100))
 			return SHIELD_DEFENSE_FAILED;
 		
 		byte shldSuccess =
-				Rnd.calcChance(Config.ALT_PERFECT_SHLD_BLOCK, 100) ? SHIELD_DEFENSE_PERFECT_BLOCK
+				WorldRandom.current().calcChance(Config.ALT_PERFECT_SHLD_BLOCK, 100) ? SHIELD_DEFENSE_PERFECT_BLOCK
 						: SHIELD_DEFENSE_SUCCEED;
 		
 		if (sendSysMsg && target instanceof L2Player)
@@ -2105,7 +2085,7 @@ public final class Formulas
 		if (target.isRaid() && !calcRaidAffected(type))
 			return false;
 		
-		d += 0.5 * Rnd.nextGaussian();
+		d += 0.5 * WorldRandom.current().nextGaussian();
 		return d > 0;
 	}
 	
@@ -2283,7 +2263,7 @@ public final class Formulas
 			return false;
 		
 		if (skill.ignoreResists())
-			return Rnd.get(100) < baseChance;
+			return WorldRandom.current().get(100) < baseChance;
 		
 		final double statmodifier = calcSkillStatModifier(type, target);
 		final double resmodifier = calcSkillVulnerability(attacker, target, skill, type);
@@ -2316,12 +2296,11 @@ public final class Formulas
 		//Finaly apply resists.
 		rate *= resmodifier * profmodifier;
 		
-		return Rnd.get(100) < rate;
+		return WorldRandom.current().get(100) < rate;
 	}
 	
 	public static boolean calcCubicSkillSuccess(L2CubicInstance attacker, L2Creature target, L2Skill skill, byte shld)
 	{
-		// if target reflect this skill then the effect will fail
 		if (calcSkillReflect(target, skill) != SKILL_REFLECT_FAILED)
 			return false;
 		
@@ -2340,7 +2319,7 @@ public final class Formulas
 		final double baseChance = skill.getEffectPower();
 		
 		if (skill.ignoreResists())
-			return Rnd.get(100) < baseChance;
+			return WorldRandom.current().get(100) < baseChance;
 		
 		final double statmodifier = calcSkillStatModifier(type, target);
 		final double resmodifier = calcSkillVulnerability(attacker.getOwner(), target, skill, type);
@@ -2357,7 +2336,7 @@ public final class Formulas
 		
 		rate = L2Math.limit(1, rate, 99);
 		
-		return Rnd.get(100) < rate;
+		return WorldRandom.current().get(100) < rate;
 	}
 	
 	private static double getLevelModifier(int lvlDepend, L2Creature attacker, L2Creature target, L2Skill skill)
@@ -2371,10 +2350,6 @@ public final class Formulas
 		//
 		//int attackerLvlmod = attacker.getLevel();
 		//int targetLvlmod = target.getLevel();
-		//if (attackerLvlmod >= 70)
-		//	attackerLvlmod = ((attackerLvlmod - 69) * 2) + 70;
-		//if (targetLvlmod >= 70)
-		//	targetLvlmod = ((targetLvlmod - 69) * 2) + 70;
 		
 		double delta = getMagicLevelDifference(attacker, target, skill);
 		
@@ -2402,7 +2377,7 @@ public final class Formulas
 		double rate = Math.round(Math.pow(1.3, lvlDifference) * 100);
 		rate = attacker.getStat().calcStat(Stats.MAGIC_FAIL_RATE, rate, target, skill);
 		
-		return (Rnd.get(10000) > (int)rate);
+		return (WorldRandom.current().get(10000) > (int)rate);
 	}
 	
 	public static boolean calculateUnlockChance(L2Skill skill)
@@ -2438,7 +2413,7 @@ public final class Formulas
 				break;
 		}
 		
-		return Rnd.get(120) <= chance;
+		return WorldRandom.current().get(120) <= chance;
 	}
 	
 	public static double calcManaDam(L2Creature attacker, L2Creature target, L2Skill skill, boolean ss, boolean bss)
@@ -2487,7 +2462,7 @@ public final class Formulas
 		if (skill.isMagic() && skill.getSkillType() != L2SkillType.BLOW)
 			return false;
 		
-		return Rnd.get(100) < target.calcStat(Stats.P_SKILL_EVASION, 0, null, skill);
+		return WorldRandom.current().get(100) < target.calcStat(Stats.P_SKILL_EVASION, 0, null, skill);
 	}
 	
 	public static boolean calcSkillMastery(L2Creature actor, L2Skill skill)
@@ -2505,7 +2480,7 @@ public final class Formulas
 				val *= getSTRBonus(actor);
 		}
 		
-		return Rnd.get(100) < val;
+		return WorldRandom.current().get(100) < val;
 	}
 	
 	private static double calcValakasAttribute(L2Creature attacker, L2Creature target, L2Skill skill)
@@ -2625,7 +2600,7 @@ public final class Formulas
 				final Stats stat =
 						skill.isMagic() ? Stats.VENGEANCE_SKILL_MAGIC_DAMAGE : Stats.VENGEANCE_SKILL_PHYSICAL_DAMAGE;
 				final double venganceChance = target.getStat().calcStat(stat, 0, target, skill);
-				if (venganceChance > Rnd.get(100))
+				if (venganceChance > WorldRandom.current().get(100))
 					reflect |= SKILL_REFLECT_VENGEANCE;
 				break;
 		}
@@ -2634,7 +2609,7 @@ public final class Formulas
 				target.calcStat(skill.isMagic() ? Stats.REFLECT_SKILL_MAGIC : Stats.REFLECT_SKILL_PHYSIC, 0, null,
 						skill);
 		
-		if (Rnd.get(100) < reflectChance)
+		if (WorldRandom.current().get(100) < reflectChance)
 			reflect |= SKILL_REFLECT_SUCCEED;
 		
 		return reflect;
@@ -2670,7 +2645,7 @@ public final class Formulas
 			case SLEEP:
 			case AGGDEBUFF:
 			case AGGREDUCE_CHAR:
-				if (Rnd.get(1000) == 1)
+				if (WorldRandom.current().get(1000) == 1)
 					return true;
 		}
 		return false;

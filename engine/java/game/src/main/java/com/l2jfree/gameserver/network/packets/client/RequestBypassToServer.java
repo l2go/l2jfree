@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.network.packets.client;
 import java.util.StringTokenizer;
 
 import com.l2jfree.Config;
-import com.l2jfree.gameserver.communitybbs.CommunityBoard;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -29,6 +28,7 @@ import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.olympiad.Olympiad;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
+import com.l2jfree.gameserver.network.Bypass;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExHeroList;
@@ -40,7 +40,6 @@ import com.l2jfree.network.InvalidPacketException;
  * This class represents a packet sent when player clicks a link in the chat dialog.
  * In HTML files it is <a action="bypass -h command"/>
  * 
- * @version $Revision: 1.12.4.5 $ $Date: 2005/04/11 10:06:11 $
  */
 public class RequestBypassToServer extends L2ClientPacket
 {
@@ -62,133 +61,76 @@ public class RequestBypassToServer extends L2ClientPacket
 		if (activeChar == null)
 			return;
 		
-		if (_command.startsWith("admin_"))
-			AdminCommandHandler.getInstance().useAdminCommand(activeChar, _command);
-		else if (_command.equals("come_here") && activeChar.getAccessLevel() >= Config.GM_ACCESSLEVEL)
-			comeHere(activeChar);
-		else if (_command.startsWith("show_clan_info "))
+		switch (Bypass.parse(_command))
 		{
-			// The alliance window builds this bypass. Anyone else, and an unknown name, must not
-			// receive the roster. A null clan used to throw inside the packet and drop the session.
-			L2Clan clan = ClanTable.getInstance().getClanByName(_command.substring(15));
-			if (!mayViewClanRoster(activeChar, clan))
+			case Bypass.Admin admin -> AdminCommandHandler.getInstance().useAdminCommand(activeChar, admin.command());
+			case Bypass.ComeHere call ->
 			{
-				activeChar.sendPacket(ActionFailed.STATIC_PACKET);
-				return;
+				if (activeChar.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+					comeHere(activeChar);
 			}
-			activeChar.sendPacket(new GMViewPledgeInfo(clan, activeChar));
-		}
-		else if (_command.startsWith("player_help "))
-			playerHelp(activeChar, _command.substring(12));
-		else if (_command.startsWith("npc_"))
-		{
-			activeChar.validateBypass(_command);
-			
-			int endOfId = _command.indexOf('_', 5);
-			String id;
-			if (endOfId > 0)
-				id = _command.substring(4, endOfId);
-			else
-				id = _command.substring(4);
-			try
+			case Bypass.ShowClanInfo info ->
 			{
-				int objectId = Integer.parseInt(id);
+				// The alliance window builds this bypass. Anyone else, and an unknown name, must not
+				// receive the roster. A null clan used to throw inside the packet and drop the session.
+				L2Clan clan = ClanTable.getInstance().getClanByName(info.clanName());
+				if (!mayViewClanRoster(activeChar, clan))
+				{
+					activeChar.sendPacket(ActionFailed.STATIC_PACKET);
+					return;
+				}
+				activeChar.sendPacket(new GMViewPledgeInfo(clan, activeChar));
+			}
+			case Bypass.PlayerHelp help -> playerHelp(activeChar, help.path());
+			case Bypass.NpcLink link ->
+			{
+				activeChar.validateBypass(link.command());
 				
-				L2Npc npc = activeChar.getTarget(L2Npc.class, objectId);
+				L2Npc npc = activeChar.getTarget(L2Npc.class, link.objectId());
 				
-				if (npc != null && endOfId > 0
+				if (npc != null && link.action() != null
 						&& activeChar.isInsideRadius(npc, L2Npc.INTERACTION_DISTANCE, false, false))
 				{
-					String realCommand = _command.substring(endOfId + 1);
-					
-					if (GlobalRestrictions.onBypassFeedback(npc, activeChar, realCommand))
-					{
-					}
-					else
-						npc.onBypassFeedback(activeChar, realCommand);
+					if (!GlobalRestrictions.onBypassFeedback(npc, activeChar, link.action()))
+						npc.onBypassFeedback(activeChar, link.action());
 				}
 				
 				sendPacket(ActionFailed.STATIC_PACKET);
 			}
-			catch (NumberFormatException nfe)
+			case Bypass.SummonLink link ->
 			{
-			}
-		}
-		else if (_command.startsWith("summon_"))
-		{
-			activeChar.validateBypass(_command);
-			
-			int endOfId = _command.indexOf('_', 8);
-			String id;
-			if (endOfId > 0)
-				id = _command.substring(7, endOfId);
-			else
-				id = _command.substring(7);
-			try
-			{
-				int objectId = Integer.parseInt(id);
+				activeChar.validateBypass(link.command());
 				
-				L2MerchantSummonInstance summon = activeChar.getTarget(L2MerchantSummonInstance.class, objectId);
+				L2MerchantSummonInstance summon = activeChar.getTarget(L2MerchantSummonInstance.class, link.objectId());
 				
-				if (summon != null && endOfId > 0
+				if (summon != null && link.action() != null
 						&& activeChar.isInsideRadius(summon, L2Npc.INTERACTION_DISTANCE, false, false))
 				{
-					summon.onBypassFeedback(activeChar, _command.substring(endOfId + 1));
+					summon.onBypassFeedback(activeChar, link.action());
 				}
 				activeChar.sendPacket(ActionFailed.STATIC_PACKET);
 			}
-			catch (NumberFormatException nfe)
+			case Bypass.MalformedLink link -> activeChar.validateBypass(link.command());
+			case Bypass.TargetMenu menu ->
+			{
+				// the symbol is checked against the links the player was offered, the other menus are not
+				if (menu.offered())
+					activeChar.validateBypass(menu.command());
+				
+				L2Object object = activeChar.getTarget();
+				if (object instanceof L2Npc)
+					((L2Npc)object).onBypassFeedback(activeChar, menu.command());
+			}
+			case Bypass.QuestEvent quest ->
+			{
+				activeChar.validateBypass(quest.command());
+				activeChar.processQuestEvent(quest.quest(), quest.event());
+			}
+			case Bypass.OlympiadArena arena -> Olympiad.bypassChangeArena(arena.command(), activeChar);
+			case Bypass.HeroList heroes -> activeChar.sendPacket(new ExHeroList());
+			case Bypass.Unknown unknown ->
 			{
 			}
-		}
-		//  Draw a Symbol
-		else if (_command.equals("menu_select?ask=-16&reply=1"))
-		{
-			activeChar.validateBypass(_command);
-			
-			L2Object object = activeChar.getTarget();
-			if (object instanceof L2Npc)
-				((L2Npc)object).onBypassFeedback(activeChar, _command);
-		}
-		else if (_command.equals("menu_select?ask=-16&reply=2"))
-		{
-			//activeChar.validateBypass(_command); // FIXME: shouldn't we validate here too?
-			
-			L2Object object = activeChar.getTarget();
-			if (object instanceof L2Npc)
-				((L2Npc)object).onBypassFeedback(activeChar, _command);
-		}
-		// Navigate throught Manor windows
-		else if (_command.startsWith("manor_menu_select?"))
-		{
-			//activeChar.validateBypass(_command); // FIXME: shouldn't we validate here too?
-			
-			L2Object object = activeChar.getTarget();
-			if (object instanceof L2Npc)
-				((L2Npc)object).onBypassFeedback(activeChar, _command);
-		}
-		else if (_command.startsWith("bbs_"))
-			CommunityBoard.handleCommands(getClient(), _command);
-		else if (_command.startsWith("_bbs"))
-			CommunityBoard.handleCommands(getClient(), _command);
-		else if (_command.startsWith("_maillist_0_1_0_"))
-			CommunityBoard.handleCommands(getClient(), _command);
-		else if (_command.startsWith("Quest "))
-		{
-			activeChar.validateBypass(_command);
-			
-			String p = _command.substring(6).trim();
-			int idx = p.indexOf(' ');
-			if (idx < 0)
-				activeChar.processQuestEvent(p, "");
-			else
-				activeChar.processQuestEvent(p.substring(0, idx), p.substring(idx).trim());
-		}
-		else if (_command.startsWith("OlympiadArenaChange"))
-			Olympiad.bypassChangeArena(_command, activeChar);
-		else if (_command.startsWith("_herolist"))
-		{
-			activeChar.sendPacket(new ExHeroList());
 		}
 		
 		sendPacket(ActionFailed.STATIC_PACKET);

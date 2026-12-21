@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
  *	sample
  *	0000: 85 00 00 00 00 f0 1a 00 00
  *
- * @version $Revision: 1.4.2.1.2.3 $ $Date: 2005/03/27 15:29:39 $
  */
 public class SetupGauge extends L2ServerPacket
 {

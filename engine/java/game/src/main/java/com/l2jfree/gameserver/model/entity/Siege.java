@@ -27,6 +27,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
@@ -130,7 +131,7 @@ public class Siege extends AbstractSiege
 				return;
 			}
 			
-			final long timeRemaining = _siegeEndDate.getTimeInMillis() - System.currentTimeMillis();
+			final long timeRemaining = _siegeEndDate.getTimeInMillis() - WorldClock.current().millis();
 			
 			if (timeRemaining <= 0)
 			{
@@ -183,7 +184,7 @@ public class Siege extends AbstractSiege
 			
 			if (!getIsTimeRegistrationOver())
 			{
-				long regTimeRemaining = getTimeRegistrationOverDate().getTimeInMillis() - System.currentTimeMillis();
+				long regTimeRemaining = getTimeRegistrationOverDate().getTimeInMillis() - WorldClock.current().millis();
 				
 				if (regTimeRemaining > 0)
 				{
@@ -194,7 +195,7 @@ public class Siege extends AbstractSiege
 				endTimeRegistration(true);
 			}
 			
-			final long timeRemaining = getSiegeDate().getTimeInMillis() - System.currentTimeMillis();
+			final long timeRemaining = getSiegeDate().getTimeInMillis() - WorldClock.current().millis();
 			
 			if (timeRemaining <= 0)
 			{
@@ -1148,7 +1149,7 @@ public class Siege extends AbstractSiege
 	{
 		boolean corrected = false;
 		
-		if (getCastle().getSiegeDate().getTimeInMillis() < System.currentTimeMillis())
+		if (getCastle().getSiegeDate().getTimeInMillis() < WorldClock.current().millis())
 		{
 			// Since siege has past reschedule it to the next one
 			// This is usually caused by server being down
@@ -1260,7 +1261,7 @@ public class Siege extends AbstractSiege
 	{
 		setNextSiegeDate(); // Set the next set date for 2 weeks from now
 		// Schedule Time registration end
-		getTimeRegistrationOverDate().setTimeInMillis(System.currentTimeMillis());
+		getTimeRegistrationOverDate().setTimeInMillis(WorldClock.current().millis());
 		getTimeRegistrationOverDate().add(Calendar.DAY_OF_MONTH, 1);
 		getCastle().setIsTimeRegistrationOver(false);
 		
@@ -1390,7 +1391,7 @@ public class Siege extends AbstractSiege
 	/** Set the date for the next siege. */
 	private void setNextSiegeDate()
 	{
-		while (getCastle().getSiegeDate().getTimeInMillis() < System.currentTimeMillis())
+		while (getCastle().getSiegeDate().getTimeInMillis() < WorldClock.current().millis())
 		{
 			if (getCastle().getSiegeDate().get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY
 					&& getCastle().getSiegeDate().get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY)

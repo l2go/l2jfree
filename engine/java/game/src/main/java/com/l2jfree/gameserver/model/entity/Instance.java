@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -188,8 +189,8 @@ public class Instance
 		cancelTimer();
 		if (duration > 0)
 		{
-			_checkTimeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new CheckTimeUp(duration), 500);
-			_instanceEndTime = System.currentTimeMillis() + duration + 500;
+			_checkTimeUpTask = ThreadPoolManager.getInstance().schedule(new CheckTimeUp(duration), 500);
+			_instanceEndTime = WorldClock.current().millis() + duration + 500;
 		}
 	}
 	
@@ -217,8 +218,8 @@ public class Instance
 	{
 		if (_players.remove(objectId) && _players.isEmpty() && _emptyDestroyTime >= 0)
 		{
-			_lastLeft = System.currentTimeMillis();
-			setDuration((int)(_instanceEndTime - System.currentTimeMillis() - 1000));
+			_lastLeft = WorldClock.current().millis();
+			setDuration((int)(_instanceEndTime - WorldClock.current().millis() - 1000));
 		}
 	}
 	
@@ -229,7 +230,6 @@ public class Instance
 		{
 			if (!player.isInMultiverse())
 				player.setInstanceId(0);
-			//player.sendPacket(SystemMessageId.INSTANCE_ZONE_DELETED_CANT_ACCESSED);
 			if (_tp == null)
 				player.teleToLocation(TeleportWhereType.Town);
 			else
@@ -374,7 +374,6 @@ public class Instance
 			factory.setIgnoringComments(true);
 			// Such validation will not find element 'instance'
 			//SchemaFactory sf = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
-			//factory.setSchema(sf.newSchema(new File(Config.DATAPACK_ROOT, "data/templates/instances.xsd")));
 			doc = factory.newDocumentBuilder().parse(xml);
 			
 			for (Node n = doc.getFirstChild(); n != null; n = n.getNextSibling())
@@ -416,9 +415,9 @@ public class Instance
 				if (a != null)
 				{
 					_checkTimeUpTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(
+							ThreadPoolManager.getInstance().schedule(
 									new CheckTimeUp(Integer.parseInt(a.getNodeValue()) * 60000), 15000);
-					_instanceEndTime = System.currentTimeMillis() + _checkTimeUpTask.getDelay(TimeUnit.MILLISECONDS);
+					_instanceEndTime = WorldClock.current().millis() + _checkTimeUpTask.getDelay(TimeUnit.MILLISECONDS);
 				}
 			}
 			/*else if ("timeDelay".equalsIgnoreCase(n.getNodeName()))
@@ -549,7 +548,7 @@ public class Instance
 		}
 		else if (_players.isEmpty() && _emptyDestroyTime > 0)
 		{
-			Long emptyTimeLeft = _lastLeft + _emptyDestroyTime - System.currentTimeMillis();
+			Long emptyTimeLeft = _lastLeft + _emptyDestroyTime - WorldClock.current().millis();
 			if (emptyTimeLeft <= 0)
 			{
 				interval = 0;
@@ -658,8 +657,8 @@ public class Instance
 	protected void scheduleCheckTimeUp(int remaining, int interval)
 	{
 		if (remaining >= 10000)
-			_checkTimeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new CheckTimeUp(remaining), interval);
+			_checkTimeUpTask = ThreadPoolManager.getInstance().schedule(new CheckTimeUp(remaining), interval);
 		else
-			_checkTimeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new TimeUp(), interval);
+			_checkTimeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), interval);
 	}
 }

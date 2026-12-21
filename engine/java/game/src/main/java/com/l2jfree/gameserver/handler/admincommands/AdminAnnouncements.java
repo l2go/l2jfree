@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.network.packets.server.CreatureSay;
  * - add_announcement text = adds text to startup announcements
  * - del_announcement id = deletes announcement with respective id
  * 
- * @version $Revision: 1.4.4.5 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminAnnouncements implements IAdminCommandHandler
 {
@@ -142,7 +141,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 			}
 			else
 				_chatReEnable.cancel(true);
-			_chatReEnable = ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			_chatReEnable = ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{

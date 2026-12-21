@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.network;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.util.LookupTable;
 
@@ -12404,7 +12403,7 @@ public enum SystemMessageId
 	 * ID: 1983<br>
 	 * Message: $s1
 	 */
-	S1(Config.PACKET_FINAL ? 1987 : 1983),
+	S1(1987),
 	
 	/**
 	 * ID: 1984<br>

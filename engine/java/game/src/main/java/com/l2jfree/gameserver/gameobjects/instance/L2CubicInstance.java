@@ -21,6 +21,7 @@ import java.util.concurrent.Future;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -38,7 +39,6 @@ import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 import com.l2jfree.gameserver.taskmanager.AttackStanceTaskManager;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 public class L2CubicInstance
 {
@@ -247,7 +247,7 @@ public class L2CubicInstance
 				*/
 				break;
 		}
-		_disappearTask = ThreadPoolManager.getInstance().scheduleGeneral(new Disappear(), totallifetime); // Disappear in 20 mins
+		_disappearTask = ThreadPoolManager.getInstance().schedule(new Disappear(), totallifetime); // Disappear in 20 mins
 	}
 	
 	public void doAction()
@@ -272,11 +272,11 @@ public class L2CubicInstance
 			case SMART_CUBIC_EVATEMPLAR:
 			case SMART_CUBIC_SHILLIENTEMPLAR:
 				_actionTask =
-						ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(new Action(_activationchance), 0,
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(new Action(_activationchance), 0,
 								_activationtime);
 				break;
 			case LIFE_CUBIC:
-				_actionTask = ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(new Heal(), 0, _activationtime);
+				_actionTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new Heal(), 0, _activationtime);
 				break;
 		}
 	}
@@ -563,9 +563,9 @@ public class L2CubicInstance
 				MagicSkillUse msu = new MagicSkillUse(_owner, _owner, SKILL_CUBIC_CURE, 1, 0, 0);
 				_owner.broadcastPacket(msu);
 			}
-			else if (Rnd.get(1, 100) < _chance)
+			else if (WorldRandom.current().get(1, 100) < _chance)
 			{
-				skill = _skills.get(Rnd.get(_skills.size()));
+				skill = _skills.get(WorldRandom.current().get(_skills.size()));
 				if (skill != null)
 				{
 					if (skill.getId() == SKILL_CUBIC_HEAL)

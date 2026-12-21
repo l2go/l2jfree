@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -21,7 +22,6 @@ import com.l2jfree.gameserver.handler.ISkillHandler;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.packets.server.ValidateLocation;
-import com.l2jfree.tools.random.Rnd;
 
 /*
  * Mobs can teleport players to them
@@ -46,7 +46,7 @@ public class GetPlayer implements ISkillHandler
 				if (trg.isAlikeDead())
 					continue;
 				// GetPlayer is a handler for skills of mobs, eg "Zaken" or "Porta"
-				trg.getPosition().setXYZ(activeChar.getX() + Rnd.get(-10, 10), activeChar.getY() + Rnd.get(-10, 10),
+				trg.getPosition().setXYZ(activeChar.getX() + WorldRandom.current().get(-10, 10), activeChar.getY() + WorldRandom.current().get(-10, 10),
 						activeChar.getZ());
 				trg.stopMove(null);
 				trg.sendPacket(new ValidateLocation(trg));

@@ -181,7 +181,7 @@ public final class OfflineTradeManager
 				}
 				catch (Throwable t)
 				{
-					t.printStackTrace();
+					_log.error("store failed", t);
 				}
 			}
 		}

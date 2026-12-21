@@ -55,7 +55,6 @@ public class AdminRegion implements IAdminCommandHandler
 				L2MapRegionRestart restart =
 						MapRegionManager.getInstance().getRestartLocation(region.getRestartId(activeChar));
 				
-				//activeChar.sendMessage("Actual region: " + region.getId());
 				activeChar.sendMessage("Respawn position will be: " + restart.getName() + " (" + restart.getLocName()
 						+ ")");
 				

@@ -124,7 +124,6 @@ public class PetDataTable
 				petData.setPetRegenMP(rset.getInt("mp_regeneration"));
 				petData.setOwnerExpTaken(rset.getFloat("owner_exp_share"));
 				
-				// if its the first data for this petid, we initialize its level Map
 				if (!petTable.containsKey(petId))
 					petTable.put(petId, new LinkedHashMap<Integer, L2PetData>());
 				

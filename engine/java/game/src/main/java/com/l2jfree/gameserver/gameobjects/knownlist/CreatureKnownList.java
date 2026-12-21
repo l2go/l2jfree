@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.gameobjects.knownlist;
 
 import java.util.Map;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -240,7 +241,7 @@ public class CreatureKnownList extends ObjectKnownList
 	
 	public final void updateKnownObjects()
 	{
-		final long now = System.currentTimeMillis();
+		final long now = WorldClock.current().millis();
 		synchronized (this)
 		{
 			if (now - _lastUpdate < 100)

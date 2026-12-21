@@ -26,6 +26,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -134,7 +135,7 @@ public class Auction
 	public Auction(int itemId, L2Clan Clan, long delay, int bid, String name)
 	{
 		_id = itemId;
-		_endDate = System.currentTimeMillis() + delay;
+		_endDate = WorldClock.current().millis() + delay;
 		_itemId = itemId;
 		_itemName = name;
 		_itemType = "ClanHall";
@@ -233,7 +234,7 @@ public class Auction
 	/** Task Manage */
 	private void startAutoTask()
 	{
-		long currentTime = System.currentTimeMillis();
+		long currentTime = WorldClock.current().millis();
 		long taskDelay = 0;
 		if (_endDate <= currentTime)
 		{
@@ -244,7 +245,7 @@ public class Auction
 		{
 			taskDelay = _endDate - currentTime;
 		}
-		ThreadPoolManager.getInstance().scheduleGeneral(new AutoEndTask(), taskDelay);
+		ThreadPoolManager.getInstance().schedule(new AutoEndTask(), taskDelay);
 	}
 	
 	public static String getItemTypeName(ItemTypeEnum value)
@@ -350,7 +351,7 @@ public class Auction
 						con.prepareStatement("UPDATE clan_hall_auction_bid SET bidder_name=?, max_bid=?, bid_at=? WHERE clan_hall_auction_id=? AND clan_id=?");
 				statement.setString(1, bidder.getClan().getLeaderName());
 				statement.setLong(2, bid);
-				statement.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+				statement.setTimestamp(3, new Timestamp(WorldClock.current().millis()));
 				statement.setInt(4, getId());
 				statement.setInt(5, bidder.getClanId());
 				statement.execute();
@@ -365,7 +366,7 @@ public class Auction
 				statement.setString(3, bidder.getName());
 				statement.setLong(4, bid);
 				statement.setString(5, bidder.getClan().getName());
-				statement.setTimestamp(6, new Timestamp(System.currentTimeMillis()));
+				statement.setTimestamp(6, new Timestamp(WorldClock.current().millis()));
 				statement.execute();
 				statement.close();
 				L2Player highest = L2World.getInstance().getPlayer(_highestBidderName);
@@ -378,12 +379,12 @@ public class Auction
 			if (_bidders.get(_highestBidderId) == null)
 			{
 				_bidders.put(_highestBidderId,
-						new Bidder(_highestBidderName, bidder.getClan().getName(), bid, System.currentTimeMillis()));
+						new Bidder(_highestBidderName, bidder.getClan().getName(), bid, WorldClock.current().millis()));
 			}
 			else
 			{
 				_bidders.get(_highestBidderId).setBid(bid);
-				_bidders.get(_highestBidderId).setTimeBid(System.currentTimeMillis());
+				_bidders.get(_highestBidderId).setTimeBid(WorldClock.current().millis());
 			}
 			bidder.sendPacket(SystemMessageId.BID_IN_CLANHALL_AUCTION);
 		}
@@ -497,7 +498,7 @@ public class Auction
 		else
 		{
 			/** Task waiting ClanHallManager is loaded every 3s */
-			ThreadPoolManager.getInstance().scheduleGeneral(new AutoEndTask(), 3000);
+			ThreadPoolManager.getInstance().schedule(new AutoEndTask(), 3000);
 		}
 	}
 	

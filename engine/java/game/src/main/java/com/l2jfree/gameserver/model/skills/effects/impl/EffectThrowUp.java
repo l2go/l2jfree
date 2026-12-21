@@ -66,7 +66,7 @@ public class EffectThrowUp extends L2Effect
 		
 		// approximation for moving futher when z coordinates are different
 		// TODO: handle Z axis movement better
-		offset += Math.abs(dz);
+		offset = (int)(offset + Math.abs(dz));
 		if (offset < 5)
 			offset = 5;
 		

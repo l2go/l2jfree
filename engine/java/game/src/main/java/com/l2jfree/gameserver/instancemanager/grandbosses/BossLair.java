@@ -25,7 +25,6 @@ import com.l2jfree.gameserver.model.quest.QuestState;
  * 
  * This class ...
  * control for sequence of fight against Antharas.
- * @version $Revision: $ $Date: $
  * @author  L2J_JP SANDMAN
  */
 public abstract class BossLair extends Entity
@@ -61,7 +60,7 @@ public abstract class BossLair extends Entity
 	{
 		if (isPlayersAnnihilated())
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{

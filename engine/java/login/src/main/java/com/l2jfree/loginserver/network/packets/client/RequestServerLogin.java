@@ -17,14 +17,11 @@ package com.l2jfree.loginserver.network.packets.client;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.loginserver.LoginConfig;
-import com.l2jfree.loginserver.LoginModule;
-import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.PlayOk;
-import com.l2jfree.loginserver.services.exception.MaintenanceException;
-import com.l2jfree.loginserver.services.exception.MaturityException;
+import com.l2jfree.loginserver.admission.WorldAdmission;
 
 /**
  * Fromat is ddc
@@ -99,40 +96,31 @@ public class RequestServerLogin extends L2ClientPacket
 			return;
 		}
 		
-		// if we didn't show the license we can't check these values
 		if (!LoginConfig.SHOW_LICENCE || client.hasLoginPair(_skey1, _skey2))
 		{
-			WorldPort world = LoginModule.currentWorld();
+			WorldPort world = client.logins().world();
 			boolean chosenWorldExists = world != null && world.status().serverId() == _serverId;
 			if (chosenWorldExists)
 			{
 				// make sure the world handles the info packet
 				world.expect(client.getIp());
 			}
-			try
+			// a server id that is not the id of the world is refused like a world under maintenance
+			WorldAdmission admission = chosenWorldExists
+					? client.logins().admission(client.getAge(), client.getAccessLevel())
+					: new WorldAdmission.UnderMaintenance();
+			switch (admission)
 			{
-				// a server id that is not the id of the world is refused like a world under maintenance
-				if (!chosenWorldExists)
-					throw MaintenanceException.MAINTENANCE;
-				
-				if (LoginManager.getInstance().isLoginPossible(client.getAge(), client.getAccessLevel()))
+				case WorldAdmission.Admitted admitted ->
 				{
 					client.setJoinedGS(true);
 					client.sendPacket(new PlayOk(sk));
-					LoginManager.getInstance().setAccountLastServerId(client.getAccount(), _serverId);
+					client.logins().setAccountLastServerId(client.getAccount(), _serverId);
 				}
-				else
-				{
-					client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
-				}
-			}
-			catch (MaintenanceException e)
-			{
-				client.closeLoginGame(LoginFail.REASON_MAINTENANCE_UNDERGOING);
-			}
-			catch (MaturityException e)
-			{
-				client.closeLoginGame(LoginFail.REASON_AGE_LIMITATION);
+				case WorldAdmission.Full full -> client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
+				case WorldAdmission.UnderMaintenance maintenance ->
+					client.closeLoginGame(LoginFail.REASON_MAINTENANCE_UNDERGOING);
+				case WorldAdmission.TooYoung young -> client.closeLoginGame(LoginFail.REASON_AGE_LIMITATION);
 			}
 		}
 		else

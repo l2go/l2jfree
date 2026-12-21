@@ -29,13 +29,13 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.L2Augmentation;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.Stats;
 import com.l2jfree.gameserver.network.packets.client.AbstractRefinePacket;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages the augmentation data and can also create new augmentations.
@@ -532,7 +532,6 @@ public class AugmentationData
 		// Note that stat12 stands for stat 1 AND 2 (same for stat34 ;p )
 		// this is because a value can contain up to 2 stat modifications
 		// (there are two short values packed in one integer value, meaning 4 stat modifications at max)
-		// for more info take a look at getAugStatsById(...)
 		
 		// Note: lifeStoneGrade: (0 means low grade, 3 top grade)
 		// First: determine whether we will add a skill/baseStatModifier or not
@@ -548,43 +547,43 @@ public class AugmentationData
 		switch (lifeStoneGrade)
 		{
 			case AbstractRefinePacket.GRADE_NONE:
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_NG_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_NG_SKILL_CHANCE)
 					generateSkill = true;
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_NG_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_NG_GLOW_CHANCE)
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_MID:
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_MID_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_MID_SKILL_CHANCE)
 					generateSkill = true;
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_MID_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_MID_GLOW_CHANCE)
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_HIGH:
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_HIGH_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_HIGH_SKILL_CHANCE)
 					generateSkill = true;
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_HIGH_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_HIGH_GLOW_CHANCE)
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_TOP:
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_TOP_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_TOP_SKILL_CHANCE)
 					generateSkill = true;
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_TOP_GLOW_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_TOP_GLOW_CHANCE)
 					generateGlow = true;
 				break;
 			case AbstractRefinePacket.GRADE_ACC:
-				if (Rnd.get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
+				if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
 					generateSkill = true;
 		}
 		
-		if (!generateSkill && Rnd.get(1, 100) <= Config.AUGMENTATION_BASESTAT_CHANCE)
-			stat34 = Rnd.get(BASESTAT_STR, BASESTAT_MEN);
+		if (!generateSkill && WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_BASESTAT_CHANCE)
+			stat34 = WorldRandom.current().get(BASESTAT_STR, BASESTAT_MEN);
 		
 		// Second: decide which grade the augmentation result is going to have:
 		// 0:yellow, 1:blue, 2:purple, 3:red
 		// The chances used here are most likely custom,
 		// whats known is: you cant have yellow with skill(or baseStatModifier)
 		// noGrade stone can not have glow, mid only with skill, high has a chance(custom), top allways glow
-		int resultColor = Rnd.get(0, 100);
+		int resultColor = WorldRandom.current().get(0, 100);
 		if (stat34 == 0 && !generateSkill)
 		{
 			if (resultColor <= (15 * lifeStoneGrade) + 40)
@@ -611,16 +610,16 @@ public class AugmentationData
 				case 1: // blue skill
 					stat34 =
 							((Integer)_blueSkills[lifeStoneLevel]
-									.get(Rnd.get(0, _blueSkills[lifeStoneLevel].size() - 1)));
+									.get(WorldRandom.current().get(0, _blueSkills[lifeStoneLevel].size() - 1)));
 					break;
 				case 2: // purple skill
 					stat34 =
-							((Integer)_purpleSkills[lifeStoneLevel].get(Rnd.get(0,
+							((Integer)_purpleSkills[lifeStoneLevel].get(WorldRandom.current().get(0,
 									_purpleSkills[lifeStoneLevel].size() - 1)));
 					break;
 				case 3: // red skill
 					stat34 =
-							((Integer)_redSkills[lifeStoneLevel].get(Rnd.get(0, _redSkills[lifeStoneLevel].size() - 1)));
+							((Integer)_redSkills[lifeStoneLevel].get(WorldRandom.current().get(0, _redSkills[lifeStoneLevel].size() - 1)));
 					break;
 			}
 			skill = _allSkills.get(stat34).getSkill();
@@ -650,30 +649,30 @@ public class AugmentationData
 		int offset;
 		if (stat34 == 0)
 		{
-			int temp = Rnd.get(2, 3);
+			int temp = WorldRandom.current().get(2, 3);
 			int colorOffset = resultColor * (10 * STAT_SUBBLOCKSIZE) + temp * STAT_BLOCKSIZE + 1;
 			offset = (lifeStoneLevel * STAT_SUBBLOCKSIZE) + colorOffset;
 			
-			stat34 = Rnd.get(offset, offset + STAT_SUBBLOCKSIZE - 1);
+			stat34 = WorldRandom.current().get(offset, offset + STAT_SUBBLOCKSIZE - 1);
 			if (generateGlow && lifeStoneGrade >= 2)
 				offset =
 						(lifeStoneLevel * STAT_SUBBLOCKSIZE) + (temp - 2) * STAT_BLOCKSIZE + lifeStoneGrade
 								* (10 * STAT_SUBBLOCKSIZE) + 1;
 			else
 				offset =
-						(lifeStoneLevel * STAT_SUBBLOCKSIZE) + (temp - 2) * STAT_BLOCKSIZE + Rnd.get(0, 1)
+						(lifeStoneLevel * STAT_SUBBLOCKSIZE) + (temp - 2) * STAT_BLOCKSIZE + WorldRandom.current().get(0, 1)
 								* (10 * STAT_SUBBLOCKSIZE) + 1;
 		}
 		else
 		{
 			if (!generateGlow)
-				offset = (lifeStoneLevel * STAT_SUBBLOCKSIZE) + Rnd.get(0, 1) * STAT_BLOCKSIZE + 1;
+				offset = (lifeStoneLevel * STAT_SUBBLOCKSIZE) + WorldRandom.current().get(0, 1) * STAT_BLOCKSIZE + 1;
 			else
 				offset =
-						(lifeStoneLevel * STAT_SUBBLOCKSIZE) + Rnd.get(0, 1) * STAT_BLOCKSIZE
+						(lifeStoneLevel * STAT_SUBBLOCKSIZE) + WorldRandom.current().get(0, 1) * STAT_BLOCKSIZE
 								+ (lifeStoneGrade + resultColor) / 2 * (10 * STAT_SUBBLOCKSIZE) + 1;
 		}
-		stat12 = Rnd.get(offset, offset + STAT_SUBBLOCKSIZE - 1);
+		stat12 = WorldRandom.current().get(offset, offset + STAT_SUBBLOCKSIZE - 1);
 		
 		if (_log.isDebugEnabled())
 			_log.debug("Augmentation success: stat12=" + stat12 + "; stat34=" + stat34 + "; resultColor=" + resultColor
@@ -708,16 +707,16 @@ public class AugmentationData
 				return null;
 		}
 		
-		int resultColor = Rnd.get(0, 3);
+		int resultColor = WorldRandom.current().get(0, 3);
 		L2Skill skill = null;
 		
 		// first augmentation (stats only)
-		stat12 = Rnd.get(ACC_STAT_SUBBLOCKSIZE);
+		stat12 = WorldRandom.current().get(ACC_STAT_SUBBLOCKSIZE);
 		
-		if (Rnd.get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
+		if (WorldRandom.current().get(1, 100) <= Config.AUGMENTATION_ACC_SKILL_CHANCE)
 		{
 			// second augmentation (skill)
-			stat34 = base + Rnd.get(skillsLength);
+			stat34 = base + WorldRandom.current().get(skillsLength);
 			if (_allSkills.containsKey(stat34))
 				skill = _allSkills.get(stat34).getSkill();
 		}
@@ -727,7 +726,7 @@ public class AugmentationData
 			// second augmentation (stats)
 			// calculating any different from stat12 value inside sub-block
 			// starting from next and wrapping over using remainder
-			stat34 = (stat12 + 1 + Rnd.get(ACC_STAT_SUBBLOCKSIZE - 1)) % ACC_STAT_SUBBLOCKSIZE;
+			stat34 = (stat12 + 1 + WorldRandom.current().get(ACC_STAT_SUBBLOCKSIZE - 1)) % ACC_STAT_SUBBLOCKSIZE;
 			// this is a stats - skipping skills
 			stat34 = base + skillsLength + ACC_STAT_SUBBLOCKSIZE * resultColor + stat34;
 		}

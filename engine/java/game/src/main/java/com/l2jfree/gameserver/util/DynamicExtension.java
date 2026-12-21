@@ -28,7 +28,6 @@ import com.l2jfree.config.L2Properties;
  * extension loader for l2j
  * 
  * @author galun
- * @version $Id: DynamicExtension.java,v 1.3 2006/05/14 17:19:39 galun Exp $
  */
 public class DynamicExtension
 {

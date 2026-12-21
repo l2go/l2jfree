@@ -28,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -47,7 +48,6 @@ import com.l2jfree.gameserver.model.zone.form.Shape;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.L2Collections;
 
 public class L2Zone implements FuncOwner
@@ -327,7 +327,7 @@ public class L2Zone implements FuncOwner
 		Location[] points = _restarts[type.ordinal()];
 		
 		if (points != null && points.length != 0)
-			return points[Rnd.get(points.length)];
+			return points[WorldRandom.current().get(points.length)];
 		
 		// No restartpoint defined
 		return null;
@@ -924,7 +924,7 @@ public class L2Zone implements FuncOwner
 			return Location.EMPTY_LOCATION;
 		}
 		
-		return _shapes[Rnd.get(_shapes.length)].getRandomLocation();
+		return _shapes[WorldRandom.current().get(_shapes.length)].getRandomLocation();
 	}
 	
 	/**

@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.model.mapregion;
 import org.apache.commons.lang3.ArrayUtils;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.base.Race;
 import com.l2jfree.gameserver.instancemanager.MapRegionManager;
@@ -24,7 +25,6 @@ import com.l2jfree.gameserver.instancemanager.TownManager;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.model.entity.Town;
 import com.l2jfree.gameserver.model.sevensigns.SevenSigns;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Noctarius
@@ -127,7 +127,7 @@ public final class L2MapRegionRestart
 		if (restartId != getRestartId())
 			return MapRegionManager.getInstance().getRestartPoint(restartId, player);
 		
-		return _restartPoints[Rnd.get(_restartPoints.length)];
+		return _restartPoints[WorldRandom.current().get(_restartPoints.length)];
 	}
 	
 	public Location getRandomChaoticRestartPoint(L2Player player)
@@ -137,7 +137,7 @@ public final class L2MapRegionRestart
 		if (restartId != getRestartId())
 			return MapRegionManager.getInstance().getChaoticRestartPoint(restartId, player);
 		
-		return _chaoticPoints[Rnd.get(_chaoticPoints.length)];
+		return _chaoticPoints[WorldRandom.current().get(_chaoticPoints.length)];
 	}
 	
 	public Race getBannedRace()

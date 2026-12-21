@@ -25,6 +25,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -186,7 +187,7 @@ public class SevenSigns
 			
 			// Schedule a time for the next period change.
 			SevenSignsPeriodChange sspc = new SevenSignsPeriodChange();
-			ThreadPoolManager.getInstance().scheduleGeneral(sspc, milliToChange);
+			ThreadPoolManager.getInstance().schedule(sspc, milliToChange);
 			
 			// Thanks to http://rainbow.arch.scriptmania.com/scripts/timezone_countdown.html for help with this.
 			double numSecs = (milliToChange / 1000) % 60;
@@ -433,7 +434,7 @@ public class SevenSigns
 	
 	public final long getMilliToPeriodChange()
 	{
-		long currTimeMillis = System.currentTimeMillis();
+		long currTimeMillis = WorldClock.current().millis();
 		long changeTimeMillis = _calendar.getTimeInMillis();
 		
 		return (changeTimeMillis - currTimeMillis);
@@ -512,7 +513,7 @@ public class SevenSigns
 		long nextPeriodChange = getMilliToPeriodChange();
 		long nextQuestStart = 0;
 		long nextValidStart = 0;
-		long tillDate = date.getTimeInMillis() - System.currentTimeMillis();
+		long tillDate = date.getTimeInMillis() - WorldClock.current().millis();
 		while ((2 * PERIOD_MAJOR_LENGTH + 2 * PERIOD_MINOR_LENGTH) < tillDate)
 			tillDate -= (2 * PERIOD_MAJOR_LENGTH + 2 * PERIOD_MINOR_LENGTH);
 		while (tillDate < 0)
@@ -1457,7 +1458,7 @@ public class SevenSigns
 			setCalendarForNextPeriodChange();
 			
 			SevenSignsPeriodChange sspc = new SevenSignsPeriodChange();
-			ThreadPoolManager.getInstance().scheduleGeneral(sspc, getMilliToPeriodChange());
+			ThreadPoolManager.getInstance().schedule(sspc, getMilliToPeriodChange());
 		}
 	}
 	

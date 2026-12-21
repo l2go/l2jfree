@@ -103,7 +103,6 @@ public final class MultisellTable
 		MultiSellListContainer list = new MultiSellListContainer();
 		if (listTemplate == null)
 			return list;
-		//list = new MultiSellListContainer();
 		list.setListId(listId);
 		if (npcId != 0 && !listTemplate.checkNpcId(npcId))
 			listTemplate.addNpcId(npcId);
@@ -168,7 +167,6 @@ public final class MultisellTable
 		else
 		// this is a list-all type
 		{
-			// if no taxes are applied, no modifications are needed
 			for (MultiSellEntry ent : listTemplate.getEntries())
 				list.addEntry(prepareEntry(ent, listTemplate.getApplyTaxes(), false, 0, 0, -2, 0, 0, 0, 0, 0, 0, 0,
 						0/*guess*/, taxRate));
@@ -196,7 +194,6 @@ public final class MultisellTable
 			// load the ingredient from the template
 			MultiSellIngredient newIngredient = new MultiSellIngredient(ing);
 			
-			// if taxes are to be applied, modify/add the adena count based on the template adena/ancient adena count
 			if (ing.getItemId() == PlayerInventory.ADENA_ID && ing.isTaxIngredient())
 			{
 				if (applyTaxes)
@@ -208,7 +205,6 @@ public final class MultisellTable
 				adenaAmount += ing.getItemCount();
 				continue; // do not adena yet, as taxIngredient adena entries might occur next (order not guaranteed)
 			}
-			// if it is an armor/weapon, modify the enchantment level appropriately, if necessary
 			// not used for clan reputation and fame
 			else if (maintainEnchantment && newIngredient.getItemId() > 0)
 			{
@@ -246,7 +242,6 @@ public final class MultisellTable
 			
 			if (maintainEnchantment)
 			{
-				// if it is an armor/weapon, modify the enchantment level appropriately
 				// (note, if maintain enchantment is "false" this modification will result to a +0)
 				L2Item tempItem = ItemTable.getInstance().getTemplate(ing.getItemId());
 				if (tempItem instanceof L2Armor || tempItem instanceof L2Weapon)

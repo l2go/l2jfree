@@ -24,7 +24,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * 0x53 WareHouseDepositList dh (h dddhh dhhh d)
  * 
- * @version $Revision: 1.4.2.1.2.4 $ $Date: 2005/03/27 15:29:39 $
  */
 public class WareHouseDepositList extends L2ServerPacket
 {

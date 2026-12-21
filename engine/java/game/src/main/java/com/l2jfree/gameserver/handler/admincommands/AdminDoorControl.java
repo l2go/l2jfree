@@ -40,7 +40,6 @@ import com.l2jfree.gameserver.model.entity.Castle;
  * 
  * - open = open selected door
  * - close = close selected door
- * @version $Revision: 1.2.4.5 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminDoorControl implements IAdminCommandHandler
 {

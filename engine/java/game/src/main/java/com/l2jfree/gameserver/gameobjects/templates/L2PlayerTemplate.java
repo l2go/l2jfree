@@ -17,12 +17,12 @@ package com.l2jfree.gameserver.gameobjects.templates;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
 import com.l2jfree.gameserver.gameobjects.base.Race;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.templates.StatsSet;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Base template for all type of playable characters
@@ -112,7 +112,6 @@ public class L2PlayerTemplate extends L2CreatureTemplate
 	private float lvlMpAdd;
 	private float lvlMpMod;
 	
-	// for female chars
 	private final double fCollisionRadius;
 	private final double fCollisionHeight;
 	
@@ -412,9 +411,9 @@ public class L2PlayerTemplate extends L2CreatureTemplate
 	public Location getStartingPosition()
 	{
 		if (getRace().equals(Race.Human) && getClassId().isMage())
-			return START_POINTS_HM[Rnd.get(START_POINTS_HM.length)];
+			return START_POINTS_HM[WorldRandom.current().get(START_POINTS_HM.length)];
 		Location[] pos = START_POINTS[getRace().ordinal()];
-		return pos[Rnd.get(pos.length)];
+		return pos[WorldRandom.current().get(pos.length)];
 	}
 	
 	public int getBaseFallSafeHeight(boolean female)

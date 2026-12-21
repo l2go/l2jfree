@@ -31,6 +31,7 @@ import java.util.concurrent.ScheduledFuture;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -113,7 +114,7 @@ public final class ObjectRestrictions
 	
 	public void shutdown()
 	{
-		System.out.println("ObjectRestrictions: storing started:");
+		_log.info("ObjectRestrictions: storing started:");
 		
 		// Replacing all rows belongs together
 		WorldTransaction.run("Storing the object restrictions", () -> {
@@ -127,7 +128,7 @@ public final class ObjectRestrictions
 				statement.execute();
 				statement.close();
 				
-				System.out.println("ObjectRestrictions: storing permanent restrictions.");
+				_log.info("ObjectRestrictions: storing permanent restrictions.");
 				// Store permanent restrictions
 				for (Entry<Integer, EnumSet<AvailableRestriction>> entry : _restrictionList.entrySet())
 				{
@@ -135,7 +136,7 @@ public final class ObjectRestrictions
 						insertRestriction(con, entry.getKey(), restriction, -1, null);
 				}
 				
-				System.out.println("ObjectRestrictions: storing paused events.");
+				_log.info("ObjectRestrictions: storing paused events.");
 				// Store paused restriction events
 				for (Entry<Integer, List<PausedTimedEvent>> entry : _pausedActions.entrySet())
 				{
@@ -146,7 +147,7 @@ public final class ObjectRestrictions
 					}
 				}
 				
-				System.out.println("ObjectRestrictions: stopping and storing running events.");
+				_log.info("ObjectRestrictions: stopping and storing running events.");
 				// Store running restriction events
 				for (Entry<Integer, List<TimedRestrictionAction>> entry : _runningActions.entrySet())
 				{
@@ -170,7 +171,7 @@ public final class ObjectRestrictions
 			}
 		});
 		
-		System.out.println("ObjectRestrictions: All data saved.");
+		_log.info("ObjectRestrictions: All data saved.");
 	}
 	
 	/**
@@ -426,7 +427,7 @@ public final class ObjectRestrictions
 		private final AvailableRestriction _restriction;
 		private final long _delay;
 		private final String _message;
-		private final long _starttime = System.currentTimeMillis();
+		private final long _starttime = WorldClock.current().millis();
 		private final ScheduledFuture<?> _task;
 		
 		private TimedRestrictionAction(Integer objId, AvailableRestriction restriction, long delay, String message)
@@ -488,7 +489,7 @@ public final class ObjectRestrictions
 		
 		private long getRemainingTime()
 		{
-			return getDelay() - (System.currentTimeMillis() - _starttime);
+			return getDelay() - (WorldClock.current().millis() - _starttime);
 		}
 		
 		private ScheduledFuture<?> getTask()

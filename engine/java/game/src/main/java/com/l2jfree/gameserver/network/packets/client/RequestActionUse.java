@@ -41,7 +41,6 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * This class represents a packet sent by the client when a player uses one of the buttons
  * in the action list (sit,attack,assist,social...)
  *
- * @version $Revision: 1.11.2.7.2.9 $ $Date: 2005/04/06 16:13:48 $
  */
 public class RequestActionUse extends L2ClientPacket
 {
@@ -164,7 +163,6 @@ public class RequestActionUse extends L2ClientPacket
 					}
 					else if (activeChar.isInOlympiadMode() && !activeChar.isOlympiadStart())
 					{
-						// if L2Player is in Olympiad and the match isn't already started, send a Server->Client packet ActionFailed
 						sendAF();
 						return;
 					}
@@ -215,13 +213,10 @@ public class RequestActionUse extends L2ClientPacket
 					//returns pet to control item
 					if (pet.isDead())
 						activeChar.sendPacket(SystemMessageId.DEAD_PET_CANNOT_BE_RETURNED);
-					//else if (pet.isOutOfControl())
-					//	activeChar.sendPacket(SystemMessageId.PET_REFUSING_ORDER);
 					else if (pet.isAttackingNow() || pet.isInCombat() || pet.isRooted() || pet.isBetrayed())
 						activeChar.sendPacket(SystemMessageId.PET_CANNOT_SENT_BACK_DURING_BATTLE);
 					else
 					{
-						// if it is a pet and not a summon
 						if (pet instanceof L2PetInstance)
 						{
 							if (pet.isHungry())
@@ -345,10 +340,7 @@ public class RequestActionUse extends L2ClientPacket
 				_log.info("96 Accessed");
 				break;
 			case 97: // Request Party Command Channel Info
-				//if (!PartyCommandManager.getInstance().isPlayerInChannel(activeChar))
-				//return;
 				_log.info("97 Accessed");
-				//PartyCommandManager.getInstance().getActiveChannelInfo(activeChar);
 				break;
 			case 1000: // Siege Golem - Siege Hammer
 				if (target instanceof L2DoorInstance)

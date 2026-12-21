@@ -16,40 +16,50 @@ package com.l2jfree.gameserver.gameobjects.ai;
 
 import java.util.List;
 
+import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
- * What an NPC decided during a think: the steps it asked for, in order, and nothing more. The thread that prepared it
- * did not write a coordinate, hurt anybody or send a packet. The world thread applies it, or drops it when it is out
- * of date.
+ * What an NPC decided during a think: the steps it asked for, in order, and nothing more. The think did not write a
+ * coordinate, hurt anybody or send a packet. The world applies the steps right after the think, and drops what is left
+ * when the actor is gone or its intention is no longer the one the think began with.
  *
- * @param generation the think this decision came from; only the latest think of an AI is applied
+ * @param epoch the intention epoch of the AI when the think began
  */
-record NpcDecision(List<Step> steps, int generation)
+record NpcDecision(List<Step> steps, int epoch)
 {
-	enum Kind
+	/** One thing the actor is asked to do. */
+	sealed interface Step permits MoveTo, MoveToPawn, Attack, Cast, SetTarget, Action
 	{
-		MOVE_TO,
-		MOVE_TO_PAWN,
-		ATTACK,
-		CAST,
-		/** The target the actor looks at: a think that sets it for a moment writes it here, and takes it back here. */
-		SET_TARGET,
-		/** Anything else a think does to the world: a teleport, a spawn. */
-		ACTION
 	}
 	
-	/**
-	 * One thing the actor is asked to do. {@code target} is what it looks at when it is applied, if anything. The action
-	 * of a cast is what must hold when that cast is made, and runs only if it is made.
-	 */
-	record Step(Kind kind, L2Object target, L2Skill skill, int x, int y, int z, int offset, Runnable action)
+	record MoveTo(int x, int y, int z) implements Step
 	{
-		boolean isMove()
-		{
-			return kind == Kind.MOVE_TO || kind == Kind.MOVE_TO_PAWN;
-		}
+	}
+	
+	/** A move toward a pawn can be refused when it is applied. */
+	record MoveToPawn(L2Object pawn, int offset) implements Step
+	{
+	}
+	
+	record Attack(L2Creature victim) implements Step
+	{
+	}
+	
+	/** The target the actor has as the cast is made; {@code onCast} is what must hold then, and runs only if it is made. */
+	record Cast(L2Object target, L2Skill skill, Runnable onCast) implements Step
+	{
+	}
+	
+	/** The target the actor looks at: a think that sets it for a moment writes it here, and takes it back here. */
+	record SetTarget(L2Object target) implements Step
+	{
+	}
+	
+	/** Anything else a think does to the world: a teleport, a spawn. */
+	record Action(Runnable action) implements Step
+	{
 	}
 	
 	boolean isEmpty()

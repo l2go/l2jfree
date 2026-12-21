@@ -50,7 +50,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
  * Written by Darki699
  * This class handles following admin commands:
  * - //sortmulti = creates multisell lists in the /data/multisell/items folder (need to create the /items folder first)
- * @version $Revision: 1.2.4.4 $ $Date: 2007/07/31 10:06:02 $
  * 
  */
 
@@ -361,7 +360,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			_log.error("makeMulti failed", e);
 		}
 		finally
 		{
@@ -414,7 +413,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				_log.error("getGMShopPrice failed", e);
 			}
 			finally
 			{

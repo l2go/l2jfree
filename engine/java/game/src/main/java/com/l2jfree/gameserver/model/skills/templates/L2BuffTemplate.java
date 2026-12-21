@@ -238,7 +238,6 @@ public class L2BuffTemplate
 	public boolean checkFaction(L2Player player)
 	{
 		return true;
-		// return ((_faction == 0 ||player.getFaction = _faction)
 	}
 	
 	/**
@@ -247,7 +246,6 @@ public class L2BuffTemplate
 	public boolean checkPrice(L2Player player)
 	{
 		return ((_adena == 0 || player.getInventory().getAdena() >= _adena));
-		// return ((_adena == 0 || player.getInventory().getAdena()>=_adena) &&
 		// (_points == 0 || (player.getFactionPoints>=_points)));
 	}
 	

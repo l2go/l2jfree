@@ -35,7 +35,6 @@ import com.l2jfree.loginserver.network.packets.L2ServerPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.PlayFail;
 import com.l2jfree.network.Connection;
-import com.l2jfree.network.NetworkServer;
 import com.l2jfree.tools.math.ScrambledKeyPair;
 import com.l2jfree.tools.random.Rnd;
 
@@ -81,14 +80,29 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 	
 	private boolean _card;
 	
-	public L2Client(NetworkServer<L2Client, L2ClientPacket, L2ServerPacket> networkServer, Channel channel)
+	private final L2ClientSelectorThread _selector;
+	
+	public L2Client(L2ClientSelectorThread networkServer, Channel channel)
 	{
 		super(networkServer, channel);
+		_selector = networkServer;
 		
 		_ip = getInetAddress().getHostAddress();
 		
-		_scrambledPair = LoginManager.getInstance().getScrambledRSAKeyPair();
-		_blowfishKey = LoginManager.getInstance().getBlowfishKey();
+		_scrambledPair = networkServer.logins().getScrambledRSAKeyPair();
+		_blowfishKey = networkServer.logins().getBlowfishKey();
+	}
+	
+	/** @return the selector this client is connected to */
+	public L2ClientSelectorThread selector()
+	{
+		return _selector;
+	}
+	
+	/** @return the accounts, the keys and the sessions of the login */
+	public LoginManager logins()
+	{
+		return _selector.logins();
 	}
 	
 	private LoginCrypt getLoginCrypt()
@@ -117,7 +131,7 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 		}
 		catch (IOException e)
 		{
-			e.printStackTrace();
+			_log.error("decrypt failed", e);
 			closeNow();
 			return false;
 		}
@@ -143,7 +157,7 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 		}
 		catch (IOException e)
 		{
-			e.printStackTrace();
+			_log.error("encrypt failed", e);
 			return false;
 		}
 		
@@ -346,7 +360,7 @@ public final class L2Client extends Connection<L2Client, L2ClientPacket, L2Serve
 		final String account = getAccount();
 		if (account != null && !hasJoinedGS())
 		{
-			LoginManager.getInstance().removeAuthedLoginClient(account, this);
+			logins().removeAuthedLoginClient(account, this);
 		}
 	}
 	

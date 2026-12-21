@@ -27,6 +27,7 @@ import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.model.items.ItemRequest;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
@@ -717,7 +718,7 @@ public class TradeList
 			if (template == null)
 				continue;
 			if (!template.isStackable())
-				slots += item.getCount();
+				slots = SlotCount.add(slots, item.getCount());
 			else if (partner.getInventory().getItemByItemId(item.getItem().getItemId()) == null)
 				slots++;
 		}
@@ -1049,7 +1050,6 @@ public class TradeList
 					// price should be the same
 					if (ti.getPrice() == item.getPrice())
 					{
-						// if requesting more than available - decrease count
 						if (ti.getCount() < item.getCount())
 							item.setCount(ti.getCount());
 						found = item.getCount() > 0;

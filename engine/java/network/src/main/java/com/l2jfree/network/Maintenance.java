@@ -18,12 +18,17 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * The one daemon thread of the network module for periodic housekeeping: the flush of the coalesced log lines and
  * the cleanup of the flood tables. It replaces the {@code Timer} of the old transport.
  */
 final class Maintenance
 {
+	private static final Logger _log = LoggerFactory.getLogger(Maintenance.class);
+	
 	private static final ScheduledExecutorService _scheduler = Executors.newSingleThreadScheduledExecutor(runnable -> {
 		Thread thread = new Thread(runnable, "network-maintenance");
 		thread.setDaemon(true);
@@ -50,7 +55,7 @@ final class Maintenance
 				}
 				catch (RuntimeException e)
 				{
-					e.printStackTrace();
+					_log.error("A periodic maintenance task failed", e);
 				}
 			}
 		}, interval, interval, TimeUnit.MILLISECONDS);

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -22,7 +23,6 @@ import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
-import com.l2jfree.tools.random.Rnd;
 
 public class L2PenaltyMonsterInstance extends L2MonsterInstance
 {
@@ -55,7 +55,7 @@ public class L2PenaltyMonsterInstance extends L2MonsterInstance
 	
 	public void setPlayerToKill(L2Player ptk)
 	{
-		if (Rnd.nextInt(100) <= 80)
+		if (WorldRandom.current().nextInt(100) <= 80)
 		{
 			CreatureSay cs =
 					new CreatureSay(getObjectId(), SystemChatChannelId.Chat_Normal, getName(),
@@ -74,7 +74,7 @@ public class L2PenaltyMonsterInstance extends L2MonsterInstance
 		if (!super.doDie(killer))
 			return false;
 		
-		if (Rnd.nextInt(100) <= 75)
+		if (WorldRandom.current().nextInt(100) <= 75)
 		{
 			CreatureSay cs =
 					new CreatureSay(getObjectId(), SystemChatChannelId.Chat_Normal, getName(),

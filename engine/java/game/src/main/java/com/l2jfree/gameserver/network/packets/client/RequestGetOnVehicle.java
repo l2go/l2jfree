@@ -25,7 +25,6 @@ import com.l2jfree.tools.geometry.Point3D;
 /**
  * This class ...
  * 
- * @version $Revision: 1.1.4.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestGetOnVehicle extends L2ClientPacket
 {

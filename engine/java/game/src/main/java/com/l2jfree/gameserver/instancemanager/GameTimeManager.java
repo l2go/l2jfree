@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -195,11 +196,11 @@ public final class GameTimeManager
 		}
 		catch (InterruptedException e)
 		{
-			e.printStackTrace();
+			_log.error("stopTimer failed", e);
 		}
 	}
 	
-	private static final long _gameStarted = System.currentTimeMillis();
+	private static final long _gameStarted = WorldClock.current().millis();
 	private static volatile int _gameTicks;
 	
 	public static int getGameTicks()
@@ -223,13 +224,13 @@ public final class GameTimeManager
 		@Override
 		protected void runTurn()
 		{
-			_gameTicks = (int)((System.currentTimeMillis() - _gameStarted) / MILLIS_IN_TICK);
+			_gameTicks = (int)((WorldClock.current().millis() - _gameStarted) / MILLIS_IN_TICK);
 		}
 		
 		@Override
 		protected void sleepTurn() throws InterruptedException
 		{
-			long delay = _gameStarted + (_gameTicks + 1) * MILLIS_IN_TICK - System.currentTimeMillis();
+			long delay = _gameStarted + (_gameTicks + 1) * MILLIS_IN_TICK - WorldClock.current().millis();
 			
 			if (delay > 0)
 				Thread.sleep(delay);

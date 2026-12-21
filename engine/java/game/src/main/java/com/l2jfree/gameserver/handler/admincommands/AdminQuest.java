@@ -48,7 +48,6 @@ public class AdminQuest implements IAdminCommandHandler
 			}
 			else
 			{
-				// try the first param as id
 				try
 				{
 					int questId = Integer.parseInt(parts[1]);
@@ -85,7 +84,6 @@ public class AdminQuest implements IAdminCommandHandler
 			String[] parts = command.split(" ");
 			if (parts.length < 2)
 			{
-				//activeChar.sendMessage("Example: //script_load <questFolder>/<questSubFolders...>/<filename>.<ext> ");
 				activeChar.sendMessage("Example: //script_load quests/SagasSuperclass/__init__.py");
 			}
 			else

@@ -27,6 +27,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -55,7 +57,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
 import com.l2jfree.gameserver.templates.StatsSet;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.L2Timer;
 
 /**
@@ -1058,12 +1059,12 @@ public class SevenSignsFestival implements SpawnListener
 	
 	public void setNextCycleStart()
 	{
-		_nextFestivalCycleStart = System.currentTimeMillis() + Config.ALT_FESTIVAL_CYCLE_LENGTH;
+		_nextFestivalCycleStart = WorldClock.current().millis() + Config.ALT_FESTIVAL_CYCLE_LENGTH;
 	}
 	
 	public void setNextFestivalStart(long milliFromNow)
 	{
-		_nextFestivalStart = System.currentTimeMillis() + milliFromNow;
+		_nextFestivalStart = WorldClock.current().millis() + milliFromNow;
 	}
 	
 	public final int getMinsToNextCycle()
@@ -1071,7 +1072,7 @@ public class SevenSignsFestival implements SpawnListener
 		if (SevenSigns.getInstance().isSealValidationPeriod())
 			return -1;
 		
-		return Math.round((_nextFestivalCycleStart - System.currentTimeMillis()) / 60000);
+		return Math.round((_nextFestivalCycleStart - WorldClock.current().millis()) / 60000);
 	}
 	
 	public final int getMinsToNextFestival()
@@ -1079,7 +1080,7 @@ public class SevenSignsFestival implements SpawnListener
 		if (SevenSigns.getInstance().isSealValidationPeriod())
 			return -1;
 		
-		return Math.round((_nextFestivalStart - System.currentTimeMillis()) / 60000) + 1;
+		return Math.round((_nextFestivalStart - WorldClock.current().millis()) / 60000) + 1;
 	}
 	
 	public final String getTimeToNextFestivalStr()
@@ -1359,7 +1360,7 @@ public class SevenSignsFestival implements SpawnListener
 			}
 			
 			// Update the highest scores and party list.
-			currFestData.set("date", String.valueOf(System.currentTimeMillis()));
+			currFestData.set("date", String.valueOf(WorldClock.current().millis()));
 			currFestData.set("score", offeringScore);
 			currFestData.set("members", Util.implodeString(partyMembers, ","));
 			
@@ -1727,7 +1728,6 @@ public class SevenSignsFestival implements SpawnListener
 				}
 				
 				// Spawn the festival chests, which enable the team to gain greater rewards
-				// for each chest they kill.
 				for (L2DarknessFestival festivalInst : _festivalInstances.values())
 				{
 					festivalInst.spawnFestivalMonsters(FESTIVAL_DEFAULT_RESPAWN, 3);
@@ -1803,9 +1803,6 @@ public class SevenSignsFestival implements SpawnListener
 		//		 * @return int Count
 		//		 */
 		//		public final int getInstanceCount()
-		//		{
-		//			return _festivalInstances.size();
-		//		}
 	}
 	
 	/**
@@ -1885,17 +1882,17 @@ public class SevenSignsFestival implements SpawnListener
 					int x = _startLocation._x;
 					int y = _startLocation._y;
 					
-					isPositive = (Rnd.nextInt(2) == 1);
+					isPositive = (WorldRandom.current().nextInt(2) == 1);
 					
 					if (isPositive)
 					{
-						x += Rnd.nextInt(FESTIVAL_MAX_OFFSET_X);
-						y += Rnd.nextInt(FESTIVAL_MAX_OFFSET_Y);
+						x += WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_X);
+						y += WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_Y);
 					}
 					else
 					{
-						x -= Rnd.nextInt(FESTIVAL_MAX_OFFSET_X);
-						y -= Rnd.nextInt(FESTIVAL_MAX_OFFSET_Y);
+						x -= WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_X);
+						y -= WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_Y);
 					}
 					
 					participant.getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
@@ -2000,20 +1997,20 @@ public class SevenSignsFestival implements SpawnListener
 				 * Random X and Y coords around the player start location, up to half of the maximum allowed offset are generated to prevent the mobs from all
 				 * moving to the exact same place.
 				 */
-				isPositive = (Rnd.nextInt(2) == 1);
+				isPositive = (WorldRandom.current().nextInt(2) == 1);
 				
 				if (isPositive)
 				{
-					x += Rnd.nextInt(FESTIVAL_MAX_OFFSET_X);
-					y += Rnd.nextInt(FESTIVAL_MAX_OFFSET_Y);
+					x += WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_X);
+					y += WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_Y);
 				}
 				else
 				{
-					x -= Rnd.nextInt(FESTIVAL_MAX_OFFSET_X);
-					y -= Rnd.nextInt(FESTIVAL_MAX_OFFSET_Y);
+					x -= WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_X);
+					y -= WorldRandom.current().nextInt(FESTIVAL_MAX_OFFSET_Y);
 				}
 				
-				L2CharPosition moveTo = new L2CharPosition(x, y, _startLocation._z, Rnd.nextInt(65536));
+				L2CharPosition moveTo = new L2CharPosition(x, y, _startLocation._z, WorldRandom.current().nextInt(65536));
 				
 				festivalMob.setRunning();
 				festivalMob.getAI().setIntention(CtrlIntention.AI_INTENTION_MOVE_TO, moveTo);
@@ -2023,14 +2020,9 @@ public class SevenSignsFestival implements SpawnListener
 		}
 		
 		//		public void setSpawnRate(int respawnDelay)
-		//		{
-		//			if (_log.isDebugEnabled())
 		//				_log.debug("SevenSignsFestival: Modifying spawn rate of festival mobs to " + respawnDelay + " ms for festival "
 		//						+ SevenSigns.getCabalShortName(_cabal) + " (" + getFestivalName(_levelRange) + ")");
 		//
-		//			for (L2FestivalMonsterInstance monsterInst : _npcInsts)
-		//				monsterInst.getSpawn().setRespawnDelay(respawnDelay);
-		//		}
 		
 		/**
 		 * Used to spawn monsters unique to the festival. <BR>
@@ -2090,7 +2082,7 @@ public class SevenSignsFestival implements SpawnListener
 					npcSpawn.setLocx(currSpawn._x);
 					npcSpawn.setLocy(currSpawn._y);
 					npcSpawn.setLocz(currSpawn._z);
-					npcSpawn.setHeading(Rnd.nextInt(65536));
+					npcSpawn.setHeading(WorldRandom.current().nextInt(65536));
 					npcSpawn.setAmount(1);
 					npcSpawn.setRespawnDelay(respawnDelay);
 					
@@ -2101,7 +2093,6 @@ public class SevenSignsFestival implements SpawnListener
 					L2FestivalMonsterInstance festivalMob = (L2FestivalMonsterInstance)npcSpawn.doSpawn();
 					
 					// Set the offering bonus to 2x or 5x the amount per kill,
-					// if this spawn is part of an increased challenge or is a festival chest.
 					if (spawnType == 1)
 						festivalMob.setOfferingBonus(2);
 					else if (spawnType == 3)
@@ -2247,7 +2238,7 @@ public class SevenSignsFestival implements SpawnListener
 			_z = z;
 			
 			// Generate a random heading if no positive one given.
-			_heading = (heading < 0) ? Rnd.nextInt(65536) : heading;
+			_heading = (heading < 0) ? WorldRandom.current().nextInt(65536) : heading;
 			
 			_npcId = -1;
 		}
@@ -2258,7 +2249,7 @@ public class SevenSignsFestival implements SpawnListener
 			_y = spawnData[1];
 			_z = spawnData[2];
 			
-			_heading = (spawnData[3] < 0) ? Rnd.nextInt(65536) : spawnData[3];
+			_heading = (spawnData[3] < 0) ? WorldRandom.current().nextInt(65536) : spawnData[3];
 			
 			if (spawnData.length > 4)
 				_npcId = spawnData[4];

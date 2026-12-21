@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestWithDrawalParty extends L2ClientPacket
 {

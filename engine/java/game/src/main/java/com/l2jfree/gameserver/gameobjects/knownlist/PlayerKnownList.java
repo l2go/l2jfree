@@ -85,10 +85,7 @@ public final class PlayerKnownList extends PlayableKnownList
 	{
 		if (object.getPoly().isMorphed() && object.getPoly().getPolyType().equals("item"))
 		{
-			//if (object.getPolytype().equals("item"))
 			getActiveChar().sendPacket(new SpawnItem(object));
-			//else if (object.getPolytype().equals("npc"))
-			//	sendPacket(new NpcInfoPoly(object, this));
 		}
 		else
 		{

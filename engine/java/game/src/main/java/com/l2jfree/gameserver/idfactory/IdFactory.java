@@ -24,13 +24,13 @@ import java.sql.Timestamp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.2.1.2.7 $ $Date: 2005/04/11 10:06:12 $
  */
 public abstract class IdFactory
 {
@@ -67,19 +67,12 @@ public abstract class IdFactory
 			"SELECT blocked_player_id FROM player_block WHERE blocked_player_id >= ? AND blocked_player_id < ?",
 			"SELECT owner_player_id FROM item WHERE owner_player_id >= ? AND owner_player_id < ?",
 			"SELECT player_id FROM cursed_weapon WHERE player_id >= ? AND player_id < ?",
-			"SELECT player_id FROM player_mail WHERE player_id >= ? AND player_id < ?",
-			"SELECT sender_player_id FROM player_mail WHERE sender_player_id >= ? AND sender_player_id < ?",
 			"SELECT player_id FROM offline_store WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM offline_store_item WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM seven_signs_player WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM olympiad_noble WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM olympiad_noble_month_end WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM hero WHERE player_id >= ? AND player_id < ?",
-			"SELECT player1_id FROM couple WHERE player1_id >= ? AND player1_id < ?",
-			"SELECT player2_id FROM couple WHERE player2_id >= ? AND player2_id < ?",
-			"SELECT owner_player_id FROM forum WHERE owner_player_id >= ? AND owner_player_id < ?",
-			"SELECT author_player_id FROM forum_topic WHERE author_player_id >= ? AND author_player_id < ?",
-			"SELECT author_player_id FROM forum_post WHERE author_player_id >= ? AND author_player_id < ?",
 			"SELECT player_id FROM player_restriction WHERE player_id >= ? AND player_id < ?",
 			"SELECT player_id FROM leaderboard_entry WHERE player_id >= ? AND player_id < ?",
 			"SELECT leader_player_id FROM clan WHERE leader_player_id >= ? AND leader_player_id < ?",
@@ -102,7 +95,6 @@ public abstract class IdFactory
 			"SELECT owner_clan_id FROM fort WHERE owner_clan_id >= ? AND owner_clan_id < ?",
 			"SELECT owner_clan_id FROM clan_hall WHERE owner_clan_id >= ? AND owner_clan_id < ?",
 			"SELECT clan_id FROM clan_hall_auction_bid WHERE clan_id >= ? AND clan_id < ?",
-			"SELECT owner_clan_id FROM forum WHERE owner_clan_id >= ? AND owner_clan_id < ?",
 			// Items and pets (a shortcut can point to an item)
 			"SELECT id FROM item WHERE id >= ? AND id < ?",
 			"SELECT owner_pet_id FROM item WHERE owner_pet_id >= ? AND owner_pet_id < ?",
@@ -111,7 +103,6 @@ public abstract class IdFactory
 			"SELECT item_id FROM offline_store_item WHERE item_id >= ? AND item_id < ?",
 			"SELECT target_id FROM player_shortcut WHERE target_id >= ? AND target_id < ? AND shortcut_type_id = 1",
 			// Couples, items on the ground, crests
-			"SELECT id FROM couple WHERE id >= ? AND id < ?",
 			"SELECT id FROM ground_item WHERE id >= ? AND id < ?",
 			"SELECT crest_id FROM clan WHERE crest_id >= ? AND crest_id < ?",
 			"SELECT large_crest_id FROM clan WHERE large_crest_id >= ? AND large_crest_id < ?",
@@ -186,7 +177,7 @@ public abstract class IdFactory
 			for (String line : TIMESTAMPS_CLEAN)
 			{
 				stmt = con.prepareStatement(line);
-				stmt.setTimestamp(1, new Timestamp(System.currentTimeMillis()));
+				stmt.setTimestamp(1, new Timestamp(WorldClock.current().millis()));
 				cleanCount += stmt.executeUpdate();
 				stmt.close();
 			}

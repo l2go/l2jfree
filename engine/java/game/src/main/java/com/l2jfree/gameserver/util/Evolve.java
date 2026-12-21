@@ -108,10 +108,10 @@ public final class Evolve
 		petSummon.startFeed();
 		item.setEnchantLevel(petSummon.getLevel());
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new EvolveFinalizer(player, petSummon), 900);
+		ThreadPoolManager.getInstance().schedule(new EvolveFinalizer(player, petSummon), 900);
 		
 		if (petSummon.getCurrentFed() <= 0)
-			ThreadPoolManager.getInstance().scheduleGeneral(new EvolveFeedWait(player, petSummon), 60000);
+			ThreadPoolManager.getInstance().schedule(new EvolveFeedWait(player, petSummon), 60000);
 		else
 			petSummon.startFeed();
 		

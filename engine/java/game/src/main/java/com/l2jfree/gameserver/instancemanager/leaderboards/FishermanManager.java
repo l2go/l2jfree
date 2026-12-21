@@ -23,6 +23,7 @@ import java.util.concurrent.Future;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -84,7 +85,7 @@ public class FishermanManager
 	{
 		if (_actionTask == null)
 			_actionTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new saveTask(), 1000,
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new saveTask(), 1000,
 							SAVETASK_DELAY * 60000);
 	}
 	
@@ -104,7 +105,7 @@ public class FishermanManager
 			_log.info("FishManager: Autotask init.");
 			formRank();
 			saveData();
-			nextTimeUpdateReward = System.currentTimeMillis() + SAVETASK_DELAY * 60000;
+			nextTimeUpdateReward = WorldClock.current().millis() + SAVETASK_DELAY * 60000;
 		}
 	}
 	
@@ -112,7 +113,7 @@ public class FishermanManager
 	{
 		if (_actionTask == null)
 			_actionTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new saveTask(), 1000,
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new saveTask(), 1000,
 							SAVETASK_DELAY * 60000);
 	}
 	
@@ -231,7 +232,7 @@ public class FishermanManager
 	
 	private int calcMinTo()
 	{
-		return ((int)(nextTimeUpdateReward - System.currentTimeMillis())) / 60000;
+		return ((int)(nextTimeUpdateReward - WorldClock.current().millis())) / 60000;
 	}
 	
 	private String tx(int counter, String name, int kills, int deaths, boolean mi)

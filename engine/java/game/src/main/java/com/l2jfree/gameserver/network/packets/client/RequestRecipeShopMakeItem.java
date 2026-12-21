@@ -82,14 +82,12 @@ public class RequestRecipeShopMakeItem extends L2ClientPacket
 		}
 		if (manufacturer.getPrivateStoreType() != 5)
 		{
-			//activeChar.sendMessage("Cannot make items while trading");
 			sendAF();
 			return;
 		}
 		
 		if (activeChar.isInCraftMode() || manufacturer.isInCraftMode())
 		{
-			//activeChar.sendMessage("Currently in Craft Mode");
 			sendAF();
 			return;
 		}

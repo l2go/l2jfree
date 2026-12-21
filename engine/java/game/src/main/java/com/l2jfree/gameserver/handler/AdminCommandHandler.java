@@ -16,25 +16,23 @@ package com.l2jfree.gameserver.handler;
 
 import java.util.function.Consumer;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.admincommands.AdminAI;
 import com.l2jfree.gameserver.handler.admincommands.AdminAdmin;
 import com.l2jfree.gameserver.handler.admincommands.AdminAnnouncements;
-import com.l2jfree.gameserver.handler.admincommands.AdminBBS;
 import com.l2jfree.gameserver.handler.admincommands.AdminBan;
 import com.l2jfree.gameserver.handler.admincommands.AdminBanChat;
 import com.l2jfree.gameserver.handler.admincommands.AdminBoat;
 import com.l2jfree.gameserver.handler.admincommands.AdminBuffs;
-import com.l2jfree.gameserver.handler.admincommands.AdminCTFEngine;
 import com.l2jfree.gameserver.handler.admincommands.AdminCache;
 import com.l2jfree.gameserver.handler.admincommands.AdminCamera;
 import com.l2jfree.gameserver.handler.admincommands.AdminChangeAccessLevel;
 import com.l2jfree.gameserver.handler.admincommands.AdminContest;
 import com.l2jfree.gameserver.handler.admincommands.AdminCreateItem;
 import com.l2jfree.gameserver.handler.admincommands.AdminCursedWeapons;
-import com.l2jfree.gameserver.handler.admincommands.AdminDMEngine;
 import com.l2jfree.gameserver.handler.admincommands.AdminDelete;
 import com.l2jfree.gameserver.handler.admincommands.AdminDoorControl;
 import com.l2jfree.gameserver.handler.admincommands.AdminEditChar;
@@ -45,7 +43,6 @@ import com.l2jfree.gameserver.handler.admincommands.AdminEnchant;
 import com.l2jfree.gameserver.handler.admincommands.AdminExpSp;
 import com.l2jfree.gameserver.handler.admincommands.AdminFightCalculator;
 import com.l2jfree.gameserver.handler.admincommands.AdminFortSiege;
-import com.l2jfree.gameserver.handler.admincommands.AdminGeoEditor;
 import com.l2jfree.gameserver.handler.admincommands.AdminGeodata;
 import com.l2jfree.gameserver.handler.admincommands.AdminGm;
 import com.l2jfree.gameserver.handler.admincommands.AdminGmChat;
@@ -73,7 +70,6 @@ import com.l2jfree.gameserver.handler.admincommands.AdminRegion;
 import com.l2jfree.gameserver.handler.admincommands.AdminRepairChar;
 import com.l2jfree.gameserver.handler.admincommands.AdminRes;
 import com.l2jfree.gameserver.handler.admincommands.AdminRide;
-import com.l2jfree.gameserver.handler.admincommands.AdminSHEngine;
 import com.l2jfree.gameserver.handler.admincommands.AdminSendHome;
 import com.l2jfree.gameserver.handler.admincommands.AdminShop;
 import com.l2jfree.gameserver.handler.admincommands.AdminShutdown;
@@ -86,10 +82,7 @@ import com.l2jfree.gameserver.handler.admincommands.AdminSummon;
 import com.l2jfree.gameserver.handler.admincommands.AdminTarget;
 import com.l2jfree.gameserver.handler.admincommands.AdminTeleport;
 import com.l2jfree.gameserver.handler.admincommands.AdminTest;
-import com.l2jfree.gameserver.handler.admincommands.AdminTvTEngine;
-import com.l2jfree.gameserver.handler.admincommands.AdminTvTiEngine;
 import com.l2jfree.gameserver.handler.admincommands.AdminUnblockIp;
-import com.l2jfree.gameserver.handler.admincommands.AdminVIPEngine;
 import com.l2jfree.gameserver.handler.admincommands.AdminVitality;
 import com.l2jfree.gameserver.handler.admincommands.AdminZone;
 import com.l2jfree.gameserver.model.GMAudit;
@@ -110,19 +103,16 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		register(new AdminAI());
 		register(new AdminAdmin());
 		register(new AdminAnnouncements());
-		register(new AdminBBS());
 		register(new AdminBan());
 		register(new AdminBanChat());
 		register(new AdminBoat());
 		register(new AdminBuffs());
-		register(new AdminCTFEngine());
 		register(new AdminCache());
 		register(new AdminCamera());
 		register(new AdminChangeAccessLevel());
 		register(new AdminContest());
 		register(new AdminCreateItem());
 		register(new AdminCursedWeapons());
-		register(new AdminDMEngine());
 		register(new AdminDelete());
 		register(new AdminDoorControl());
 		register(new AdminEditChar());
@@ -133,7 +123,6 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		register(new AdminExpSp());
 		register(new AdminFightCalculator());
 		register(new AdminFortSiege());
-		register(new AdminGeoEditor());
 		register(new AdminGeodata());
 		register(new AdminGm());
 		register(new AdminGmChat());
@@ -161,7 +150,6 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		register(new AdminRepairChar());
 		register(new AdminRes());
 		register(new AdminRide());
-		register(new AdminSHEngine());
 		register(new AdminSendHome());
 		register(new AdminShop());
 		register(new AdminShutdown());
@@ -174,10 +162,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		register(new AdminTarget());
 		register(new AdminTeleport());
 		register(new AdminTest());
-		register(new AdminTvTEngine());
-		register(new AdminTvTiEngine());
 		register(new AdminUnblockIp());
-		register(new AdminVIPEngine());
 		register(new AdminVitality());
 		register(new AdminZone());
 		
@@ -260,7 +245,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 			@Override
 			public void run()
 			{
-				final long begin = System.currentTimeMillis();
+				final long begin = WorldClock.current().millis();
 				try
 				{
 					ThreadPoolManager.getInstance().runOnWorld(() -> runAs(activeChar::sendMessage,
@@ -274,7 +259,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 				}
 				finally
 				{
-					final long runtime = System.currentTimeMillis() - begin;
+					final long runtime = WorldClock.current().millis() - begin;
 					
 					if (runtime < ThreadPoolManager.MAXIMUM_RUNTIME_IN_MILLISEC_WITHOUT_WARNING)
 						return;

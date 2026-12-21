@@ -20,6 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -57,17 +58,17 @@ import com.l2jfree.gameserver.network.packets.server.PartySmallWindowDelete;
 import com.l2jfree.gameserver.network.packets.server.PartySmallWindowDeleteAll;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.ArrayBunch;
 
 /**
  * This class ...
  * 
  * @author nuocnam
- * @version $Revision: 1.6.2.2.2.6 $ $Date: 2005/04/11 19:12:16 $
  */
 public class L2Party
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(L2Party.class);
+	
 	private static final double[] BONUS_EXP_SP = { 1, 1.30, 1.39, 1.50, 1.54, 1.58, 1.63, 1.67, 1.71 };
 	
 	private CopyOnWriteArrayList<L2Player> _members = null;
@@ -181,7 +182,7 @@ public class L2Party
 				availableMembers.add(member);
 		}
 		if (!availableMembers.isEmpty())
-			return availableMembers.get(Rnd.get(availableMembers.size()));
+			return availableMembers.get(WorldRandom.current().get(availableMembers.size()));
 		
 		return null;
 	}
@@ -397,7 +398,6 @@ public class L2Party
 		broadcastToPartyMembers(msg);
 		broadcastToPartyMembers(new PartySmallWindowAdd(player));
 		
-		// if member has pet/summon add it to other as well
 		if (player.getPet() != null)
 		{
 			broadcastToPartyMembers(new ExPartyPetWindowAdd(player.getPet()));
@@ -499,7 +499,7 @@ public class L2Party
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				LOG.error("removePartyMember failed", e);
 			}
 			
 			SystemMessage msg;
@@ -831,8 +831,8 @@ public class L2Party
 		double preCalculationExp;
 		double preCalculationSp;
 		
-		xpReward *= getExpBonus(validMembers.size());
-		spReward *= getSpBonus(validMembers.size());
+		xpReward = (long)(xpReward * getExpBonus(validMembers.size()));
+		spReward = (int)(spReward * getSpBonus(validMembers.size()));
 		
 		double sqLevelSum = 0;
 		for (L2Playable character : validMembers)

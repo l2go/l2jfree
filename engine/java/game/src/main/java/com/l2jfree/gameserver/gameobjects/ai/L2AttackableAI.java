@@ -21,6 +21,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_I
 
 import java.util.Set;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
@@ -47,7 +48,6 @@ import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages AI of L2Attackable.<BR><BR>
@@ -87,13 +87,13 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 	private static final int MAX_ATTACK_TIMEOUT = 300; // int ticks, i.e. 30 seconds
 	
 	/** The delay after which the attacked is stopped */
-	private volatile int _attackTimeout;
+	private int _attackTimeout;
 	
 	/** The L2Attackable aggro counter */
 	private int _globalAggro;
 	
 	/** The flag used to indicate that a thinking action is in progress */
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	
 	/** For attack AI, analysis of mob and its targets */
 	private final SelfAnalysis _selfAnalysis = new SelfAnalysis();
@@ -207,12 +207,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			else if (me.getFactionId() == "ketra" && player.isAlliedWithKetra())
 				return false;
 			
-			//if player is disguised beleth faction ignores him
 			if (me.getFactionId() == "beleth" && player.isTransformed() && player.getTransformationId() == 101)
-				return false;
-			
-			//event playere are also ignored
-			if (player.isInFunEvent())
 				return false;
 			
 			// check if the target is within the grace period for JUST getting up from fake death
@@ -243,8 +238,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				// Los Check
 				return GeoData.getInstance().canSeeTarget(me, target);
 			
-			//if (target instanceof L2Summon)
-			//  return ((L2Summon)target).getKarma() > 0;
 			
 			// Check if the L2MonsterInstance target is aggressive
 			if (target instanceof L2MonsterInstance)
@@ -277,9 +270,6 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			// depending on config, do not allow mobs to attack _new_ players in peacezones,
 			// unless they are already following those players from outside the peacezone.
 			if (!Config.ALT_MOB_AGGRO_IN_PEACEZONE && target.isInsideZone(L2Zone.FLAG_PEACE))
-				return false;
-			
-			if (me.isChampion() && Config.CHAMPION_PASSIVE)
 				return false;
 			
 			// Check if the actor is Aggressive
@@ -595,21 +585,20 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			if (_actor.getPlanDistanceSq(((L2MinionInstance)_actor).getLeader()) > offset * offset)
 			{
 				int x1, y1, z1;
-				x1 = ((L2MinionInstance)_actor).getLeader().getX() + Rnd.nextInt((offset - 30) * 2) - (offset - 30);
-				y1 = ((L2MinionInstance)_actor).getLeader().getY() + Rnd.nextInt((offset - 30) * 2) - (offset - 30);
+				x1 = ((L2MinionInstance)_actor).getLeader().getX() + WorldRandom.current().nextInt((offset - 30) * 2) - (offset - 30);
+				y1 = ((L2MinionInstance)_actor).getLeader().getY() + WorldRandom.current().nextInt((offset - 30) * 2) - (offset - 30);
 				z1 = ((L2MinionInstance)_actor).getLeader().getZ();
 				// Move the actor to Location (x,y,z) server side AND client side by sending Server->Client packet MoveToLocation (broadcast)
 				moveTo(x1, y1, z1);
 			}
-			else if (Rnd.nextInt(RANDOM_WALK_RATE) == 0)
+			else if (WorldRandom.current().nextInt(RANDOM_WALK_RATE) == 0)
 			{
 				// self and clan buffs
 				for (L2Skill sk : _selfAnalysis.buffSkills)
 				{
 					if (_actor.getFirstEffect(sk.getId()) == null)
 					{
-						// if clan buffs, don't buff every time
-						if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && Rnd.nextInt(2) != 0)
+						if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && WorldRandom.current().nextInt(2) != 0)
 							continue;
 						if (_actor.getStatus().getCurrentMp() < sk.getMpConsume())
 							continue;
@@ -626,15 +615,14 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			}
 		}
 		// Order to the L2MonsterInstance to random walk (1/100)
-		else if (npc.getSpawn() != null && Rnd.nextInt(RANDOM_WALK_RATE) == 0 && !_actor.isNoRndWalk())
+		else if (npc.getSpawn() != null && WorldRandom.current().nextInt(RANDOM_WALK_RATE) == 0 && !_actor.isNoRndWalk())
 		{
 			// self and clan buffs
 			for (L2Skill sk : _selfAnalysis.buffSkills)
 			{
 				if (_actor.getFirstEffect(sk.getId()) == null)
 				{
-					// if clan buffs, don't buff every time
-					if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && Rnd.nextInt(2) != 0)
+					if (sk.getTargetType() != L2Skill.SkillTargetType.TARGET_SELF && WorldRandom.current().nextInt(2) != 0)
 						continue;
 					if (_actor.getStatus().getCurrentMp() < sk.getMpConsume())
 						continue;
@@ -677,12 +665,11 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			}
 			else
 			{
-				x1 += Rnd.nextInt(range * 2) - range;
-				y1 += Rnd.nextInt(range * 2) - range;
+				x1 += WorldRandom.current().nextInt(range * 2) - range;
+				y1 += WorldRandom.current().nextInt(range * 2) - range;
 				z1 = npc.getZ();
 			}
 			
-			//_log.config("Curent pos ("+getX()+", "+getY()+"), moving to ("+x1+", "+y1+").");
 			// Move the actor to Location (x,y,z) server side AND client side by sending Server->Client packet MoveToLocation (broadcast)
 			moveTo(x1, y1, z1);
 			// [L2J_JP ADD]
@@ -819,7 +806,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 										if (!Util.checkIfInRange(sk.getCastRange(), _actor, npc, true))
 											continue;
 										
-										if (10 >= Rnd.get(100)) // chance
+										if (10 >= WorldRandom.current().get(100)) // chance
 											continue;
 										if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 											break;
@@ -861,7 +848,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 									}
 									if (npc instanceof L2Boss)
 										chance = 6;
-									if (chance >= Rnd.get(100)) // chance
+									if (chance >= WorldRandom.current().get(100)) // chance
 										continue;
 									if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 										break;
@@ -966,7 +953,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				&& (_selfAnalysis.hasLongRangeSkills || _selfAnalysis.isArcher || _selfAnalysis.isHealer)
 				&& (_mostHatedAnalysis.isBalanced || _mostHatedAnalysis.isFighter)
 				&& (_mostHatedAnalysis.character.isRooted() || _mostHatedAnalysis.isSlower)
-				&& (Config.GEODATA == 2 ? 20 : 12) >= Rnd.get(100) // chance
+				&& (Config.GEODATA == 2 ? 20 : 12) >= WorldRandom.current().get(100) // chance
 		)
 		{
 			int posX = _actor.getX();
@@ -980,8 +967,8 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				signx = 1;
 			if (_actor.getY() > _mostHatedAnalysis.character.getY())
 				signy = 1;
-			posX += Math.round((float)((signx * ((range / 2) + (Rnd.get(range)))) - distance));
-			posY += Math.round((float)((signy * ((range / 2) + (Rnd.get(range)))) - distance));
+			posX += Math.round((float)((signx * ((range / 2) + (WorldRandom.current().get(range)))) - distance));
+			posY += Math.round((float)((signy * ((range / 2) + (WorldRandom.current().get(range)))) - distance));
 			setIntention(CtrlIntention.AI_INTENTION_MOVE_TO, new L2CharPosition(posX, posY, posZ, 0));
 			return;
 		}
@@ -1015,7 +1002,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (dist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= 8)
+						if (WorldRandom.current().nextInt(100) <= 8)
 						{
 							clientStopMoving(null);
 							performCast(sk, () -> {
@@ -1047,7 +1034,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (_mostHatedAnalysis.isMagicResistant)
 							chance /= 2;
 						
-						if (Rnd.nextInt(100) <= chance)
+						if (WorldRandom.current().nextInt(100) <= chance)
 						{
 							clientStopMoving(null);
 							performCast(sk, () -> {
@@ -1070,7 +1057,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (dist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= chance)
+						if (WorldRandom.current().nextInt(100) <= chance)
 						{
 							clientStopMoving(null);
 							performCast(sk);
@@ -1092,7 +1079,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (secondHatedDist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= 2)
+						if (WorldRandom.current().nextInt(100) <= 2)
 						{
 							setActorTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
@@ -1111,7 +1098,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (dist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 1))
+						if (WorldRandom.current().nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 1))
 						{
 							clientStopMoving(null);
 							performCast(sk);
@@ -1132,7 +1119,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (secondHatedDist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 3))
+						if (WorldRandom.current().nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 3))
 						{
 							setActorTarget(_secondMostHatedAnalysis.character);
 							clientStopMoving(null);
@@ -1151,7 +1138,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (dist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= (_mostHatedAnalysis.isSlower ? 3 : 8))
+						if (WorldRandom.current().nextInt(100) <= (_mostHatedAnalysis.isSlower ? 3 : 8))
 						{
 							clientStopMoving(null);
 							performCast(sk);
@@ -1169,7 +1156,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 								|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 								|| (dist2 > castRange * castRange))
 							continue;
-						if (Rnd.nextInt(100) <= ((_selfAnalysis.isFighter && _actor.isRooted()) ? 15 : 7))
+						if (WorldRandom.current().nextInt(100) <= ((_selfAnalysis.isFighter && _actor.isRooted()) ? 15 : 7))
 						{
 							clientStopMoving(null);
 							performCast(sk);
@@ -1191,7 +1178,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						if (_secondMostHatedAnalysis.character == null
 								|| _secondMostHatedAnalysis.character.isAttackingDisabled())
 							chance += 10;
-						if (Rnd.nextInt(100) <= chance)
+						if (WorldRandom.current().nextInt(100) <= chance)
 						{
 							setActorTarget(_actor);
 							clientStopMoving(null);
@@ -1230,7 +1217,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 							|| (dist2 > castRange * castRange))
 						continue;
 					
-					if (Rnd.nextInt(100) <= castingChance)
+					if (WorldRandom.current().nextInt(100) <= castingChance)
 					{
 						clientStopMoving(null);
 						performCast(sk);
@@ -1266,17 +1253,17 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 		// **************************************************
 		// In case many mobs are trying to hit from same place, move a bit,
 		// circling around the target
-		if (Rnd.nextInt(100) <= 33) // check it once per 3 seconds
+		if (WorldRandom.current().nextInt(100) <= 33) // check it once per 3 seconds
 		{
 			for (L2Object nearby : _actor.getKnownList().getKnownCharactersInRadius(10))
 			{
 				if (nearby instanceof L2Attackable && nearby != _mostHatedAnalysis.character)
 				{
-					int diffx = Rnd.get(combinedCollision, combinedCollision + 40);
-					if (Rnd.get(10) < 5)
+					int diffx = WorldRandom.current().get(combinedCollision, combinedCollision + 40);
+					if (WorldRandom.current().get(10) < 5)
 						diffx = -diffx;
-					int diffy = Rnd.get(combinedCollision, combinedCollision + 40);
-					if (Rnd.get(10) < 5)
+					int diffy = WorldRandom.current().get(combinedCollision, combinedCollision + 40);
+					if (WorldRandom.current().get(10) < 5)
 						diffy = -diffy;
 					moveTo(_mostHatedAnalysis.character.getX() + diffx, _mostHatedAnalysis.character.getY() + diffy,
 							_mostHatedAnalysis.character.getZ());
@@ -1301,7 +1288,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (dist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= 8)
+				if (WorldRandom.current().nextInt(100) <= 8)
 				{
 					clientStopMoving(null);
 					performCast(sk, () -> _mostHatedAnalysis.isCanceled = true);
@@ -1333,7 +1320,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					chance /= 2;
 				if (sk.getCastRange() < 200)
 					chance += 3;
-				if (Rnd.nextInt(100) <= chance)
+				if (WorldRandom.current().nextInt(100) <= chance)
 				{
 					clientStopMoving(null);
 					performCast(sk, () -> _selfAnalysis.lastDebuffTick = GameTimeManager.getGameTicks());
@@ -1352,7 +1339,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (dist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= 7)
+				if (WorldRandom.current().nextInt(100) <= 7)
 				{
 					clientStopMoving(null);
 					performCast(sk);
@@ -1375,7 +1362,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (secondHatedDist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= 3)
+				if (WorldRandom.current().nextInt(100) <= 3)
 				{
 					setActorTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
@@ -1394,7 +1381,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (dist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= 10)
+				if (WorldRandom.current().nextInt(100) <= 10)
 				{
 					clientStopMoving(null);
 					performCast(sk);
@@ -1417,7 +1404,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (secondHatedDist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
+				if (WorldRandom.current().nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
 				{
 					setActorTarget(_secondMostHatedAnalysis.character);
 					clientStopMoving(null);
@@ -1438,7 +1425,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (dist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
+				if (WorldRandom.current().nextInt(100) <= (_selfAnalysis.isHealer ? 10 : 4))
 				{
 					clientStopMoving(null);
 					performCast(sk);
@@ -1457,7 +1444,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 						|| _actor.getStatus().getCurrentMp() < _actor.getStat().getMpConsume(sk)
 						|| (dist2 > castRange * castRange))
 					continue;
-				if (Rnd.nextInt(100) <= ((sk.getCastRange() < 200) ? 10 : 7))
+				if (WorldRandom.current().nextInt(100) <= ((sk.getCastRange() < 200) ? 10 : 7))
 				{
 					clientStopMoving(null);
 					performCast(sk);
@@ -1480,7 +1467,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				if (_secondMostHatedAnalysis.character == null
 						|| _secondMostHatedAnalysis.character.isAttackingDisabled())
 					chance += 10;
-				if (Rnd.nextInt(100) <= chance)
+				if (WorldRandom.current().nextInt(100) <= chance)
 				{
 					setActorTarget(_actor);
 					clientStopMoving(null);
@@ -1535,7 +1522,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				}
 			}
 			
-			if (Rnd.nextInt(100) <= castingChance)
+			if (WorldRandom.current().nextInt(100) <= castingChance)
 			{
 				clientStopMoving(null);
 				performCast(sk);

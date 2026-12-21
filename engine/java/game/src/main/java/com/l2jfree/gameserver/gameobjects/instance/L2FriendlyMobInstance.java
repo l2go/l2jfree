@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
  * These friendly mobs should only attack players with karma > 0
  * and it is always aggro, since it just attacks players with karma
  * 
- * @version $Revision: 1.20.4.6 $ $Date: 2005/07/23 16:13:39 $
  */
 public class L2FriendlyMobInstance extends L2Attackable
 {

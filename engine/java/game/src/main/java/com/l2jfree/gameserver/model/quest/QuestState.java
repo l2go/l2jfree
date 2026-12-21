@@ -24,6 +24,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -50,7 +51,6 @@ import com.l2jfree.gameserver.network.packets.server.TutorialCloseHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialEnableClientEvent;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Luis Arias
@@ -268,7 +268,6 @@ public final class QuestState
 	{
 		int completedStateFlags = 0; // initializing...
 		
-		// if there is no change since last setting, there is nothing to do here
 		if (cond == old)
 			return;
 		
@@ -310,7 +309,6 @@ public final class QuestState
 		// case 2: There were exist previously skipped steps
 		else
 		{
-			// if this is a push back to a previous step, clear all completion flags ahead
 			if (cond < old)
 			{
 				completedStateFlags &= ((1 << cond) - 1); // note, this also unsets the flag indicating that there exist skips
@@ -327,7 +325,6 @@ public final class QuestState
 					set("__compltdStateFlags", String.valueOf(completedStateFlags));
 				}
 			}
-			// if this moves forward, it changes nothing on previously skipped steps...so just mark this
 			// state and we are done
 			else
 			{
@@ -494,8 +491,6 @@ public final class QuestState
 		{
 			if (_log.isDebugEnabled())
 				_log.info(getPlayer().getName() + ": variable " + var + " isn't an integer: " + varint, e);
-			//	    if (Config.AUTODELETE_INVALID_QUEST_DATA)
-			//		exitQuest(true);
 		}
 		
 		return varint;
@@ -751,13 +746,13 @@ public final class QuestState
 			return true;
 		
 		long itemCount = 0;
-		int random = Rnd.get(L2DropData.MAX_CHANCE);
+		int random = WorldRandom.current().get(L2DropData.MAX_CHANCE);
 		
 		while (random < dropChance)
 		{
 			// Get the item quantity dropped
 			if (minCount < maxCount)
-				itemCount += Rnd.get(minCount, maxCount);
+				itemCount += WorldRandom.current().get(minCount, maxCount);
 			else if (minCount == maxCount)
 				itemCount += minCount;
 			else
@@ -769,7 +764,6 @@ public final class QuestState
 		
 		if (itemCount > 0)
 		{
-			// if over neededCount, just fill the gap
 			if (neededCount > 0 && currentCount + itemCount > neededCount)
 				itemCount = neededCount - currentCount;
 			
@@ -881,7 +875,7 @@ public final class QuestState
 	 */
 	public int getRandom(int max)
 	{
-		return Rnd.get(max);
+		return WorldRandom.current().get(max);
 	}
 	
 	/**

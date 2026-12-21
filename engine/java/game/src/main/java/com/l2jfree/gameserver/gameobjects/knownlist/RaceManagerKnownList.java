@@ -42,7 +42,6 @@ public class RaceManagerKnownList extends NpcKnownList
 		
 		if (object instanceof L2Player)
 		{
-			//_log.debugr("Sending delete monsrac info.");
 			DeleteObject obj = null;
 			for (int i = 0; i < 8; i++)
 			{

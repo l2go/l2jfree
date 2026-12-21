@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.ISkillHandler;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author evill33t
@@ -43,28 +43,28 @@ public class SummonTreasureKey implements ISkillHandler
 		{
 			case 1:
 			{
-				item_id = Rnd.get(6667, 6669);
+				item_id = WorldRandom.current().get(6667, 6669);
 				break;
 			}
 			case 2:
 			{
-				item_id = Rnd.get(6668, 6670);
+				item_id = WorldRandom.current().get(6668, 6670);
 				break;
 			}
 			case 3:
 			{
-				item_id = Rnd.get(6669, 6671);
+				item_id = WorldRandom.current().get(6669, 6671);
 				break;
 			}
 			case 4:
 			{
-				item_id = Rnd.get(6670, 6672);
+				item_id = WorldRandom.current().get(6670, 6672);
 				break;
 			}
 		}
 		
 		if (item_id != 0)
-			player.addItem("Skill", item_id, Rnd.get(2, 3), player, false);
+			player.addItem("Skill", item_id, WorldRandom.current().get(2, 3), player, false);
 	}
 	
 	@Override

@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2FortBallistaInstance;
 import com.l2jfree.gameserver.handler.ISkillHandler;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
-import com.l2jfree.tools.random.Rnd;
 
 public class BallistaBomb implements ISkillHandler
 {
@@ -35,7 +35,7 @@ public class BallistaBomb implements ISkillHandler
 		L2Creature target = targets[0];
 		if (target instanceof L2FortBallistaInstance)
 		{
-			if (Rnd.get(3) == 0)
+			if (WorldRandom.current().get(3) == 0)
 			{
 				target.setIsInvul(false);
 				target.reduceCurrentHp(target.getMaxHp() + 1, activeChar, skill);

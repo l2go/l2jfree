@@ -48,6 +48,8 @@ import com.l2jfree.util.LookupTable;
  */
 final class GeoEngine extends GeoData
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(GeoEngine.class);
+	
 	private static final byte EAST = 1;
 	private static final byte WEST = 2;
 	private static final byte SOUTH = 4;
@@ -323,7 +325,7 @@ final class GeoEngine extends GeoData
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("addGeoDataBug failed", e);
 			gm.sendMessage("GeoData bug save Failed!");
 		}
 	}
@@ -599,7 +601,6 @@ final class GeoEngine extends GeoData
 		{
 			// Avoid too long check
 			// Currently we calculate a middle point
-			// for wyvern users and otherwise for comfort
 			double divider = Math.sqrt((double)30000 / distance2);
 			geoTargetX = geoX + (int)(divider * dx);
 			geoTargetY = geoY + (int)(divider * dy);
@@ -607,7 +608,6 @@ final class GeoEngine extends GeoData
 			targetZ = (z + (int)(divider * dz));
 			dx = (geoTargetX - geoX);
 			dy = (geoTargetY - geoY);
-			// return startpoint;
 		}
 		
 		// Increment in Z coordinate when moving along X or Y axis
@@ -721,7 +721,7 @@ final class GeoEngine extends GeoData
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("nInitGeodata failed", e);
 			throw new Error("Failed to Load geo_index File.");
 		}
 		String line;
@@ -739,7 +739,7 @@ final class GeoEngine extends GeoData
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("nInitGeodata failed", e);
 			throw new Error("Failed to Read geo_index File.");
 		}
 		finally
@@ -767,7 +767,7 @@ final class GeoEngine extends GeoData
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			LOG.error("openBugLog failed", e);
 			throw new Error("Failed to Load geo_bugs.txt File.");
 		}
 	}

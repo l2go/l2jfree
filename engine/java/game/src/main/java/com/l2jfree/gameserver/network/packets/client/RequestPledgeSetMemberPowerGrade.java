@@ -61,7 +61,6 @@ public class RequestPledgeSetMemberPowerGrade extends L2ClientPacket
 		if (member.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
 		{
 			// also checked from client side
-			//activeChar.sendMessage("You cannot change academy member grade");
 			sendAF();
 			return;
 		}

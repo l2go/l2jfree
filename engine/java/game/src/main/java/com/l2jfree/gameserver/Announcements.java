@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.script.DateRange;
 /**
  * This class ...
  * 
- * @version $Revision: 1.5.2.1.2.7 $ $Date: 2005/03/29 23:15:14 $
  */
 public class Announcements
 {

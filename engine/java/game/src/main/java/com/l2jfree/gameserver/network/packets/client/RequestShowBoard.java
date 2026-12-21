@@ -14,14 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
-import com.l2jfree.gameserver.communitybbs.CommunityBoard;
+import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 
 /**
- * This class ...
- * 
- * @version $Revision: 1.2.4.2 $ $Date: 2005/03/27 15:29:30 $
+ * The client asks for the community board, which this server does not have.
  */
 public class RequestShowBoard extends L2ClientPacket
 {
@@ -48,7 +45,8 @@ public class RequestShowBoard extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		CommunityBoard.handleCommands(getClient(), Config.BBS_DEFAULT);
+		// there is no community board; the client is told so, as it was with CommunityType = 0
+		sendPacket(SystemMessageId.CB_OFFLINE);
 	}
 	
 	@Override

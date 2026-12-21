@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
@@ -26,7 +27,6 @@ import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.PlaySound;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author l3x
@@ -129,7 +129,7 @@ public class Sow implements ISkillHandler
 		if (basicSuccess < 1)
 			basicSuccess = 1;
 		
-		int rate = Rnd.nextInt(100);
+		int rate = WorldRandom.current().nextInt(100);
 		
 		return (rate < basicSuccess);
 	}

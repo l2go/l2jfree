@@ -21,6 +21,7 @@ import java.util.concurrent.Future;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.PetSkillsTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -33,7 +34,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public final class L2BabyPetInstance extends L2PetInstance
 {
@@ -145,7 +145,7 @@ public final class L2BabyPetInstance extends L2PetInstance
 	private final void startCastTask()
 	{
 		if (_majorHeal > 0 || _buffs != null || _recharge > 0)
-			_castTask = ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(new CastTask(), 3000, 1000);
+			_castTask = ThreadPoolManager.getInstance().scheduleAtFixedRate(new CastTask(), 3000, 1000);
 	}
 	
 	private final void stopCastTask()
@@ -175,7 +175,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 		
 		// calling useMagic changes the follow status, if the babypet actually casts
 		// (as opposed to failing due some factors, such as too low MP, etc).
-		// if the status has actually been changed, revert it.  Else, allow the pet to
 		// continue whatever it was trying to do.
 		// NOTE: This is important since the pet may have been told to attack a target.
 		// reverting the follow status will abort this attack!  While aborting the attack
@@ -195,8 +194,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 			final L2BabyPetInstance _baby = L2BabyPetInstance.this;
 			L2Player owner = _baby.getOwner();
 			
-			// if the owner is dead, merely wait for the owner to be resurrected
-			// if the pet is still casting from the previous iteration, allow the cast to complete...
 			if (owner != null && !owner.isDead() && !owner.isInvul() && !_baby.isCastingNow() && !_baby.isBetrayed()
 					&& !_baby.isMuted() && _baby.getAI().getIntention() != CtrlIntention.AI_INTENTION_CAST)
 			{
@@ -204,15 +201,13 @@ public final class L2BabyPetInstance extends L2PetInstance
 				
 				if (_majorHeal > 0)
 				{
-					// if the owner's HP is more than 80%, do nothing.
-					// if the owner's HP is very low (less than 20%) have a high chance for strong heal
 					// otherwise, have a low chance for weak heal
 					final double hpPercent = owner.getCurrentHp() / owner.getMaxHp();
-					if (hpPercent < 0.15 && !_baby.isSkillDisabled(_majorHeal) && Rnd.get(100) <= 75)
+					if (hpPercent < 0.15 && !_baby.isSkillDisabled(_majorHeal) && WorldRandom.current().get(100) <= 75)
 						skill =
 								SkillTable.getInstance().getInfo(_majorHeal,
 										PetSkillsTable.getInstance().getAvailableLevel(_baby, _majorHeal));
-					else if (hpPercent < 0.8 && !_baby.isSkillDisabled(_minorHeal) && Rnd.get(100) <= 25)
+					else if (hpPercent < 0.8 && !_baby.isSkillDisabled(_minorHeal) && WorldRandom.current().get(100) <= 25)
 						skill =
 								SkillTable.getInstance().getInfo(_minorHeal,
 										PetSkillsTable.getInstance().getAvailableLevel(_baby, _minorHeal));
@@ -257,7 +252,6 @@ public final class L2BabyPetInstance extends L2PetInstance
 							if (currentSkill.isDebuff() || currentSkill.isPassive() || currentSkill.isToggle())
 								continue;
 							
-							// if buff does not need to be casted - remove it from list
 							iter = _currentBuffs.iterator();
 							while (iter.hasNext())
 							{
@@ -287,7 +281,7 @@ public final class L2BabyPetInstance extends L2PetInstance
 						// buffs list ready, casting random
 						if (!_currentBuffs.isEmpty())
 						{
-							castSkill(_currentBuffs.get(Rnd.get(_currentBuffs.size())));
+							castSkill(_currentBuffs.get(WorldRandom.current().get(_currentBuffs.size())));
 							_currentBuffs.clear();
 							return;
 						}
@@ -297,7 +291,7 @@ public final class L2BabyPetInstance extends L2PetInstance
 				// buffs/heal not casted, trying recharge, if exist
 				if (_recharge > 0 && !_baby.isSkillDisabled(_recharge) && owner.getCurrentMp() / owner.getMaxMp() < 0.7
 						&& owner.isInCombat() // recharge casted only if owner in combat stance
-						&& Rnd.get(100) <= 60)
+						&& WorldRandom.current().get(100) <= 60)
 				{
 					skill =
 							SkillTable.getInstance().getInfo(_recharge,

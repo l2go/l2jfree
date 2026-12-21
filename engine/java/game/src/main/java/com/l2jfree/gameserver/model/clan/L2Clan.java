@@ -22,9 +22,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
-import com.l2jfree.gameserver.communitybbs.bb.Forum;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -60,7 +59,6 @@ import com.l2jfree.util.ArrayBunch;
 /**
  * This class ...
  * 
- * @version $Revision: 1.7.2.4.2.7 $ $Date: 2005/04/06 16:13:41 $
  */
 public class L2Clan
 {
@@ -105,7 +103,6 @@ public class L2Clan
 	
 	private boolean _hasCrestLarge;
 	
-	private Forum _forum;
 	
 	private final List<L2Skill> _skillList = new ArrayList<L2Skill>();
 	
@@ -305,7 +302,6 @@ public class L2Clan
 			_log.warn("BBS: Error while updating notice status for clan " + getClanId(), e);
 		}
 		
-		//		_noticeEnabled = noticeEnabled;
 		
 	}
 	
@@ -448,7 +444,6 @@ public class L2Clan
 		player.setPledgeClass(L2ClanMember.getCurrentPledgeClass(player));
 		player.sendPacket(new PledgeShowMemberListUpdate(player));
 		
-		//player.sendPacket(new UserInfo(player));
 		// Crest update
 		player.broadcastUserInfo();
 	}
@@ -538,7 +533,7 @@ public class L2Clan
 			if (player.isClanLeader())
 			{
 				SiegeManager.getInstance().removeSiegeSkills(player);
-				player.setClanCreateExpiryTime(System.currentTimeMillis() + Config.ALT_CLAN_CREATE_DAYS * 86400000L); //24*60*60*1000 = 86400000
+				player.setClanCreateExpiryTime(WorldClock.current().millis() + Config.ALT_CLAN_CREATE_DAYS * 86400000L); //24*60*60*1000 = 86400000
 			}
 			
 			// remove Clanskills from Player
@@ -561,7 +556,7 @@ public class L2Clan
 		}
 		else
 		{
-			removeMemberInDatabase(exMember, clanJoinExpiryTime, getLeaderId() == objectId ? System.currentTimeMillis()
+			removeMemberInDatabase(exMember, clanJoinExpiryTime, getLeaderId() == objectId ? WorldClock.current().millis()
 					+ Config.ALT_CLAN_CREATE_DAYS * 86400000L : 0);
 		}
 	}
@@ -812,23 +807,6 @@ public class L2Clan
 	public void setLevel(int level)
 	{
 		_level = level;
-		if (_level >= 2 && _forum == null && Config.COMMUNITY_TYPE > 0)
-		{
-			Forum forum = ForumsBBSManager.getInstance().getForumByName("ClanRoot");
-			
-			if (forum != null)
-			{
-				_forum = forum.getChildByName(_name);
-				
-				if (_forum == null)
-				{
-					_forum =
-							ForumsBBSManager.getInstance().createNewForum(_name,
-									ForumsBBSManager.getInstance().getForumByName("ClanRoot"), Forum.CLAN,
-									Forum.CLANMEMBERONLY, getClanId());
-				}
-			}
-		}
 	}
 	
 	/**
@@ -891,7 +869,6 @@ public class L2Clan
 	
 	private void restore()
 	{
-		//restorewars();
 		try
 		{
 			ClanRepository repository = ClanRepository.getInstance();
@@ -907,12 +884,12 @@ public class L2Clan
 				setAllyId(clanData.allianceId());
 				setAllyName(clanData.allianceName());
 				setAllyPenaltyExpiryTime(clanData.allyPenaltyExpiryTime(), clanData.allyPenaltyType());
-				if (getAllyPenaltyExpiryTime() < System.currentTimeMillis())
+				if (getAllyPenaltyExpiryTime() < WorldClock.current().millis())
 				{
 					setAllyPenaltyExpiryTime(0, 0);
 				}
 				setCharPenaltyExpiryTime(clanData.memberPenaltyExpiryTime());
-				if (getCharPenaltyExpiryTime() + Config.ALT_CLAN_JOIN_DAYS * 86400000L < System.currentTimeMillis()) //24*60*60*1000 = 86400000
+				if (getCharPenaltyExpiryTime() + Config.ALT_CLAN_JOIN_DAYS * 86400000L < WorldClock.current().millis()) //24*60*60*1000 = 86400000
 				{
 					setCharPenaltyExpiryTime(0);
 				}
@@ -1458,7 +1435,6 @@ public class L2Clan
 	{
 		if (_subPledges.get(pledgeType) != null)
 		{
-			//_log.warning("found sub-unit with id: "+pledgeType);
 			switch (pledgeType)
 			{
 				case SUBUNIT_ACADEMY:
@@ -1505,7 +1481,6 @@ public class L2Clan
 		try
 		{
 			// Retrieve all skills of this L2Player from the database
-			//_log.warning("clanPrivs restore for ClanId : "+getClanId());
 			
 			// Go though the recordset of this SQL query
 			for (RankPrivilegeRecord record : ClanRepository.getInstance().loadRankPrivileges(getClanId()))
@@ -1548,7 +1523,6 @@ public class L2Clan
 			
 			try
 			{
-				//_log.warning("requested store clan privs in db for rank: "+rank+", privs: "+privs);
 				ClanRepository.getInstance().saveRankPrivileges(getClanId(), rank, privs);
 			}
 			catch (Exception e)
@@ -1579,7 +1553,6 @@ public class L2Clan
 			
 			try
 			{
-				//_log.warning("requested store clan new privs in db for rank: "+rank);
 				ClanRepository.getInstance().saveRankPrivileges(getClanId(), rank, privs);
 			}
 			catch (Exception e)
@@ -1720,7 +1693,7 @@ public class L2Clan
 			activeChar.sendPacket(SystemMessageId.CANNOT_INVITE_YOURSELF);
 			return false;
 		}
-		if (getCharPenaltyExpiryTime() > System.currentTimeMillis())
+		if (getCharPenaltyExpiryTime() > WorldClock.current().millis())
 		{
 			activeChar.sendPacket(SystemMessageId.YOU_MUST_WAIT_BEFORE_ACCEPTING_A_NEW_MEMBER);
 			return false;
@@ -1732,7 +1705,7 @@ public class L2Clan
 			activeChar.sendPacket(sm);
 			return false;
 		}
-		if (target.getClanJoinExpiryTime() > System.currentTimeMillis())
+		if (target.getClanJoinExpiryTime() > WorldClock.current().millis())
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.C1_MUST_WAIT_BEFORE_JOINING_ANOTHER_CLAN);
 			sm.addString(target.getName());
@@ -1784,7 +1757,7 @@ public class L2Clan
 		}
 		
 		L2Clan leaderClan = activeChar.getClan();
-		if (leaderClan.getAllyPenaltyExpiryTime() > System.currentTimeMillis()
+		if (leaderClan.getAllyPenaltyExpiryTime() > WorldClock.current().millis()
 				&& leaderClan.getAllyPenaltyType() == PENALTY_TYPE_DISMISS_CLAN)
 		{
 			activeChar.sendPacket(SystemMessageId.CANT_INVITE_CLAN_WITHIN_1_DAY);
@@ -1821,7 +1794,7 @@ public class L2Clan
 			activeChar.sendPacket(sm);
 			return false;
 		}
-		else if (targetClan.getAllyPenaltyExpiryTime() > System.currentTimeMillis())
+		else if (targetClan.getAllyPenaltyExpiryTime() > WorldClock.current().millis())
 		{
 			if (targetClan.getAllyPenaltyType() == PENALTY_TYPE_CLAN_LEAVED)
 			{
@@ -1921,7 +1894,7 @@ public class L2Clan
 			player.sendPacket(SystemMessageId.TO_CREATE_AN_ALLY_YOU_CLAN_MUST_BE_LEVEL_5_OR_HIGHER);
 			return;
 		}
-		if (getAllyPenaltyExpiryTime() > System.currentTimeMillis())
+		if (getAllyPenaltyExpiryTime() > WorldClock.current().millis())
 		{
 			if (getAllyPenaltyType() == L2Clan.PENALTY_TYPE_DISSOLVE_ALLY)
 			{
@@ -1929,7 +1902,7 @@ public class L2Clan
 				return;
 			}
 		}
-		if (getDissolvingExpiryTime() > System.currentTimeMillis())
+		if (getDissolvingExpiryTime() > WorldClock.current().millis())
 		{
 			player.sendPacket(SystemMessageId.YOU_MAY_NOT_CREATE_ALLY_WHILE_DISSOLVING);
 			return;
@@ -1980,7 +1953,7 @@ public class L2Clan
 		
 		broadcastToOnlineAllyMembers(SystemMessageId.ALLIANCE_DISOLVED.getSystemMessage());
 		
-		long currentTime = System.currentTimeMillis();
+		long currentTime = WorldClock.current().millis();
 		// Every clan of the alliance and the leader clan leave the alliance together.
 		WorldTransaction.run("dissolve alliance " + getAllyId(), () -> {
 			for (L2Clan clan : ClanTable.getInstance().getClans())
@@ -2014,7 +1987,7 @@ public class L2Clan
 			player.sendPacket(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return false;
 		}
-		if (System.currentTimeMillis() < getDissolvingExpiryTime())
+		if (WorldClock.current().millis() < getDissolvingExpiryTime())
 		{
 			player.sendPacket(SystemMessageId.CANNOT_RISE_LEVEL_WHILE_DISSOLUTION_IN_PROGRESS);
 			return false;
@@ -2286,8 +2259,6 @@ public class L2Clan
 		 * 		to update clan level ingame
 		 * 	- remove broadcastClanStatus() to avoid members duplication
 		 */
-		//clan.broadcastToOnlineMembers(new PledgeStatusChanged(clan));
-		//clan.broadcastClanStatus();
 	}
 	
 	public List<L2Player> getOnlineAllyMembers()

@@ -39,12 +39,10 @@ import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2SummonInstance;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.handler.SkillTargetHandler;
-import com.l2jfree.gameserver.instancemanager.CoupleManager;
 import com.l2jfree.gameserver.instancemanager.FourSepulchersManager;
 import com.l2jfree.gameserver.instancemanager.SiegeManager;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.model.entity.Couple;
 import com.l2jfree.gameserver.model.entity.Siege;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
@@ -203,7 +201,6 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	private final int _skillInterruptTime;
 	private final int _coolTime;
 	private final int _reuseDelay;
-	// for item skills delay on equip
 	private final int _equipDelay;
 	
 	/** Target type of the skill : SELF, PARTY, CLAN, PET... */
@@ -263,9 +260,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	// they're not affected by rCrit values or buffs). Default loads -1 for all
 	// other skills but 0 to PDAM & BLOW
 	private final int _lethalEffect1; // percent of success for lethal 1st effect (hit cp to 1 or if mob hp to 50%) (only
-	// for PDAM skills)
 	private final int _lethalEffect2; // percent of success for lethal 2nd effect (hit cp,hp to 1 or if mob hp to 1) (only
-	// for PDAM skills)
 	private final boolean _directHpDmg; // If true then dmg is being make directly
 	private final boolean _isDance; // If true then casting more dances will cost more MP
 	private final boolean _isSong; // If true then casting more songs will cost more MP
@@ -1701,18 +1696,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 				}
 				case TARGET_COUPLE:
 				{
-					if (target != null && target instanceof L2Player)
-					{
-						int _chaid = activeChar.getObjectId();
-						int targetId = target.getObjectId();
-						for (Couple cl : CoupleManager.getInstance().getCouples())
-						{
-							if ((cl.getPlayer1Id() == _chaid && cl.getPlayer2Id() == targetId)
-									|| (cl.getPlayer2Id() == _chaid && cl.getPlayer1Id() == targetId))
-								return new L2Creature[] { target };
-						}
-					}
-					
+					// couples are gone with the wedding; nobody is anyone's partner
 					return null;
 				}
 				case TARGET_PET:
@@ -2582,7 +2566,6 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					if (addSummon(activeChar, player, radius, false))
 						targetList.add(player.getPet());
 					
-					// if player in olympiad mode or not in clan and not in party
 					if (player.isInOlympiadMode() || !(hasClan || hasParty))
 						return new L2Creature[] { player };
 					
@@ -2861,7 +2844,6 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 					}
 					else if (activeChar instanceof L2Npc)
 					{
-						// for buff purposes, returns one unbuffed friendly mob nearby or mob itself?
 						L2Npc npc = (L2Npc)activeChar;
 						for (L2Object newTarget : activeChar.getKnownList().getKnownObjects().values())
 						{
@@ -3136,7 +3118,6 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 				{
 					if (!(target instanceof L2DoorInstance) && !(target instanceof L2ChestInstance))
 					{
-						// activeChar.sendPacket(SystemMessageId.TARGET_IS_INCORRECT);
 						return null;
 					}
 					
@@ -3905,7 +3886,6 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 		
 		Env env = new Env();
 		env.player = effector.getOwner();
-		//env.cubic = effector;
 		env.target = effected;
 		env.skill = this;
 		

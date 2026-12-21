@@ -93,7 +93,6 @@ public final class EffectRelax extends L2Effect
 			if (getSkill().isToggle())
 			{
 				getEffected().sendPacket(SystemMessageId.SKILL_REMOVED_DUE_LACK_MP);
-				// if (getEffected() instanceof L2Player)
 				// ((L2Player)getEffected()).standUp();
 				retval = false;
 			}

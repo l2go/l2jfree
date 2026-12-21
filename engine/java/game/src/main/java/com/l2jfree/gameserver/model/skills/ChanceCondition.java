@@ -16,8 +16,8 @@ package com.l2jfree.gameserver.model.skills;
 
 import java.util.Arrays;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.templates.StatsSet;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author kombat/crion
@@ -147,7 +147,7 @@ public final class ChanceCondition
 		if (_elements != null && Arrays.binarySearch(_elements, element) < 0)
 			return false;
 		
-		return _triggerType.check(event) && Rnd.get(100) < _chance;
+		return _triggerType.check(event) && WorldRandom.current().get(100) < _chance;
 	}
 	
 	@Override

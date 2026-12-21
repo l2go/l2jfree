@@ -28,7 +28,7 @@ import com.l2jfree.gameserver.model.skills.L2Skill.SkillTargetType;
 
 public class L2PlayerAI extends L2CreatureAI
 {
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	
 	public L2PlayerAI(AIAccessor accessor)
 	{

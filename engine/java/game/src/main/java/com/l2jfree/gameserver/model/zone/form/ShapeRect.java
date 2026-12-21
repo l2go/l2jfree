@@ -14,8 +14,8 @@
  */
 package com.l2jfree.gameserver.model.zone.form;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.model.Location;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author  Crion
@@ -111,8 +111,8 @@ public class ShapeRect extends Shape
 	@Override
 	public Location getRandomLocation()
 	{
-		int x = Rnd.get(_xMin, _xMax);
-		int y = Rnd.get(_yMin, _yMax);
+		int x = WorldRandom.current().get(_xMin, _xMax);
+		int y = WorldRandom.current().get(_yMin, _yMax);
 		return new Location(x, y, _zMin);
 	}
 	

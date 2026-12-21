@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * This class represents a packet sent by the client when a player requests alliance with
  * another clan.
  * 
- * @version $Revision: 1.3.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestJoinAlly extends L2ClientPacket
 {
@@ -51,7 +50,6 @@ public class RequestJoinAlly extends L2ClientPacket
 		
 		if (activeChar.getClan() == null)
 		{
-			//requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			requestFailed(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
 			return;
 		}

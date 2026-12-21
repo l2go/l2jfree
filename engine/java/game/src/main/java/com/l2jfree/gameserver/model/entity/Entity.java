@@ -20,13 +20,13 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.mapregion.TeleportWhereType;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public class Entity
 {
@@ -127,7 +127,7 @@ public class Entity
 		List<L2Player> lst = getPlayersInside();
 		if (!lst.isEmpty())
 		{
-			return lst.get(Rnd.get(lst.size()));
+			return lst.get(WorldRandom.current().get(lst.size()));
 		}
 		return null;
 	}

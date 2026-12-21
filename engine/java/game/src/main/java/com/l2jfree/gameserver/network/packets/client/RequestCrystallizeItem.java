@@ -31,7 +31,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * This class represents a packet that is sent by the client when a player drags the item
  * on the crystallization hammer.
  * 
- * @version $Revision: 1.2.2.3.2.5 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestCrystallizeItem extends L2ClientPacket
 {

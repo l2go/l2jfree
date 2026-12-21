@@ -47,7 +47,6 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * - cast_skill
  * - give_full_skills
  * 
- * @version $Revision: 1.2.4.7 $ $Date: 2005/04/11 10:06:02 $
  */
 public class AdminSkill implements IAdminCommandHandler
 {

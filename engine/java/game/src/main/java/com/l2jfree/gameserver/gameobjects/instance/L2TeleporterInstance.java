@@ -36,7 +36,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 
 /**
  * @author NightMarez
- * @version $Revision: 1.3.2.2.2.5 $ $Date: 2005/03/27 15:29:32 $
  *
  */
 public final class L2TeleporterInstance extends L2Npc

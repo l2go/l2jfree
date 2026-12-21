@@ -30,6 +30,8 @@ import com.l2jfree.loginserver.network.packets.server.ServerList;
  */
 public class RequestSubmitCardNo extends L2ClientPacket
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RequestSubmitCardNo.class);
+	
 	// One packet, one body. A static buffer would let another login overwrite the card being checked.
 	private final byte[] _raw = new byte[151];
 	
@@ -62,10 +64,10 @@ public class RequestSubmitCardNo extends L2ClientPacket
 		}
 		catch (GeneralSecurityException e)
 		{
-			e.printStackTrace();
+			LOG.error("runImpl failed", e);
 			return;
 		}
-		System.err.println(HexUtil.printData(decrypted));
+		LOG.debug(HexUtil.printData(decrypted));
 		*/
 		L2Client client = getClient();
 		// The body is not decrypted. Only an exact match of SecurityCardID is accepted, and a

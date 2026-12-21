@@ -18,6 +18,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_A
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_ATTACK;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -36,7 +37,6 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * This class manages AI of L2Attackable.<BR><BR>
@@ -85,7 +85,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 	private int _globalAggro;
 	
 	/** The flag used to indicate that a thinking action is in progress */
-	private volatile boolean _thinking; // to prevent recursive thinking
+	private boolean _thinking; // to prevent recursive thinking
 	
 	private final int _attackRange;
 	
@@ -261,7 +261,6 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 		_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 		
 		// Manage the Attack Intention : Stop current Attack (if necessary), Start a new Attack and Launch Think Event
-		//if (_actor.getTarget() != null)
 		super.onIntentionAttack(target);
 	}
 	
@@ -313,7 +312,6 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			else
 				hated = npc.getMostHated();
 			
-			//_mostHatedAnalysis.Update(hated);
 			
 			// Order to the L2Attackable to attack the target
 			if (hated != null)
@@ -411,7 +409,6 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			return;
 		
 		// Go through all L2Creature that belong to its faction
-		//for (L2Creature cha : _actor.getKnownList().getKnownCharactersInRadius(((L2Npc) _actor).getFactionRange()+_actor.getTemplate().getCollisionRadius()))
 		for (L2Creature cha : _actor.getKnownList().getKnownCharactersInRadius(1000))
 		{
 			if (cha == null)
@@ -437,7 +434,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 								continue;
 							
 							int chance = 5;
-							if (chance >= Rnd.get(100)) // chance
+							if (chance >= WorldRandom.current().get(100)) // chance
 								continue;
 							if (!GeoData.getInstance().canSeeTarget(_actor, cha))
 								break;
@@ -487,7 +484,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 							continue;
 						
 						int chance = 4;
-						if (chance >= Rnd.get(100)) // chance
+						if (chance >= WorldRandom.current().get(100)) // chance
 							continue;
 						if (!GeoData.getInstance().canSeeTarget(_actor, npc))
 							break;
@@ -525,7 +522,6 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 		}
 		else
 		{
-			//_log.warning("AttackableAI: Attack target is NULL.");
 			setActorTarget(null);
 			setIntention(AI_INTENTION_IDLE, null, null);
 			return;
@@ -672,7 +668,7 @@ public class L2FortSiegeGuardAI extends L2CreatureAI implements Runnable
 			_attackTimeout = MAX_ATTACK_TIMEOUT + GameTimeManager.getGameTicks();
 			
 			// check for close combat skills && heal/buff skills
-			if (!_actor.isMuted() && Rnd.nextInt(100) <= 5)
+			if (!_actor.isMuted() && WorldRandom.current().nextInt(100) <= 5)
 			{
 				for (L2Skill sk : skills)
 				{

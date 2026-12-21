@@ -38,7 +38,6 @@ import com.l2jfree.gameserver.util.Util;
 /**
  * This class ...
  * 
- * @version $Revision: 1.3.4.10 $ $Date: 2005/04/06 16:13:41 $
  */
 public final class L2WarehouseInstance extends L2NpcInstance
 {

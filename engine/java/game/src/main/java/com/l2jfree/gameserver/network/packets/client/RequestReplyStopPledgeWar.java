@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 /**
  * This class ...
  * 
- * @version $Revision: 1.4.2.1.2.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestReplyStopPledgeWar extends L2ClientPacket
 {

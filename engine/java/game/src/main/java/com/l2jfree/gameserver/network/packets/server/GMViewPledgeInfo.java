@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
@@ -23,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 /**
  * format   SdSS dddddddd d (Sddddd)
  * 
- * @version $Revision: 1.1.2.1.2.3 $ $Date: 2005/03/27 15:29:57 $
  */
 public class GMViewPledgeInfo extends L2ServerPacket
 {
@@ -60,8 +58,7 @@ public class GMViewPledgeInfo extends L2ServerPacket
 		writeS(_clan.getAllyName()); //c2
 		writeD(_clan.getAllyCrestId()); //c2
 		writeD(_clan.isAtWar() ? 1 : 0); //c3
-		if (Config.PACKET_FINAL)
-			writeD(0x00);
+		writeD(0x00);
 		
 		L2ClanMember[] members = _clan.getMembers();
 		writeD(members.length);

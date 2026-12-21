@@ -125,7 +125,6 @@ public class StaticObjects
 		npcDat.set("baseEvasRate", 38);
 		npcDat.set("baseCritRate", 38);
 		
-		//npcDat.set("name", "");
 		npcDat.set("collision_radius", 10);
 		npcDat.set("collision_height", 10);
 		npcDat.set("fcollision_radius", 10);

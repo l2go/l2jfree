@@ -41,6 +41,8 @@ import java.util.function.BooleanSupplier;
 
 import org.apache.commons.lang3.ArrayUtils;
 
+import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
@@ -51,10 +53,6 @@ import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.cache.WarehouseCacheManager;
-import com.l2jfree.gameserver.communitybbs.Manager.ForumsBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
-import com.l2jfree.gameserver.communitybbs.bb.Forum;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -174,9 +172,6 @@ import com.l2jfree.gameserver.model.entity.FortSiege;
 import com.l2jfree.gameserver.model.entity.GrandBossState;
 import com.l2jfree.gameserver.model.entity.Instance;
 import com.l2jfree.gameserver.model.entity.Siege;
-import com.l2jfree.gameserver.model.entity.events.AbstractFunEventPlayerInfo;
-import com.l2jfree.gameserver.model.entity.events.AutomatedTvT;
-import com.l2jfree.gameserver.model.entity.events.CTF.CTFPlayerInfo;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.manufacture.L2ManufactureList;
 import com.l2jfree.gameserver.model.items.recipe.L2RecipeList;
@@ -326,7 +321,6 @@ import com.l2jfree.lang.Replaceable;
 import com.l2jfree.network.InvalidPacketException;
 import com.l2jfree.sql.SQLQuery;
 import com.l2jfree.tools.geometry.Point3D;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.tools.util.HexUtil;
 import com.l2jfree.util.ArrayBunch;
 import com.l2jfree.util.L2Arrays;
@@ -338,7 +332,6 @@ import com.l2jfree.util.LazyFastMap;
  * This class represents all player characters in the world.
  * There is always a client-thread connected to this (except if a player-store is activated upon logout).<BR><BR>
  *
- * @version $Revision: 1.66.2.41.2.33 $ $Date: 2005/04/11 10:06:09 $
  */
 public final class L2Player extends L2Playable
 {
@@ -645,14 +638,10 @@ public final class L2Player extends L2Playable
 	private int _obsZ;
 	private boolean _observerMode = false;
 	
-	/** TvT Instanced Engine parameters */
-	public int _originalNameColorTvTi, _originalKarmaTvTi, _countTvTiKills = 0, _countTvTITeamKills = 0;
-	public boolean _inEventTvTi = false, _isSitForcedTvTi = false, _joiningTvTi = false;
 	
 	public int _telemode = 0;
 	
 	/** new loto ticket **/
-	private final int _loto[] = new int[5];
 	/** new race ticket **/
 	private final int _race[] = new int[2];
 	
@@ -734,8 +723,6 @@ public final class L2Player extends L2Playable
 	private List<String> _validBypass;
 	private List<String> _validBypass2;
 	
-	private Forum _forumMail;
-	private Forum _forumMemo;
 	
 	private L2Fishing _fishCombat;
 	
@@ -760,12 +747,6 @@ public final class L2Player extends L2Playable
 	
 	private boolean _inJail = false;
 	private long _jailTimer = 0;
-	
-	private boolean _maried = false;
-	private int _partnerId = 0;
-	private int _coupleId = 0;
-	private boolean _maryrequest = false;
-	private boolean _maryaccepted = false;
 	
 	private int _clientRevision = 0;
 	
@@ -1885,7 +1866,6 @@ public final class L2Player extends L2Playable
 		}
 		_karma = karma;
 		broadcastKarma();
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.KARMA_OWNER);
 	}
 	
 	/**
@@ -2590,7 +2570,7 @@ public final class L2Player extends L2Playable
 	public void setOnlineTime(long time)
 	{
 		_onlineTime = time;
-		_onlineBeginTime = System.currentTimeMillis();
+		_onlineBeginTime = WorldClock.current().millis();
 	}
 	
 	/**
@@ -2642,7 +2622,7 @@ public final class L2Player extends L2Playable
 			_waitTypeSitting = true;
 			getAI().setIntention(CtrlIntention.AI_INTENTION_REST);
 			broadcastPacket(new ChangeWaitType(this, ChangeWaitType.WT_SITTING));
-			_lastSitStandRequest = System.currentTimeMillis();
+			_lastSitStandRequest = WorldClock.current().millis();
 		}
 	}
 	
@@ -2669,7 +2649,7 @@ public final class L2Player extends L2Playable
 			_waitTypeSitting = false;
 			getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
 			broadcastPacket(new ChangeWaitType(this, ChangeWaitType.WT_STANDING));
-			_lastSitStandRequest = System.currentTimeMillis();
+			_lastSitStandRequest = WorldClock.current().millis();
 		}
 	}
 	
@@ -3035,8 +3015,6 @@ public final class L2Player extends L2Playable
 					fort.getSiege()
 							.announceToPlayer(new SystemMessage(SystemMessageId.C1_ACQUIRED_THE_FLAG), getName());
 			}
-			//else // FIXME: i'm not sure about this
-			//	dropItem("CombatFlagDrop", newitem, null, true);
 		}
 		
 		// Auto use herbs - autoloot
@@ -3404,7 +3382,7 @@ public final class L2Player extends L2Playable
 			return false;
 		}
 		
-		item.dropMe(this, getX() + Rnd.get(50) - 25, getY() + Rnd.get(50) - 25, getZ() + 20);
+		item.dropMe(this, getX() + WorldRandom.current().get(50) - 25, getY() + WorldRandom.current().get(50) - 25, getZ() + 20);
 		
 		if (Config.DESTROY_DROPPED_PLAYER_ITEM)
 		{
@@ -3537,7 +3515,7 @@ public final class L2Player extends L2Playable
 	 */
 	public void setProtection(boolean protect)
 	{
-		int proTime = AutomatedTvT.isPlaying(this) ? Config.AUTO_TVT_SPAWN_PROTECT : Config.PLAYER_SPAWN_PROTECTION;
+		int proTime = Config.PLAYER_SPAWN_PROTECTION;
 		if (protect && (proTime == 0 || isInOlympiadMode()))
 			return;
 		
@@ -3772,14 +3750,6 @@ public final class L2Player extends L2Playable
 		}
 	}
 	
-	@Override
-	public boolean isInFunEvent()
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		return (info != null ? info.isInFunEvent() : false) || _inEventTvTi;
-	}
-	
 	/**
 	 * Returns true if cp update should be done, false if not
 	 * @return boolean
@@ -3966,7 +3936,7 @@ public final class L2Player extends L2Playable
 		sendPacket(GameGuardQuery.STATIC_PACKET);
 		if (Config.GAMEGUARD_ENFORCE)
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new GameGuardCheck(), 30 * 1000);
+			ThreadPoolManager.getInstance().schedule(new GameGuardCheck(), 30 * 1000);
 		}
 	}
 	
@@ -3982,7 +3952,6 @@ public final class L2Player extends L2Playable
 			L2Client client = getClient();
 			if (client != null && !client.isAuthedGG() && isOnline() == 1)
 			{
-				//GmListTable.broadcastMessageToGMs("Client "+client+" failed to reply GameGuard query and is being kicked!");
 				_log.info("Client " + client + " failed to reply GameGuard query and is being kicked!");
 				new Disconnection(client, L2Player.this).defaultSequence(false);
 			}
@@ -4052,7 +4021,6 @@ public final class L2Player extends L2Playable
 		}
 		else
 		{
-			// _interactTarget=null should never happen but one never knows ^^;
 			if (target != null)
 				target.onAction(this);
 		}
@@ -4700,7 +4668,6 @@ public final class L2Player extends L2Playable
 		//updatePvPFlag(0); // Clear the pvp flag
 		// Pet shouldn't get unsummoned after masters death.
 		// Unsummon the Pet
-		//if (getPet() != null) getPet().unSummon(this);
 		
 		// Unsummon Cubics
 		if (!_cubics.isEmpty())
@@ -4803,7 +4770,7 @@ public final class L2Player extends L2Playable
 				dropLimit = Config.PLAYER_DROP_LIMIT;
 			}
 			
-			if (dropPercent > 0 && Rnd.get(100) < dropPercent)
+			if (dropPercent > 0 && WorldRandom.current().get(100) < dropPercent)
 			{
 				int dropCount = 0;
 				int itemDropPercent = 0;
@@ -4833,7 +4800,7 @@ public final class L2Player extends L2Playable
 						itemDropPercent = dropItem; // Item in inventory
 						
 					// NOTE: Each time an item is dropped, the chance of another item being dropped gets lesser (dropCount * 2)
-					if (Rnd.get(100) < itemDropPercent)
+					if (WorldRandom.current().get(100) < itemDropPercent)
 					{
 						if (itemDrop.isEquipped())
 						{
@@ -4865,8 +4832,8 @@ public final class L2Player extends L2Playable
 				// Drop only adena this time
 				if (itemDrop != null && itemDrop.getItemId() == PlayerInventory.ADENA_ID) // Adena
 				{
-					dropItem("DieDrop", itemDrop.getObjectId(), iCount, getPosition().getX() + Rnd.get(50) - 25,
-							getPosition().getY() + Rnd.get(50) - 25, getPosition().getZ() + 20, killer, true);
+					dropItem("DieDrop", itemDrop.getObjectId(), iCount, getPosition().getX() + WorldRandom.current().get(50) - 25,
+							getPosition().getY() + WorldRandom.current().get(50) - 25, getPosition().getZ() + 20, killer, true);
 				}
 			}
 		}
@@ -4913,9 +4880,6 @@ public final class L2Player extends L2Playable
 			// CursedWeapon cw = CursedWeaponsManager.getInstance().getCursedWeapon(_cursedWeaponEquippedId);
 			// SystemMessage msg = new SystemMessage(SystemMessageId.THERE_IS_S1_HOUR_AND_S2_MINUTE_LEFT_OF_THE_FIXED_USAGE_TIME);
 			// int timeLeftInHours = (int)(((cw.getTimeLeft()/60000)/60));
-			// msg.addItemName(_cursedWeaponEquippedId);
-			// msg.addNumber(timeLeftInHours);
-			// sendPacket(msg);
 			return;
 		}
 		
@@ -5098,11 +5062,11 @@ public final class L2Player extends L2Playable
 		@Override
 		protected void callTask(L2Player task)
 		{
-			if (System.currentTimeMillis() > task.getPvpFlagLasts())
+			if (WorldClock.current().millis() > task.getPvpFlagLasts())
 			{
 				task.stopPvPFlag();
 			}
-			else if (System.currentTimeMillis() > (task.getPvpFlagLasts() - 20000))
+			else if (WorldClock.current().millis() > (task.getPvpFlagLasts() - 20000))
 			{
 				task.updatePvPFlag(2);
 			}
@@ -5178,7 +5142,7 @@ public final class L2Player extends L2Playable
 		if (isInsideZone(L2Zone.FLAG_PVP))
 			return;
 		
-		setPvpFlagLasts(System.currentTimeMillis() + Config.PVP_NORMAL_TIME);
+		setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_NORMAL_TIME);
 		
 		if (getPvpFlag() == 0)
 			startPvPFlag();
@@ -5197,9 +5161,9 @@ public final class L2Player extends L2Playable
 				&& player_target.getKarma() == 0)
 		{
 			if (checkIfPvP(player_target))
-				setPvpFlagLasts(System.currentTimeMillis() + Config.PVP_PVP_TIME);
+				setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_PVP_TIME);
 			else
-				setPvpFlagLasts(System.currentTimeMillis() + Config.PVP_NORMAL_TIME);
+				setPvpFlagLasts(WorldClock.current().millis() + Config.PVP_NORMAL_TIME);
 			if (getPvpFlag() == 0)
 				startPvPFlag();
 		}
@@ -6070,12 +6034,6 @@ public final class L2Player extends L2Playable
 				sendMessage("Your Wolf needs minimum level " + Config.GREAT_WOLF_MOUNT_LEVEL);
 				return false;
 			}
-			else if (isInEvent(CTFPlayerInfo.class) && as(CTFPlayerInfo.class)._haveFlagCTF)
-			{
-				// You cannot mount a steed while holding a flag.
-				sendPacket(SystemMessageId.YOU_CANNOT_MOUNT_A_STEED_WHILE_HOLDING_A_FLAG);
-				return false;
-			}
 			else if (isParalyzed())
 			{
 				// You cannot mount a steed while petrified.
@@ -6258,7 +6216,7 @@ public final class L2Player extends L2Playable
 	
 	public long getUptime()
 	{
-		return System.currentTimeMillis() - _uptime;
+		return WorldClock.current().millis() - _uptime;
 	}
 	
 	public long getOnlineTime()
@@ -6266,7 +6224,7 @@ public final class L2Player extends L2Playable
 		long totalOnlineTime = _onlineTime;
 		
 		if (_onlineBeginTime > 0)
-			totalOnlineTime += (System.currentTimeMillis() - _onlineBeginTime) / 1000;
+			totalOnlineTime += (WorldClock.current().millis() - _onlineBeginTime) / 1000;
 		
 		return totalOnlineTime;
 	}
@@ -6442,7 +6400,7 @@ public final class L2Player extends L2Playable
 				try
 				{
 					PlayerRepository.getInstance().saveOnlineStatus(getObjectId(), isOnline() != 0,
-							System.currentTimeMillis());
+							WorldClock.current().millis());
 				}
 				catch (Exception e)
 				{
@@ -6642,12 +6600,12 @@ public final class L2Player extends L2Playable
 				player.setPkKills(row.pkKills);
 				
 				player.setClanJoinExpiryTime(row.clanJoinAllowedAt);
-				if (player.getClanJoinExpiryTime() < System.currentTimeMillis())
+				if (player.getClanJoinExpiryTime() < WorldClock.current().millis())
 				{
 					player.setClanJoinExpiryTime(0);
 				}
 				player.setClanCreateExpiryTime(row.clanCreateAllowedAt);
-				if (player.getClanCreateExpiryTime() < System.currentTimeMillis())
+				if (player.getClanCreateExpiryTime() < WorldClock.current().millis())
 				{
 					player.setClanCreateExpiryTime(0);
 				}
@@ -6667,7 +6625,7 @@ public final class L2Player extends L2Playable
 				player.setTitle(row.title);
 				player.setAccessLevel(row.accessLevel);
 				player.setFistsWeaponItem(player.findFistsWeaponItem(activeClassId));
-				player.setUptime(System.currentTimeMillis());
+				player.setUptime(WorldClock.current().millis());
 				
 				// Only 1 line needed for each and their values only have to be set once as long as you don't die before it's set.
 				currentHp = row.currentHp;
@@ -6748,7 +6706,6 @@ public final class L2Player extends L2Playable
 				player.setVitalityPoints(row.vitalityPoints, true);
 				
 				// Add the L2Player object in _allObjects
-				// L2World.getInstance().storeObject(player);
 				
 				// Set the x,y,z position of the L2Player and make it invisible
 				player.getPosition().setXYZInvisible(row.x, row.y, row.z);
@@ -6804,64 +6761,6 @@ public final class L2Player extends L2Playable
 		}
 		
 		return player;
-	}
-	
-	/**
-	 * @return
-	 */
-	public Forum getMail()
-	{
-		if (_forumMail == null)
-		{
-			setMail(ForumsBBSManager.getInstance().getForumByName("MailRoot").getChildByName(getName()));
-			
-			if (_forumMail == null)
-			{
-				ForumsBBSManager.getInstance().createNewForum(getName(),
-						ForumsBBSManager.getInstance().getForumByName("MailRoot"), Forum.MAIL, Forum.OWNERONLY,
-						getObjectId());
-				setMail(ForumsBBSManager.getInstance().getForumByName("MailRoot").getChildByName(getName()));
-			}
-		}
-		
-		return _forumMail;
-	}
-	
-	/**
-	 * @param forum
-	 */
-	public void setMail(Forum forum)
-	{
-		_forumMail = forum;
-	}
-	
-	/**
-	 * @return
-	 */
-	public Forum getMemo()
-	{
-		if (_forumMemo == null)
-		{
-			setMemo(ForumsBBSManager.getInstance().getForumByName("MemoRoot").getChildByName(_accountName));
-			
-			if (_forumMemo == null)
-			{
-				ForumsBBSManager.getInstance().createNewForum(_accountName,
-						ForumsBBSManager.getInstance().getForumByName("MemoRoot"), Forum.MEMO, Forum.OWNERONLY,
-						getObjectId());
-				setMemo(ForumsBBSManager.getInstance().getForumByName("MemoRoot").getChildByName(_accountName));
-			}
-		}
-		
-		return _forumMemo;
-	}
-	
-	/**
-	 * @param forum
-	 */
-	public void setMemo(Forum forum)
-	{
-		_forumMemo = forum;
 	}
 	
 	/**
@@ -7069,7 +6968,7 @@ public final class L2Player extends L2Playable
 		final SaveCopy copy;
 		synchronized (this)
 		{
-			_lastStore = System.currentTimeMillis();
+			_lastStore = WorldClock.current().millis();
 			copy = new SaveCopy(_saveGeneration.get(), capturePlayerSave(), getEffects().copyEffects(true));
 		}
 		return () -> {
@@ -7108,7 +7007,7 @@ public final class L2Player extends L2Playable
 		{
 			if (getOnlineState() == ONLINE_STATE_DELETED)
 				return null;
-			_lastStore = System.currentTimeMillis();
+			_lastStore = WorldClock.current().millis();
 			return new SaveCopy(_saveGeneration.incrementAndGet(), capturePlayerSave(),
 					getEffects().copyEffects(storeActiveEffects));
 		}
@@ -7322,7 +7221,6 @@ public final class L2Player extends L2Playable
 				continue skill_loop;
 			
 			// Remove skill from ingame, but not from the database to avoid accidentally removal of skills
-			// if something failed loading and do a lil log message
 			removeSkill(skill, false);
 			sendMessage("Skill " + skill.getName() + " removed and GM informed!");
 			_log.error("Cheater?! " + skill + " removed from " + getName() + " (" + getAccountName() + ")");
@@ -7420,7 +7318,7 @@ public final class L2Player extends L2Playable
 				final int reuseDelay = row.reuseDelayMillis();
 				final long expiration = row.expiresAt();
 				
-				final int remaining = L2Math.limit(0, expiration - System.currentTimeMillis(), Integer.MAX_VALUE);
+				final int remaining = L2Math.limit(0, expiration - WorldClock.current().millis(), Integer.MAX_VALUE);
 				
 				disableSkill(skillId, reuseDelay, remaining);
 			}
@@ -7994,7 +7892,6 @@ public final class L2Player extends L2Playable
 		// Check the validity of the target
 		if (target == null)
 		{
-			//sendPacket(SystemMessageId.TARGET_CANT_FOUND);
 			sendPacket(ActionFailed.STATIC_PACKET);
 			return false;
 		}
@@ -8404,7 +8301,7 @@ public final class L2Player extends L2Playable
 	{
 		_inventoryDisabled = true;
 		
-		ThreadPoolManager.getInstance().scheduleGeneral(new InventoryEnable(), 1500);
+		ThreadPoolManager.getInstance().schedule(new InventoryEnable(), 1500);
 	}
 	
 	/**
@@ -8556,7 +8453,7 @@ public final class L2Player extends L2Playable
 				boolean isUpperGrade)
 		{
 			_fishGutsCheck = fishGutsCheck;
-			_endTaskTime = System.currentTimeMillis() + fishWaitTime + 10000;
+			_endTaskTime = WorldClock.current().millis() + fishWaitTime + 10000;
 			_fishType = fishType;
 			_isNoob = isNoob;
 			_isUpperGrade = isUpperGrade;
@@ -8565,7 +8462,7 @@ public final class L2Player extends L2Playable
 		@Override
 		public void run()
 		{
-			if (System.currentTimeMillis() >= _endTaskTime)
+			if (WorldClock.current().millis() >= _endTaskTime)
 			{
 				endFishing(false);
 				return;
@@ -8574,7 +8471,7 @@ public final class L2Player extends L2Playable
 			if (!GameTimeManager.getInstance().isNowNight() && _lure.isNightLure())
 				return;
 			
-			int check = Rnd.get(1000);
+			int check = WorldRandom.current().get(1000);
 			if (_fishGutsCheck > check)
 			{
 				stopLookingForFishTask();
@@ -8835,16 +8732,6 @@ public final class L2Player extends L2Playable
 	public void setTeleMode(int mode)
 	{
 		_telemode = mode;
-	}
-	
-	public void setLoto(int i, int val)
-	{
-		_loto[i] = val;
-	}
-	
-	public int getLoto(int i)
-	{
-		return _loto[i];
 	}
 	
 	public void setRace(int i, int val)
@@ -9463,7 +9350,7 @@ public final class L2Player extends L2Playable
 			if (!isDead())
 			{
 				_mountFeedTask =
-						ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new FeedTask(), 10000, 10000);
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(new FeedTask(), 10000, 10000);
 			}
 		}
 		else if (_canFeed)
@@ -9476,7 +9363,7 @@ public final class L2Player extends L2Playable
 			if (!isDead())
 			{
 				_mountFeedTask =
-						ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new FeedTask(), 10000, 10000);
+						ThreadPoolManager.getInstance().scheduleAtFixedRate(new FeedTask(), 10000, 10000);
 			}
 		}
 	}
@@ -9518,7 +9405,6 @@ public final class L2Player extends L2Playable
 	
 	protected int getFeedConsume()
 	{
-		// if pet is attacking
 		if (isAttackingNow())
 			return getPetData(_mountNpcId).getPetFeedBattle();
 		else
@@ -9556,7 +9442,7 @@ public final class L2Player extends L2Playable
 	{
 		sendPacket(SystemMessageId.AREA_CANNOT_BE_ENTERED_WHILE_MOUNTED_WYVERN);
 		
-		_dismountTask = ThreadPoolManager.getInstance().scheduleGeneral(new L2Player.dismount(), 5000);
+		_dismountTask = ThreadPoolManager.getInstance().schedule(new L2Player.dismount(), 5000);
 	}
 	
 	public void exitedNoWyvernZone()
@@ -10002,8 +9888,6 @@ public final class L2Player extends L2Playable
 			// Clear resurrect xp calculation
 			setExpBeforeDeath(0);
 			
-			//getMacroses().restore();
-			//getMacroses().sendUpdate();
 			
 			getShortCuts().restore();
 			sendPacket(new ShortCutInit(this));
@@ -10050,7 +9934,7 @@ public final class L2Player extends L2Playable
 	{
 		if (_taskWarnUserTakeBreak == null)
 			_taskWarnUserTakeBreak =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new WarnUserTakeBreak(), 7200000,
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new WarnUserTakeBreak(), 7200000,
 							7200000);
 	}
 	
@@ -10074,7 +9958,7 @@ public final class L2Player extends L2Playable
 	{
 		if (_taskRentPet == null)
 			_taskRentPet =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new RentPetTask(), seconds * 1000L,
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new RentPetTask(), seconds * 1000L,
 							seconds * 1000);
 	}
 	
@@ -10118,7 +10002,7 @@ public final class L2Player extends L2Playable
 			int timeinwater = (int)calcStat(Stats.BREATH, 60000, this, null);
 			
 			sendPacket(new SetupGauge(2, timeinwater));
-			_taskWater = ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(new WaterTask(), timeinwater, 1000);
+			_taskWater = ThreadPoolManager.getInstance().scheduleAtFixedRate(new WaterTask(), timeinwater, 1000);
 		}
 	}
 	
@@ -10172,10 +10056,10 @@ public final class L2Player extends L2Playable
 		{
 			// Four-Sepulcher,It is less than 5 minutes.
 			if (FourSepulchersManager.getInstance().checkIfInZone(this)
-					&& (System.currentTimeMillis() - getLastAccess() >= 300000))
+					&& (WorldClock.current().millis() - getLastAccess() >= 300000))
 			{
-				int driftX = Rnd.get(-80, 80);
-				int driftY = Rnd.get(-80, 80);
+				int driftX = WorldRandom.current().get(-80, 80);
+				int driftY = WorldRandom.current().get(-80, 80);
 				teleToLocation(178293 + driftX, -84607 + driftY, -7216);
 			}
 			
@@ -10191,12 +10075,12 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, but Antharas do not respawn.
-				if (System.currentTimeMillis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
 				{
 					if (getQuestState("antharas") != null)
 						getQuestState("antharas").exitQuest(true);
 				}
-				else if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				else if (WorldClock.current().millis() - getLastAccess() >= 600000)
 				{
 					if (getQuestState("antharas") != null)
 						getQuestState("antharas").exitQuest(true);
@@ -10207,7 +10091,7 @@ public final class L2Player extends L2Playable
 			// Baium
 			else if (BaiumManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				if (WorldClock.current().millis() - getLastAccess() >= 600000)
 				{
 					if (getQuestState("baium") != null)
 						getQuestState("baium").exitQuest(true);
@@ -10227,12 +10111,12 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, but Antharas do not respawn.
-				if (System.currentTimeMillis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
 				{
 					if (getQuestState("lastimperialtomb") != null)
 						getQuestState("lastimperialtomb").exitQuest(true);
 				}
-				else if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				else if (WorldClock.current().millis() - getLastAccess() >= 600000)
 				{
 					if (getQuestState("lastimperialtomb") != null)
 						getQuestState("lastimperialtomb").exitQuest(true);
@@ -10245,7 +10129,7 @@ public final class L2Player extends L2Playable
 			// So just incase lets clear that room from intruders till all FrintezzaManager will work like retail
 			else if (FrintezzaManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000
+				if (WorldClock.current().millis() - getLastAccess() >= 600000
 						&& !FrintezzaManager.getInstance().getState().equals(GrandBossState.StateEnum.ALIVE))
 					teleToLocation(TeleportWhereType.Town);
 			}
@@ -10253,28 +10137,28 @@ public final class L2Player extends L2Playable
 			// Lilith
 			/*else if (LilithManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				if (WorldClock.current().millis() - getLastAccess() >= 600000)
 					teleToLocation(TeleportWhereType.Town);
 			}
 
 			// Anakim
 			else if (AnakimManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				if (WorldClock.current().millis() - getLastAccess() >= 600000)
 					teleToLocation(TeleportWhereType.Town);
 			}
 
 			// Zaken
 			else if (ZakenManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				if (WorldClock.current().millis() - getLastAccess() >= 600000)
 					teleToLocation(TeleportWhereType.Town);
 			}*/
 			
 			// High Priestess van Halter
 			else if (VanHalterManager.getInstance().checkIfInZone(this))
 			{
-				if (System.currentTimeMillis() - getLastAccess() >= 600000)
+				if (WorldClock.current().millis() - getLastAccess() >= 600000)
 					teleToLocation(TeleportWhereType.Town);
 				else
 					VanHalterManager.getInstance().intruderDetection(this);
@@ -10286,7 +10170,7 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, and begin fight against Valakas 30min later.
-				if (System.currentTimeMillis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE
 						&& ValakasManager.getInstance().getState() == GrandBossState.StateEnum.ALIVE)
 				{
 				}
@@ -10566,7 +10450,7 @@ public final class L2Player extends L2Playable
 		{
 			if (Config.TELEPORT_WATCHDOG_TIMEOUT > 0 && _teleportWatchdog == null)
 				_teleportWatchdog =
-						ThreadPoolManager.getInstance().scheduleGeneral(new TeleportWatchdog(),
+						ThreadPoolManager.getInstance().schedule(new TeleportWatchdog(),
 								Config.TELEPORT_WATCHDOG_TIMEOUT * 1000);
 		}
 		else if (_teleportWatchdog != null)
@@ -11067,7 +10951,6 @@ public final class L2Player extends L2Playable
 			}
 		}
 		else
-		// if in party, already taken care of
 		{
 			L2PartyRoom room = getPartyRoom();
 			if (room != null)
@@ -11121,8 +11004,8 @@ public final class L2Player extends L2Playable
 					final Location spawn = inst.getSpawnLoc();
 					if (spawn != null)
 					{
-						final int x = spawn.getX() + Rnd.get(-30, 30);
-						final int y = spawn.getY() + Rnd.get(-30, 30);
+						final int x = spawn.getX() + WorldRandom.current().get(-30, 30);
+						final int y = spawn.getY() + WorldRandom.current().get(-30, 30);
 						getPosition().setXYZ(x, y, spawn.getZ());
 						if (getPet() != null) // dead pet
 						{
@@ -11239,9 +11122,6 @@ public final class L2Player extends L2Playable
 			_log.error("deleteMe()", e);
 		}
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.NONE);
-		
-		//getClearableReference().clear();
 		LeakTaskManager.getInstance().add(this);
 		
 		SQLQueue.getInstance().run();
@@ -11301,12 +11181,6 @@ public final class L2Player extends L2Playable
 			return false;
 		}
 		
-		if (isInFunEvent())
-		{
-			sendMessage("A superior power doesn't allow you to leave the event.");
-			return false;
-		}
-		
 		// Prevent player from restarting if they are a festival participant
 		if (isFestivalParticipant() /* && SevenSignsFestival.getInstance().isFestivalInitialized()*/)
 		{
@@ -11363,7 +11237,7 @@ public final class L2Player extends L2Playable
 			endFishing(false);
 			return;
 		}
-		int check = Rnd.get(fishs.size());
+		int check = WorldRandom.current().get(fishs.size());
 		_fish = fishs.get(check);
 		fishs.clear();
 		fishs = null;
@@ -11408,7 +11282,7 @@ public final class L2Player extends L2Playable
 					checkDelay = Math.round((float)(_fish.getGutsCheckTime() * (0.66)));
 			}
 			_taskforfish =
-					ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(
 							new LookingForFishTask(_fish.getWaitTime(), _fish.getFishGuts(), _fish.getType(), isNoob,
 									isUpperGrade), 10000, checkDelay);
 		}
@@ -11435,7 +11309,7 @@ public final class L2Player extends L2Playable
 	
 	private int getRandomFishType(int group)
 	{
-		int check = Rnd.get(100);
+		int check = WorldRandom.current().get(100);
 		int type = 1;
 		switch (group)
 		{
@@ -11589,7 +11463,7 @@ public final class L2Player extends L2Playable
 		if (skilllvl <= 0)
 			return 1;
 		int randomlvl;
-		int check = Rnd.get(100);
+		int check = WorldRandom.current().get(100);
 		
 		if (check <= 50)
 		{
@@ -11790,56 +11664,6 @@ public final class L2Player extends L2Playable
 		return pet == null ? null : pet.getCurrentSkill();
 	}
 	
-	public boolean isMaried()
-	{
-		return _maried;
-	}
-	
-	public void setMaried(boolean state)
-	{
-		_maried = state;
-	}
-	
-	public void setMaryRequest(boolean state)
-	{
-		_maryrequest = state;
-	}
-	
-	public boolean isMary()
-	{
-		return _maryrequest;
-	}
-	
-	public void setMaryAccepted(boolean state)
-	{
-		_maryaccepted = state;
-	}
-	
-	public boolean isMaryAccepted()
-	{
-		return _maryaccepted;
-	}
-	
-	public int getPartnerId()
-	{
-		return _partnerId;
-	}
-	
-	public void setPartnerId(int partnerid)
-	{
-		_partnerId = partnerid;
-	}
-	
-	public int getCoupleId()
-	{
-		return _coupleId;
-	}
-	
-	public void setCoupleId(int coupleId)
-	{
-		_coupleId = coupleId;
-	}
-	
 	public void setClientRevision(int clientrev)
 	{
 		_clientRevision = clientrev;
@@ -11857,7 +11681,6 @@ public final class L2Player extends L2Playable
 	
 	public void setInJail(boolean state)
 	{
-		//setInJail(state, 0);
 		_inJail = state;
 	}
 	
@@ -11874,7 +11697,7 @@ public final class L2Player extends L2Playable
 				_jailTimer = delayInMinutes * 60000L; // In millisec
 				
 				// Start the countdown
-				_jailTask = ThreadPoolManager.getInstance().scheduleGeneral(new JailTask(), _jailTimer);
+				_jailTask = ThreadPoolManager.getInstance().schedule(new JailTask(), _jailTimer);
 				sendMessage("You are in jail for " + delayInMinutes + " minutes.");
 			}
 			
@@ -11911,7 +11734,6 @@ public final class L2Player extends L2Playable
 		// Store in database
 		storePlayerData();
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.IN_JAIL);
 	}
 	
 	public long getJailTimer()
@@ -11935,7 +11757,7 @@ public final class L2Player extends L2Playable
 			if (_jailTimer > 0)
 			{
 				// Restart the countdown
-				_jailTask = ThreadPoolManager.getInstance().scheduleGeneral(new JailTask(), _jailTimer);
+				_jailTask = ThreadPoolManager.getInstance().schedule(new JailTask(), _jailTimer);
 				sendMessage("You are still in jail for " + Math.round(_jailTimer / 60000) + " minutes.");
 			}
 			
@@ -12014,7 +11836,6 @@ public final class L2Player extends L2Playable
 	{
 		_cursedWeaponEquippedId = value;
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.CURSED_WEAPON_OWNER);
 	}
 	
 	public int getCursedWeaponEquippedId()
@@ -12166,7 +11987,7 @@ public final class L2Player extends L2Playable
 			_chargeTask.cancel(false);
 			_chargeTask = null;
 		}
-		_chargeTask = ThreadPoolManager.getInstance().scheduleGeneral(new ChargeTask(), 600000);
+		_chargeTask = ThreadPoolManager.getInstance().schedule(new ChargeTask(), 600000);
 	}
 	
 	/**
@@ -12320,7 +12141,7 @@ public final class L2Player extends L2Playable
 			_soulTask.cancel(false);
 			_soulTask = null;
 		}
-		_soulTask = ThreadPoolManager.getInstance().scheduleGeneral(new SoulTask(), 600000);
+		_soulTask = ThreadPoolManager.getInstance().schedule(new SoulTask(), 600000);
 	}
 	
 	/**
@@ -12341,7 +12162,7 @@ public final class L2Player extends L2Playable
 			return;
 		if (_fameTask == null)
 			_fameTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new FameTask(fameFixRate), delay, delay);
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new FameTask(fameFixRate), delay, delay);
 	}
 	
 	public void stopFameTask()
@@ -12414,7 +12235,7 @@ public final class L2Player extends L2Playable
 			return;
 		
 		if (!(killer instanceof L2Playable) && !isGM() && !(getCharmOfLuck() && killer.isRaid()) && !isPhoenixBlessed()
-				&& !isInFunEvent() && (getKarma() > 0 || Rnd.get(100) < Config.DEATH_PENALTY_CHANCE))
+				&& (getKarma() > 0 || WorldRandom.current().get(100) < Config.DEATH_PENALTY_CHANCE))
 			increaseDeathPenaltyBuffLevel();
 	}
 	
@@ -12515,7 +12336,7 @@ public final class L2Player extends L2Playable
 		{
 			_skillId = skillId;
 			_reuseDelay = reuseDelay;
-			_expiration = System.currentTimeMillis() + remaining;
+			_expiration = WorldClock.current().millis() + remaining;
 		}
 		
 		public long getExpiration()
@@ -12535,7 +12356,7 @@ public final class L2Player extends L2Playable
 		
 		public int getRemaining()
 		{
-			return L2Math.limit(0, _expiration - System.currentTimeMillis(), Integer.MAX_VALUE);
+			return L2Math.limit(0, _expiration - WorldClock.current().millis(), Integer.MAX_VALUE);
 		}
 	}
 	
@@ -12549,8 +12370,6 @@ public final class L2Player extends L2Playable
 		if (!super.disableSkill(skillId, remaining))
 			return false;
 		
-		//if (remaining < 10000)
-		//	return true;
 		
 		final TimeStamp ts = getReuseTimeStamps().put(skillId, new TimeStamp(skillId, delay, remaining));
 		final SkillUsageRequest request = getCurrentSkill();
@@ -12803,7 +12622,7 @@ public final class L2Player extends L2Playable
 		if (Config.ENABLE_VITALITY && _vitalityTask == null)
 		{
 			_vitalityTask =
-					ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new VitalityTask(this), 1000, 60000);
+					ThreadPoolManager.getInstance().scheduleAtFixedRate(new VitalityTask(this), 1000, 60000);
 		}
 	}
 	
@@ -12938,7 +12757,7 @@ public final class L2Player extends L2Playable
 		public void run()
 		{
 			long period = Config.CHAR_STORE_INTERVAL * 60000L;
-			long delay = _lastStore + period - System.currentTimeMillis();
+			long delay = _lastStore + period - WorldClock.current().millis();
 			
 			if (delay <= 0)
 			{
@@ -13206,7 +13025,6 @@ public final class L2Player extends L2Playable
 		else
 		{
 			activeChar.sendPacket(new CharInfo(this));
-			//activeChar.sendPacket(new ExBrExtraUserInfo(this));
 		}
 		
 		if (isInBoat())
@@ -13304,7 +13122,7 @@ public final class L2Player extends L2Playable
 	
 	public boolean isTryingToSitOrStandup()
 	{
-		return ((_lastSitStandRequest + 2333) > System.currentTimeMillis());
+		return ((_lastSitStandRequest + 2333) > WorldClock.current().millis());
 	}
 	
 	public static enum TeleportMode
@@ -13667,7 +13485,6 @@ public final class L2Player extends L2Playable
 		
 		new Disconnection(this).store().close(false);
 		
-		RegionBBSManager.changeCommunityBoard(this, PlayerStateOnCommunity.OFFLINE);
 		return true;
 	}
 	
@@ -13779,41 +13596,6 @@ public final class L2Player extends L2Playable
 	public long[] getFloodProtectors()
 	{
 		return _floodProtectors;
-	}
-	
-	private AbstractFunEventPlayerInfo _playerInfoForEvents;
-	
-	public <T extends AbstractFunEventPlayerInfo> void setPlayerInfo(T info)
-	{
-		if (_playerInfoForEvents != null && info != null)
-			throw new IllegalStateException();
-		
-		_playerInfoForEvents = info;
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> T getPlayerInfo(Class<T> clazz)
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		if (clazz.isInstance(info))
-			return clazz.cast(info);
-		else
-			return null;
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> boolean isInEvent(Class<T> clazz)
-	{
-		return clazz.isInstance(_playerInfoForEvents);
-	}
-	
-	public <T extends AbstractFunEventPlayerInfo> T as(Class<T> clazz)
-	{
-		final AbstractFunEventPlayerInfo info = _playerInfoForEvents;
-		
-		if (clazz.isInstance(info))
-			return clazz.cast(info);
-		else
-			throw new IllegalStateException();
 	}
 	
 	private final void restoreNameTitleColors()
@@ -13941,7 +13723,7 @@ public final class L2Player extends L2Playable
 	public final void saveLastTarget(int objectId)
 	{
 		_lastTargetId = objectId;
-		_lastTargetChange = System.currentTimeMillis();
+		_lastTargetChange = WorldClock.current().millis();
 	}
 	
 	public final int getLastTargetId()
@@ -13975,7 +13757,7 @@ public final class L2Player extends L2Playable
 	
 	public boolean tryJump()
 	{
-		long time = System.currentTimeMillis();
+		long time = WorldClock.current().millis();
 		if (_nextJumpTime < time)
 		{
 			_nextJumpTime = time + 3000;

@@ -60,7 +60,6 @@ import com.l2jfree.gameserver.templates.StatsSet;
  * of characters !</b>
  * </font>
  * 
- * @version $Revision: 1.1.2.4 $ $Date: 2005/04/02 15:57:51 $
  */
 public final class L2NpcTemplate extends L2CreatureTemplate
 {
@@ -333,27 +332,21 @@ public final class L2NpcTemplate extends L2CreatureTemplate
 	{
 		if (drop.isQuestDrop())
 		{
-			//          if (_questDrops == null)
-			//              _questDrops = new ArrayList<L2DropData>(0);
-			//          _questDrops.add(drop);
 		}
 		else
 		{
-			// if the category doesn't already exist, create it first
 			if (_categories == null)
 				_categories = new L2DropCategory[0];
 			synchronized (_categories)
 			{
 				boolean catExists = false;
 				for (L2DropCategory cat : _categories)
-					// if the category exists, add the drop to this category.
 					if (cat.getCategoryType() == categoryType)
 					{
 						cat.addDropData(drop);
 						catExists = true;
 						break;
 					}
-				// if the category doesn't exit, create it and add the drop
 				if (!catExists)
 				{
 					L2DropCategory cat = new L2DropCategory(categoryType);
@@ -479,9 +472,7 @@ public final class L2NpcTemplate extends L2CreatureTemplate
 			Quest[] _quests = _questEvents[EventType.ordinal()];
 			int len = _quests.length;
 			
-			// if only one registration per npc is allowed for this event type
 			// then only register this NPC if not already registered for the specified event.
-			// if a quest allows multiple registrations, then register regardless of count
 			// In all cases, check if this new registration is replacing an older copy of the SAME quest
 			if (!EventType.isMultipleRegistrationAllowed())
 			{

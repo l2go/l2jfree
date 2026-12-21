@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 
 /**
@@ -56,8 +55,7 @@ public class ExPutCommissionResultForVariationMake extends L2ServerPacket
 		writeCompQ(_gemstoneCount);
 		writeD(_unk1);
 		writeD(_unk2);
-		if (Config.PACKET_FINAL)
-			writeD(_unk3);
+		writeD(_unk3);
 	}
 	
 	/**

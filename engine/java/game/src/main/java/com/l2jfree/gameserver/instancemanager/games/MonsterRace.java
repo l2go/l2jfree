@@ -19,11 +19,11 @@ import java.lang.reflect.Constructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.idfactory.IdFactory;
-import com.l2jfree.tools.random.Rnd;
 
 public class MonsterRace
 {
@@ -52,13 +52,13 @@ public class MonsterRace
 		for (int i = 0; i < 8; i++)
 		{
 			int id = 31003;
-			random = Rnd.get(24);
+			random = WorldRandom.current().get(24);
 			
 			for (int j = i - 1; j >= 0; j--)
 			{
 				if (_monsters[j].getTemplate().getNpcId() == (id + random))
 				{
-					random = Rnd.get(24);
+					random = WorldRandom.current().get(24);
 					continue;
 				}
 			}
@@ -92,7 +92,7 @@ public class MonsterRace
 				if (j == 19)
 					_speeds[i][j] = 100;
 				else
-					_speeds[i][j] = Rnd.get(60) + 65;
+					_speeds[i][j] = WorldRandom.current().get(60) + 65;
 				total += _speeds[i][j];
 			}
 			if (total >= _first[1])

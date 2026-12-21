@@ -21,6 +21,7 @@ import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ItemContainer;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerFreight;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
@@ -40,8 +41,7 @@ public final class RequestPackageSend extends L2ClientPacket
 	
 	private int _objectID;
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private Item[] _items = null;
 	
@@ -51,7 +51,7 @@ public final class RequestPackageSend extends L2ClientPacket
 		_objectID = readD();
 		int count = readD();
 		if (count < 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -127,7 +127,7 @@ public final class RequestPackageSend extends L2ClientPacket
 			if (item.getItemId() == ADENA_ID)
 				currentAdena -= i.getCount();
 			if (!item.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (warehouse.getItemByItemId(item.getItemId()) == null)
 				slots++;
 		}

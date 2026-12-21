@@ -19,13 +19,11 @@ import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
 import com.l2jfree.gameserver.model.Elementals;
 import com.l2jfree.gameserver.network.L2Client;
-import com.l2jfree.lang.L2Math;
 import com.l2jfree.network.SendablePacket;
 
 /**
@@ -70,18 +68,12 @@ public abstract class L2ServerPacket extends SendablePacket<L2Client, L2ClientPa
 	//TODO: HACK TO BYPASS THE EXPLOIT CHECKS WHICH CAN BE REMOVED NOW
 	protected final void writeCompQ(long value)
 	{
-		if (Config.PACKET_FINAL)
-			writeQ(value);
-		else
-			writeD(L2Math.limit(Integer.MIN_VALUE, value, Integer.MAX_VALUE));
+		writeQ(value);
 	}
 	
 	protected final void writeCompH(int value)
 	{
-		if (Config.PACKET_FINAL)
-			writeH(value);
-		else
-			writeD(value);
+		writeH(value);
 	}
 	
 	public interface ElementalOwner
@@ -156,8 +148,7 @@ public abstract class L2ServerPacket extends SendablePacket<L2Client, L2ClientPa
 		slots.add(Inventory.PAPERDOLL_DECO4);
 		slots.add(Inventory.PAPERDOLL_DECO5);
 		slots.add(Inventory.PAPERDOLL_DECO6);
-		if (Config.PACKET_FINAL)
-			slots.add(Inventory.PAPERDOLL_BELT); // CT2.3
+		slots.add(Inventory.PAPERDOLL_BELT); // CT2.3
 			
 		return slots.build().toArray();
 	}

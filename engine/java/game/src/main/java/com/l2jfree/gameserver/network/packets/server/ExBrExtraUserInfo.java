@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 
@@ -39,10 +38,7 @@ public class ExBrExtraUserInfo extends L2ServerPacket
 	protected final void writeImpl()
 	{
 		writeC(0xfe);
-		if (Config.PACKET_FINAL)
-			writeH(0xac);
-		else
-			writeH(0x8d);
+		writeH(0xac);
 		writeD(_charObjId); // object id of player
 		writeD(_val); // afro hair cut
 	}

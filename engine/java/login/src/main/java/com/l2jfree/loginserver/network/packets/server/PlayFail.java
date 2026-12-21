@@ -19,7 +19,6 @@ import com.l2jfree.loginserver.network.packets.L2ServerPacket;
 
 /**
  * This class represents a packet sent to the client when it fails to login to a GameServer.
- * @version $Revision: 1.2.4.1 $ $Date: 2005/03/27 15:30:11 $
  */
 public final class PlayFail extends L2ServerPacket
 {

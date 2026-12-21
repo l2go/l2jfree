@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -38,7 +39,6 @@ import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.model.entity.Town;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * Auto Spawn Handler
@@ -321,10 +321,10 @@ public class AutoSpawnManager
 				
 				if (spawnInst._desDelay > 0)
 					spawnTask =
-							ThreadPoolManager.getInstance().scheduleEffectAtFixedRate(rs, spawnInst._initDelay,
+							ThreadPoolManager.getInstance().scheduleAtFixedRate(rs, spawnInst._initDelay,
 									spawnInst._resDelay);
 				else
-					spawnTask = ThreadPoolManager.getInstance().scheduleEffect(rs, spawnInst._initDelay);
+					spawnTask = ThreadPoolManager.getInstance().schedule(rs, spawnInst._initDelay);
 				_runningSpawns.put(objectId, spawnTask);
 			}
 			else
@@ -335,7 +335,7 @@ public class AutoSpawnManager
 				if (spawnTask != null)
 					spawnTask.cancel(false);
 				
-				ThreadPoolManager.getInstance().scheduleEffect(rd, 0);
+				ThreadPoolManager.getInstance().schedule(rd, 0);
 			}
 			
 			spawnInst.setSpawnActive(isActive);
@@ -474,7 +474,7 @@ public class AutoSpawnManager
 				}
 				
 				int locationCount = locationList.length;
-				int locationIndex = Rnd.nextInt(locationCount);
+				int locationIndex = WorldRandom.current().nextInt(locationCount);
 				
 				/*
 				 * If random spawning is disabled, the spawn at the next set of
@@ -535,8 +535,8 @@ public class AutoSpawnManager
 						
 						// To prevent spawning of more than one NPC in the exact same spot,
 						// move it slightly by a small random offset.
-						npcInst.getPosition().setXYZ(npcInst.getX() + Rnd.nextInt(50),
-								npcInst.getY() + Rnd.nextInt(50), npcInst.getZ());
+						npcInst.getPosition().setXYZ(npcInst.getX() + WorldRandom.current().nextInt(50),
+								npcInst.getY() + WorldRandom.current().nextInt(50), npcInst.getZ());
 						
 						// Add the NPC instance to the list of managed instances.
 						spawnInst.addNpcInstance(npcInst);
@@ -564,7 +564,7 @@ public class AutoSpawnManager
 				if (spawnInst.getDespawnDelay() > 0)
 				{
 					AutoDespawner rd = new AutoDespawner(_objectId);
-					ThreadPoolManager.getInstance().scheduleAi(rd, spawnInst.getDespawnDelay() - 1000);
+					ThreadPoolManager.getInstance().schedule(rd, spawnInst.getDespawnDelay() - 1000);
 				}
 			}
 			catch (Exception e)

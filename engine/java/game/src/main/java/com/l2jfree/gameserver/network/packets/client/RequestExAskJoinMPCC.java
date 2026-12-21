@@ -117,7 +117,6 @@ public class RequestExAskJoinMPCC extends L2ClientPacket
 			contact.sendPacket(new ExAskJoinMPCC(activeChar.getName()));
 		}
 		else
-			//sendPacket(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(_name));
 			sendPacket(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(contact.getName()));
 	}
 	

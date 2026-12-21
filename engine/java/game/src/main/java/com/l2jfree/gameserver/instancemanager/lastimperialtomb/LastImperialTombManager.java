@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -33,7 +34,6 @@ import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * 
@@ -291,7 +291,7 @@ public class LastImperialTombManager extends BossLair
 				_commander = pc;
 				if (_InvadeTask != null)
 					_InvadeTask.cancel(true);
-				_InvadeTask = ThreadPoolManager.getInstance().scheduleGeneral(new Invade(), 10000);
+				_InvadeTask = ThreadPoolManager.getInstance().schedule(new Invade(), 10000);
 				break;
 			case 1:
 				if (_partyLeaders.contains(pc))
@@ -300,7 +300,7 @@ public class LastImperialTombManager extends BossLair
 				
 				if (_partyLeaders.size() == 1)
 					_RegistrationTimeInfoTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(
+							ThreadPoolManager.getInstance().schedule(
 									new AnnouncementRegstrationInfo(npc, Config.LIT_REGISTRATION_TIME * 60000), 1000);
 				break;
 			case 2:
@@ -309,7 +309,7 @@ public class LastImperialTombManager extends BossLair
 				_registedPlayers.add(pc);
 				if (_registedPlayers.size() == 1)
 					_RegistrationTimeInfoTask =
-							ThreadPoolManager.getInstance().scheduleGeneral(
+							ThreadPoolManager.getInstance().schedule(
 									new AnnouncementRegstrationInfo(npc, Config.LIT_REGISTRATION_TIME * 60000), 1000);
 				break;
 			default:
@@ -375,7 +375,7 @@ public class LastImperialTombManager extends BossLair
 				if (_RegistrationTimeInfoTask != null)
 					_RegistrationTimeInfoTask.cancel(true);
 				_RegistrationTimeInfoTask =
-						ThreadPoolManager.getInstance().scheduleGeneral(
+						ThreadPoolManager.getInstance().schedule(
 								new AnnouncementRegstrationInfo(npc, remaining), 60000);
 			}
 			else
@@ -421,7 +421,7 @@ public class LastImperialTombManager extends BossLair
 				if (_RegistrationTimeInfoTask != null)
 					_RegistrationTimeInfoTask.cancel(true);
 				_RegistrationTimeInfoTask =
-						ThreadPoolManager.getInstance().scheduleGeneral(
+						ThreadPoolManager.getInstance().schedule(
 								new AnnouncementRegstrationInfo(npc, remaining), 10000);
 			}
 		}
@@ -463,7 +463,7 @@ public class LastImperialTombManager extends BossLair
 			
 			if (_InvadeTask != null)
 				_InvadeTask.cancel(true);
-			_InvadeTask = ThreadPoolManager.getInstance().scheduleGeneral(new Invade(), 10000);
+			_InvadeTask = ThreadPoolManager.getInstance().schedule(new Invade(), 10000);
 		}
 	}
 	
@@ -492,12 +492,12 @@ public class LastImperialTombManager extends BossLair
 		
 		if (_Room1SpawnTask != null)
 			_Room1SpawnTask.cancel(true);
-		_Room1SpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnRoom1Mobs1st(), 15000);
+		_Room1SpawnTask = ThreadPoolManager.getInstance().schedule(new SpawnRoom1Mobs1st(), 15000);
 		
 		if (_CheckTimeUpTask != null)
 			_CheckTimeUpTask.cancel(true);
 		_CheckTimeUpTask =
-				ThreadPoolManager.getInstance().scheduleGeneral(new CheckTimeUp(Config.LIT_TIME_LIMIT * 60000), 15000);
+				ThreadPoolManager.getInstance().schedule(new CheckTimeUp(Config.LIT_TIME_LIMIT * 60000), 15000);
 	}
 	
 	// Invade to tomb. when registration mode is command channel.
@@ -523,7 +523,7 @@ public class LastImperialTombManager extends BossLair
 			
 			for (L2Player pc : pt.getPartyMembers())
 			{
-				pc.teleToLocation(_invadeLoc[locId][0] + Rnd.get(50), _invadeLoc[locId][1] + Rnd.get(50),
+				pc.teleToLocation(_invadeLoc[locId][0] + WorldRandom.current().get(50), _invadeLoc[locId][1] + WorldRandom.current().get(50),
 						_invadeLoc[locId][2]);
 			}
 			
@@ -572,7 +572,7 @@ public class LastImperialTombManager extends BossLair
 			
 			for (L2Player pc : ptl.getParty().getPartyMembers())
 			{
-				pc.teleToLocation(_invadeLoc[locId][0] + Rnd.get(50), _invadeLoc[locId][1] + Rnd.get(50),
+				pc.teleToLocation(_invadeLoc[locId][0] + WorldRandom.current().get(50), _invadeLoc[locId][1] + WorldRandom.current().get(50),
 						_invadeLoc[locId][2]);
 			}
 			
@@ -623,7 +623,7 @@ public class LastImperialTombManager extends BossLair
 			if (locId >= 5)
 				locId = 0;
 			
-			pc.teleToLocation(_invadeLoc[locId][0] + Rnd.get(50), _invadeLoc[locId][1] + Rnd.get(50),
+			pc.teleToLocation(_invadeLoc[locId][0] + WorldRandom.current().get(50), _invadeLoc[locId][1] + WorldRandom.current().get(50),
 					_invadeLoc[locId][2]);
 			
 			locId++;
@@ -644,7 +644,7 @@ public class LastImperialTombManager extends BossLair
 		switch (killCnt)
 		{
 			case 1:
-				if (Rnd.get(100) < 10)
+				if (WorldRandom.current().get(100) < 10)
 				{
 					openRoom1Doors();
 					openRoom2OutsideDoors();
@@ -655,11 +655,11 @@ public class LastImperialTombManager extends BossLair
 					if (_Room1SpawnTask != null)
 						_Room1SpawnTask.cancel(true);
 					
-					_Room1SpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnRoom1Mobs2nd(), 3000);
+					_Room1SpawnTask = ThreadPoolManager.getInstance().schedule(new SpawnRoom1Mobs2nd(), 3000);
 				}
 				break;
 			case 2:
-				if (Rnd.get(100) < 20)
+				if (WorldRandom.current().get(100) < 20)
 				{
 					openRoom1Doors();
 					openRoom2OutsideDoors();
@@ -670,11 +670,11 @@ public class LastImperialTombManager extends BossLair
 					if (_Room1SpawnTask != null)
 						_Room1SpawnTask.cancel(true);
 					
-					_Room1SpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnRoom1Mobs3rd(), 3000);
+					_Room1SpawnTask = ThreadPoolManager.getInstance().schedule(new SpawnRoom1Mobs3rd(), 3000);
 				}
 				break;
 			case 3:
-				if (Rnd.get(100) < 30)
+				if (WorldRandom.current().get(100) < 30)
 				{
 					openRoom1Doors();
 					openRoom2OutsideDoors();
@@ -685,7 +685,7 @@ public class LastImperialTombManager extends BossLair
 					if (_Room1SpawnTask != null)
 						_Room1SpawnTask.cancel(true);
 					
-					_Room1SpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnRoom1Mobs4th(), 3000);
+					_Room1SpawnTask = ThreadPoolManager.getInstance().schedule(new SpawnRoom1Mobs4th(), 3000);
 				}
 				break;
 			case 4:
@@ -717,8 +717,8 @@ public class LastImperialTombManager extends BossLair
 				_Room2OutsideSpawnTask.cancel(true);
 			
 			_Room2InsideDoorOpenTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new OpenRoom2InsideDoors(), 3000);
-			_Room2OutsideSpawnTask = ThreadPoolManager.getInstance().scheduleGeneral(new SpawnRoom2OutsideMobs(), 4000);
+					ThreadPoolManager.getInstance().schedule(new OpenRoom2InsideDoors(), 3000);
+			_Room2OutsideSpawnTask = ThreadPoolManager.getInstance().schedule(new SpawnRoom2OutsideMobs(), 4000);
 		}
 	}
 	
@@ -859,9 +859,9 @@ public class LastImperialTombManager extends BossLair
 		if (_CheckTimeUpTask != null)
 			_CheckTimeUpTask.cancel(true);
 		if (remaining >= 10000)
-			_CheckTimeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new CheckTimeUp(remaining), interval);
+			_CheckTimeUpTask = ThreadPoolManager.getInstance().schedule(new CheckTimeUp(remaining), interval);
 		else
-			_CheckTimeUpTask = ThreadPoolManager.getInstance().scheduleGeneral(new TimeUp(), interval);
+			_CheckTimeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), interval);
 	}
 	
 	protected void cleanUpTomb()
@@ -1107,7 +1107,7 @@ public class LastImperialTombManager extends BossLair
 	{
 		if (isPlayersAnnihilated())
 		{
-			ThreadPoolManager.getInstance().scheduleGeneral(new Runnable() {
+			ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{

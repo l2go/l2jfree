@@ -17,8 +17,6 @@ package com.l2jfree.gameserver.handler.admincommands;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager;
-import com.l2jfree.gameserver.communitybbs.Manager.RegionBBSManager.PlayerStateOnCommunity;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
@@ -27,7 +25,6 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
  * This class handles following admin commands:
  * - gm = turns gm mode on/off
  * 
- * @version $Revision: 1.2.4.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminGm implements IAdminCommandHandler
 {
@@ -75,6 +72,5 @@ public class AdminGm implements IAdminCommandHandler
 				_log.debug("GM: " + activeChar.getName() + "(" + activeChar.getObjectId() + ") turned his GM status on");
 		}
 		
-		RegionBBSManager.changeCommunityBoard(activeChar, PlayerStateOnCommunity.GM);
 	}
 }

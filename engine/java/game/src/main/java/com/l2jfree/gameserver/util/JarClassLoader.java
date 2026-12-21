@@ -28,7 +28,6 @@ import org.slf4j.LoggerFactory;
  * This is a class loader for the dynamic extensions used by DynamicExtension
  * class.
  * 
- * @version $Revision: $ $Date: $
  * @author galun
  */
 public class JarClassLoader extends ClassLoader

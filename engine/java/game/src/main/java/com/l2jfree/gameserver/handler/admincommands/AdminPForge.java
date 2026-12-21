@@ -29,6 +29,8 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
  */
 public class AdminPForge implements IAdminCommandHandler
 {
+	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(AdminPForge.class);
+	
 	private static final String[] ADMIN_COMMANDS = { "admin_forge", "admin_forge2", "admin_forge3" };
 	
 	@Override
@@ -49,7 +51,7 @@ public class AdminPForge implements IAdminCommandHandler
 			}
 			catch (Exception ex)
 			{
-				ex.printStackTrace();
+				LOG.error("useAdminCommand failed", ex);
 				activeChar.sendMessage("Usage: //forge2 format");
 			}
 		}
@@ -152,7 +154,7 @@ public class AdminPForge implements IAdminCommandHandler
 			}
 			catch (Exception ex)
 			{
-				ex.printStackTrace();
+				LOG.error("useAdminCommand failed", ex);
 			}
 		}
 		return true;

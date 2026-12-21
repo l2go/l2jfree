@@ -94,7 +94,7 @@ public class L2SummonInstance extends L2Summon
 			_log.debug("L2SummonInstance: Task Delay " + (delay / 1000) + " seconds.");
 		
 		_summonConsumeTask =
-				ThreadPoolManager.getInstance().scheduleGeneralAtFixedRate(new SummonConsume(getOwner(), this), delay,
+				ThreadPoolManager.getInstance().scheduleAtFixedRate(new SummonConsume(getOwner(), this), delay,
 						delay);
 	}
 	

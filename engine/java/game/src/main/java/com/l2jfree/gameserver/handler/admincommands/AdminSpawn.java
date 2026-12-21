@@ -21,6 +21,7 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
@@ -40,7 +41,6 @@ import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
-import com.l2jfree.tools.random.Rnd;
 
 public class AdminSpawn implements IAdminCommandHandler
 {
@@ -396,11 +396,11 @@ public class AdminSpawn implements IAdminCommandHandler
 				
 				if (radius > 0 && count > 1)
 				{
-					int signX = (Rnd.nextInt(2) == 0) ? -1 : 1;
-					int signY = (Rnd.nextInt(2) == 0) ? -1 : 1;
-					int randX = Rnd.nextInt(radius);
-					int randY = Rnd.nextInt(radius);
-					int randH = Rnd.nextInt(0xFFFF);
+					int signX = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+					int signY = (WorldRandom.current().nextInt(2) == 0) ? -1 : 1;
+					int randX = WorldRandom.current().nextInt(radius);
+					int randY = WorldRandom.current().nextInt(radius);
+					int randH = WorldRandom.current().nextInt(0xFFFF);
 					
 					x = x + signX * randX;
 					y = y + signY * randY;

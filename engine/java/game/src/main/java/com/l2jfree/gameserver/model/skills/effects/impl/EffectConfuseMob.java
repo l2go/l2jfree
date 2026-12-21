@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.model.skills.effects.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -25,7 +26,6 @@ import com.l2jfree.gameserver.model.skills.Env;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
 import com.l2jfree.gameserver.model.skills.effects.templates.EffectTemplate;
 import com.l2jfree.gameserver.model.skills.templates.L2EffectType;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author littlecrow Implementation of the Confusion Effect
@@ -72,16 +72,14 @@ public final class EffectConfuseMob extends L2Effect
 			if (obj instanceof L2Attackable && obj != getEffected())
 				targetList.add((L2Creature)obj);
 		}
-		// if there is no target, exit function
 		if (targetList.isEmpty())
 			return true;
 		
 		// Choosing randomly a new target
-		int nextTargetIdx = Rnd.nextInt(targetList.size());
+		int nextTargetIdx = WorldRandom.current().nextInt(targetList.size());
 		L2Object target = targetList.get(nextTargetIdx);
 		
 		// Attacking the target
-		// getEffected().setTarget(target);
 		getEffected().setTarget(target);
 		getEffected().getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, target);
 		

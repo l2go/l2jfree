@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.SetupGauge;
 /**
  * This class handles following admin commands: - polymorph
  * 
- * @version $Revision: 1.2.2.1.2.4 $ $Date: 2007/07/31 10:05:56 $
  */
 public class AdminPolymorph implements IAdminCommandHandler
 {

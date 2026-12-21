@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.network.L2Client;
@@ -59,11 +58,8 @@ public final class PartySmallWindowAll extends L2ServerPacket
 				writeD(member.getClassId().getId());
 				writeD(0x00);//writeD(0x01); ??
 				writeD(member.getRace().ordinal());
-				if (Config.PACKET_FINAL)
-				{
-					writeD(0x00);
-					writeD(0x00);
-				}
+				writeD(0x00);
+				writeD(0x00);
 				
 				if (member.getPet() != null)
 				{

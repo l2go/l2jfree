@@ -20,7 +20,6 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 /**
  * This class ...
  * cd(dd)
- * @version $Revision: 1.1.2.2.2.3 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestRecipeShopManageQuit extends L2ClientPacket
 {

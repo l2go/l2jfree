@@ -30,7 +30,6 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
  * - ban account_name = changes account access level to selected [u]negative[/u] access level and logs him off. If no account is specified, target's account is used.
  * - unban account_name = changes account access level to 0.
   * 
- * @version $Revision: 1.1.6.3 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminBan implements IAdminCommandHandler
 {

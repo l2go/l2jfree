@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.model.skills.l2skills;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.templates.StatsSet;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author Nemesiss
@@ -45,8 +45,8 @@ public class L2SkillCreateItem extends L2Skill
 		
 		if (activeChar instanceof L2Player)
 		{
-			int count = _createItemCount + Rnd.nextInt(_randomCount);
-			int rndid = Rnd.nextInt(_createItemId.length);
+			int count = _createItemCount + WorldRandom.current().nextInt(_randomCount);
+			int rndid = WorldRandom.current().nextInt(_createItemId.length);
 			((L2Player)activeChar).addItem("Skill", _createItemId[rndid], count, activeChar, true);
 		}
 	}

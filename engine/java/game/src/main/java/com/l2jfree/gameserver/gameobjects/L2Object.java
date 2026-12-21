@@ -129,7 +129,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	public final int getX()
 	{
-		//if (Config.ASSERT)
 		//	assert getPosition().getWorldRegion() != null || _isVisible;
 		return getPosition().getX();
 	}
@@ -141,7 +140,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	public final int getY()
 	{
-		//if (Config.ASSERT)
 		//	assert getPosition().getWorldRegion() != null || _isVisible;
 		return getPosition().getY();
 	}
@@ -153,7 +151,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	public final int getZ()
 	{
-		//if (Config.ASSERT)
 		//	assert getPosition().getWorldRegion() != null || _isVisible;
 		return getPosition().getZ();
 	}
@@ -192,7 +189,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	public void decayMe()
 	{
-		//if (Config.ASSERT)
 		//	assert getPosition().getWorldRegion() != null;
 		
 		L2WorldRegion reg = getWorldRegion();
@@ -244,7 +240,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	private void spawnMe(boolean firstspawn)
 	{
-		//if (Config.ASSERT)
 		//	assert getPosition().getWorldRegion() == null && getPosition().getWorldPosition().getX() != 0
 		//		&& getPosition().getWorldPosition().getY() != 0 && getPosition().getWorldPosition().getZ() != 0;
 		
@@ -349,7 +344,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	 */
 	public final boolean isVisible()
 	{
-		//return getPosition().getWorldRegion() != null && _isVisible;
 		return getPosition().getWorldRegion() != null;
 	}
 	
@@ -564,12 +558,6 @@ public abstract class L2Object implements L2Entity<Integer>
 	public final static L2Summon getActingSummon(L2Object obj)
 	{
 		return (obj == null ? null : obj.getActingSummon());
-	}
-	
-	public boolean isInFunEvent()
-	{
-		L2Player player = getActingPlayer();
-		return (player != null && player.isInFunEvent());
 	}
 	
 	public Location getLoc()

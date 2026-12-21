@@ -26,6 +26,7 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.instance.L2ManorManagerInstance;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager.SeedProduction;
@@ -50,8 +51,7 @@ public class RequestBuySeed extends L2ClientPacket
 {
 	private static final String _C__C4_REQUESTBUYSEED = "[C] C4 RequestBuySeed";
 	
-	private static final int BATCH_LENGTH = 8; // length of the one item
-	private static final int BATCH_LENGTH_FINAL = 12;
+	private static final int BATCH_LENGTH = 12;
 	
 	private int _manorId;
 	private Seed[] _seeds = null;
@@ -63,7 +63,7 @@ public class RequestBuySeed extends L2ClientPacket
 		
 		int count = readD();
 		if (count <= 0 || count > Config.MAX_ITEM_IN_PACKET
-				|| count * (Config.PACKET_FINAL ? BATCH_LENGTH_FINAL : BATCH_LENGTH) != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 		{
 			return;
 		}
@@ -138,7 +138,7 @@ public class RequestBuySeed extends L2ClientPacket
 				return;
 			}
 			if (!template.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (player.getInventory().getItemByItemId(i.getSeedId()) == null)
 				slots++;
 		}
@@ -246,7 +246,6 @@ public class RequestBuySeed extends L2ClientPacket
 			// invalid price - seed disabled
 			if (_seed.getPrice() <= 0)
 				return false;
-			// try to buy more than castle can produce
 			if (_seed.getCanProduce() < _count)
 				return false;
 			// check for overflow

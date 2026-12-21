@@ -55,7 +55,6 @@ public class Banking implements IVoicedCommandHandler
 				activeChar.getInventory().addItem("Goldbar", 3470, Config.BANKING_SYSTEM_GOLDBARS, activeChar, null);
 				
 				// No need to update every item in the inventory
-				//activeChar.getInventory().updateDatabase();
 				
 				activeChar.sendPacket(iu);
 				activeChar.sendMessage("Thank you, you now have " + Config.BANKING_SYSTEM_GOLDBARS
@@ -78,7 +77,6 @@ public class Banking implements IVoicedCommandHandler
 				activeChar.getInventory().addAdena("Adena", Config.BANKING_SYSTEM_ADENA, activeChar, null);
 				
 				// No need to update every item in the inventory
-				//activeChar.getInventory().updateDatabase();
 				
 				activeChar.sendPacket(iu);
 				activeChar.sendMessage("Thank you, you now have " + Config.BANKING_SYSTEM_ADENA + " Adena, and "

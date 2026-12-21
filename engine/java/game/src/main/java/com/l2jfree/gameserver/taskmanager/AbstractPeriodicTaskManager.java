@@ -19,10 +19,10 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.lang.management.StartupManager;
 import com.l2jfree.lang.management.StartupManager.StartupHook;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author NB4L1
@@ -69,8 +69,8 @@ abstract class AbstractPeriodicTaskManager implements Runnable, StartupHook
 	@Override
 	public final void onStartup()
 	{
-		ThreadPoolManager.getInstance().scheduleAtFixedRate(this, 1000 + Rnd.get(_period),
-				Rnd.get(_period - 5, _period + 5));
+		ThreadPoolManager.getInstance().scheduleAtFixedRate(this, 1000 + WorldRandom.current().get(_period),
+				WorldRandom.current().get(_period - 5, _period + 5));
 	}
 	
 	@Override

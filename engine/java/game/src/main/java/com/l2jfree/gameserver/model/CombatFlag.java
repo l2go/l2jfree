@@ -41,9 +41,7 @@ public class CombatFlag
 	// Constructor
 	public CombatFlag(int fort_id, int x, int y, int z, int heading, int item_id)
 	{
-		//		_fortId = fort_id;
 		_location = new Location(x, y, z, heading);
-		//		_heading = heading;
 		_itemId = item_id;
 	}
 	

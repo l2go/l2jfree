@@ -24,7 +24,6 @@ import java.nio.ByteBuffer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 
 class RequestProcureCropListTest
@@ -59,24 +58,15 @@ class RequestProcureCropListTest
 	@DisplayName("zero and negative crop quantities are rejected while decoding")
 	void invalidCropQuantityIsRejectedDuringDecoding() throws Exception
 	{
-		final boolean packetFinal = Config.PACKET_FINAL;
-		Config.PACKET_FINAL = false;
-		try
-		{
-			assertThat(decode(0)).isFalse();
-			assertThat(decode(-1)).isFalse();
-		}
-		finally
-		{
-			Config.PACKET_FINAL = packetFinal;
-		}
+		assertThat(decode(0)).isFalse();
+		assertThat(decode(-1)).isFalse();
 	}
 
 	private static boolean decode(final int quantity) throws Exception
 	{
 		final TestableRequestProcureCropList packet = new TestableRequestProcureCropList();
-		final ByteBuffer buffer = ByteBuffer.allocate(20);
-		buffer.putInt(1).putInt(1).putInt(2).putInt(3).putInt(quantity).flip();
+		final ByteBuffer buffer = ByteBuffer.allocate(24);
+		buffer.putInt(1).putInt(1).putInt(2).putInt(3).putLong(quantity).flip();
 
 		final Field bufferField = Class.forName("com.l2jfree.network.AbstractPacket")
 				.getDeclaredField("_buf");

@@ -27,7 +27,6 @@ erDiagram
     clan ||--o{ clan_war : references
     clan ||--o{ fort : references
     clan ||--o{ fort_siege_clan : references
-    clan ||--o{ forum : references
     clan ||--o{ item : references
     clan ||--o{ player : references
     clan_hall ||--o{ clan_hall_auction : references
@@ -39,9 +38,6 @@ erDiagram
     fort ||--o{ fort_door_upgrade : references
     fort ||--o{ fort_function : references
     fort ||--o{ fort_siege_clan : references
-    forum ||--o{ forum : references
-    forum ||--o{ forum_topic : references
-    forum_topic ||--o{ forum_post : references
     item ||--o{ item_attribute : references
     item ||--o{ offline_store_item : references
     item ||--o{ pet : references
@@ -50,11 +46,7 @@ erDiagram
     player ||--o{ clan : references
     player ||--o{ clan_hall_auction : references
     player ||--o{ clan_subpledge : references
-    player ||--o{ couple : references
     player ||--o{ cursed_weapon : references
-    player ||--o{ forum : references
-    player ||--o{ forum_post : references
-    player ||--o{ forum_topic : references
     player ||--o{ hero : references
     player ||--o{ item : references
     player ||--o{ leaderboard_entry : references
@@ -69,7 +61,6 @@ erDiagram
     player ||--o{ player_henna : references
     player ||--o{ player_instance_reentry : references
     player ||--o{ player_macro : references
-    player ||--o{ player_mail : references
     player ||--o{ player_name_title_color : references
     player ||--o{ player_quest_global_variable : references
     player ||--o{ player_quest_variable : references
@@ -93,7 +84,6 @@ erDiagram
     player_class ||--o{ player_subclass : references
     race ||--o{ player : references
     race ||--o{ player_class : references
-    race ||--o{ vip_event_route : references
     shortcut_type ||--o{ player_shortcut : references
     admin_teleport_bookmark
     announcement
@@ -106,7 +96,6 @@ erDiagram
     castle_manor_production
     castle_siege_clan
     castle_trap_upgrade
-    changelog_entry
     clan
     clan_hall
     clan_hall_auction
@@ -119,19 +108,12 @@ erDiagram
     clan_skill
     clan_subpledge
     clan_war
-    couple
     crest
-    ctf_event
-    ctf_event_team
     cursed_weapon
-    dm_event
     fort
     fort_door_upgrade
     fort_function
     fort_siege_clan
-    forum
-    forum_post
-    forum_topic
     game_clock
     global_task
     gm_audit
@@ -143,7 +125,6 @@ erDiagram
     item
     item_attribute
     leaderboard_entry
-    lottery_round
     merchant_restock
     merchant_stock
     offline_store
@@ -162,7 +143,6 @@ erDiagram
     player_henna
     player_instance_reentry
     player_macro
-    player_mail
     player_name_title_color
     player_quest_global_variable
     player_quest_variable
@@ -184,9 +164,6 @@ erDiagram
     seven_signs_player
     seven_signs_status
     shortcut_type
-    tvt_event
-    tvt_event_team
-    vip_event_route
 ```
 
 ## Tables
@@ -204,7 +181,6 @@ erDiagram
 | [`castle_manor_production`](#castle_manor_production) | Manor seeds the castle sells, per manor period. Updated on every seed purchase. |
 | [`castle_siege_clan`](#castle_siege_clan) | Clans registered for the next siege of a castle. The owner clan is not stored; it defends automatically. |
 | [`castle_trap_upgrade`](#castle_trap_upgrade) | Siege danger zone (trap) upgrades bought by the castle owner, per side of the castle. |
-| [`changelog_entry`](#changelog_entry) | Server changelog shown on the community board update page, newest id first. Written by admins, not by the game. |
 | [`clan`](#clan) | Player clans. The row of an alliance leader clan (alliance_id = id) also holds the authoritative alliance name and crest. |
 | [`clan_hall`](#clan_hall) | Clan halls. Town halls are rented and sold in auctions (clan_hall_auction); contestable halls are won in sieges. |
 | [`clan_hall_auction`](#clan_hall_auction) | Running clan hall auctions. The id is the id of the clan hall on sale, so a hall has at most one auction. Sold by NPCs (free halls) or by the owner clan. |
@@ -217,19 +193,12 @@ erDiagram
 | [`clan_skill`](#clan_skill) | Clan skills learned by a clan; they apply to its members. |
 | [`clan_subpledge`](#clan_subpledge) | Sub-units of a clan: the academy, royal guards and orders of knights. |
 | [`clan_war`](#clan_war) | War declared by one clan on another. The war is directed: a mutual war is two rows, one for each direction. |
-| [`couple`](#couple) | Engaged or married pairs of players (wedding mod). The id comes from the IdFactory object id space. |
 | [`crest`](#crest) | Crest images that clans and alliances upload (CrestCache). The id comes from the IdFactory object id space; clan.crest_id, clan.large_crest_id and clan.alliance_crest_id refer to it. A new image gets a new id, so clients that cached the old one ask again. |
-| [`ctf_event`](#ctf_event) | Capture the Flag event settings saved by a GM (class CTF). At most one row (id 0); the GM save replaces it. |
-| [`ctf_event_team`](#ctf_event_team) | Teams of the Capture the Flag event, saved together with ctf_event. |
 | [`cursed_weapon`](#cursed_weapon) | Cursed weapons (Zariche, Akamanah) that a player currently holds. A weapon that no one holds has no row. |
-| [`dm_event`](#dm_event) | Deathmatch event settings saved by a GM (class DM). At most one row (id 0); the GM save replaces it. |
 | [`fort`](#fort) | Fortresses. |
 | [`fort_door_upgrade`](#fort_door_upgrade) | Door reinforcements bought by the fortress owner; removed when the fortress changes hands. |
 | [`fort_function`](#fort_function) | Paid functions the fortress owner activated. |
 | [`fort_siege_clan`](#fort_siege_clan) | Clans registered to attack a fortress in its next siege. |
-| [`forum`](#forum) | Community board forums: four roots and one child forum per clan (clan forum), per player (mail) or per account (memo). The id is assigned by ForumsBBSManager. |
-| [`forum_post`](#forum_post) | Posts of a community board topic, in post_number order. |
-| [`forum_topic`](#forum_topic) | Topics of a community board forum. Topic numbers count up per forum (TopicBBSManager.getMaxID). |
 | [`game_clock`](#game_clock) | In-game calendar time (GameTimeManager), saved every in-game minute when SaveDate is on. At most one row (id 0); without it the game starts at 5 June 1281, 23:45. |
 | [`global_task`](#global_task) | Server tasks that TaskManager schedules at startup (restart, Olympiad save, Seven Signs update, ...). |
 | [`gm_audit`](#gm_audit) | Log of GM actions (GMAudit): admin commands, GM item drops and transfers, telnet enchants. Partitioned by month on created_at; writes use synchronous_commit off. |
@@ -241,7 +210,6 @@ erDiagram
 | [`item`](#item) | Item instances stored in the game: a stack or a single piece in a player inventory, warehouse or freight, a clan warehouse, or a pet inventory. Items on the ground are in ground_item; items that no one owns are not stored. |
 | [`item_attribute`](#item_attribute) | Augmentation and elemental attribute of an item. A row exists only while the item has at least one of the two. |
 | [`leaderboard_entry`](#leaderboard_entry) | Players of the current round of the arena (ArenaManager) and fishing (FishermanManager) leaderboards. The game replaces a board on every save and empties it when it rewards the winner. |
-| [`lottery_round`](#lottery_round) | Rounds of the adena lottery (Lottery). The id is the round number the game shows. |
 | [`merchant_restock`](#merchant_restock) | Next restock moment of limited merchant goods, one row per restock interval used in catalog.merchant_buylist. Every item with that interval is refilled to its catalog count at that moment. |
 | [`merchant_stock`](#merchant_stock) | Remaining stock of limited merchant goods (catalog.merchant_buylist rows with a limited count). A row exists only while the stock is below the initial count; without a row the item has its full catalog count. |
 | [`offline_store`](#offline_store) | Private stores of players who went offline while trading. Written at shutdown and read at startup, when the players come back as offline traders. |
@@ -260,7 +228,6 @@ erDiagram
 | [`player_henna`](#player_henna) | Hennas (dyes) drawn on a player, up to three per class slot. |
 | [`player_instance_reentry`](#player_instance_reentry) | Instance zones a player may not enter again yet. |
 | [`player_macro`](#player_macro) | Chat and action macros a player defined. |
-| [`player_mail`](#player_mail) | Community board mail. Sending a letter stores one copy in the inbox of every recipient and one copy in the sentbox of the sender. |
 | [`player_name_title_color`](#player_name_title_color) | Custom name and title colors; a player without a row uses the default colors. |
 | [`player_quest_global_variable`](#player_quest_global_variable) | Per-player variables shared by all quests, for example one-time rewards already given. |
 | [`player_quest_variable`](#player_quest_variable) | Quest progress: one row per variable of a quest the player has started. The variable <state> holds the quest state name. |
@@ -282,9 +249,6 @@ erDiagram
 | [`seven_signs_player`](#seven_signs_player) | A player's participation in the current Seven Signs cycle. The row is created when the player joins a cabal and reset at the start of each cycle. |
 | [`seven_signs_status`](#seven_signs_status) | State of the Seven Signs competition. Exactly one row (id 0). Cabal codes: 0 none, 1 dusk, 2 dawn (SevenSigns.CABAL_* constants). |
 | [`shortcut_type`](#shortcut_type) | Kinds of shortcut bar entries; ids are the client protocol values (Java constants L2ShortCut.TYPE_*). |
-| [`tvt_event`](#tvt_event) | Team versus Team event settings saved by a GM (class TvT). At most one row (id 0); the GM save replaces it. |
-| [`tvt_event_team`](#tvt_event_team) | Teams of the Team versus Team event, saved together with tvt_event. |
-| [`vip_event_route`](#vip_event_route) | Start and goal points of the VIP escort event for each race whose players can be the VIP team (class VIP). |
 
 ## admin_teleport_bookmark
 
@@ -483,21 +447,6 @@ Siege danger zone (trap) upgrades bought by the castle owner, per side of the ca
 - Foreign key: `FOREIGN KEY (castle_id) REFERENCES castle(id) ON DELETE CASCADE`
 - Primary key: `PRIMARY KEY (castle_id, side)`
 - Index: `CREATE UNIQUE INDEX castle_trap_upgrade_pkey ON castle_trap_upgrade USING btree (castle_id, side)`
-
-## changelog_entry
-
-Server changelog shown on the community board update page, newest id first. Written by admins, not by the game.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | bigint | no |  |  |
-| `published_on` | date | no |  | Day of the change. |
-| `introduction` | text | no |  | Short summary line. |
-| `body` | text | no |  | Full text of the entry. |
-| `author` | text | no |  | Name of the author. |
-
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX changelog_entry_pkey ON changelog_entry USING btree (id)`
 
 ## clan
 
@@ -735,26 +684,6 @@ War declared by one clan on another. The war is directed: a mutual war is two ro
 - Index: `CREATE UNIQUE INDEX clan_war_pkey ON clan_war USING btree (declaring_clan_id, target_clan_id)`
 - Index: `CREATE INDEX clan_war_target_clan_id_idx ON clan_war USING btree (target_clan_id)`
 
-## couple
-
-Engaged or married pairs of players (wedding mod). The id comes from the IdFactory object id space.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | integer | no |  |  |
-| `player1_id` | integer | no |  | Player who proposed. |
-| `player2_id` | integer | no |  | Player who accepted. |
-| `is_married` | boolean | no | `false` | True after the wedding ceremony; false while only engaged. |
-| `engaged_at` | timestamp with time zone | no |  | Moment of the engagement. |
-| `married_at` | timestamp with time zone | yes |  | Moment of the wedding; NULL while only engaged. |
-
-- Foreign key: `FOREIGN KEY (player1_id) REFERENCES player(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (player2_id) REFERENCES player(id) ON DELETE CASCADE`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX couple_pkey ON couple USING btree (id)`
-- Index: `CREATE INDEX couple_player1_id_idx ON couple USING btree (player1_id)`
-- Index: `CREATE INDEX couple_player2_id_idx ON couple USING btree (player2_id)`
-
 ## crest
 
 Crest images that clans and alliances upload (CrestCache). The id comes from the IdFactory object id space; clan.crest_id, clan.large_crest_id and clan.alliance_crest_id refer to it. A new image gets a new id, so clients that cached the old one ask again.
@@ -768,61 +697,6 @@ Crest images that clans and alliances upload (CrestCache). The id comes from the
 - Check: `CHECK ((kind = ANY (ARRAY['clan'::text, 'clan_large'::text, 'alliance'::text])))`
 - Primary key: `PRIMARY KEY (id)`
 - Index: `CREATE UNIQUE INDEX crest_pkey ON crest USING btree (id)`
-
-## ctf_event
-
-Capture the Flag event settings saved by a GM (class CTF). At most one row (id 0); the GM save replaces it.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | smallint | no | `0` |  |
-| `name` | text | no | `''::text` | Event name shown to players. |
-| `description` | text | no | `''::text` | Event description shown to players. |
-| `joining_location_name` | text | no | `''::text` | Name of the place where players register, shown in announcements. |
-| `min_level` | smallint | no | `0` | Lowest player level allowed to join. |
-| `max_level` | smallint | no | `0` | Highest player level allowed to join. |
-| `npc_template_id` | integer | no | `0` | Registration NPC template (catalog.npc_template.id); 0 when not configured. |
-| `npc_x` | integer | no | `0` | X of the registration NPC. |
-| `npc_y` | integer | no | `0` | Y of the registration NPC. |
-| `npc_z` | integer | no | `0` | Z of the registration NPC. |
-| `npc_heading` | integer | no | `0` | Heading of the registration NPC. |
-| `reward_item_template_id` | integer | no | `0` | Reward item template (catalog tables weapon_template, armor_template, etc_item_template); 0 when not configured. |
-| `reward_count` | integer | no | `0` | Number of reward items per winner. |
-| `join_duration_s` | integer | no | `0` | Length of the registration phase in seconds. |
-| `event_duration_s` | integer | no | `0` | Length of the fight in seconds. |
-| `min_players` | integer | no | `0` | Players needed to start the event. |
-| `max_players` | integer | no | `0` | Largest number of registered players. |
-
-- Check: `CHECK ((event_duration_s >= 0))`
-- Check: `CHECK ((id = 0))`
-- Check: `CHECK ((join_duration_s >= 0))`
-- Check: `CHECK ((max_level >= 0))`
-- Check: `CHECK ((max_players >= 0))`
-- Check: `CHECK ((min_level >= 0))`
-- Check: `CHECK ((min_players >= 0))`
-- Check: `CHECK ((reward_count >= 0))`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX ctf_event_pkey ON ctf_event USING btree (id)`
-
-## ctf_event_team
-
-Teams of the Capture the Flag event, saved together with ctf_event.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `team_number` | smallint | no |  | Team index, starting at 0. |
-| `name` | text | no |  | Team name. |
-| `x` | integer | no |  | X of the team start point. |
-| `y` | integer | no |  | Y of the team start point. |
-| `z` | integer | no |  | Z of the team start point. |
-| `name_color` | integer | no | `0` | Name color of team members as the client encodes it (0xBBGGRR). |
-| `flag_x` | integer | no |  | X of the team flag. |
-| `flag_y` | integer | no |  | Y of the team flag. |
-| `flag_z` | integer | no |  | Z of the team flag. |
-
-- Check: `CHECK ((team_number >= 0))`
-- Primary key: `PRIMARY KEY (team_number)`
-- Index: `CREATE UNIQUE INDEX ctf_event_team_pkey ON ctf_event_team USING btree (team_number)`
 
 ## cursed_weapon
 
@@ -844,36 +718,6 @@ Cursed weapons (Zariche, Akamanah) that a player currently holds. A weapon that 
 - Primary key: `PRIMARY KEY (item_template_id)`
 - Index: `CREATE UNIQUE INDEX cursed_weapon_pkey ON cursed_weapon USING btree (item_template_id)`
 - Index: `CREATE INDEX cursed_weapon_player_id_idx ON cursed_weapon USING btree (player_id)`
-
-## dm_event
-
-Deathmatch event settings saved by a GM (class DM). At most one row (id 0); the GM save replaces it.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | smallint | no | `0` |  |
-| `name` | text | no | `''::text` | Event name shown to players. |
-| `description` | text | no | `''::text` | Event description shown to players. |
-| `joining_location_name` | text | no | `''::text` | Name of the place where players register, shown in announcements. |
-| `min_level` | smallint | no | `0` | Lowest player level allowed to join. |
-| `max_level` | smallint | no | `0` | Highest player level allowed to join. |
-| `npc_template_id` | integer | no | `0` | Registration NPC template (catalog.npc_template.id); 0 when not configured. |
-| `npc_x` | integer | no | `0` | X of the registration NPC. |
-| `npc_y` | integer | no | `0` | Y of the registration NPC. |
-| `npc_z` | integer | no | `0` | Z of the registration NPC. |
-| `reward_item_template_id` | integer | no | `0` | Reward item template (catalog tables weapon_template, armor_template, etc_item_template); 0 when not configured. |
-| `reward_count` | integer | no | `0` | Number of reward items for the winner. |
-| `name_color` | integer | no | `0` | Name color of participants as the client encodes it (0xBBGGRR). |
-| `player_x` | integer | no | `0` | X of the fight start point. |
-| `player_y` | integer | no | `0` | Y of the fight start point. |
-| `player_z` | integer | no | `0` | Z of the fight start point. |
-
-- Check: `CHECK ((id = 0))`
-- Check: `CHECK ((max_level >= 0))`
-- Check: `CHECK ((min_level >= 0))`
-- Check: `CHECK ((reward_count >= 0))`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX dm_event_pkey ON dm_event USING btree (id)`
 
 ## fort
 
@@ -955,75 +799,6 @@ Clans registered to attack a fortress in its next siege.
 - Primary key: `PRIMARY KEY (fort_id, clan_id)`
 - Index: `CREATE INDEX fort_siege_clan_clan_id_idx ON fort_siege_clan USING btree (clan_id)`
 - Index: `CREATE UNIQUE INDEX fort_siege_clan_pkey ON fort_siege_clan USING btree (fort_id, clan_id)`
-
-## forum
-
-Community board forums: four roots and one child forum per clan (clan forum), per player (mail) or per account (memo). The id is assigned by ForumsBBSManager.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | integer | no |  |  |
-| `name` | text | no |  | Forum name: the root name, or the clan, player or account name of a child forum. |
-| `parent_forum_id` | integer | yes |  | Parent forum; NULL for a root forum. |
-| `kind` | smallint | no |  | Forum kind: 0 root, 1 normal, 2 clan, 3 memo, 4 mail (Forum.ROOT ... Forum.MAIL). |
-| `access` | smallint | no |  | Who may read it: 0 invisible, 1 all, 2 clan members only, 3 owner only (Forum.INVISIBLE ... Forum.OWNERONLY). |
-| `owner_player_id` | integer | yes |  | Owning player of a mail or memo forum; NULL for root and clan forums. |
-| `owner_clan_id` | integer | yes |  | Owning clan of a clan forum; NULL for other forums. |
-
-- Check: `CHECK (((access >= 0) AND (access <= 3)))`
-- Check: `CHECK (((owner_player_id IS NULL) OR (owner_clan_id IS NULL)))`
-- Check: `CHECK (((kind >= 0) AND (kind <= 4)))`
-- Foreign key: `FOREIGN KEY (owner_clan_id) REFERENCES clan(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (owner_player_id) REFERENCES player(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (parent_forum_id) REFERENCES forum(id) ON DELETE CASCADE`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE INDEX forum_owner_clan_id_idx ON forum USING btree (owner_clan_id)`
-- Index: `CREATE INDEX forum_owner_player_id_idx ON forum USING btree (owner_player_id)`
-- Index: `CREATE INDEX forum_parent_forum_id_idx ON forum USING btree (parent_forum_id)`
-- Index: `CREATE UNIQUE INDEX forum_pkey ON forum USING btree (id)`
-
-## forum_post
-
-Posts of a community board topic, in post_number order.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `forum_id` | integer | no |  | Forum of the topic. |
-| `topic_number` | integer | no |  | Topic the post belongs to (forum_topic.topic_number). |
-| `post_number` | integer | no |  | Post number inside the topic, starting at 0 for the opening post. |
-| `author_name` | text | no |  | Name of the author at the time of writing. |
-| `author_player_id` | integer | yes |  | Author; NULL after the author was deleted. |
-| `posted_at` | timestamp with time zone | no |  | Moment the post was written. |
-| `body` | text | no |  | Post text. |
-
-- Check: `CHECK ((post_number >= 0))`
-- Foreign key: `FOREIGN KEY (author_player_id) REFERENCES player(id) ON DELETE SET NULL`
-- Foreign key: `FOREIGN KEY (forum_id, topic_number) REFERENCES forum_topic(forum_id, topic_number) ON DELETE CASCADE`
-- Primary key: `PRIMARY KEY (forum_id, topic_number, post_number)`
-- Index: `CREATE INDEX forum_post_author_player_id_idx ON forum_post USING btree (author_player_id)`
-- Index: `CREATE UNIQUE INDEX forum_post_pkey ON forum_post USING btree (forum_id, topic_number, post_number)`
-
-## forum_topic
-
-Topics of a community board forum. Topic numbers count up per forum (TopicBBSManager.getMaxID).
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `forum_id` | integer | no |  | Forum the topic is in. |
-| `topic_number` | integer | no |  | Topic number inside the forum, starting at 1. |
-| `name` | text | no |  | Topic title. |
-| `created_at` | timestamp with time zone | no |  | Moment the topic was created. |
-| `author_name` | text | no |  | Name of the author at the time of writing. |
-| `author_player_id` | integer | yes |  | Author; NULL after the author was deleted. |
-| `kind` | smallint | no |  | Topic kind: 0 normal, 1 memo (Topic.MORMAL, Topic.MEMO). |
-
-- Check: `CHECK ((kind = ANY (ARRAY[0, 1])))`
-- Check: `CHECK ((topic_number >= 1))`
-- Foreign key: `FOREIGN KEY (author_player_id) REFERENCES player(id) ON DELETE SET NULL`
-- Foreign key: `FOREIGN KEY (forum_id) REFERENCES forum(id) ON DELETE CASCADE`
-- Primary key: `PRIMARY KEY (forum_id, topic_number)`
-- Index: `CREATE INDEX forum_topic_author_player_id_idx ON forum_topic USING btree (author_player_id)`
-- Index: `CREATE UNIQUE INDEX forum_topic_pkey ON forum_topic USING btree (forum_id, topic_number)`
 
 ## game_clock
 
@@ -1242,27 +1017,6 @@ Players of the current round of the arena (ArenaManager) and fishing (FishermanM
 - Primary key: `PRIMARY KEY (board, player_id)`
 - Index: `CREATE UNIQUE INDEX leaderboard_entry_pkey ON leaderboard_entry USING btree (board, player_id)`
 - Index: `CREATE INDEX leaderboard_entry_player_id_idx ON leaderboard_entry USING btree (player_id)`
-
-## lottery_round
-
-Rounds of the adena lottery (Lottery). The id is the round number the game shows.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | integer | no |  |  |
-| `end_at` | timestamp with time zone | no |  | Moment the round draws its numbers. |
-| `is_finished` | boolean | no | `false` | True once the numbers are drawn and the prizes computed. |
-| `prize` | bigint | no | `0` | Prize pool of the round in adena. |
-| `next_prize` | bigint | no | `0` | Prize pool carried over to the next round in adena; equals prize until the draw. |
-| `winning_mask_low` | integer | no | `0` | Bit mask of the winning numbers 1 to 16, compared with the ticket enchant level; 0 before the draw. |
-| `winning_mask_high` | integer | no | `0` | Bit mask of the winning numbers 17 to 20, compared with the ticket custom_type2; 0 before the draw. |
-| `first_prize` | bigint | no | `0` | Adena paid per ticket with all five numbers; 0 before the draw. |
-| `second_prize` | bigint | no | `0` | Adena paid per ticket with four numbers; 0 before the draw. |
-| `third_prize` | bigint | no | `0` | Adena paid per ticket with three numbers; 0 before the draw. |
-
-- Check: `CHECK ((id >= 1))`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX lottery_round_pkey ON lottery_round USING btree (id)`
 
 ## merchant_restock
 
@@ -1683,31 +1437,6 @@ Chat and action macros a player defined.
 - Primary key: `PRIMARY KEY (player_id, macro_number)`
 - Index: `CREATE UNIQUE INDEX player_macro_pkey ON player_macro USING btree (player_id, macro_number)`
 
-## player_mail
-
-Community board mail. Sending a letter stores one copy in the inbox of every recipient and one copy in the sentbox of the sender.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | bigint | no |  |  |
-| `player_id` | integer | no |  | Player whose mailbox holds this copy of the letter. |
-| `sender_player_id` | integer | yes |  | Player who wrote the letter; NULL when the sender has been deleted. |
-| `folder` | text | no |  | Mailbox folder: inbox, sentbox, archive or temparchive (the game writes only inbox and sentbox). |
-| `recipient_names` | character varying(200) | no |  | Recipient player names exactly as the sender typed them, separated by semicolons; kept as text for display, not a reference. |
-| `subject` | character varying(12) | no |  | Subject line, at most 12 characters (client limit). |
-| `message` | character varying(3000) | no |  | Letter text; line breaks are stored as the HTML tag <br1>. |
-| `sent_at` | timestamp with time zone | no |  | Moment the letter was sent. |
-| `delete_at` | timestamp with time zone | no |  | Moment after which the daily mail clean-up task deletes the letter from inbox and sentbox. |
-| `is_unread` | boolean | no | `true` | True until the mailbox owner opens the letter. |
-
-- Check: `CHECK ((folder = ANY (ARRAY['inbox'::text, 'sentbox'::text, 'archive'::text, 'temparchive'::text])))`
-- Foreign key: `FOREIGN KEY (player_id) REFERENCES player(id) ON DELETE CASCADE`
-- Foreign key: `FOREIGN KEY (sender_player_id) REFERENCES player(id) ON DELETE SET NULL`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX player_mail_pkey ON player_mail USING btree (id)`
-- Index: `CREATE INDEX player_mail_player_id_folder_idx ON player_mail USING btree (player_id, folder)`
-- Index: `CREATE INDEX player_mail_sender_player_id_idx ON player_mail USING btree (sender_player_id)`
-
 ## player_name_title_color
 
 Custom name and title colors; a player without a row uses the default colors.
@@ -2109,74 +1838,4 @@ Kinds of shortcut bar entries; ids are the client protocol values (Java constant
 - Unique: `UNIQUE (name)`
 - Index: `CREATE UNIQUE INDEX shortcut_type_name_key ON shortcut_type USING btree (name)`
 - Index: `CREATE UNIQUE INDEX shortcut_type_pkey ON shortcut_type USING btree (id)`
-
-## tvt_event
-
-Team versus Team event settings saved by a GM (class TvT). At most one row (id 0); the GM save replaces it.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `id` | smallint | no | `0` |  |
-| `name` | text | no | `''::text` | Event name shown to players. |
-| `description` | text | no | `''::text` | Event description shown to players. |
-| `joining_location_name` | text | no | `''::text` | Name of the place where players register, shown in announcements. |
-| `min_level` | smallint | no | `0` | Lowest player level allowed to join. |
-| `max_level` | smallint | no | `0` | Highest player level allowed to join. |
-| `npc_template_id` | integer | no | `0` | Registration NPC template (catalog.npc_template.id); 0 when not configured. |
-| `npc_x` | integer | no | `0` | X of the registration NPC. |
-| `npc_y` | integer | no | `0` | Y of the registration NPC. |
-| `npc_z` | integer | no | `0` | Z of the registration NPC. |
-| `npc_heading` | integer | no | `0` | Heading of the registration NPC. |
-| `reward_item_template_id` | integer | no | `0` | Reward item template (catalog tables weapon_template, armor_template, etc_item_template); 0 when not configured. |
-| `reward_count` | integer | no | `0` | Number of reward items per winner. |
-| `join_duration_s` | integer | no | `0` | Length of the registration phase in seconds. |
-| `event_duration_s` | integer | no | `0` | Length of the fight in seconds. |
-| `min_players` | integer | no | `0` | Players needed to start the event. |
-| `max_players` | integer | no | `0` | Largest number of registered players. |
-
-- Check: `CHECK ((event_duration_s >= 0))`
-- Check: `CHECK ((id = 0))`
-- Check: `CHECK ((join_duration_s >= 0))`
-- Check: `CHECK ((max_level >= 0))`
-- Check: `CHECK ((max_players >= 0))`
-- Check: `CHECK ((min_level >= 0))`
-- Check: `CHECK ((min_players >= 0))`
-- Check: `CHECK ((reward_count >= 0))`
-- Primary key: `PRIMARY KEY (id)`
-- Index: `CREATE UNIQUE INDEX tvt_event_pkey ON tvt_event USING btree (id)`
-
-## tvt_event_team
-
-Teams of the Team versus Team event, saved together with tvt_event.
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `team_number` | smallint | no |  | Team index, starting at 0. |
-| `name` | text | no |  | Team name. |
-| `x` | integer | no |  | X of the team start point. |
-| `y` | integer | no |  | Y of the team start point. |
-| `z` | integer | no |  | Z of the team start point. |
-| `name_color` | integer | no | `0` | Name color of team members as the client encodes it (0xBBGGRR). |
-
-- Check: `CHECK ((team_number >= 0))`
-- Primary key: `PRIMARY KEY (team_number)`
-- Index: `CREATE UNIQUE INDEX tvt_event_team_pkey ON tvt_event_team USING btree (team_number)`
-
-## vip_event_route
-
-Start and goal points of the VIP escort event for each race whose players can be the VIP team (class VIP).
-
-| Column | Type | Null | Default | Description |
-|---|---|---|---|---|
-| `race_id` | smallint | no |  | Race of the VIP team. |
-| `end_x` | integer | no |  | X of the goal the VIP must reach. |
-| `end_y` | integer | no |  | Y of the goal the VIP must reach. |
-| `end_z` | integer | no |  | Z of the goal the VIP must reach. |
-| `start_x` | integer | no |  | X of the VIP team start point. |
-| `start_y` | integer | no |  | Y of the VIP team start point. |
-| `start_z` | integer | no |  | Z of the VIP team start point. |
-
-- Foreign key: `FOREIGN KEY (race_id) REFERENCES race(id)`
-- Primary key: `PRIMARY KEY (race_id)`
-- Index: `CREATE UNIQUE INDEX vip_event_route_pkey ON vip_event_route USING btree (race_id)`
 

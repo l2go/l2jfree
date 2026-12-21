@@ -203,7 +203,7 @@ public abstract class PlayableStat extends CreatureStat
 		
 		// TODO: check if sharks/fish should be affected ;)
 		if (_activeChar.isInsideZone(L2Zone.FLAG_WATER))
-			val *= L2Zone.WATER_MOVE_SPEED_BONUS;
+			val = (int)(val * L2Zone.WATER_MOVE_SPEED_BONUS);
 		
 		return val;
 	}

@@ -26,7 +26,6 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
  * 	<li>admin_unblockip</li>
  * </ul>
  *
- * @version $Revision: 1.3.2.6.2.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminUnblockIp implements IAdminCommandHandler
 {
@@ -73,7 +72,6 @@ public class AdminUnblockIp implements IAdminCommandHandler
 	 */
 	private boolean unblockIp(String ipAddress, L2Player activeChar)
 	{
-		//LoginLink.getInstance().unBlockip(ipAddress);
 		_log.warn("IP removed by GM " + activeChar.getName());
 		return true;
 	}

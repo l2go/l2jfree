@@ -4,6 +4,24 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 
 ## [Unreleased]
 
+### Changed
+
+- The think of an attackable, a siege guard, a fortress siege guard, a controllable mob and a walker NPC runs on the world thread again, as one task with its application: the think records what the NPC is asked to do and the world applies it step by step, stopping when the NPC is dead or gone, or when a step changed its intention. A think that is asked for meanwhile, of the same NPC or of another, is the next task of the world, once however often it is asked for. The thread `l2jfree-npc` and the walker's rollback of a dropped move are gone.
+- The world reads time and dice through `WorldClock.current()` and `WorldRandom.current()`, and its tasks run on a `WorldScheduler` (`ThreadPoolManager` is the one that runs on the clock). `scheduleGeneral`, `scheduleEffect`, `scheduleAi`, their fixed-rate forms and `executeTask` are gone: `schedule`, `scheduleAtFixedRate` and `execute` remain. A test brings a scheduler it advances by hand, a clock that stands still and dice with a seed.
+
+### Removed
+
+- The Elayne remote administration, the geodata editor connection, the Faenor script loader with its data, and the telnet status server, with `elayne.properties`, `telnet.properties` and the `AcceptGeoeditorConn` key. A file of an operator volume that still holds these keys is not read and does not stop the start.
+- The custom gameplay: the Capture the Flag, Team versus Team, Deathmatch, VIP escort and Scavenger Hunt events with their admin commands, the wedding, the adena lottery and its ticket sellers, the champion monsters. Their settings files (`autoevent.properties`, `wedding.properties`, `lottery.properties`, `champions.properties`) and the keys that only they used are gone; a key that is still in an old file is reported as unknown.
+- The community board, with its forums, mail and auction, the `.mail` and `.auction` commands, the admin "Mods" menu and `CommunityType`, `BBSDefault` and the other board keys of `options.properties`. The community board button of the client answers that the board is offline.
+- The packet layout of Chronicle 2.2: `PacketFinal = False` is gone and the server speaks the Gracia Final protocol 83 only. A `server.properties` that still says `PacketFinal = True` starts with a warning that the key is no longer read; one that says `False` stops the start with "only Gracia Final protocol 83 is supported; remove PacketFinal".
+- The migration `V1_11` of the world schema drops the tables of the removed features: `forum`, `forum_topic`, `forum_post`, `player_mail`, `changelog_entry`, `couple`, `lottery_round`, `ctf_event`, `ctf_event_team`, `tvt_event`, `tvt_event_team`, `dm_event` and `vip_event_route`. Their rows are not kept.
+
+### Fixed
+
+- The slots that a warehouse, freight, seed, crop or trade request needs are counted with a cap, so a 64-bit item count can no longer wrap the 32-bit sum and pass the capacity check. No way to reach this with the shipped data is known.
+- The price of a mercenary ticket at `RateSiegeGuardsPrice` is computed in double: a float rounded prices above 16,777,216 even at rate 1.
+
 ### Security
 
 - The image is built on the Debian 13 slim snapshot of 2026-12-18. The security updates are applied in a layer that the build cache keeps for as long as the base does not change, so the image of 3.3.3 still carried `login.defs` and `passwd` with CVE-2026-150246.

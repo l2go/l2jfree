@@ -28,7 +28,6 @@ import com.l2jfree.gameserver.network.packets.server.BuyList;
  * This class handles following admin commands:
  * - gmshop = shows menu
  * - buy id = shows shop with respective id
- * @version $Revision: 1.2.4.4 $ $Date: 2005/04/11 10:06:06 $
  */
 public class AdminShop implements IAdminCommandHandler
 {

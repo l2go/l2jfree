@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Creature.AIAccessor;
 import com.l2jfree.gameserver.gameobjects.instance.OrfenInstance;
 import com.l2jfree.gameserver.gameobjects.instance.OrfenInstance.Position;
 import com.l2jfree.gameserver.network.packets.server.NpcSay;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  * @author hex1r0
@@ -69,9 +69,9 @@ public class OrfenAI extends L2AttackableAI
 		
 		OrfenInstance actor = (OrfenInstance)_actor;
 		double distance = Util.calculateDistance(actor, attacker, true);
-		if (distance > 300D && Rnd.get(100) < 10)
+		if (distance > 300D && WorldRandom.current().get(100) < 10)
 		{
-			actor.broadcastPacket(new NpcSay(actor, OrfenInstance.MESSAGES[Rnd.get(OrfenInstance.MESSAGES.length)]
+			actor.broadcastPacket(new NpcSay(actor, OrfenInstance.MESSAGES[WorldRandom.current().get(OrfenInstance.MESSAGES.length)]
 					.replace("%s", attacker.getName())));
 			attacker.teleToLocation(actor.getLoc(), true);
 		}

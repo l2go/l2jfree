@@ -48,7 +48,6 @@ import com.l2jfree.gameserver.util.OfflineTradeManager;
  * This class provides the functions for shutting down and restarting the server It closes all open clientconnections
  * and saves all data.
  * 
- * @version $Revision: 1.2.4.5 $ $Date: 2005/03/27 15:29:09 $
  */
 public final class Shutdown extends Thread
 {
@@ -118,7 +117,7 @@ public final class Shutdown extends Thread
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				_log.error("countdown failed", e);
 			}
 			
 			_counter--;
@@ -129,7 +128,7 @@ public final class Shutdown extends Thread
 			}
 			catch (InterruptedException e)
 			{
-				e.printStackTrace();
+				_log.error("countdown failed", e);
 			}
 		}
 		
@@ -155,7 +154,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		try
@@ -164,7 +163,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		OfflineTradeManager.getInstance().store();
@@ -177,7 +176,7 @@ public final class Shutdown extends Thread
 			}
 			catch (Throwable t)
 			{
-				t.printStackTrace();
+				_log.error("shutdownHook failed", t);
 			}
 		}
 		
@@ -189,16 +188,16 @@ public final class Shutdown extends Thread
 		ObjectRestrictions.getInstance().shutdown();
 		// Save Seven Signs data before closing. :)
 		SevenSigns.getInstance().saveSevenSignsData(null, true);
-		System.out.println("SevenSigns: Data saved.");
+		_log.info("SevenSigns: Data saved.");
 		RaidBossSpawnManager.getInstance().cleanUp();
-		System.out.println("RaidBossSpawnManager: All raidboss info saved.");
+		_log.info("RaidBossSpawnManager: All raidboss info saved.");
 		GrandBossSpawnManager.getInstance().cleanUp();
-		System.out.println("GrandBossSpawnManager: All grandboss info saved.");
-		System.out.println("Saving TradeController data, please wait...");
+		_log.info("GrandBossSpawnManager: All grandboss info saved.");
+		_log.info("Saving TradeController data, please wait...");
 		TradeListTable.getInstance().dataCountStore();
-		System.out.println("TradeController: All count Item Saved");
+		_log.info("TradeController: All count Item Saved");
 		Olympiad.getInstance().saveOlympiadStatus();
-		System.out.println("Olympiad System: Data saved!!");
+		_log.info("Olympiad System: Data saved!!");
 		
 		// Save all manor data
 		CastleManorManager.getInstance().save();
@@ -222,22 +221,22 @@ public final class Shutdown extends Thread
 		
 		// Save Cursed Weapons data before closing.
 		CursedWeaponsManager.getInstance().saveData();
-		System.out.println("CursedWeaponsManager: Data saved.");
+		_log.info("CursedWeaponsManager: Data saved.");
 		// Save items on ground before closing
 		if (Config.SAVE_DROPPED_ITEM)
 		{
 			ItemsOnGroundManager.getInstance().saveInDb();
 			ItemsOnGroundManager.getInstance().cleanUp();
-			System.out.println("ItemsOnGroundManager: All items on ground saved.");
+			_log.info("ItemsOnGroundManager: All items on ground saved.");
 		}
 		if (MercTicketManager.getInstance().stopSaveTask())
 			MercTicketManager.getInstance().saveAll();
 		
 		HellboundManager.getInstance().saveToDB();
-		System.out.println("HellboundManager: Current state saved.");
+		_log.info("HellboundManager: Current state saved.");
 		
 		SQLQueue.getInstance().run();
-		System.out.println("Data saved. All players disconnected, " + _mode.getText() + ".");
+		_log.info("Data saved. All players disconnected, " + _mode.getText() + ".");
 		
 		try
 		{
@@ -245,7 +244,7 @@ public final class Shutdown extends Thread
 		}
 		catch (InterruptedException e)
 		{
-			e.printStackTrace();
+			_log.error("shutdownHook failed", e);
 		}
 		
 		try
@@ -254,7 +253,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		try
@@ -263,7 +262,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		try
@@ -272,7 +271,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		// the periodic flush is stopped with the pools: write what a task queued in the meantime
@@ -282,7 +281,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		try
@@ -291,7 +290,7 @@ public final class Shutdown extends Thread
 		}
 		catch (Throwable t)
 		{
-			t.printStackTrace();
+			_log.error("shutdownHook failed", t);
 		}
 		
 		
@@ -335,7 +334,7 @@ public final class Shutdown extends Thread
 	{
 		try
 		{
-			System.out.println(initiator + " issued HALT command: " + _mode.getText() + " has been stopped!");
+			_log.info(initiator + " issued HALT command: " + _mode.getText() + " has been stopped!");
 		}
 		finally
 		{

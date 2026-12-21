@@ -93,7 +93,7 @@ public abstract class L2Thread extends Thread
 				}
 				catch (InterruptedException e)
 				{
-					e.printStackTrace();
+					_log.error("run failed", e);
 				}
 			}
 		}

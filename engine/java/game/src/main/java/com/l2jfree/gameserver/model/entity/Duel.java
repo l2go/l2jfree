@@ -21,6 +21,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -85,7 +86,7 @@ public class Duel
 		_playerB = playerB;
 		_partyDuel = partyDuel == 1;
 		
-		_duelEndTime = System.currentTimeMillis();
+		_duelEndTime = WorldClock.current().millis();
 		if (_partyDuel)
 			_duelEndTime += 300 * 1000;
 		else
@@ -106,7 +107,7 @@ public class Duel
 			broadcastToTeam2(sm);
 		}
 		// Schedule duel start
-		ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleStartDuelTask(this), 3000);
+		ThreadPoolManager.getInstance().schedule(new ScheduleStartDuelTask(this), 3000);
 	}
 	
 	// ===============================================================
@@ -203,10 +204,10 @@ public class Duel
 			{
 				setFinished(true);
 				playKneelAnimation();
-				ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleEndDuelTask(_duel, status), 5000);
+				ThreadPoolManager.getInstance().schedule(new ScheduleEndDuelTask(_duel, status), 5000);
 			}
 			else
-				ThreadPoolManager.getInstance().scheduleGeneral(this, 1000);
+				ThreadPoolManager.getInstance().schedule(this, 1000);
 		}
 	}
 	
@@ -232,11 +233,11 @@ public class Duel
 				_duel.teleportPlayers(149485, 46718, -3413);
 				
 				// give players 20 seconds to complete teleport and get ready (its ought to be 30 on offical..)
-				ThreadPoolManager.getInstance().scheduleGeneral(this, 20000);
+				ThreadPoolManager.getInstance().schedule(this, 20000);
 			}
 			else if (count > 0) // duel not started yet - continue countdown
 			{
-				ThreadPoolManager.getInstance().scheduleGeneral(this, 1000);
+				ThreadPoolManager.getInstance().schedule(this, 1000);
 			}
 			else
 				_duel.startDuel();
@@ -406,7 +407,7 @@ public class Duel
 		broadcastToTeam2(ps);
 		
 		// start duelling task
-		ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleDuelTask(this), 1000);
+		ThreadPoolManager.getInstance().schedule(new ScheduleDuelTask(this), 1000);
 	}
 	
 	/**
@@ -467,7 +468,6 @@ public class Duel
 			_playerB.broadcastUserInfo();
 		}
 		
-		// if it is an abnormal DuelEnd do not restore hp, mp, cp
 		if (abnormalDuelEnd)
 			return;
 		
@@ -491,7 +491,7 @@ public class Duel
 	 */
 	public int getRemainingTime()
 	{
-		return (int)(_duelEndTime - System.currentTimeMillis());
+		return (int)(_duelEndTime - WorldClock.current().millis());
 	}
 	
 	/**
@@ -948,12 +948,10 @@ public class Duel
 	 */
 	public void onRemoveFromParty(L2Player player)
 	{
-		// if it isnt a party duel ignore this
 		if (!_partyDuel)
 			return;
 		
 		// this player is leaving his party during party duel
-		// if hes either playerA or playerB cancel the duel and port the players back
 		if (player == _playerA || player == _playerB)
 		{
 			for (PlayerCondition pc : _playerConditions)

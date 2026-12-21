@@ -91,7 +91,6 @@ public class GuardKnownList extends AttackableKnownList
 		// Check if the _aggroList of the L2GuardInstance is Empty
 		if (getActiveChar().noTarget())
 		{
-			//removeAllKnownObjects();
 			
 			// Set the L2GuardInstance to AI_INTENTION_IDLE
 			L2CreatureAI ai = getActiveChar().getAI();

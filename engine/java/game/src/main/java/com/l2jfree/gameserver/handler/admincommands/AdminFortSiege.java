@@ -83,18 +83,7 @@ public class AdminFortSiege implements IAdminCommandHandler
 						fort.getSiege().registerAttacker(player, true);
 				}
 			}
-			//            else if (command.equalsIgnoreCase("admin_add_guard"))
-			//            {
-			//                try
-			//                {
 			//                    int npcId = Integer.parseInt(val);
-			//                    fort.getSiege().getFortSiegeGuardManager().addFortSiegeGuard(activeChar, npcId);
-			//                }
-			//                catch (Exception e)
-			//                {
-			//                    activeChar.sendMessage("Usage: //add_guard npcId");
-			//                }
-			//            }
 			else if (command.equalsIgnoreCase("admin_clear_fortsiege_list"))
 			{
 				fort.getSiege().clearSiegeClan();

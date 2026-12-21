@@ -40,7 +40,6 @@ import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 /**
  * This class ...
  * 
- * @version $Revision: 1.12.4.4 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestWearItem extends L2ClientPacket
 {
@@ -145,7 +144,6 @@ public class RequestWearItem extends L2ClientPacket
 				sendPacket(SystemMessageId.ID_NOT_EXIST);
 			else
 				sendPacket(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
-			//Util.handleIllegalPlayerAction(_activeChar, "Warning!! Character " + _activeChar.getName() + " from account " + _activeChar.getAccountName() + " sent a false BuyList ID.", Config.DEFAULT_PUNISH);
 			sendAF();
 			return;
 		}
@@ -160,7 +158,6 @@ public class RequestWearItem extends L2ClientPacket
 				sendPacket(SystemMessageId.ID_NOT_EXIST);
 			else
 				sendPacket(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
-			//Util.handleIllegalPlayerAction(_activeChar, "Warning!! Character " + _activeChar.getName() + " from account " + _activeChar.getAccountName() + " sent a false BuyList ID.", Config.DEFAULT_PUNISH);
 			sendAF();
 			return;
 		}
@@ -188,7 +185,6 @@ public class RequestWearItem extends L2ClientPacket
 			if (!list.containsItemId(itemId))
 			{
 				requestFailed(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
-				//Util.handleIllegalPlayerAction(_activeChar, "Warning!! Character " + _activeChar.getName() + " from account "+_activeChar.getAccountName() + " tried to falsify buylist contents.", Config.DEFAULT_PUNISH);
 				return;
 			}
 			
@@ -266,7 +262,7 @@ public class RequestWearItem extends L2ClientPacket
 		if (_removeWearItemsTask == null)
 			_removeWearItemsTask =
 					ThreadPoolManager.getInstance()
-							.scheduleGeneral(new RemoveWearItemsTask(), Config.WEAR_DELAY * 1000);
+							.schedule(new RemoveWearItemsTask(), Config.WEAR_DELAY * 1000);
 		
 		sendAF();
 	}

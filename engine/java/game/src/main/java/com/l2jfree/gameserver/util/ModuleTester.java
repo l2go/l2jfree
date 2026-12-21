@@ -47,14 +47,10 @@ public final class ModuleTester extends L2AutoInitialization
 	{
 		Config.load();
 		Config.DATAPACK_ROOT = new File("../../../l2jfree-datapack");
-		//L2DatabaseFactory.getInstance();
 		
 		// here comes what you want to test
-		//SkillTable.getInstance();
-		//HtmCache.getInstance();
 		
 		//new WeaponSQLConverter().convert();
-		//convertSkills();
 		
 		System.gc();
 		System.runFinalization();
@@ -339,7 +335,6 @@ public final class ModuleTester extends L2AutoInitialization
 				
 				for (Map.Entry<String, String> entry : map.entrySet())
 				{
-					//line = line.replaceAll(entry.getKey(), entry.getValue());
 				}
 				
 				list.set(i, line);

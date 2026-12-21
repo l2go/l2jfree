@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.model;
 
-import com.l2jfree.tools.random.Rnd;
+import com.l2jfree.gameserver.WorldRandom;
+
 
 /**
  * This class defines the spawn data of a Minion type In a group mob, there are
@@ -104,7 +105,7 @@ public class L2MinionData
 	{
 		if (_minionAmountMax > _minionAmountMin)
 		{
-			_minionAmount = Rnd.get(_minionAmountMin, _minionAmountMax);
+			_minionAmount = WorldRandom.current().get(_minionAmountMin, _minionAmountMax);
 			return _minionAmount;
 		}
 		

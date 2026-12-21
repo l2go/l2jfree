@@ -102,7 +102,6 @@ public class EventDroplist
 		for (DateDrop drop : _allNpcDateDrops)
 		{
 			Date currentDate = new Date();
-			//_log.debugr("From: "+drop.from+" To: "+drop.to+" Now: "+ currentDate);
 			if (drop.dateRange.isWithinRange(currentDate))
 			{
 				list.add(drop);

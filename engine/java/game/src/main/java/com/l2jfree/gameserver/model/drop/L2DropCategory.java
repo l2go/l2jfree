@@ -17,9 +17,9 @@ package com.l2jfree.gameserver.model.drop;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
-import com.l2jfree.tools.random.Rnd;
 
 /**
  *
@@ -44,16 +44,12 @@ public class L2DropCategory
 	{
 		if (drop.isQuestDrop())
 		{
-			//          if (_questDrops == null)
-			//              _questDrops = new ArrayList<L2DropData>(0);
-			//          _questDrops.add(drop);
 		}
 		else
 		{
 			_drops.add(drop);
 			_categoryChance += drop.getChance();
-			// for drop selection inside a category: max 100 % chance for getting an item, scaling all values to that.
-			_categoryBalancedChance += Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE);
+			_categoryBalancedChance = (int)(_categoryBalancedChance + Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE));
 		}
 	}
 	
@@ -121,7 +117,7 @@ public class L2DropCategory
 		}
 		
 		// among the results choose one.
-		int randomIndex = Rnd.get(subCatChance);
+		int randomIndex = WorldRandom.current().get(subCatChance);
 		int sum = 0;
 		for (L2DropData drop : drops)
 		{
@@ -167,11 +163,11 @@ public class L2DropCategory
 	*/
 	public synchronized L2DropData dropOne()
 	{
-		int randomIndex = Rnd.get(getCategoryBalancedChance());
+		int randomIndex = WorldRandom.current().get(getCategoryBalancedChance());
 		int sum = 0;
 		for (L2DropData drop : getAllDrops())
 		{
-			sum += Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE);
+			sum = (int)(sum + Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE));
 			
 			if (sum >= randomIndex) // drop this item and exit the function
 				return drop;

@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.IdentityHashMap;
 import java.util.Comparator;
 
+import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.EventDroplist;
@@ -71,7 +72,6 @@ import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.lang.L2Math;
-import com.l2jfree.tools.random.Rnd;
 import com.l2jfree.util.ArrayBunch;
 import com.l2jfree.util.LazyFastMap;
 
@@ -83,7 +83,6 @@ import com.l2jfree.util.LazyFastMap;
  * <li>L2ArtefactInstance</li> <li>L2FriendlyMobInstance</li> <li>
  * L2MonsterInstance</li> <li>L2SiegeGuardInstance</li>
  * 
- * @version $Revision: 1.24.2.3.2.16 $ $Date: 2005/04/11 19:11:21 $
  */
 public class L2Attackable extends L2Npc
 {
@@ -456,7 +455,7 @@ public class L2Attackable extends L2Npc
 		{
 			_firstCommandChannelAttacked = attacker.getParty().getCommandChannel();
 			_commandChannelTimer = new CommandChannelTimer(attacker.getParty().getCommandChannel());
-			ThreadPoolManager.getInstance().scheduleGeneral(_commandChannelTimer, 300000); // 5 min
+			ThreadPoolManager.getInstance().schedule(_commandChannelTimer, 300000); // 5 min
 			_firstCommandChannelAttacked.broadcastToChannelMembers(new CreatureSay(0,
 					SystemChatChannelId.Chat_Party_Room, "", "You have looting rights!"));
 		}
@@ -527,11 +526,6 @@ public class L2Attackable extends L2Npc
 			}
 			long xp = getMustRewardExpSP() ? getExpReward() : 0;
 			int sp = getMustRewardExpSP() ? getSpReward() : 0;
-			if (isChampion())
-			{
-				xp *= Config.CHAMPION_EXP_SP;
-				sp *= Config.CHAMPION_EXP_SP;
-			}
 			if (isMagicBottled())
 			{
 				xp = Math.round(xp * _hpWhenBottled / 100);
@@ -701,10 +695,6 @@ public class L2Attackable extends L2Npc
 					if (allOnKillQuests != null && allOnKillQuests.length > 0)
 					{
 						//Quest quest;
-						//if(allOnKillQuests.length > 1)
-						//    quest = allOnKillQuests[Rnd.get(allOnKillQuests.length)];
-						//else
-						//    quest = allOnKillQuests[0];
 						for (Quest quest : allOnKillQuests)
 							quest.notifyKill(this, player, killer instanceof L2Summon);
 					}
@@ -715,8 +705,6 @@ public class L2Attackable extends L2Npc
 		{
 			_log.error("", e);
 		}
-		
-		setChampion(false);
 		
 		return true;
 	}
@@ -875,7 +863,7 @@ public class L2Attackable extends L2Npc
 							
 							tmp = calculateExpAndSp(levelDiff, damage);
 							exp = tmp[0];
-							exp *= 1 - penalty;
+							exp = (long)(exp * (1 - penalty));
 							sp = tmp[1];
 							
 							// Check for an over-hit enabled strike
@@ -895,12 +883,6 @@ public class L2Attackable extends L2Npc
 							}
 							
 							// Distribute the Exp and SP between the L2Player and its L2Summon
-							if (isChampion())
-							{
-								exp *= Config.CHAMPION_EXP_SP;
-								sp *= Config.CHAMPION_EXP_SP;
-							}
-							
 							if (isMagicBottled())
 							{
 								exp = Math.round(exp / 100 * _hpWhenBottled);
@@ -1032,8 +1014,8 @@ public class L2Attackable extends L2Npc
 						exp = tmp[0];
 						sp = tmp[1];
 						
-						exp *= partyMul;
-						sp *= partyMul;
+						exp = (long)(exp * partyMul);
+						sp = (int)(sp * partyMul);
 						
 						// Check for an over-hit enabled strike
 						// (When in party, the over-hit exp bonus is given to the whole party and splitted proportionally through the party members)
@@ -1045,13 +1027,6 @@ public class L2Attackable extends L2Npc
 								player.sendPacket(SystemMessageId.OVER_HIT);
 								exp += calculateOverhitExp(exp);
 							}
-						}
-						
-						// champion xp/sp :)
-						if (isChampion())
-						{
-							exp *= Config.CHAMPION_EXP_SP;
-							sp *= Config.CHAMPION_EXP_SP;
 						}
 						
 						if (isMagicBottled())
@@ -1416,16 +1391,6 @@ public class L2Attackable extends L2Npc
 				chance *= Config.RATE_DROP_ITEMS;
 		}
 		
-		if (isChampion())
-		{
-			if (drop != null && drop.getItemId() == PlayerInventory.ADENA_ID)
-				chance *= Config.CHAMPION_ADENA;
-			else if (drop != null && ItemTable.isSealStone(drop.getItemId()))
-				chance *= Config.CHAMPION_SEALSTONE;
-			else
-				chance *= Config.CHAMPION_REWARDS;
-		}
-		
 		if (shouldPunishDeepBlueDrops())
 		{
 			if (levelModifier > 0)
@@ -1453,7 +1418,7 @@ public class L2Attackable extends L2Npc
 		dropChance %= L2DropData.MAX_CHANCE;
 		
 		// Check if the Item must be dropped
-		if (Rnd.get(L2DropData.MAX_CHANCE) < dropChance)
+		if (WorldRandom.current().get(L2DropData.MAX_CHANCE) < dropChance)
 			multiplier++;
 		
 		if (multiplier <= 0)
@@ -1468,7 +1433,7 @@ public class L2Attackable extends L2Npc
 		if (minCount == maxCount)
 			itemCount = minCount * multiplier;
 		else if (minCount < maxCount)
-			itemCount = Rnd.get(minCount * multiplier, maxCount * multiplier);
+			itemCount = WorldRandom.current().get(minCount * multiplier, maxCount * multiplier);
 		else
 			itemCount = multiplier;
 		
@@ -1501,12 +1466,11 @@ public class L2Attackable extends L2Npc
 		
 		// Get default drop chance for the category (that's the sum of chances for all items in the category)
 		// keep track of the base category chance as it'll be used later, if an item is drop from the category.
-		// for everything else, use the total "categoryDropChance"
 		final long categoryDropChance =
 				calculateDropChance(categoryDrops.getCategoryChance(), null, false, levelModifier);
 		
 		// Check if an Item from this category must be dropped
-		if (Rnd.get(L2DropData.MAX_CHANCE) < categoryDropChance)
+		if (WorldRandom.current().get(L2DropData.MAX_CHANCE) < categoryDropChance)
 		{
 			L2DropData drop = categoryDrops.dropOne();
 			if (drop == null)
@@ -1522,7 +1486,6 @@ public class L2Attackable extends L2Npc
 			// chance is 330%, it will similarly give 3 times the min and max, and have a 30%
 			// chance to give a 4th time.
 			// At least 1 item will be dropped for sure.  So the chance will be adjusted to 100%
-			// if smaller.
 			
 			final long dropChance = calculateDropChance(drop.getChance(), drop, false, levelModifier);
 			
@@ -1683,21 +1646,6 @@ public class L2Attackable extends L2Npc
 			}
 		}
 		
-		// Apply Special Item drop with rnd qty for champions
-		if (player != null && isChampion() && Math.abs(getLevel() - player.getLevel()) <= Config.CHAMPION_SPCL_LVL_DIFF
-				&& Config.CHAMPION_SPCL_CHANCE > 0 && Rnd.get(100) < Config.CHAMPION_SPCL_CHANCE)
-		{
-			int champqty = Rnd.get(Config.CHAMPION_SPCL_QTY) + 1; //quantity should actually vary between 1 and whatever admin specified as max, inclusive.
-			
-			// Give this or these Item(s) to the L2Player that has killed the L2Attackable
-			RewardItem item = new RewardItem(Config.CHAMPION_SPCL_ITEM, champqty);
-			
-			if (huntDrops == null)
-				player.doAutoLoot(this, item);
-			else
-				huntDrops.add(item);
-		}
-		
 		//Instant Item Drop :>
 		if (player != null && getTemplate().dropHerbs())
 		{
@@ -1706,7 +1654,7 @@ public class L2Attackable extends L2Npc
 			boolean _spec = false;
 			
 			//ptk - patk type enhance
-			int random = Rnd.get(1000); // note *10
+			int random = WorldRandom.current().get(1000); // note *10
 			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec) // && !_spec useless yet
 			{
 				RewardItem item = new RewardItem(8612, 1); // Herb of Warrior
@@ -1717,7 +1665,7 @@ public class L2Attackable extends L2Npc
 			else
 				for (int i = 0; i < 5; i++)
 				{
-					random = Rnd.get(100);
+					random = WorldRandom.current().get(100);
 					if (random < Config.RATE_DROP_COMMON_HERBS)
 					{
 						RewardItem item = null;
@@ -1745,7 +1693,7 @@ public class L2Attackable extends L2Npc
 					}
 				}
 			//mtk - matk type enhance
-			random = Rnd.get(1000); // note *10
+			random = WorldRandom.current().get(1000); // note *10
 			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec)
 			{
 				RewardItem item = new RewardItem(8613, 1); // Herb of Mystic
@@ -1756,7 +1704,7 @@ public class L2Attackable extends L2Npc
 			else
 				for (int i = 0; i < 2; i++)
 				{
-					random = Rnd.get(100);
+					random = WorldRandom.current().get(100);
 					if (random < Config.RATE_DROP_COMMON_HERBS)
 					{
 						RewardItem item = null;
@@ -1771,7 +1719,7 @@ public class L2Attackable extends L2Npc
 					}
 				}
 			//hp+mp type
-			random = Rnd.get(1000); // note *10
+			random = WorldRandom.current().get(1000); // note *10
 			if ((random < Config.RATE_DROP_SPECIAL_HERBS) && !_spec)
 			{
 				RewardItem item = new RewardItem(8614, 1); // Herb of Recovery
@@ -1784,7 +1732,7 @@ public class L2Attackable extends L2Npc
 			//hp - restore hp type
 			if (!_hp)
 			{
-				random = Rnd.get(100);
+				random = WorldRandom.current().get(100);
 				if (random < Config.RATE_DROP_MP_HP_HERBS)
 				{
 					RewardItem item = new RewardItem(8600, 1); // Herb of Life
@@ -1795,7 +1743,7 @@ public class L2Attackable extends L2Npc
 			}
 			if (!_hp)
 			{
-				random = Rnd.get(100);
+				random = WorldRandom.current().get(100);
 				if (random < Config.RATE_DROP_GREATER_HERBS)
 				{
 					RewardItem item = new RewardItem(8601, 1); // Greater Herb of Life
@@ -1806,7 +1754,7 @@ public class L2Attackable extends L2Npc
 			}
 			if (!_hp)
 			{
-				random = Rnd.get(1000); // note *10
+				random = WorldRandom.current().get(1000); // note *10
 				if (random < Config.RATE_DROP_SUPERIOR_HERBS)
 				{
 					RewardItem item = new RewardItem(8602, 1); // Superior Herb of Life
@@ -1817,7 +1765,7 @@ public class L2Attackable extends L2Npc
 			//mp - restore mp type
 			if (!_mp)
 			{
-				random = Rnd.get(100);
+				random = WorldRandom.current().get(100);
 				if (random < Config.RATE_DROP_MP_HP_HERBS)
 				{
 					RewardItem item = new RewardItem(8603, 1); // Herb of Manna
@@ -1828,7 +1776,7 @@ public class L2Attackable extends L2Npc
 			}
 			if (!_mp)
 			{
-				random = Rnd.get(100);
+				random = WorldRandom.current().get(100);
 				if (random < Config.RATE_DROP_GREATER_HERBS)
 				{
 					RewardItem item = new RewardItem(8604, 1); // Greater Herb of Mana
@@ -1839,7 +1787,7 @@ public class L2Attackable extends L2Npc
 			}
 			if (!_mp)
 			{
-				random = Rnd.get(1000); // note *10
+				random = WorldRandom.current().get(1000); // note *10
 				if (random < Config.RATE_DROP_SUPERIOR_HERBS)
 				{
 					RewardItem item = new RewardItem(8605, 1); // Superior Herb of Mana
@@ -1848,7 +1796,7 @@ public class L2Attackable extends L2Npc
 				}
 			}
 			// speed enhance type
-			random = Rnd.get(100);
+			random = WorldRandom.current().get(100);
 			if (random < Config.RATE_DROP_COMMON_HERBS)
 			{
 				RewardItem item = new RewardItem(8611, 1); // Herb of Speed
@@ -1856,7 +1804,7 @@ public class L2Attackable extends L2Npc
 				player.doAutoLoot(this, item);
 			}
 			// Enlarge Head type
-			random = Rnd.get(100);
+			random = WorldRandom.current().get(100);
 			if (random < Config.RATE_DROP_COMMON_HERBS)
 			{
 				RewardItem item = new RewardItem(10657, 1); // Herb of Doubt
@@ -1866,7 +1814,7 @@ public class L2Attackable extends L2Npc
 			// Vitality Herb
 			if (Config.ENABLE_VITALITY && Config.ENABLE_DROP_VITALITY_HERBS)
 			{
-				random = Rnd.get(100);
+				random = WorldRandom.current().get(100);
 				if (random < Config.RATE_DROP_VITALITY_HERBS)
 				{
 					RewardItem item = new RewardItem(13028, 1);
@@ -1921,9 +1869,9 @@ public class L2Attackable extends L2Npc
 		// Go through DateDrop of EventDroplist allNpcDateDrops within the date range
 		for (DateDrop drop : EventDroplist.getInstance().getAllDrops())
 		{
-			if (Rnd.get(L2DropData.MAX_CHANCE) < drop.chance)
+			if (WorldRandom.current().get(L2DropData.MAX_CHANCE) < drop.chance)
 			{
-				RewardItem item = new RewardItem(drop.items[Rnd.get(drop.items.length)], Rnd.get(drop.min, drop.max));
+				RewardItem item = new RewardItem(drop.items[WorldRandom.current().get(drop.items.length)], WorldRandom.current().get(drop.min, drop.max));
 				
 				player.doAutoLoot(this, item);
 			}
@@ -1942,8 +1890,8 @@ public class L2Attackable extends L2Npc
 		for (int i = 0; i < item.getCount(); i++)
 		{
 			// Randomize drop position
-			int newX = getX() + Rnd.get(randDropLim * 2 + 1) - randDropLim;
-			int newY = getY() + Rnd.get(randDropLim * 2 + 1) - randDropLim;
+			int newX = getX() + WorldRandom.current().get(randDropLim * 2 + 1) - randDropLim;
+			int newY = getY() + WorldRandom.current().get(randDropLim * 2 + 1) - randDropLim;
 			
 			//FIXME: temp hack, do something nicer when we have geodatas
 			int newZ = Math.max(getZ(), lastAttacker.getZ()) + 20;
@@ -1964,7 +1912,6 @@ public class L2Attackable extends L2Npc
 				if (ditem.isStackable() || !Config.MULTIPLE_ITEM_DROP)
 					break;
 			}
-			//if item doesn't exist....
 			else
 			{
 				_log.error("Item doesn't exist so cannot be dropped. Item ID: " + item.getItemId());
@@ -2261,7 +2208,7 @@ public class L2Attackable extends L2Npc
 		// ********
 		String[] crystalNFO = null;
 		
-		int dice = Rnd.get(100);
+		int dice = WorldRandom.current().get(100);
 		int crystalQTY = 0;
 		int crystalLVL = 0;
 		int crystalOLD = 0;
@@ -2284,7 +2231,7 @@ public class L2Attackable extends L2Npc
 			// among those who have crystals, only.  However, this might actually be correct (same as retail).
 			players =
 					Collections.singletonList(killer.getParty().getPartyMembers()
-							.get(Rnd.get(killer.getParty().getMemberCount())));
+							.get(WorldRandom.current().get(killer.getParty().getMemberCount())));
 		}
 		else
 			players = Collections.singletonList(killer);
@@ -2732,10 +2679,9 @@ public class L2Attackable extends L2Npc
 				{
 					if (player.getParty().getCommandChannel().equals(_channel))
 					{
-						// if a player which is in first attacked CommandChannel, restart the timer ;)
 						setCommandChannelTimer(this);
 						setFirstCommandChannelAttacked(_channel);
-						ThreadPoolManager.getInstance().scheduleGeneral(this, 300000); // 5 min
+						ThreadPoolManager.getInstance().schedule(this, 300000); // 5 min
 						break;
 					}
 				}
@@ -2767,9 +2713,6 @@ public class L2Attackable extends L2Npc
 	 */
 	public boolean useVitalityRate()
 	{
-		if (isChampion() && !Config.ENABLE_VITALITY_CHAMPION)
-			return false;
-		
 		return true;
 	}
 	

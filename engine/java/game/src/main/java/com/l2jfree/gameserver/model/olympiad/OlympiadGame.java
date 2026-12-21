@@ -623,7 +623,7 @@ public class OlympiadGame
 				}
 				catch (Exception e)
 				{
-					e.printStackTrace();
+					_log.error("validateWinner failed", e);
 				}
 				
 			}
@@ -662,7 +662,7 @@ public class OlympiadGame
 				}
 				catch (Exception e)
 				{
-					e.printStackTrace();
+					_log.error("validateWinner failed", e);
 				}
 			}
 			else if (_pOneCrash && _pTwoCrash)
@@ -685,7 +685,7 @@ public class OlympiadGame
 				}
 				catch (Exception e)
 				{
-					e.printStackTrace();
+					_log.error("validateWinner failed", e);
 				}
 			}
 			playerOneStat.set(COMP_DONE, playerOnePlayed + 1);
@@ -713,7 +713,6 @@ public class OlympiadGame
 		_sm2 = new SystemMessage(SystemMessageId.C1_HAS_GAINED_S2_OLYMPIAD_POINTS);
 		_sm3 = new SystemMessage(SystemMessageId.C1_HAS_LOST_S2_OLYMPIAD_POINTS);
 		
-		// if players crashed, search if they've relogged
 		_playerOne = L2World.getInstance().getPlayer(_playerOneName);
 		_players.set(0, _playerOne);
 		_playerTwo = L2World.getInstance().getPlayer(_playerTwoName);
@@ -951,6 +950,8 @@ public class OlympiadGame
  */
 class OlympiadGameTask implements Runnable
 {
+	private static final Logger _log = LoggerFactory.getLogger(OlympiadGameTask.class);
+	
 	public OlympiadGame _game = null;
 	protected static final long BATTLE_PERIOD = Config.ALT_OLY_BATTLE; // 6 mins
 	
@@ -1078,7 +1079,7 @@ class OlympiadGameTask implements Runnable
 				}
 				catch (Exception e)
 				{
-					e.printStackTrace();
+					_log.error("run failed", e);
 				}
 			}
 			

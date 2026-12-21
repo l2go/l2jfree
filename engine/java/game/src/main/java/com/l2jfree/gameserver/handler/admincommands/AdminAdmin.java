@@ -54,7 +54,7 @@ import com.l2jfree.gameserver.util.Util;
 
 /**
  * This class handles following admin commands:
- * - admin|admin1/admin2/admin3/admin4/admin5 = slots for the 5 starting admin menus
+ * - admin|admin1/admin2/admin3/admin4 = slots for the 4 starting admin menus
  * - gmliston/gmlistoff = includes/excludes active character from /gmlist results
  * - silence = toggles private messages acceptance mode
  * - diet = toggles weight penalty mode
@@ -62,14 +62,13 @@ import com.l2jfree.gameserver.util.Util;
  * - reload = reloads specified component from multisell|skill|npc|htm|item|instancemanager
  * - set/set_menu/set_mod = alters specified server setting
  * - saveolymp = saves olympiad state manually
- * @version $Revision: 1.3.2.1.2.4 $ $Date: 2007/07/28 10:06:06 $
  */
 public class AdminAdmin implements IAdminCommandHandler
 {
 	private final static Logger _log = LoggerFactory.getLogger(AdminAdmin.class);
 	
 	private static final String[] ADMIN_COMMANDS = { "admin_admin", "admin_admin1", "admin_admin2", "admin_admin3",
-			"admin_admin4", "admin_admin5", "admin_gmliston", "admin_gmlistoff", "admin_silence", "admin_diet",
+			"admin_admin4", "admin_gmliston", "admin_gmlistoff", "admin_silence", "admin_diet",
 			"admin_tradeoff", "admin_reload", "admin_set", "admin_set_menu", "admin_set_mod", "admin_saveolymp",
 			"admin_endolympiad",
 			// L2J-FREE
@@ -414,8 +413,6 @@ public class AdminAdmin implements IAdminCommandHandler
 				{
 					if (cmd[2].equalsIgnoreCase("menu"))
 						AdminHelpPage.showHelpPage(activeChar, "settings.htm");
-					else if (cmd[2].equalsIgnoreCase("mod"))
-						AdminHelpPage.showHelpPage(activeChar, "mods_menu.htm");
 				}
 			}
 		}
@@ -460,9 +457,6 @@ public class AdminAdmin implements IAdminCommandHandler
 				break;
 			case 4:
 				filename = "server";
-				break;
-			case 5:
-				filename = "mods";
 				break;
 			default:
 				if (Config.GM_ADMIN_MENU_STYLE.equals("modern"))
@@ -634,7 +628,6 @@ public class AdminAdmin implements IAdminCommandHandler
 		
 		summon.setFollowStatus(true);
 		summon.setShowSummonAnimation(false); // addVisibleObject created the info packets with summon animation
-		// if someone comes into range now, the animation shouldn't show any more
 		activeChar.sendPacket(new PetInfo(summon, 0));
 	}
 }

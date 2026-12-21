@@ -22,7 +22,6 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 /**
  * This class handles RequestGmLista packet triggered by /gmlist command
  * 
- * @version $Revision: 1.1.4.2 $ $Date: 2005/03/27 15:29:30 $
  */
 public class RequestGmList extends L2ClientPacket
 {

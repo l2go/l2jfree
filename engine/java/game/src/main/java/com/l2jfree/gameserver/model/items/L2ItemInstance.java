@@ -26,6 +26,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ItemTable;
@@ -71,7 +72,6 @@ import com.l2jfree.util.L2Arrays;
 /**
  * This class manages items.
  * 
- * @version $Revision: 1.4.2.1.2.11 $ $Date: 2005/03/31 16:07:50 $
  */
 public final class L2ItemInstance extends L2Object implements FuncOwner, ElementalOwner
 {
@@ -186,7 +186,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	public L2ItemInstance(int objectId, int itemId)
 	{
 		this(objectId, ItemTable.getInstance().getTemplate(itemId));
-		_time = (_item.getTime() == -1) ? -1 : (System.currentTimeMillis() + _item.getTime() * 60000);
+		_time = (_item.getTime() == -1) ? -1 : (WorldClock.current().millis() + _item.getTime() * 60000);
 		scheduleLifeTimeTask();
 	}
 	
@@ -215,7 +215,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	public static L2ItemInstance prepareForMultisell(int objectId, L2Item template)
 	{
 		L2ItemInstance item = new L2ItemInstance(objectId, template);
-		item._time = template.getTime() == -1 ? -1 : System.currentTimeMillis() + template.getTime() * 60000L;
+		item._time = template.getTime() == -1 ? -1 : WorldClock.current().millis() + template.getTime() * 60000L;
 		return item;
 	}
 
@@ -1180,7 +1180,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		if (_consumingMana)
 			return;
 		_consumingMana = true;
-		ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleConsumeManaTask(), MANA_CONSUMPTION_RATE);
+		ThreadPoolManager.getInstance().schedule(new ScheduleConsumeManaTask(), MANA_CONSUMPTION_RATE);
 	}
 	
 	/**
@@ -1514,7 +1514,6 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		if (inst.isShadowItem() && inst.isEquipped())
 		{
 			inst.decreaseMana(false);
-			// if player still not loaded and not found in the world - force task creation
 			inst.scheduleConsumeManaTask();
 		}
 		
@@ -1578,7 +1577,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 			getPosition().setXYZ(x, y, z);
 		}
 		
-		setDropTime(System.currentTimeMillis());
+		setDropTime(WorldClock.current().millis());
 		setDropperObjectId(dropper != null ? dropper.getObjectId() : 0); //Set the dropper Id for the knownlist packets in sendInfo
 		
 		// this can synchronize on others instancies, so it's out of
@@ -1726,7 +1725,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	
 	public long getRemainingTime()
 	{
-		return _time - System.currentTimeMillis();
+		return _time - WorldClock.current().millis();
 	}
 	
 	public void endOfLife()
@@ -1778,7 +1777,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 			if (_lifeTimeTask != null)
 				_lifeTimeTask.cancel(false);
 			_lifeTimeTask =
-					ThreadPoolManager.getInstance().scheduleGeneral(new ScheduleLifeTimeTask(), getRemainingTime());
+					ThreadPoolManager.getInstance().schedule(new ScheduleLifeTimeTask(), getRemainingTime());
 		}
 	}
 	
