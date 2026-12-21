@@ -2,9 +2,6 @@ com.l2jfree.Config#ALT_ENABLE_DIMENSIONAL_MERCHANTS:boolean
 com.l2jfree.Config#LIT_REGISTRATION_MODE:int
 com.l2jfree.Config#RAID_MAX_RESPAWN_MULTIPLIER:float
 com.l2jfree.Config#RAID_MIN_RESPAWN_MULTIPLIER:float
-com.l2jfree.Config#RATE_DROP_ADENA:float
-com.l2jfree.Config#RATE_DROP_QUEST:float
-com.l2jfree.Config#RATE_QUESTS_REWARD_ITEMS:float
 com.l2jfree.L2DatabaseFactory#close(java.sql.Connection)void
 com.l2jfree.L2DatabaseFactory#getConnection()java.sql.Connection
 com.l2jfree.L2DatabaseFactory#getConnection(java.sql.Connection)java.sql.Connection
