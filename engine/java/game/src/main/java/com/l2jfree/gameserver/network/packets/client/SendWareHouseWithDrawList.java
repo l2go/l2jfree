@@ -22,6 +22,7 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ClanWarehouse;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ItemContainer;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -160,7 +161,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 				return;
 			}
 			if (!item.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (player.getInventory().getItemByItemId(item.getItemId()) == null)
 				slots++;
 		}

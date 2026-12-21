@@ -105,6 +105,15 @@ public class MercTicketManager
 	private volatile ScheduledFuture<?> _update;
 	private int[] _handlerIds;
 	
+	/**
+	 * A mercenary ticket price at the configured rate. The product is taken in double: a float keeps 24 bits of
+	 * mantissa, so it would round prices above 16,777,216 even at rate 1.
+	 */
+	public static long ratedPrice(long price, float rate)
+	{
+		return (long)(price * (double)rate);
+	}
+	
 	private MercTicketManager()
 	{
 		_typeLimit = new ConcurrentHashMap<Integer, Integer>();

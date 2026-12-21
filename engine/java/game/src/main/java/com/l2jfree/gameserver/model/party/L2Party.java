@@ -831,8 +831,8 @@ public class L2Party
 		double preCalculationExp;
 		double preCalculationSp;
 		
-		xpReward *= getExpBonus(validMembers.size());
-		spReward *= getSpBonus(validMembers.size());
+		xpReward = (long)(xpReward * getExpBonus(validMembers.size()));
+		spReward = (int)(spReward * getSpBonus(validMembers.size()));
 		
 		double sqLevelSum = 0;
 		for (L2Playable character : validMembers)

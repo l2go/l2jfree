@@ -26,6 +26,7 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.instance.L2ManorManagerInstance;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager.SeedProduction;
@@ -137,7 +138,7 @@ public class RequestBuySeed extends L2ClientPacket
 				return;
 			}
 			if (!template.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (player.getInventory().getItemByItemId(i.getSeedId()) == null)
 				slots++;
 		}

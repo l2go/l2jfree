@@ -1495,7 +1495,7 @@ public abstract class L2Creature extends L2Object
 			
 			// Calculate physical damages
 			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.soulshot);
-			damage1 *= attackMulti;
+			damage1 = (int)(damage1 * attackMulti);
 		}
 		
 		// Add this hit to the Server-Client packet Attack
@@ -1592,9 +1592,9 @@ public abstract class L2Creature extends L2Object
 			if (hitTime >= 500)
 				multi = Math.max(multi, 500.0 / hitTime);
 			
-			hitTime *= multi;
-			coolTime *= multi;
-			skillInterruptTime *= multi;
+			hitTime = (int)(hitTime * multi);
+			coolTime = (int)(coolTime * multi);
+			skillInterruptTime = (int)(skillInterruptTime * multi);
 		}
 		
 		// Set the _castInterruptTime and casting status (L2Player already has this true)
@@ -1619,7 +1619,7 @@ public abstract class L2Creature extends L2Object
 		}
 		else if (!skill.isStaticReuse())
 		{
-			reuseDelay *= skill.isMagic() ? getStat().getMReuseRate(skill) : getStat().getPReuseRate(skill);
+			reuseDelay = (int)(reuseDelay * (skill.isMagic() ? getStat().getMReuseRate(skill) : getStat().getPReuseRate(skill)));
 		}
 		
 		// Check if this skill consume mp on start casting

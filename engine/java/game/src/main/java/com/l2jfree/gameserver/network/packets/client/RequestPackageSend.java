@@ -21,6 +21,7 @@ import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ItemContainer;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerFreight;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
@@ -126,7 +127,7 @@ public final class RequestPackageSend extends L2ClientPacket
 			if (item.getItemId() == ADENA_ID)
 				currentAdena -= i.getCount();
 			if (!item.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (warehouse.getItemByItemId(item.getItemId()) == null)
 				slots++;
 		}

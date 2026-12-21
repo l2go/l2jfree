@@ -17,6 +17,11 @@ Notable changes, in [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for
 - The packet layout of Chronicle 2.2: `PacketFinal = False` is gone and the server speaks the Gracia Final protocol 83 only. A `server.properties` that still says `PacketFinal = True` starts with a warning that the key is no longer read; one that says `False` stops the start with "only Gracia Final protocol 83 is supported; remove PacketFinal".
 - The migration `V1_11` of the world schema drops the tables of the removed features: `forum`, `forum_topic`, `forum_post`, `player_mail`, `changelog_entry`, `couple`, `lottery_round`, `ctf_event`, `ctf_event_team`, `tvt_event`, `tvt_event_team`, `dm_event` and `vip_event_route`. Their rows are not kept.
 
+### Fixed
+
+- The slots that a warehouse, freight, seed, crop or trade request needs are counted with a cap, so a 64-bit item count can no longer wrap the 32-bit sum and pass the capacity check. No way to reach this with the shipped data is known.
+- The price of a mercenary ticket at `RateSiegeGuardsPrice` is computed in double: a float rounded prices above 16,777,216 even at rate 1.
+
 ## [3.3.3] - 2026-12-14
 
 ### Changed

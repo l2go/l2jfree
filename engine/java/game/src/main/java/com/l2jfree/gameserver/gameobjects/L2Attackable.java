@@ -863,7 +863,7 @@ public class L2Attackable extends L2Npc
 							
 							tmp = calculateExpAndSp(levelDiff, damage);
 							exp = tmp[0];
-							exp *= 1 - penalty;
+							exp = (long)(exp * (1 - penalty));
 							sp = tmp[1];
 							
 							// Check for an over-hit enabled strike
@@ -1014,8 +1014,8 @@ public class L2Attackable extends L2Npc
 						exp = tmp[0];
 						sp = tmp[1];
 						
-						exp *= partyMul;
-						sp *= partyMul;
+						exp = (long)(exp * partyMul);
+						sp = (int)(sp * partyMul);
 						
 						// Check for an over-hit enabled strike
 						// (When in party, the over-hit exp bonus is given to the whole party and splitted proportionally through the party members)

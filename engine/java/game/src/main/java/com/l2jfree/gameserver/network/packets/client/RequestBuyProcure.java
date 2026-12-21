@@ -22,6 +22,7 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.gameobjects.instance.L2ManorManagerInstance;
+import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.instancemanager.CastleManorManager;
 import com.l2jfree.gameserver.model.L2Manor;
 import com.l2jfree.gameserver.model.entity.Castle;
@@ -124,7 +125,7 @@ public class RequestBuyProcure extends L2ClientPacket
 			}
 			
 			if (!template.isStackable())
-				slots += i.getCount();
+				slots = SlotCount.add(slots, i.getCount());
 			else if (needsAdditionalSlot(player.getInventory().getItemByItemId(i.getReward()), i.getReward()))
 				slots++;
 		}

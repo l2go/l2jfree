@@ -49,7 +49,7 @@ public class L2DropCategory
 		{
 			_drops.add(drop);
 			_categoryChance += drop.getChance();
-			_categoryBalancedChance += Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE);
+			_categoryBalancedChance = (int)(_categoryBalancedChance + Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE));
 		}
 	}
 	
@@ -167,7 +167,7 @@ public class L2DropCategory
 		int sum = 0;
 		for (L2DropData drop : getAllDrops())
 		{
-			sum += Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE);
+			sum = (int)(sum + Math.min((drop.getChance() * Config.RATE_DROP_ITEMS), L2DropData.MAX_CHANCE));
 			
 			if (sum >= randomIndex) // drop this item and exit the function
 				return drop;

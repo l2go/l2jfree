@@ -949,7 +949,7 @@ public abstract class AbstractAI implements Ctrl
 			{
 				double speed = ((L2Creature)pawn).getStat().getMoveSpeed() / GameTimeManager.TICKS_PER_SECOND;
 				
-				offset += speed * Math.cos(Math.toRadians(Util.getAngleDifference(_actor, pawn)));
+				offset = (int)(offset + (speed * Math.cos(Math.toRadians(Util.getAngleDifference(_actor, pawn)))));
 			}
 			
 			// Calculate movement data for a move to location action and add the actor to movingObjects of GameTimeController

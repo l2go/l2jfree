@@ -164,20 +164,20 @@ public class PlayerStat extends PlayableStat
 			switch (_vitalityLevel)
 			{
 				case 1:
-					addToExp *= Config.RATE_VITALITY_LEVEL_1;
-					addToSp *= Config.RATE_VITALITY_LEVEL_1;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_1);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_1);
 					break;
 				case 2:
-					addToExp *= Config.RATE_VITALITY_LEVEL_2;
-					addToSp *= Config.RATE_VITALITY_LEVEL_2;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_2);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_2);
 					break;
 				case 3:
-					addToExp *= Config.RATE_VITALITY_LEVEL_3;
-					addToSp *= Config.RATE_VITALITY_LEVEL_3;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_3);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_3);
 					break;
 				case 4:
-					addToExp *= Config.RATE_VITALITY_LEVEL_4;
-					addToSp *= Config.RATE_VITALITY_LEVEL_4;
+					addToExp = (long)(addToExp * Config.RATE_VITALITY_LEVEL_4);
+					addToSp = (int)(addToSp * Config.RATE_VITALITY_LEVEL_4);
 					break;
 			}
 		}

@@ -241,7 +241,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				if (i.getItemId() == item)
 				{
-					price *= Config.RATE_SIEGE_GUARDS_PRICE;
+					price = MercTicketManager.ratedPrice(price, Config.RATE_SIEGE_GUARDS_PRICE);
 					break;
 				}
 			}

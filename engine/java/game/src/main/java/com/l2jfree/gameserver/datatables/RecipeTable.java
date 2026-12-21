@@ -516,7 +516,7 @@ public class RecipeTable
 			for (TempItem i : _items)
 			{
 				_materialsRefPrice += i.getReferencePrice() * i.getQuantity();
-				_totalItems += i.getQuantity();
+				_totalItems = (int)(_totalItems + i.getQuantity());
 			}
 			// initial statUse checks
 			if (!calculateStatUse(false, false))
@@ -1035,8 +1035,8 @@ public class RecipeTable
 					_sp = (int)(_exp / 10);
 				if (itemId == rareProdId)
 				{
-					_exp *= Config.ALT_GAME_CREATION_RARE_XPSP_RATE;
-					_sp *= Config.ALT_GAME_CREATION_RARE_XPSP_RATE;
+					_exp = (long)(_exp * Config.ALT_GAME_CREATION_RARE_XPSP_RATE);
+					_sp = (int)(_sp * Config.ALT_GAME_CREATION_RARE_XPSP_RATE);
 				}
 				// one variation
 				

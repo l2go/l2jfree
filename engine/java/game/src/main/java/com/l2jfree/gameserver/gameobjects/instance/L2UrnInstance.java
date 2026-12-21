@@ -300,7 +300,7 @@ public final class L2UrnInstance extends L2NpcInstance
 		
 		for (L2ItemInstance item : player.getInventory().getItems())
 			if (item.getItemId() == itemId)
-				count += item.getCount();
+				count = (int)(count + item.getCount());
 		return count;
 	}
 	
