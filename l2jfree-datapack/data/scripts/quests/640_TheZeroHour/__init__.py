@@ -1,7 +1,7 @@
 # Made by Kerberos v1.0 on 2009/05/08
 # this script is part of the Official L2J Datapack Project.
 # Visit http://www.l2jdp.com/forum for more details.
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree                        import Config
 from com.l2jfree.gameserver.model.quest import State
@@ -84,7 +84,7 @@ class Quest (JQuest) :
         if not partyMember: return
         st = partyMember.getQuestState(qn)
         if not st : return
-        st.giveItems(Fang,int(Settings.current().rates().rateDropQuest()))
+        st.giveItems(Fang,int(Rates.dropQuest()))
         st.playSound("ItemSound.quest_itemget")
         return
 

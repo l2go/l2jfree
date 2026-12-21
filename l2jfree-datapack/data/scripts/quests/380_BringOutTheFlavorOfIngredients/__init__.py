@@ -1,5 +1,5 @@
 # Made by disKret & DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -104,7 +104,7 @@ class Quest (JQuest) :
    
    if st.getInt("cond") == 1 :
       chance,item,max = DROPLIST[npc.getNpcId()]
-      numItems,chance = divmod(chance*Settings.current().rates().rateDropQuest(),100)
+      numItems,chance = divmod(chance*Rates.dropQuest(),100)
       count = st.getQuestItemsCount(item)
       if count < max :
          if st.getRandom(100) < chance :

@@ -1,5 +1,5 @@
 #  Created by Kerberos
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.datatables import SpawnTable
 import sys
 from com.l2jfree.gameserver.instancemanager import GameTimeManager
@@ -11,7 +11,7 @@ from com.l2jfree.gameserver.network.packets.server import NpcSay
 qn = "24_InhabitantsOfTheForestOfTheDead"
 
 # Quest Item
-DROP_CHANCE = 30*Settings.current().rates().rateDropQuest()
+DROP_CHANCE = 30*Rates.dropQuest()
 
 # Npcs
 Dorian     = 31389

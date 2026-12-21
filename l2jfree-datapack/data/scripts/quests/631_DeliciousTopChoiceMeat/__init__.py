@@ -1,5 +1,5 @@
 # Made by Renji v0.1
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -73,7 +73,7 @@ class Quest (JQuest) :
       if st.getState() == State.STARTED :
          count = st.getQuestItemsCount(TOP_QUALITY_MEAT)
          if st.getInt("cond") == 1 and count < 120 :
-            chance = 100 * Settings.current().rates().rateDropQuest()
+            chance = 100 * Rates.dropQuest()
             numItems, chance = divmod(chance,100)
             if st.getRandom(100) < chance :
                numItems += 1

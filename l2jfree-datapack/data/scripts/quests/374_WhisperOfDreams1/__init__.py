@@ -1,6 +1,6 @@
 # Whisper of Dreams, part 1 version 0.1 
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -11,10 +11,10 @@ qn = "374_WhisperOfDreams1"
 
 #Variables
 #Quest items drop rate
-DROP_RATE   = 50*Settings.current().rates().rateDropQuest()
+DROP_RATE   = 50*Rates.dropQuest()
 DROP_MAX = 100 #in % unless you change this
 #Mysterious Stone drop rate
-DROP_RATE_2 = 1*Settings.current().rates().rateDropQuest()
+DROP_RATE_2 = 1*Rates.dropQuest()
 DROP_MAX_2 = 1000 # default: ~ 1/1000
 #Rewards
 SHOP_LIST={

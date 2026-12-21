@@ -1,5 +1,5 @@
 # Created by Emperorc
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -100,7 +100,7 @@ class Quest (JQuest) :
          if npcId in Varka_Mobs and partyMember.getAllianceWithVarkaKetra() >= 1 :
         #see comments in 605 : Alliance with Ketra Orcs for reason for doing st2 check
             if not st2 :
-                numItems,chance = divmod(Chance[npcId]*Settings.current().rates().rateDropQuest(),1000)
+                numItems,chance = divmod(Chance[npcId]*Rates.dropQuest(),1000)
                 if st.getRandom(1000) < chance :
                     numItems += 1
                 numItems = int(numItems)

@@ -3,7 +3,7 @@
 # Improved a lil' bit by DrLecter
 # Latest update by Kerberos
 
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -149,7 +149,7 @@ class Quest (JQuest) :
    elif npcId == 30550 and cond==7 :
       htmltext = "30550-02.htm"
    elif npcId == 30650 and cond==7 and st.getQuestItemsCount(TAG_OF_RUMOR) :
-      htmltext = st.showHtmlFile("30650-01.htm").replace("RequiredAdena", str(100000*int(Settings.current().rates().rateDropAdena())))
+      htmltext = st.showHtmlFile("30650-01.htm").replace("RequiredAdena", str(100000*int(Rates.dropAdena())))
    elif npcId == 30650 and cond>=9 and st.getQuestItemsCount(GREY_BADGE) and st.getQuestItemsCount(BOOK_OF_GERALD) :
       htmltext = "30650-04.htm"
       st.rewardItems(ADENA,100000)

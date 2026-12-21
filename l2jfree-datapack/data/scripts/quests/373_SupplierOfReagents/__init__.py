@@ -2,7 +2,7 @@
 # by DrLecter for the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
 
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -281,7 +281,7 @@ class Quest (JQuest) :
      # that appear later in the list, first check with the sum of all entries to
      # see if any one of them will drop, then select which one...
      totalDropChance = DROPLIST[npcId][0]
-     if totalDropChance*Settings.current().rates().rateDropQuest() > st.getRandom(100) :
+     if totalDropChance*Rates.dropQuest() > st.getRandom(100) :
         # At this point, we decided that one entry from this list will definitely be dropped
         # to select which one, get a random value in the range of the total chance and find
         # the first item that passes this range.
@@ -296,7 +296,7 @@ class Quest (JQuest) :
               # 100% after rates.  Apply rates to see for bonus amounts...
               # definitely give at least 1 item.  If the chance exceeds 100%, then give some
               # additional bonus...
-              numItems,chance = divmod(chance*Settings.current().rates().rateDropQuest(),100)
+              numItems,chance = divmod(chance*Rates.dropQuest(),100)
               if numItems == 0 or chance > st.getRandom(100) :
                  numItems += 1
               st.giveItems(item,int(numItems))

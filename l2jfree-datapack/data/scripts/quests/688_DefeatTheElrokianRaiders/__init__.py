@@ -1,5 +1,5 @@
 # Created by Gigiikun
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -73,7 +73,7 @@ class Quest (JQuest) :
           cond = st.getInt("cond")
           count = st.getQuestItemsCount(DINOSAUR_FANG_NECKLACE)
           if cond == 1 :
-             chance = DROP_CHANCE*Settings.current().rates().rateDropQuest()
+             chance = DROP_CHANCE*Rates.dropQuest()
              numItems, chance = divmod(chance,100)
              if st.getRandom(100) < chance :
                 numItems += 1

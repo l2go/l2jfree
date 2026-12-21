@@ -1,5 +1,5 @@
 # by disKret
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -78,7 +78,7 @@ class Quest (JQuest) :
      if st :
         if st.getState() == State.STARTED :  
            count = st.getQuestItemsCount(EYE_OF_DARKNESS)
-           chance = CHANCE[npc.getNpcId()]*Settings.current().rates().rateDropQuest()
+           chance = CHANCE[npc.getNpcId()]*Rates.dropQuest()
            numItems, chance = divmod(chance,100)
            if st.getInt("cond") == 1 :
              if st.getRandom(100) < chance :

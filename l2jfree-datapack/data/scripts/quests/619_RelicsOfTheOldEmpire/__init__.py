@@ -1,5 +1,5 @@
 # Created by t0rm3nt0r
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -86,12 +86,12 @@ class Quest (JQuest) :
      st = partyMember.getQuestState(qn)
      if st :
        if st.getState() == State.STARTED :
-         numItems, chance = divmod(100*Settings.current().rates().rateDropQuest(),100)
+         numItems, chance = divmod(100*Rates.dropQuest(),100)
          if st.getRandom(100) < chance :
            numItems += 1
          st.giveItems(RELICS,int(numItems))
          st.playSound("ItemSound.quest_itemget")
-         if st.getRandom(100) < (5*Settings.current().rates().rateDropQuest()) :
+         if st.getRandom(100) < (5*Rates.dropQuest()) :
              st.giveItems(ENTRANCE,1)
              st.playSound("ItemSound.quest_middle")
      return

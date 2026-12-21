@@ -1,7 +1,7 @@
 # Made by Next - cleanup by Kerberos
 # this script is part of the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -62,7 +62,7 @@ class Quest (JQuest):
            if not partyMember: return
            st = partyMember.getQuestState(qn)
            if not st: return
-           chance = Z_BRAIN_CHANCE * Settings.current().rates().rateDropQuest()
+           chance = Z_BRAIN_CHANCE * Rates.dropQuest()
            numItems, chance = divmod(chance,100)
            if st.getRandom(100) < chance:
               numItems += 1
@@ -74,7 +74,7 @@ class Quest (JQuest):
            if not partyMember: return
            st = partyMember.getQuestState(qn)
            if not st: return
-           chance = V_HEART_CHANCE * Settings.current().rates().rateDropQuest()
+           chance = V_HEART_CHANCE * Rates.dropQuest()
            numItems, chance = divmod(chance,100)
            count = st.getQuestItemsCount(V_HEART)
            if st.getRandom(100) < chance:

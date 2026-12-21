@@ -1,5 +1,5 @@
 # Created by Gigiikun
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -90,11 +90,11 @@ class Quest (JQuest) :
           if cond == 1 :
              if npcId == 18344 :
                 itemId = DINOSAUR_EGG
-                chance = EGG_DROP_CHANCE*Settings.current().rates().rateDropQuest()
+                chance = EGG_DROP_CHANCE*Rates.dropQuest()
                 numItems, chance = divmod(chance,100)
              else :
                 itemId = DINOSAUR_TISSUE
-                chance = TISSUE_DROP_CHANCE*Settings.current().rates().rateDropQuest()
+                chance = TISSUE_DROP_CHANCE*Rates.dropQuest()
                 numItems, chance = divmod(chance,100)
              if st.getRandom(100) < chance :
                 numItems += 1

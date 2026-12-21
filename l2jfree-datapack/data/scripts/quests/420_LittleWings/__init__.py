@@ -1,6 +1,6 @@
 # version 0.1
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -495,7 +495,7 @@ class Quest (JQuest):
            count = 10
         else :
            count = 20
-        numItems, chance = divmod(BACK_DROP*Settings.current().rates().rateDropQuest(),100)
+        numItems, chance = divmod(BACK_DROP*Rates.dropQuest(),100)
         if st.getRandom(100) <= chance :
           numItems += 1
         numItems = int(numItems)
@@ -532,7 +532,7 @@ class Quest (JQuest):
       prevItems = st.getQuestItemsCount(eggs)
       if st.getQuestItemsCount(scale) == 1 and prevItems < REQUIRED_EGGS :
          if npcId == eggdropper :
-            chance = EGG_DROP*Settings.current().rates().rateDropQuest()
+            chance = EGG_DROP*Rates.dropQuest()
             numItems, chance = divmod(chance,100)
             if st.getRandom(100) <= chance :
                numItems += 1

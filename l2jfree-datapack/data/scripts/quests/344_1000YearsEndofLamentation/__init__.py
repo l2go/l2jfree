@@ -1,5 +1,5 @@
 # Made by KilKenny & DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -15,7 +15,7 @@ ARTICLES_DEAD_HEROES,OLD_KEY,OLD_HILT,OLD_TOTEM,CRUCIFIX = range(4269,4274)
 
 #Chances
 CHANCE = 36
-SPECIAL = int(1+(1000/Settings.current().rates().rateQuestsRewardItems()))
+SPECIAL = int(1+(1000/Rates.questRewardItems()))
 
 #NPCs
 GILMORE = 30754
@@ -185,7 +185,7 @@ class Quest (JQuest) :
      if st.getState() != State.STARTED : return
 
      npcId = npc.getNpcId()
-     chance = (CHANCE+(npcId-20234)*2)*Settings.current().rates().rateDropQuest()
+     chance = (CHANCE+(npcId-20234)*2)*Rates.dropQuest()
      bonus = int(divmod(chance,100)[0])
      if st.getInt("cond") == 1 and st.getRandom(100)<chance :
          st.giveItems(ARTICLES_DEAD_HEROES,1+bonus)

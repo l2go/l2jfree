@@ -28,7 +28,7 @@ public record ClansSettings(
 		int daysBeforeCreateNewAllyWhenDissolved,
 		int altMaxNumOfClansInAlly,
 		boolean clanLeaderNameColorEnabled,
-		ClanLeaderColored clanLeaderColored,
+		boolean colorsClanLeaderTitle,
 		int clanLeaderColor,
 		int clanLeaderColorAtClanLevel,
 		int memberForLevel6,
@@ -86,7 +86,7 @@ public record ClansSettings(
 				Integer.parseInt(properties.getProperty("DaysBeforeCreateNewAllyWhenDissolved", "1")),
 				Integer.parseInt(properties.getProperty("AltMaxNumOfClansInAlly", "3")),
 				Boolean.parseBoolean(properties.getProperty("ClanLeaderNameColorEnabled", "True")),
-				ClanLeaderColored.valueOf(properties.getProperty("ClanLeaderColored", "name")),
+				colorsTitle(properties.getProperty("ClanLeaderColored", "name")),
 				Integer.decode("0x" + properties.getProperty("ClanLeaderColor", "00FFFF")),
 				Integer.parseInt(properties.getProperty("ClanLeaderColorAtClanLevel", "1")),
 				Integer.parseInt(properties.getProperty("MemberForLevel6", "30")),
@@ -130,5 +130,16 @@ public record ClansSettings(
 				Integer.parseInt(properties.getProperty("ClanLevel9Cost", "40000")),
 				Integer.parseInt(properties.getProperty("ClanLevel10Cost", "40000")),
 				Integer.parseInt(properties.getProperty("ClanLevel11Cost", "75000")));
+	}
+	
+	/** {@code ClanLeaderColored} names what takes the colour. */
+	private static boolean colorsTitle(String part)
+	{
+		return switch (part)
+		{
+			case "name" -> false;
+			case "title" -> true;
+			default -> throw new IllegalArgumentException("ClanLeaderColored is name or title, not " + part);
+		};
 	}
 }

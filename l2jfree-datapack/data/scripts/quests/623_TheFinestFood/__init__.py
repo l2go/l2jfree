@@ -1,5 +1,5 @@
 # The Finest Food - v0.1 by disKret & DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.tools.random import Rnd
 from com.l2jfree.gameserver.model.quest import State
@@ -99,7 +99,7 @@ class Quest (JQuest) :
       if st.getState() == State.STARTED :
          count = st.getQuestItemsCount(item)
          if st.getInt("cond") == 1 and count < 100 :
-            numItems, chance = divmod(chance*Settings.current().rates().rateDropQuest(),100)
+            numItems, chance = divmod(chance*Rates.dropQuest(),100)
             if dropchance  < chance:
                numItems += 1
             if count + numItems >= 100 :

@@ -1,5 +1,5 @@
 # Lets Become A Royal Member ver. 0.1 by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -19,8 +19,8 @@ SORINT, SANDRA = 30232, 30090
 #MOBs
 ANCIENT_GARGOYLE, VEGUS = 21018,27316
 #CHANCES (custom values, feel free to change them)
-GARGOYLE_CHANCE = 5*Settings.current().rates().rateDropQuest()
-VEGUS_CHANCE = 100*Settings.current().rates().rateDropQuest()
+GARGOYLE_CHANCE = 5*Rates.dropQuest()
+VEGUS_CHANCE = 100*Rates.dropQuest()
 
 
 class Quest (JQuest) :

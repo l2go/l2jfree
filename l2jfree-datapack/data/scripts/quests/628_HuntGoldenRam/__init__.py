@@ -1,6 +1,6 @@
 #Hunt of the Golden Ram Mercenary Force
 # Made by Polo - Have fun!..... fix & addition by t0rm3nt0r and LEX
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree import Config 
 from com.l2jfree.gameserver.datatables import SkillTable
@@ -144,7 +144,7 @@ class Quest (JQuest) :
         if st.getState() == State.STARTED :
             npcId = npc.getNpcId()
             cond = st.getInt("cond")
-            chance = CHANCE[npcId]*Settings.current().rates().rateDropQuest()
+            chance = CHANCE[npcId]*Rates.dropQuest()
             numItems, chance = divmod(chance,MAX)
             if st.getRandom(100) <chance :
                numItems = numItems + 1

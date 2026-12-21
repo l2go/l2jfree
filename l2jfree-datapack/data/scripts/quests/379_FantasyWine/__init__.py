@@ -1,5 +1,5 @@
 # Made by disKret & DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -83,7 +83,7 @@ class Quest (JQuest) :
    if st.getState() != State.STARTED : return 
    
    npcId = npc.getNpcId()
-   numItems,chance = divmod(100*Settings.current().rates().rateDropQuest(),100)
+   numItems,chance = divmod(100*Rates.dropQuest(),100)
    item,count = MOB[npcId]
    if item :
       if st.getRandom(100) <chance :

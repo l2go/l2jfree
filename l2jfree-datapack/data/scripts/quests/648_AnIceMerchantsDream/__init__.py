@@ -1,7 +1,7 @@
 # Made by Kerberos
 # this script is part of the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -102,7 +102,7 @@ class Quest (JQuest) :
     if not partyMember : return
     st = partyMember.getQuestState(qn)
     if st :
-        chance = int((npc.getNpcId() - 22050)*Settings.current().rates().rateDropQuest())
+        chance = int((npc.getNpcId() - 22050)*Rates.dropQuest())
         numItems, chance = divmod(chance,100)
         random = st.getRandom(100)
         if random <= chance:

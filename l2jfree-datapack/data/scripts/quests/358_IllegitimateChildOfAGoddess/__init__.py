@@ -1,6 +1,6 @@
 # Illegitimate Child Of A Goddess version 0.1 
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -11,7 +11,7 @@ QUEST_NUMBER,QUEST_NAME,QUEST_DESCRIPTION = 358,"IllegitimateChildOfAGoddess","I
 qn = "358_IllegitimateChildOfAGoddess"
 
 #Variables
-DROP_RATE=12*Settings.current().rates().rateDropQuest()  #in %
+DROP_RATE=12*Rates.dropQuest()  #in %
 REQUIRED=108 #how many items will be paid for a reward (affects onkill sounds too)
 
 #Quest items

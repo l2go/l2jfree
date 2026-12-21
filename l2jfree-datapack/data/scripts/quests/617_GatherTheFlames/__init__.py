@@ -2,7 +2,7 @@
 # Drop rates and last reorganization by DrLecter
 # for the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -113,7 +113,7 @@ class Quest (JQuest) :
      torches = st.getQuestItemsCount(TORCH)
      chance = DROPLIST[npc.getNpcId()]
      drop = st.getRandom(100)
-     qty,chance = divmod(chance*Settings.current().rates().rateDropQuest(),100)
+     qty,chance = divmod(chance*Rates.dropQuest(),100)
      if drop < chance : qty += 1
      qty = int(qty)
      if qty :

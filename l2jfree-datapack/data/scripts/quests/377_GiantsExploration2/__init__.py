@@ -1,6 +1,6 @@
 # Exploration of Giants Cave, part 2 version 0.1 
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -12,7 +12,7 @@ qn = "377_GiantsExploration2"
 
 #Variables
 #Titan Ancient Books drop rate in %
-DROP_RATE=15*Settings.current().rates().rateDropQuest()
+DROP_RATE=15*Rates.dropQuest()
 MAX = 100
 #Alternative rewards. Set this to a non-zero value and recipes will be 100% instead of 60%
 ALT_RP_100=0

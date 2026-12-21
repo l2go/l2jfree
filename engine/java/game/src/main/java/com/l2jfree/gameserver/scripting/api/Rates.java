@@ -12,11 +12,29 @@
  * You should have received a copy of the GNU General Public License along with
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package com.l2jfree.gameserver.settings;
+package com.l2jfree.gameserver.scripting.api;
 
-/** What of a clan leader takes the colour of {@code clans.properties}; the constants are the values of the file. */
-public enum ClanLeaderColored
+import com.l2jfree.gameserver.settings.Settings;
+
+/** The reward rates of {@code rates.properties} that quest scripts apply. */
+public final class Rates
 {
-	name,
-	title
+	private Rates()
+	{
+	}
+	
+	public static float dropAdena()
+	{
+		return Settings.current().rates().rateDropAdena();
+	}
+	
+	public static float dropQuest()
+	{
+		return Settings.current().rates().rateDropQuest();
+	}
+	
+	public static float questRewardItems()
+	{
+		return Settings.current().rates().rateQuestsRewardItems();
+	}
 }

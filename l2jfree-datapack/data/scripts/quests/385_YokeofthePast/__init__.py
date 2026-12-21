@@ -1,4 +1,4 @@
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -99,7 +99,7 @@ class Quest (JQuest) :
     partyMember = self.getRandomPartyMemberState(player, State.STARTED)
     if not partyMember : return
     st = partyMember.getQuestState(qn)
-    chance = CHANCE[npc.getNpcId()]*Settings.current().rates().rateDropQuest()
+    chance = CHANCE[npc.getNpcId()]*Rates.dropQuest()
     numItems, chance = divmod(chance,MAX)
     if st.getRandom(MAX)<chance :
       numItems = numItems + 1

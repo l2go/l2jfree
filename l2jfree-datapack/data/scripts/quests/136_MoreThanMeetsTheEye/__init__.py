@@ -1,6 +1,6 @@
 # Created by Gigiikun
 # Quest: More Than Meets The Eye
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -137,11 +137,11 @@ class Quest (JQuest) :
       max,cond = DROPCONFIG[itemId]
       drop1 = st.getRandom(100)
       drop2 = st.getRandom(100)
-      qty1,chance1 = divmod(chance1*Settings.current().rates().rateDropQuest(),100)
+      qty1,chance1 = divmod(chance1*Rates.dropQuest(),100)
       if drop1 < chance1 : qty1 += 1
       qty1 = int(qty1)
       if qty1 :
-         qty2,chance2 = divmod(chance2*Settings.current().rates().rateDropQuest(),100)
+         qty2,chance2 = divmod(chance2*Rates.dropQuest(),100)
          if drop2 < chance2 : qty2 += 1
          qty = qty1 + int(qty2)
          if (qty + count) >= max :

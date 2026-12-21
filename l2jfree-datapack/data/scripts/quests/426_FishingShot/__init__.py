@@ -1,5 +1,5 @@
 # Made by Drov.
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -120,7 +120,7 @@ class Quest (JQuest) :
    if st.getRandom(1000) <= chance :
        drop += 1
    if drop != 0 :
-       st.rewardItems(SWEET_FLUID,drop*int(Settings.current().rates().rateDropQuest()))
+       st.rewardItems(SWEET_FLUID,drop*int(Rates.dropQuest()))
        st.playSound("ItemSound.quest_itemget")
    return
 

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
-import com.l2jfree.gameserver.settings.ClanLeaderColored;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -8643,7 +8642,7 @@ public final class L2Player extends L2Playable
 		if (isClanLeader() && Settings.current().clans().clanLeaderNameColorEnabled()
 				&& getClan().getLevel() >= Settings.current().clans().clanLeaderColorAtClanLevel())
 		{
-			if (Settings.current().clans().clanLeaderColored() == ClanLeaderColored.name)
+			if (!Settings.current().clans().colorsClanLeaderTitle())
 				nameColor = Settings.current().clans().clanLeaderColor();
 			else
 				titleColor = Settings.current().clans().clanLeaderColor();

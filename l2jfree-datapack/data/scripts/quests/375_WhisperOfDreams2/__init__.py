@@ -1,6 +1,6 @@
 # Whisper of Dreams, part 2 version 0.1 
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree                        import Config
 from com.l2jfree.gameserver.model.quest import State
@@ -97,7 +97,7 @@ class Quest (JQuest) :
     if st :
        count = st.getQuestItemsCount(item)
        if st.getInt("cond") == 1 and count < 100 :
-          chance = 75 * Settings.current().rates().rateDropQuest()
+          chance = 75 * Rates.dropQuest()
           numItems, chance = divmod(chance,100)
           if st.getRandom(100) < chance :
              numItems += 1

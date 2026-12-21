@@ -1,5 +1,5 @@
 #Made by Kerb
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 
 from com.l2jfree.gameserver.model.quest import State
@@ -79,7 +79,7 @@ class Quest (JQuest) :
       if st.getState() == State.STARTED :
          count = st.getQuestItemsCount(ORC_GOODS)
          if st.getInt("cond") == 1 and count < 120 :
-            chance = DROP_CHANCE * Settings.current().rates().rateDropQuest()
+            chance = DROP_CHANCE * Rates.dropQuest()
             numItems, chance = divmod(chance,100)
             if st.getRandom(100) < chance :
                numItems += 1

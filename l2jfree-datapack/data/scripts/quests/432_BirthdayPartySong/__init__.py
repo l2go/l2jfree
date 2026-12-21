@@ -1,6 +1,6 @@
 # Created by CubicVirtuoso
 # Any problems feel free to drop by #l2j-datapack on irc.freenode.net
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -56,7 +56,7 @@ class Quest (JQuest) :
      if not st : return 
      if st.getState() != State.STARTED : return 
      if st.getInt("cond") == 1 :
-             numItems, chance = divmod(100*Settings.current().rates().rateDropQuest(),100)
+             numItems, chance = divmod(100*Rates.dropQuest(),100)
              if st.getRandom(100) < chance :
                  numItems = numItems + 1
              count = st.getQuestItemsCount(RED_CRYSTALS_ID)

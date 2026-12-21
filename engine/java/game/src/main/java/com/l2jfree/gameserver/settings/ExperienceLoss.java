@@ -50,7 +50,7 @@ public final class ExperienceLoss
 					percents[level] = percent;
 			}
 		}
-		catch (RuntimeException e)
+		catch (NumberFormatException | ArrayIndexOutOfBoundsException e)
 		{
 			_log.warn("Error while loading Player XP percent lost: " + ranges, e);
 		}

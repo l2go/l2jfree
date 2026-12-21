@@ -1,7 +1,7 @@
 # version 0.2
 # by DrLecter, with fixes from Ryo_Saeba
 
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -244,7 +244,7 @@ class Quest (JQuest):
             npcs = [ SPIDER_K1 ]
             item = SPIDER_LEG6
          if npcId in npcs :
-            chance = SPIDER_LEG_DROP * Settings.current().rates().rateDropQuest()
+            chance = SPIDER_LEG_DROP * Rates.dropQuest()
             numItems, chance = divmod(chance,100)
             count = st.getQuestItemsCount(item)
             if st.getRandom(100) < chance :

@@ -92,7 +92,7 @@ TRADE_LIST={
     916:  [[NIAS_SILVER_FAIRY,5],[SILVER_FAIRY,3],[GOLD_KNIGHT,3],[BLOOD_DREVANUL,3]],# Necklace of Protection
     }
 
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -359,7 +359,7 @@ class Quest (JQuest) :
    
    cond=st.getInt("cond")
    grade=st.getInt("grade")
-   chance=int((npc.getLevel() - grade * 3 - 20)*Settings.current().rates().rateDropQuest())
+   chance=int((npc.getLevel() - grade * 3 - 20)*Rates.dropQuest())
    item=DROP_LIST[npcId][0]
    random = st.getRandom(100)
    if item == KALDIS_COIN :

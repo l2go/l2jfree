@@ -1,6 +1,6 @@
 # Exploration of Giants Cave, part 1 version 0.1 
 # by DrLecter
-from com.l2jfree.gameserver.settings import Settings
+from com.l2jfree.gameserver.scripting.api import Rates
 import sys
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
@@ -11,10 +11,10 @@ qn = "376_GiantsExploration1"
 
 #Variables
 #Ancient parchment drop rate in %
-DROP_RATE   = 15*Settings.current().rates().rateDropQuest()
+DROP_RATE   = 15*Rates.dropQuest()
 MAX = 100
 #Mysterious Book drop rate in %
-DROP_RATE_2 = 5*Settings.current().rates().rateDropQuest()
+DROP_RATE_2 = 5*Rates.dropQuest()
 #By changing this setting you can make a group of recipes harder to get
 RP_BALANCE = 50
 #Changing this value to non-zero, will turn recipes to 100% instead of 60%
