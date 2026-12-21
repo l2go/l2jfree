@@ -159,13 +159,14 @@ public final class SmokeClient
 		catch (SmokeException e)
 		{
 			reporter.fail(e.getMessage());
-			return new Result(false, reporter.lines(), e.getMessage());
+			// the step is part of the reason: a run of many sessions prints only the reasons
+			return new Result(false, reporter.lines(), reporter.current() + ": " + e.getMessage());
 		}
 		catch (RuntimeException e)
 		{
 			String reason = e.getClass().getSimpleName() + ": " + e.getMessage();
 			reporter.fail(reason);
-			return new Result(false, reporter.lines(), reason);
+			return new Result(false, reporter.lines(), reporter.current() + ": " + reason);
 		}
 	}
 
