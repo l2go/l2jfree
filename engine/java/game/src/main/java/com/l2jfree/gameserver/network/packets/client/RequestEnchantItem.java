@@ -19,6 +19,9 @@ import org.slf4j.LoggerFactory;
 
 import static com.l2jfree.gameserver.network.packets.client.EnchantRules.*;
 
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
+import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.SkillTable;
