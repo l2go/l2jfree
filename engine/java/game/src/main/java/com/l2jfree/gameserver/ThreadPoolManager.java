@@ -97,6 +97,8 @@ public final class ThreadPoolManager implements WorldScheduler
 	/** Movement, knownlist, effects, AI and client packet logic. One thread, so two tasks cannot write one creature at once. */
 	private final ScheduledThreadPoolExecutor _world;
 	private volatile Thread _worldThread;
+	/** Test seam: a test that moves time by hand runs the tasks of its world itself. */
+	private volatile WorldScheduler _driver;
 	/** Blocking work (admin commands, cleanups, JDBC): one virtual thread per task. */
 	private final VirtualTaskExecutor _longRunningPool;
 	
@@ -148,9 +150,21 @@ public final class ThreadPoolManager implements WorldScheduler
 	
 	// ===========================================================================================
 	
+	/** Hands the tasks of this world that are scheduled from now on to {@code driver}; for tests. */
+	public void drive(WorldScheduler driver)
+	{
+		_driver = driver;
+	}
+	
 	@Override
 	public final ScheduledFuture<?> schedule(Runnable r, long delay)
 	{
+		final WorldScheduler driver = _driver;
+		if (driver != null)
+		{
+			return driver.schedule(r, delay);
+		}
+		
 		r = new ThreadPoolExecuteWrapper(r);
 		delay = validate(delay);
 		
@@ -162,6 +176,12 @@ public final class ThreadPoolManager implements WorldScheduler
 	@Override
 	public final ScheduledFuture<?> scheduleAtFixedRate(Runnable r, long delay, long period)
 	{
+		final WorldScheduler driver = _driver;
+		if (driver != null)
+		{
+			return driver.scheduleAtFixedRate(r, delay, period);
+		}
+		
 		r = new ThreadPoolExecuteWrapper(r);
 		delay = validate(delay);
 		period = validate(period);
@@ -174,6 +194,13 @@ public final class ThreadPoolManager implements WorldScheduler
 	@Override
 	public final void execute(Runnable r)
 	{
+		final WorldScheduler driver = _driver;
+		if (driver != null)
+		{
+			driver.execute(r);
+			return;
+		}
+		
 		r = new ThreadPoolExecuteWrapper(r);
 		
 		_world.execute(r);
@@ -181,6 +208,13 @@ public final class ThreadPoolManager implements WorldScheduler
 	
 	public final void executeLongRunning(Runnable r)
 	{
+		final WorldScheduler driver = _driver;
+		if (driver != null)
+		{
+			driver.execute(r);
+			return;
+		}
+		
 		r = new ExecuteWrapper(r);
 		
 		_longRunningPool.execute(r);
@@ -189,6 +223,12 @@ public final class ThreadPoolManager implements WorldScheduler
 	@Override
 	public boolean isWorldThread()
 	{
+		final WorldScheduler driver = _driver;
+		if (driver != null)
+		{
+			return driver.isWorldThread();
+		}
+		
 		return Thread.currentThread() == _worldThread;
 	}
 	
