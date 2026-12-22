@@ -26,8 +26,8 @@ import com.l2jfree.tools.random.Rnd;
 /**
  * The clock, the dice and the settings of the world, behind {@link WorldClock#current()},
  * {@link WorldRandom#current()} and {@link Settings#current()}. The server runs on the system clock, on {@code Rnd} and
- * on what its files say; a test replaces them and puts them back. These three
- * are still shared by every world of the JVM.
+ * on what its files say; a test replaces them and puts them back. Every world has
+ * its own of the three.
  * <p>
  * An instance holds the services of one world, and is the binding that says which world a thread works for: a world
  * runs its start inside {@link #call}, and every thread it creates carries the binding on, through {@link #carrier()}.
@@ -86,13 +86,13 @@ public final class WorldServices
 		}
 	}
 	
-	private static final AtomicReference<WorldClock> CLOCK = new AtomicReference<>(System::currentTimeMillis);
-	
-	private static final AtomicReference<WorldRandom> RANDOM = new AtomicReference<>(new RndRandom());
-	
-	private static final AtomicReference<Settings> SETTINGS = new AtomicReference<>(Settings.defaults());
-	
 	private static final ScopedValue<WorldServices> CURRENT = ScopedValue.newInstance();
+	
+	private final AtomicReference<WorldClock> _clock = new AtomicReference<>(System::currentTimeMillis);
+	
+	private final AtomicReference<WorldRandom> _random = new AtomicReference<>(new RndRandom());
+	
+	private final AtomicReference<Settings> _settings = new AtomicReference<>(Settings.defaults());
 	
 	private final Map<Class<?>, Slot> _slots = new ConcurrentHashMap<Class<?>, Slot>();
 	
@@ -139,35 +139,35 @@ public final class WorldServices
 	
 	static WorldClock clock()
 	{
-		return CLOCK.get();
+		return current()._clock.get();
 	}
 	
 	static WorldRandom random()
 	{
-		return RANDOM.get();
+		return current()._random.get();
 	}
 	
 	public static Settings settings()
 	{
-		return SETTINGS.get();
+		return current()._settings.get();
 	}
 	
 	/** A loader of a configuration file publishes what it read; the change is applied to the settings of that moment. */
 	public static void publish(UnaryOperator<Settings> change)
 	{
-		SETTINGS.updateAndGet(change);
+		current()._settings.updateAndGet(change);
 	}
 	
 	/** For a test: the clock the world runs on from now. Returns the one to put back. */
 	public static WorldClock useClock(WorldClock clock)
 	{
-		return CLOCK.getAndSet(clock);
+		return current()._clock.getAndSet(clock);
 	}
 	
 	/** For a test: the dice the world throws from now. Returns the ones to put back. */
 	public static WorldRandom useRandom(WorldRandom random)
 	{
-		return RANDOM.getAndSet(random);
+		return current()._random.getAndSet(random);
 	}
 	
 	/** Puts a service in the place of the one the world has, for a table that is loaded again. */

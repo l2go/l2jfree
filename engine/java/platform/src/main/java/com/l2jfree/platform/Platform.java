@@ -14,7 +14,6 @@
  */
 package com.l2jfree.platform;
 
-import com.l2jfree.gameserver.settings.Settings;
 import java.lang.management.ManagementFactory;
 
 import org.slf4j.LoggerFactory;
@@ -64,8 +63,7 @@ public final class Platform extends L2AutoInitialization
 		// both ports are open: the health endpoint now answers ready
 		readiness.markReady();
 		
-		LoggerFactory.getLogger(Platform.class).info("Platform ready in {}: login {}:{}, world {}:{}", timings.summary(),
-				LoginConfig.LOGIN_SERVER_HOSTNAME, LoginConfig.LOGIN_SERVER_PORT, Settings.current().server().gameserverHostname(),
-				world.status().port());
+		LoggerFactory.getLogger(Platform.class).info("Platform ready in {}: login {}:{}, world port {}", timings.summary(),
+				LoginConfig.LOGIN_SERVER_HOSTNAME, LoginConfig.LOGIN_SERVER_PORT, world.status().port());
 	}
 }

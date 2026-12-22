@@ -22,6 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.util.concurrent.VirtualTaskExecutor;
 
 /** What binds a thread to a world, and what a world keeps. */
@@ -90,6 +91,20 @@ class WorldServicesTest
 		
 		assertThat(first.get(StringBuilder.class, StringBuilder::new)).isSameAs(one);
 		assertThat(second.get(StringBuilder.class, StringBuilder::new)).isNotSameAs(one);
+	}
+	
+	@Test
+	void eachWorldHasItsOwnClockAndSettings()
+	{
+		final WorldServices first = new WorldServices();
+		final WorldServices second = new WorldServices();
+		
+		first.run(() -> WorldServices.useClock(() -> 42L));
+		
+		assertThat((long)first.call(() -> WorldClock.current().millis())).isEqualTo(42L);
+		assertThat((long)second.call(() -> WorldClock.current().millis())).isGreaterThan(42L);
+		final Settings settings = first.call(Settings::current);
+		assertThat(second.call(Settings::current)).isNotSameAs(settings);
 	}
 	
 	@Test
