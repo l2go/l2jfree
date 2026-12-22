@@ -161,6 +161,14 @@ public final class GameServer extends L2AutoInitialization
 	private static final Calendar _serverStarted = Calendar.getInstance();
 	
 	/**
+	 * Starts a world of its own: the start and every thread it creates work for that world.
+	 */
+	public static WorldPort startWorld(LoginPort login) throws Exception
+	{
+		return new WorldServices().call(() -> start(login));
+	}
+	
+	/**
 	 * Loads the world and opens the world port. The platform calls it once, after the login module is prepared and
 	 * before the login port opens, so a client that reaches the login finds a world.
 	 * 
@@ -168,7 +176,7 @@ public final class GameServer extends L2AutoInitialization
 	 * @return the port the login module uses to reach the world, once the world is listening
 	 * @throws Exception when any part of the world fails to load or the world port cannot be opened
 	 */
-	public static WorldPort start(LoginPort login) throws Exception
+	private static WorldPort start(LoginPort login) throws Exception
 	{
 		CoreInfo.showStartupInfo();
 		
@@ -457,20 +465,13 @@ public final class GameServer extends L2AutoInitialization
 			Util.printSection("JythonShell");
 			// The shell reads the console until it is closed. It runs on a thread of its own, so the platform can
 			// open the login port once this method returns.
-			Thread shell = new Thread("JythonShell")
-			{
-				@Override
-				public void run()
-				{
-					Util.JythonShell();
-				}
-			};
+			Thread shell = new Thread(WorldServices.carrier().apply(Util::JythonShell), "JythonShell");
 			shell.setDaemon(true);
 			shell.start();
 		}
 		
 		// The world is loaded and listens: the login module may now ask it for status and admissions.
-		return LoginLink.getInstance();
+		return new BoundWorldPort(WorldServices.current(), LoginLink.getInstance());
 	}
 	
 	public static Calendar getStartedTime()

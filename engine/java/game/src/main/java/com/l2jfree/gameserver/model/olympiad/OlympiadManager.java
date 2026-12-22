@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 
 import com.l2jfree.gameserver.WorldRandom;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.olympiad.Olympiad.COMP_TYPE;
 
@@ -278,7 +279,7 @@ class OlympiadManager implements Runnable
 							&& !_gamesQueue.get(i).isStarted())
 					{
 						// start new games
-						Thread T = new Thread(_gamesQueue.get(i));
+						Thread T = new Thread(WorldServices.carrier().apply(_gamesQueue.get(i)));
 						T.start();
 					}
 					

@@ -19,6 +19,7 @@ import java.util.ConcurrentModificationException;
 import java.util.WeakHashMap;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.UnaryOperator;
 
 import com.l2jfree.lang.L2Thread;
 import com.l2jfree.util.concurrent.EmptyLock;
@@ -32,7 +33,7 @@ public abstract class ObjectPool<E> extends AbstractObjectPool<E>
 	
 	static
 	{
-		final L2Thread t = new L2Thread(ObjectPool.class.getName()) {
+		final L2Thread t = new L2Thread(ObjectPool.class.getName(), UnaryOperator.identity()) {
 			@Override
 			protected void runTurn()
 			{

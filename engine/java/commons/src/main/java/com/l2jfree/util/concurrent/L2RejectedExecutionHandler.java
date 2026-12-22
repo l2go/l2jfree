@@ -17,6 +17,7 @@ package com.l2jfree.util.concurrent;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +29,14 @@ public final class L2RejectedExecutionHandler implements RejectedExecutionHandle
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2RejectedExecutionHandler.class);
 	
+	private final UnaryOperator<Runnable> _carrier;
+	
+	/** @param carrier what a new thread does with the task it takes over */
+	public L2RejectedExecutionHandler(UnaryOperator<Runnable> carrier)
+	{
+		_carrier = carrier;
+	}
+	
 	@Override
 	public void rejectedExecution(Runnable r, ThreadPoolExecutor executor)
 	{
@@ -37,7 +46,7 @@ public final class L2RejectedExecutionHandler implements RejectedExecutionHandle
 		_log.warn(r + " from " + executor, new RejectedExecutionException());
 		
 		if (Thread.currentThread().getPriority() > Thread.NORM_PRIORITY)
-			new Thread(r).start();
+			new Thread(_carrier.apply(r)).start();
 		else
 			r.run();
 	}

@@ -56,7 +56,7 @@ public final class Platform extends L2AutoInitialization
 		
 		final LoginModule login = LoginModule.prepare();
 		timings.done("login prepared");
-		final WorldPort world = GameServer.start(login);
+		final WorldPort world = GameServer.startWorld(login);
 		timings.done("world started");
 		login.start(world);
 		timings.done("login opened");

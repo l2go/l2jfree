@@ -26,6 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -119,11 +120,12 @@ public abstract class NetworkServer<T extends Connection<T, RP, SP>, RP extends 
 		};
 		
 		_transport = Transport.select();
+		final UnaryOperator<Runnable> ioTasks = config.getIoTasks();
 		_group = _transport.newEventLoopGroup(_ioThreads, new ThreadFactory() {
 			@Override
 			public Thread newThread(Runnable runnable)
 			{
-				final Thread thread = new FastThreadLocalThread(runnable, "network-io-" + THREAD_COUNTER.incrementAndGet());
+				final Thread thread = new FastThreadLocalThread(ioTasks.apply(runnable), "network-io-" + THREAD_COUNTER.incrementAndGet());
 				thread.setDaemon(true);
 				return thread;
 			}

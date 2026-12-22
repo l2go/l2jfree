@@ -14,12 +14,14 @@
  */
 package com.l2jfree.gameserver.threadmanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,7 +49,7 @@ public final class DeadlockDetector extends L2Thread
 	
 	private DeadlockDetector()
 	{
-		super("DeadlockDetector");
+		super("DeadlockDetector", WorldServices.carrier());
 		setPriority(Thread.MAX_PRIORITY);
 		setDaemon(true);
 		
@@ -116,12 +118,19 @@ public final class DeadlockDetector extends L2Thread
 	
 	private static final class Halt extends Thread
 	{
+		private final UnaryOperator<Runnable> _carrier = WorldServices.carrier();
+		
 		@Override
 		public void run()
 		{
+			_carrier.apply(this::haltLater).run();
+		}
+		
+		private void haltLater()
+		{
 			try
 			{
-				sleep(40000);
+				Thread.sleep(40000);
 			}
 			catch (InterruptedException e)
 			{

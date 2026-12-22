@@ -19,8 +19,10 @@ import java.util.concurrent.AbstractExecutorService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.LongAdder;
+import java.util.function.UnaryOperator;
 
 /**
  * Runs every task on its own virtual thread, for blocking work: database, files, admin commands. It counts the tasks
@@ -36,7 +38,14 @@ public final class VirtualTaskExecutor extends AbstractExecutorService
 	/** Threads are named {@code name-0}, {@code name-1} and so on. */
 	public VirtualTaskExecutor(String name)
 	{
-		_executor = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name(name + "-", 0).factory());
+		this(name, UnaryOperator.identity());
+	}
+	
+	/** As {@link #VirtualTaskExecutor(String)}; every thread runs what {@code carrier} makes of its task. */
+	public VirtualTaskExecutor(String name, UnaryOperator<Runnable> carrier)
+	{
+		final ThreadFactory threads = Thread.ofVirtual().name(name + "-", 0).factory();
+		_executor = Executors.newThreadPerTaskExecutor(task -> threads.newThread(carrier.apply(task)));
 	}
 	
 	@Override

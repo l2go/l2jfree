@@ -14,7 +14,10 @@
  */
 package com.l2jfree.gameserver;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import com.l2jfree.gameserver.settings.Settings;
@@ -23,7 +26,12 @@ import com.l2jfree.tools.random.Rnd;
 /**
  * The clock, the dice and the settings of the world, behind {@link WorldClock#current()},
  * {@link WorldRandom#current()} and {@link Settings#current()}. The server runs on the system clock, on {@code Rnd} and
- * on what its files say; a test replaces them and puts them back.
+ * on what its files say; a test replaces them and puts them back. These three
+ * are still shared by every world of the JVM.
+ * <p>
+ * An instance holds the services of one world, and is the binding that says which world a thread works for: a world
+ * runs its start inside {@link #call}, and every thread it creates carries the binding on, through {@link #carrier()}.
+ * There is no world to fall back to: {@link #current()} outside a binding is an error that names the thread.
  */
 public final class WorldServices
 {
@@ -84,8 +92,49 @@ public final class WorldServices
 	
 	private static final AtomicReference<Settings> SETTINGS = new AtomicReference<>(Settings.defaults());
 	
-	private WorldServices()
+	private static final ScopedValue<WorldServices> CURRENT = ScopedValue.newInstance();
+	
+	private final Map<Class<?>, Slot> _slots = new ConcurrentHashMap<Class<?>, Slot>();
+	
+	/** @return the world the calling thread works for */
+	public static WorldServices current()
 	{
+		if (!CURRENT.isBound())
+			throw new IllegalStateException("no world is bound on thread " + Thread.currentThread().getName());
+		
+		return CURRENT.get();
+	}
+	
+	/**
+	 * What a thread has to do with its task to work for the world of the thread that asks: taken where the thread is
+	 * created, applied to what it will run. Outside a world it changes nothing.
+	 */
+	public static UnaryOperator<Runnable> carrier()
+	{
+		if (!CURRENT.isBound())
+			return UnaryOperator.identity();
+		
+		final WorldServices world = CURRENT.get();
+		return task -> () -> world.run(task);
+	}
+	
+	public void run(Runnable task)
+	{
+		ScopedValue.where(CURRENT, this).run(task);
+	}
+	
+	public <R, X extends Throwable> R call(ScopedValue.CallableOp<R, X> task) throws X
+	{
+		return ScopedValue.where(CURRENT, this).call(task);
+	}
+	
+	/**
+	 * The service of this world, built on the first request. A request made while the service is being built, by the
+	 * thread that builds it, gets null, as a static holder class would give it.
+	 */
+	public <T> T get(Class<T> type, Supplier<? extends T> build)
+	{
+		return type.cast(_slots.computeIfAbsent(type, key -> new Slot()).get(build));
 	}
 	
 	static WorldClock clock()
@@ -119,5 +168,36 @@ public final class WorldServices
 	public static WorldRandom useRandom(WorldRandom random)
 	{
 		return RANDOM.getAndSet(random);
+	}
+	
+	/** One service. The lock is its own, so building one service can ask for another. */
+	private static final class Slot
+	{
+		private volatile Object _service;
+		private boolean _building;
+		
+		Object get(Supplier<?> build)
+		{
+			if (_service != null)
+				return _service;
+			
+			synchronized (this)
+			{
+				if (_service == null && !_building)
+				{
+					_building = true;
+					try
+					{
+						_service = build.get();
+					}
+					finally
+					{
+						_building = false;
+					}
+				}
+				
+				return _service;
+			}
+		}
 	}
 }

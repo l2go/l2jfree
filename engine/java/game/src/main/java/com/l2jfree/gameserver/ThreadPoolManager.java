@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -102,16 +103,17 @@ public final class ThreadPoolManager implements WorldScheduler
 	private ThreadPoolManager()
 	{
 		final ThreadFactory worldThreads = Thread.ofPlatform().name(WORLD_THREAD_NAME).factory();
+		final UnaryOperator<Runnable> carrier = WorldServices.carrier();
 		_world = new ScheduledThreadPoolExecutor(1, task -> {
 			// A dead worker is replaced by a new thread, so the reference follows the factory, not the first thread.
-			final Thread thread = worldThreads.newThread(task);
+			final Thread thread = worldThreads.newThread(carrier.apply(task));
 			_worldThread = thread;
 			return thread;
 		});
-		_world.setRejectedExecutionHandler(new L2RejectedExecutionHandler());
+		_world.setRejectedExecutionHandler(new L2RejectedExecutionHandler(carrier));
 		_world.prestartAllCoreThreads();
 		
-		_longRunningPool = new VirtualTaskExecutor("long-running");
+		_longRunningPool = new VirtualTaskExecutor("long-running", carrier);
 		
 		scheduleAtFixedRate(new Runnable() {
 			@Override

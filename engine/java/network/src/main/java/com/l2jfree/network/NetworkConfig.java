@@ -14,6 +14,7 @@
  */
 package com.l2jfree.network;
 
+import java.util.function.UnaryOperator;
 import java.nio.ByteOrder;
 
 /**
@@ -23,6 +24,20 @@ import java.nio.ByteOrder;
  */
 public final class NetworkConfig
 {
+	private UnaryOperator<Runnable> _ioTasks = UnaryOperator.identity();
+	
+	/** @param ioTasks what each I/O thread does with the task it runs for its whole life */
+	public NetworkConfig setIoTasks(UnaryOperator<Runnable> ioTasks)
+	{
+		_ioTasks = ioTasks;
+		return this;
+	}
+	
+	UnaryOperator<Runnable> getIoTasks()
+	{
+		return _ioTasks;
+	}
+	
 	/** The size of the length header of a frame, in bytes. The length counts the header itself. */
 	public static final int HEADER_SIZE = 2;
 	

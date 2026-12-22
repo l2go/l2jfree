@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -214,7 +215,7 @@ public final class GameTimeManager
 	{
 		private TimingThread()
 		{
-			super("TimingThread");
+			super("TimingThread", WorldServices.carrier());
 			setPriority(Thread.MAX_PRIORITY);
 			setDaemon(true);
 			
