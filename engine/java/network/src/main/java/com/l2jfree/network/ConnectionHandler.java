@@ -144,7 +144,12 @@ final class ConnectionHandler<T extends Connection<T, RP, SP>, RP extends Receiv
 		{
 			_server.report(ErrorMode.INVALID_FRAME, _client, null, cause);
 		}
-		else if (!(cause instanceof IOException))
+		else if (cause instanceof IOException)
+		{
+			// the other side or the network, not a fault of the server; the reason is the only trace of it
+			NetworkServer._log.info("Connection broke: " + _client + " - " + cause);
+		}
+		else
 		{
 			// a failure in the decryption or in a hook: the stream cannot be trusted any more
 			_server.report(ErrorMode.FAILED_READING, _client, null, cause);
