@@ -30,6 +30,7 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
+import io.netty.channel.socket.DuplexChannel;
 
 /**
  * One client connection.
@@ -57,6 +58,9 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 	
 	/** The deadline of {@link #close(SendablePacket)}: even a connection with issues gets 10 s to receive the packet. */
 	static final long CLOSE_TIMEOUT_MILLIS = 10000;
+	
+	/** How long a connection that the server closed waits for the client to close its side. */
+	static final long LINGER_MILLIS = 2000;
 	
 	private final NetworkServer<T, RP, SP> _networkServer;
 	private final Channel _channel;
@@ -311,8 +315,29 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 		}
 		finally
 		{
-			_channel.close();
+			closeChannel(forced);
 		}
+	}
+	
+	/**
+	 * Closing a socket while bytes of the client are unread, or still arrive, makes the kernel reset the connection
+	 * and drop what it has not sent yet. An orderly close therefore ends the sending side only, reads and discards
+	 * what comes, and closes the socket when the client closed its side, at the latest after {@link #LINGER_MILLIS}.
+	 */
+	private void closeChannel(boolean forced)
+	{
+		if (forced || _networkServer.isShuttingDown() || !_channel.isActive()
+				|| !(_channel instanceof DuplexChannel duplex))
+		{
+			_channel.close();
+			return;
+		}
+		
+		duplex.shutdownOutput();
+		_channel.config().setAutoRead(true);
+		_channel.eventLoop().schedule(() -> {
+			_channel.close();
+		}, LINGER_MILLIS, TimeUnit.MILLISECONDS);
 	}
 	
 	/**

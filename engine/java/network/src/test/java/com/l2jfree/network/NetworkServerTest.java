@@ -23,6 +23,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -141,6 +142,34 @@ class NetworkServerTest
 			assertThat(peer.disconnections).isEqualTo(1);
 			assertThat(peer.forced).isFalse();
 		}
+	}
+	
+	@ParameterizedTest
+	@EnumSource(Transport.Kind.class)
+	void theLastPacketArrivesWholeThoughTheClientStillTalks(Transport.Kind kind) throws Exception
+	{
+		start(kind, new NetworkConfig().setIoThreads(2));
+		final Socket socket = new Socket();
+		// a small window keeps most of the last packet in the server's send buffer when it closes
+		socket.setReceiveBufferSize(2048);
+		socket.connect(new InetSocketAddress(InetAddress.getLoopbackAddress(), port()), 5000);
+		
+		try (Client client = new Client(socket, 5000))
+		{
+			assertThat(client.readText()).isEqualTo("hello");
+			client.send(new byte[] { 4 });
+			Thread.sleep(200);
+			// the server reads no more: these bytes must not turn its close into a reset
+			client.send(echo("late", 1));
+			Thread.sleep(200);
+			
+			assertThat(client.readText()).hasSize(TestProtocol.LONG_TEXT);
+			assertThat(client.endOfStream()).isTrue();
+		}
+		
+		final Peer peer = _server.connections.get(0);
+		assertThat(peer.gone.await(5, TimeUnit.SECONDS)).isTrue();
+		assertThat(peer.disconnections).isEqualTo(1);
 	}
 	
 	@ParameterizedTest
