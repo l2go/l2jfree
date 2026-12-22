@@ -253,13 +253,8 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 6, "classes": {
-      "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1,
-      "com.l2jfree.loginserver.network.packets.client.AuthGameGuard": 1,
-      "com.l2jfree.loginserver.network.packets.client.RequestAuthLogin": 1,
-      "com.l2jfree.loginserver.network.packets.client.RequestServerList": 1,
-      "com.l2jfree.loginserver.network.packets.client.RequestServerLogin": 1,
-      "com.l2jfree.loginserver.network.packets.client.RequestSubmitCardNo": 1
+    "clientPacketsWithLogic": { "total": 1, "classes": {
+      "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1
     } },
     "commentedCode": { "total": 0, "classes": {} },
     "configAccess": { "total": 0, "classes": {} },
