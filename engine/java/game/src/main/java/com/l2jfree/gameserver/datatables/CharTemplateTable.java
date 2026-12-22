@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -63,7 +64,7 @@ public class CharTemplateTable
 	
 	public static CharTemplateTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CharTemplateTable.class, CharTemplateTable::new);
 	}
 	
 	private CharTemplateTable()
@@ -234,11 +235,5 @@ public class CharTemplateTable
 	public static final String getClassNameById(int classId)
 	{
 		return CHAR_CLASSES[classId];
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CharTemplateTable _instance = new CharTemplateTable();
 	}
 }

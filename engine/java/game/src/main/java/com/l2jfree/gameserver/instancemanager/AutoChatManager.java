@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -150,7 +151,7 @@ public class AutoChatManager implements SpawnListener
 	
 	public static AutoChatManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AutoChatManager.class, AutoChatManager::new);
 	}
 	
 	public int size()
@@ -902,11 +903,5 @@ public class AutoChatManager implements SpawnListener
 				}
 			}
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AutoChatManager _instance = new AutoChatManager();
 	}
 }

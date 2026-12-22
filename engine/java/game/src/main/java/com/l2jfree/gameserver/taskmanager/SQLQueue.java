@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.sql.SQLQueryQueue;
 
 /**
@@ -34,14 +35,9 @@ public final class SQLQueue extends SQLQueryQueue
 	
 	private final AtomicBoolean _flushing = new AtomicBoolean();
 	
-	private static final class SingletonHolder
-	{
-		private static final SQLQueue INSTANCE = new SQLQueue();
-	}
-	
 	public static SQLQueue getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(SQLQueue.class, SQLQueue::new);
 	}
 	
 	private SQLQueue()

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.StringTokenizer;
@@ -45,7 +46,7 @@ public final class EnchantHPBonusData
 	
 	public static EnchantHPBonusData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(EnchantHPBonusData.class, EnchantHPBonusData::new);
 	}
 	
 	private final LookupTable<Integer[]> _singleArmorHPBonus = new LookupTable<Integer[]>();
@@ -198,11 +199,5 @@ public final class EnchantHPBonusData
 			return 0;
 		
 		return values[Math.min(item.getEnchantLevel(), values.length) - 1];
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final EnchantHPBonusData _instance = new EnchantHPBonusData();
 	}
 }

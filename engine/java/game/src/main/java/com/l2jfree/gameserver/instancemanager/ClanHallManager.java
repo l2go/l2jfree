@@ -28,6 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.clan.L2Clan;
@@ -46,7 +47,7 @@ public class ClanHallManager
 	
 	public static ClanHallManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ClanHallManager.class, ClanHallManager::new);
 	}
 	
 	public static boolean loaded()
@@ -309,12 +310,6 @@ public class ClanHallManager
 			if (loc.equals(t.toString()))
 				return t.getId();
 		return -1;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ClanHallManager _instance = new ClanHallManager();
 	}
 	
 	private class Town

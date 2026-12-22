@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -56,14 +57,9 @@ import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 
 public class VanHalterManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final VanHalterManager INSTANCE = new VanHalterManager();
-	}
-	
 	public static VanHalterManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(VanHalterManager.class, VanHalterManager::new);
 	}
 	
 	// List of intruders.

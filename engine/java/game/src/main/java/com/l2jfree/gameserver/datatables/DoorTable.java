@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -44,7 +45,7 @@ public final class DoorTable
 	
 	public static DoorTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(DoorTable.class, DoorTable::new);
 	}
 	
 	private final Map<Integer, L2DoorInstance> _doors = new LinkedHashMap<Integer, L2DoorInstance>();
@@ -342,11 +343,5 @@ public final class DoorTable
 		L2DoorInstance door = getDoor(doorId);
 		if (door != null)
 			door.openMe();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final DoorTable _instance = new DoorTable();
 	}
 }

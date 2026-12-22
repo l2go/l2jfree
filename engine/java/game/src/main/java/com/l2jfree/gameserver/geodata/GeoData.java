@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,18 +33,14 @@ public class GeoData
 {
 	protected static final Logger _log = LoggerFactory.getLogger(GeoData.class);
 	
-	private static final class SingletonHolder
-	{
-		static
-		{
-			_log.info("Geodata Engine: Disabled.");
-		}
-		
-		private static final GeoData INSTANCE = new GeoData();
-	}
-	
 	protected GeoData()
 	{
+	}
+	
+	private static GeoData disabled()
+	{
+		_log.info("Geodata Engine: Disabled.");
+		return new GeoData();
 	}
 	
 	public static GeoData getInstance()
@@ -51,7 +48,7 @@ public class GeoData
 		if (Settings.current().geodata().geoData() > 0)
 			return GeoEngine.getInstance();
 		else
-			return SingletonHolder.INSTANCE;
+			return WorldServices.current().get(GeoData.class, GeoData::disabled);
 	}
 	
 	public void deleteInstanceGeodata(int instanceId)

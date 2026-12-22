@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -67,7 +68,7 @@ public class SkillTreeTable
 	
 	public static SkillTreeTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SkillTreeTable.class, SkillTreeTable::new);
 	}
 	
 	/**
@@ -970,11 +971,5 @@ public class SkillTreeTable
 		}
 		
 		return 0;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SkillTreeTable _instance = new SkillTreeTable();
 	}
 }

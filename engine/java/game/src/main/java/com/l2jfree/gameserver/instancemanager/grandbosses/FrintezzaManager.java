@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
@@ -64,14 +65,9 @@ import com.l2jfree.tools.geometry.Point3D;
 
 public class FrintezzaManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final FrintezzaManager INSTANCE = new FrintezzaManager();
-	}
-	
 	public static FrintezzaManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(FrintezzaManager.class, FrintezzaManager::new);
 	}
 	
 	// Must be done this way :( Each of the 11 mobs is an individual with different tasks and values

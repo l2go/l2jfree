@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.taskmanager;
 
 import java.util.ArrayList;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlEvent;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
@@ -29,14 +30,9 @@ import com.l2jfree.util.concurrent.RunnableStatsManager;
  */
 public final class MovementController extends AbstractPeriodicTaskManager
 {
-	private static final class SingletonHolder
-	{
-		private static final MovementController INSTANCE = new MovementController();
-	}
-	
 	public static MovementController getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(MovementController.class, MovementController::new);
 	}
 	
 	private final L2FastSet<L2Creature> _movingChars = new L2FastSet<L2Creature>().setShared(true);

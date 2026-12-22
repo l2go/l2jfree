@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.base.Experience;
 import com.l2jfree.gameserver.model.skills.templates.L2BuffTemplate;
 import com.l2jfree.gameserver.templates.StatsSet;
@@ -224,12 +225,6 @@ public class BuffTemplateTable
 	
 	public static BuffTemplateTable getInstance()
 	{
-		return SingletonHolder._instance;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final BuffTemplateTable _instance = new BuffTemplateTable();
+		return WorldServices.current().get(BuffTemplateTable.class, BuffTemplateTable::new);
 	}
 }

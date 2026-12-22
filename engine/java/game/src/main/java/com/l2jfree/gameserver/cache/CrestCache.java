@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.persistence.clan.ClanRepository;
 import com.l2jfree.gameserver.persistence.clan.ClanRepository.CrestRecord;
 
@@ -36,7 +37,7 @@ public class CrestCache
 	
 	public static CrestCache getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CrestCache.class, CrestCache::new);
 	}
 	
 	private final Map<Integer, byte[]> _cachePledge = new ConcurrentHashMap<Integer, byte[]>();
@@ -196,11 +197,5 @@ public class CrestCache
 			_log.info("Error saving ally crest " + newId + ":", e);
 			return false;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CrestCache _instance = new CrestCache();
 	}
 }

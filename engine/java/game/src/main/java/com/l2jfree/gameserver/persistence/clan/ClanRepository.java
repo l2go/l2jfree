@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
 
 /**
@@ -205,14 +206,9 @@ public final class ClanRepository
 		void run() throws SQLException;
 	}
 
-	private static final class SingletonHolder
-	{
-		private static final ClanRepository INSTANCE = new ClanRepository();
-	}
-
 	public static ClanRepository getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ClanRepository.class, ClanRepository::new);
 	}
 
 	private ClanRepository()

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -51,7 +52,7 @@ public final class NpcTable
 	
 	public static NpcTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(NpcTable.class, NpcTable::new);
 	}
 	
 	/** Columns of npc_template and custom_npc_template that fillNpcTable reads (both tables have the same columns). */
@@ -881,11 +882,5 @@ public final class NpcTable
 			}
 		}
 		return returnVal;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final NpcTable _instance = new NpcTable();
 	}
 }

@@ -23,20 +23,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.world.L2World;
 
 public final class RecordTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(RecordTable.class);
 	
-	private static final class SingletonHolder
-	{
-		private static RecordTable INSTANCE = new RecordTable();
-	}
-	
 	public static RecordTable getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(RecordTable.class, RecordTable::new);
 	}
 	
 	private int _record;

@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.templates.L2Henna;
 
@@ -37,7 +38,7 @@ public class HennaTreeTable
 	
 	public static HennaTreeTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(HennaTreeTable.class, HennaTreeTable::new);
 	}
 	
 	private HennaTreeTable()
@@ -122,11 +123,5 @@ public class HennaTreeTable
 			if (h.getSymbolId() == symbolId)
 				return true;
 		return false;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final HennaTreeTable _instance = new HennaTreeTable();
 	}
 }

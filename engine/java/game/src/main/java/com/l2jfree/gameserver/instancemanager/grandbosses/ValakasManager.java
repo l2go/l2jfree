@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
@@ -45,14 +46,9 @@ import com.l2jfree.gameserver.network.packets.server.SocialAction;
  */
 public class ValakasManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final ValakasManager INSTANCE = new ValakasManager();
-	}
-	
 	public static ValakasManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ValakasManager.class, ValakasManager::new);
 	}
 	
 	public int _instanceId = 0;

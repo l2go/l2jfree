@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -61,7 +62,7 @@ public final class RecommendationManager
 	/** @return the only instance of this manager */
 	public static RecommendationManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(RecommendationManager.class, RecommendationManager::new);
 	}
 	
 	private RecommendationManager()
@@ -364,11 +365,5 @@ public final class RecommendationManager
 			nextUpdate = update.getTimeInMillis();
 			ThreadPoolManager.getInstance().schedule(this, nextUpdate - WorldClock.current().millis());
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final RecommendationManager _instance = new RecommendationManager();
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -96,7 +97,7 @@ public class MercTicketManager
 	
 	public static final MercTicketManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MercTicketManager.class, MercTicketManager::new);
 	}
 	
 	private final Map<Integer, Integer> _typeLimit;
@@ -1314,11 +1315,5 @@ public class MercTicketManager
 		{
 			saveAll();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MercTicketManager _instance = new MercTicketManager();
 	}
 }

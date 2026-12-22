@@ -29,6 +29,7 @@ import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.DoorTable;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
@@ -438,7 +439,7 @@ public final class HellboundManager
 	
 	public static HellboundManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(HellboundManager.class, HellboundManager::new);
 	}
 	
 	private int _trustPoints = 0;
@@ -948,10 +949,5 @@ public final class HellboundManager
 	public void saveToDB()
 	{
 		new SaveToDB().run();
-	}
-	
-	private static final class SingletonHolder
-	{
-		public static final HellboundManager INSTANCE = new HellboundManager();
 	}
 }

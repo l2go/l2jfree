@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.TradeList.TradeItem;
@@ -54,7 +55,7 @@ public final class OfflineTradeManager
 	
 	public static OfflineTradeManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(OfflineTradeManager.class, OfflineTradeManager::new);
 	}
 	
 	public final void restore()
@@ -375,10 +376,5 @@ public final class OfflineTradeManager
 		{
 			L2DatabaseFactory.close(con);
 		}
-	}
-	
-	private static final class SingletonHolder
-	{
-		public static final OfflineTradeManager INSTANCE = new OfflineTradeManager();
 	}
 }

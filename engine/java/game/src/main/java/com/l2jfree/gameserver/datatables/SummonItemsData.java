@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +45,7 @@ public class SummonItemsData
 	
 	public static SummonItemsData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SummonItemsData.class, SummonItemsData::new);
 	}
 	
 	private SummonItemsData()
@@ -126,11 +127,5 @@ public class SummonItemsData
 	public int[] itemIDs()
 	{
 		return _summonItemIds;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SummonItemsData _instance = new SummonItemsData();
 	}
 }

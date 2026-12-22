@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
@@ -62,14 +63,9 @@ final class GeoEngine extends GeoData
 	private static final byte COMPLEX = 1;
 	private static final byte MULTILEVEL = 2;
 	
-	private static final class SingletonHolder
-	{
-		private static final GeoEngine INSTANCE = new GeoEngine();
-	}
-	
 	public static GeoEngine getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(GeoEngine.class, GeoEngine::new);
 	}
 	
 	/**

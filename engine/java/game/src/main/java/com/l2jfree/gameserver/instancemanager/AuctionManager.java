@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.entity.Auction;
 
 public class AuctionManager
@@ -57,7 +58,7 @@ public class AuctionManager
 	
 	public static final AuctionManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AuctionManager.class, AuctionManager::new);
 	}
 	
 	private AuctionManager()
@@ -163,11 +164,5 @@ public class AuctionManager
 		{
 			L2DatabaseFactory.close(con);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AuctionManager _instance = new AuctionManager();
 	}
 }

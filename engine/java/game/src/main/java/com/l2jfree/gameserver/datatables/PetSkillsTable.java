@@ -27,6 +27,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
 
 public class PetSkillsTable
@@ -37,7 +38,7 @@ public class PetSkillsTable
 	
 	public static PetSkillsTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(PetSkillsTable.class, PetSkillsTable::new);
 	}
 	
 	private PetSkillsTable()
@@ -189,11 +190,5 @@ public class PetSkillsTable
 		{
 			return _minLevel;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final PetSkillsTable _instance = new PetSkillsTable();
 	}
 }

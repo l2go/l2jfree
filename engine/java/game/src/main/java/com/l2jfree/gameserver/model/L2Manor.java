@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -53,7 +54,7 @@ public class L2Manor
 	
 	public static L2Manor getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(L2Manor.class, L2Manor::new);
 	}
 	
 	public List<Integer> getAllCrops()
@@ -384,11 +385,5 @@ public class L2Manor
 		seed.setData(seedId, type1R, type2R, manorId, isAlt, limitSeeds, limitCrops);
 		
 		return seed;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final L2Manor _instance = new L2Manor();
 	}
 }

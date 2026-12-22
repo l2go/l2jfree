@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.function.Consumer;
 
@@ -95,7 +96,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 {
 	public static AdminCommandHandler getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AdminCommandHandler.class, AdminCommandHandler::new);
 	}
 	
 	private AdminCommandHandler()
@@ -269,12 +270,6 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 				}
 			}
 		});
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AdminCommandHandler _instance = new AdminCommandHandler();
 	}
 	
 	/** Messages to the GM whose command runs on this thread; log lines written meanwhile go there as well. */

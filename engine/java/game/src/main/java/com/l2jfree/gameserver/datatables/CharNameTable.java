@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.lang.L2Integer;
 import com.l2jfree.util.L2Collections;
 
@@ -34,7 +35,7 @@ public final class CharNameTable
 	
 	public static CharNameTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CharNameTable.class, CharNameTable::new);
 	}
 	
 	private final Map<Integer, CharacterInfo> _mapByObjectId = new ConcurrentHashMap<Integer, CharacterInfo>();
@@ -168,11 +169,5 @@ public final class CharNameTable
 						return null;
 					}
 				});
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CharNameTable _instance = new CharNameTable();
 	}
 }

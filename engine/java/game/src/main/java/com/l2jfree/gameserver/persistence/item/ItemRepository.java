@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
 
 /**
@@ -129,14 +130,9 @@ public final class ItemRepository
 	{
 	}
 
-	private static final class SingletonHolder
-	{
-		private static final ItemRepository INSTANCE = new ItemRepository();
-	}
-
 	public static ItemRepository getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ItemRepository.class, ItemRepository::new);
 	}
 
 	private ItemRepository()

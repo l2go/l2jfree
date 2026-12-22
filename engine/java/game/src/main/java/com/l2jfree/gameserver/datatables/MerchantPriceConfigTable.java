@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +45,7 @@ public class MerchantPriceConfigTable implements InstanceListManager
 	
 	public static MerchantPriceConfigTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MerchantPriceConfigTable.class, MerchantPriceConfigTable::new);
 	}
 	
 	private static final String MPCS_FILE = "MerchantPriceConfig.xml";
@@ -296,11 +297,5 @@ public class MerchantPriceConfigTable implements InstanceListManager
 		{
 			_castle = CastleManager.getInstance().getCastleById(_castleId);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MerchantPriceConfigTable _instance = new MerchantPriceConfigTable();
 	}
 }

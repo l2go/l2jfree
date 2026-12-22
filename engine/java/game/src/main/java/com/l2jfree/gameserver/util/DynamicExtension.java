@@ -23,6 +23,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.WorldServices;
 
 /**
  * extension loader for l2j
@@ -58,7 +59,7 @@ public class DynamicExtension
 	 */
 	public static DynamicExtension getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(DynamicExtension.class, DynamicExtension::new);
 	}
 	
 	/**
@@ -276,11 +277,5 @@ public class DynamicExtension
 		ExtensionFunction func = _setters.get(name);
 		if (func != null)
 			func.set(arg, obj);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final DynamicExtension _instance = new DynamicExtension();
 	}
 }

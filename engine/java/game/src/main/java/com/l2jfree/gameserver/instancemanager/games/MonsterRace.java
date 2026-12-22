@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -42,7 +43,7 @@ public class MonsterRace
 	
 	public static MonsterRace getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MonsterRace.class, MonsterRace::new);
 	}
 	
 	public void newRace()
@@ -134,11 +135,5 @@ public class MonsterRace
 	public int getSecondPlace()
 	{
 		return _second[0];
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MonsterRace _instance = new MonsterRace();
 	}
 }

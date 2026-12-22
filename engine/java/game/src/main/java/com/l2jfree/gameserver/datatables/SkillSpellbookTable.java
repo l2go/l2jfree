@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -35,7 +36,7 @@ public class SkillSpellbookTable
 	
 	public static SkillSpellbookTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SkillSpellbookTable.class, SkillSpellbookTable::new);
 	}
 	
 	private SkillSpellbookTable()
@@ -107,11 +108,5 @@ public class SkillSpellbookTable
 	public int getBookForSkill(L2Skill skill, int level)
 	{
 		return getBookForSkill(skill.getId(), level);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SkillSpellbookTable _instance = new SkillSpellbookTable();
 	}
 }

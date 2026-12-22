@@ -91,7 +91,7 @@ public final class ThreadPoolManager implements WorldScheduler
 	
 	public static ThreadPoolManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ThreadPoolManager.class, ThreadPoolManager::new);
 	}
 	
 	/** Movement, knownlist, effects, AI and client packet logic. One thread, so two tasks cannot write one creature at once. */
@@ -443,11 +443,5 @@ public final class ThreadPoolManager implements WorldScheduler
 	public void purge()
 	{
 		_world.purge();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ThreadPoolManager _instance = new ThreadPoolManager();
 	}
 }

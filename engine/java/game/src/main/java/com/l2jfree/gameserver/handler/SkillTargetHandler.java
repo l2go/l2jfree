@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler;
 
 import java.util.List;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -27,14 +28,9 @@ import com.l2jfree.util.EnumHandlerRegistry;
  */
 public class SkillTargetHandler extends EnumHandlerRegistry<SkillTargetType, ISkillTargetHandler>
 {
-	private static final class SingletonHolder
-	{
-		private static final SkillTargetHandler INSTANCE = new SkillTargetHandler();
-	}
-	
 	public static SkillTargetHandler getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(SkillTargetHandler.class, SkillTargetHandler::new);
 	}
 	
 	private SkillTargetHandler()

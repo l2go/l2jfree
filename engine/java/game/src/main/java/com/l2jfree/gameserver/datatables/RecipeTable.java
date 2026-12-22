@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -74,7 +75,7 @@ public class RecipeTable
 	
 	public static RecipeTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(RecipeTable.class, RecipeTable::new);
 	}
 	
 	private RecipeTable()
@@ -1079,11 +1080,5 @@ public class RecipeTable
 			return null;
 		}
 		return recipeList;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final RecipeTable _instance = new RecipeTable();
 	}
 }

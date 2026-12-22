@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
 import com.l2jfree.gameserver.model.L2LvlupData;
 
@@ -54,7 +55,7 @@ public class LevelUpData
 	
 	public static LevelUpData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(LevelUpData.class, LevelUpData::new);
 	}
 	
 	private LevelUpData()
@@ -114,11 +115,5 @@ public class LevelUpData
 	public L2LvlupData getTemplate(ClassId classId)
 	{
 		return _lvlTable.get(classId.getId());
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final LevelUpData _instance = new LevelUpData();
 	}
 }

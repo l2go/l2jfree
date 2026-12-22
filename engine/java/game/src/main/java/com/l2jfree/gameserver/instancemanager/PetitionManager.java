@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public final class PetitionManager
 	
 	public static PetitionManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(PetitionManager.class, PetitionManager::new);
 	}
 	
 	private class Petition
@@ -591,11 +592,5 @@ public final class PetitionManager
 		NpcHtmlMessage htmlMsg = new NpcHtmlMessage(petitionId);
 		htmlMsg.setHtml(htmlContent.toString());
 		activeChar.sendPacket(htmlMsg);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final PetitionManager _instance = new PetitionManager();
 	}
 }

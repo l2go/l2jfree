@@ -31,6 +31,7 @@ import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -91,7 +92,7 @@ public class AutoSpawnManager
 	
 	public static AutoSpawnManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AutoSpawnManager.class, AutoSpawnManager::new);
 	}
 	
 	public final int size()
@@ -785,11 +786,5 @@ public class AutoSpawnManager
 				return null;
 			}
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AutoSpawnManager _instance = new AutoSpawnManager();
 	}
 }

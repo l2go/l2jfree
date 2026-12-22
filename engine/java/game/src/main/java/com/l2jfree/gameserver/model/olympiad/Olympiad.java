@@ -168,7 +168,7 @@ public final class Olympiad
 	
 	public static Olympiad getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(Olympiad.class, Olympiad::new);
 	}
 	
 	public Olympiad()
@@ -1648,11 +1648,5 @@ public final class Olympiad
 		else
 			return;
 		Olympiad.addSpectator(id, player, false);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final Olympiad _instance = new Olympiad();
 	}
 }

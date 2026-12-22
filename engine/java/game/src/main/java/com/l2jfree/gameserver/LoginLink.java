@@ -45,14 +45,9 @@ public final class LoginLink implements WorldPort
 {
 	private static final Logger _log = LoggerFactory.getLogger(LoginLink.class);
 
-	private static final class SingletonHolder
-	{
-		private static final LoginLink INSTANCE = new LoginLink();
-	}
-
 	public static LoginLink getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(LoginLink.class, LoginLink::new);
 	}
 
 	/** What the world does with its clients when the login module decides. */

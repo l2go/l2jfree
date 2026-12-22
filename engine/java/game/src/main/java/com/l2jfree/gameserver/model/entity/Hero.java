@@ -18,6 +18,7 @@ package com.l2jfree.gameserver.model.entity;
  * @author godson
  */
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -85,7 +86,7 @@ public class Hero
 	
 	public static Hero getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(Hero.class, Hero::new);
 	}
 	
 	private Hero()
@@ -515,11 +516,5 @@ public class Hero
 		{
 			L2DatabaseFactory.close(con);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final Hero _instance = new Hero();
 	}
 }

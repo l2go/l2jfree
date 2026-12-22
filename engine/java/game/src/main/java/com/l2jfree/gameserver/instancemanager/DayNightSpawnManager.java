@@ -20,6 +20,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.instance.L2GrandBossInstance;
@@ -36,14 +37,9 @@ public class DayNightSpawnManager
 {
 	private final static Logger _log = LoggerFactory.getLogger(DayNightSpawnManager.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final DayNightSpawnManager INSTANCE = new DayNightSpawnManager();
-	}
-	
 	public static DayNightSpawnManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(DayNightSpawnManager.class, DayNightSpawnManager::new);
 	}
 	
 	private final Map<L2Spawn, L2Npc> _dayCreatures;

@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.instancemanager.hellbound;
 
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -130,13 +131,8 @@ public final class TowerOfNaiaManager
 		DoorTable.getInstance().closeDoors(TOWER_ENTER_DOOR_IDS);
 	}
 	
-	private static final class SingletonHolder
-	{
-		public static final TowerOfNaiaManager INSTANCE = new TowerOfNaiaManager();
-	}
-	
 	public static TowerOfNaiaManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(TowerOfNaiaManager.class, TowerOfNaiaManager::new);
 	}
 }

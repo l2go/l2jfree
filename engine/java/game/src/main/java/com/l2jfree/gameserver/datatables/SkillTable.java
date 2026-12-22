@@ -26,6 +26,7 @@ import java.util.TreeSet;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.document.DocumentEngine;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.l2skills.L2SkillLearnSkill;
@@ -37,19 +38,14 @@ public final class SkillTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(SkillTable.class);
 	
-	private static final class SingletonHolder
-	{
-		private static SkillTable INSTANCE = new SkillTable();
-	}
-	
 	public static SkillTable getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(SkillTable.class, SkillTable::new);
 	}
 	
 	public synchronized static void reload()
 	{
-		SingletonHolder.INSTANCE = new SkillTable();
+		WorldServices.current().replace(SkillTable.class, new SkillTable());
 	}
 	
 	public static final class SkillInfo
@@ -151,7 +147,7 @@ public final class SkillTable
 		
 		_log.info("SkillTable: Occupying arrays for " + length + ".");
 		
-		SingletonHolder.INSTANCE = this;
+		WorldServices.current().replace(SkillTable.class, this);
 		
 		Map<Integer, L2Skill> skillsByUID = new HashMap<Integer, L2Skill>();
 		

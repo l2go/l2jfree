@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.taskmanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.world.L2World;
 
@@ -24,7 +25,7 @@ public final class KnownListUpdateTaskManager extends AbstractPeriodicTaskManage
 {
 	public static KnownListUpdateTaskManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(KnownListUpdateTaskManager.class, KnownListUpdateTaskManager::new);
 	}
 	
 	private KnownListUpdateTaskManager()
@@ -37,11 +38,5 @@ public final class KnownListUpdateTaskManager extends AbstractPeriodicTaskManage
 	{
 		for (L2Object obj : L2World.getInstance().getAllVisibleObjects())
 			obj.getKnownList().tryRemoveObjects();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final KnownListUpdateTaskManager _instance = new KnownListUpdateTaskManager();
 	}
 }

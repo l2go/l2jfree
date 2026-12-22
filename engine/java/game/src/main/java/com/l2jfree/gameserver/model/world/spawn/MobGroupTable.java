@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.model.world.spawn;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.instance.L2ControllableMobInstance;
 
 /**
@@ -37,7 +38,7 @@ public class MobGroupTable
 	
 	public static MobGroupTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MobGroupTable.class, MobGroupTable::new);
 	}
 	
 	public void addGroup(int groupKey, MobGroup group)
@@ -72,11 +73,5 @@ public class MobGroupTable
 	public boolean removeGroup(int groupKey)
 	{
 		return (_groupMap.remove(groupKey) != null);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MobGroupTable _instance = new MobGroupTable();
 	}
 }

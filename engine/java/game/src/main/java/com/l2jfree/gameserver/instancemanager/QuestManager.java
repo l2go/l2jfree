@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -33,7 +34,7 @@ public class QuestManager extends ScriptManager<Quest>
 	
 	public static final QuestManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(QuestManager.class, QuestManager::new);
 	}
 	
 	// =========================================================
@@ -186,11 +187,5 @@ public class QuestManager extends ScriptManager<Quest>
 	public String getScriptManagerName()
 	{
 		return "QuestManager";
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final QuestManager _instance = new QuestManager();
 	}
 }

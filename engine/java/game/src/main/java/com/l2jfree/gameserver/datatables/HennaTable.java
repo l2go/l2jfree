@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.items.templates.L2Henna;
 import com.l2jfree.gameserver.templates.StatsSet;
 
@@ -37,7 +38,7 @@ public class HennaTable
 	
 	public static HennaTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(HennaTable.class, HennaTable::new);
 	}
 	
 	private HennaTable()
@@ -94,11 +95,5 @@ public class HennaTable
 	public L2Henna getTemplate(int id)
 	{
 		return _henna.get(id);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final HennaTable _instance = new HennaTable();
 	}
 }

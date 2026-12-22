@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.FileInputStream;
@@ -277,7 +278,7 @@ public class InstanceManager
 	
 	public static final InstanceManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(InstanceManager.class, InstanceManager::new);
 	}
 	
 	private InstanceManager()
@@ -353,11 +354,5 @@ public class InstanceManager
 		_instanceList.put(instance.getId(), instance);
 		
 		return instance.getId();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final InstanceManager _instance = new InstanceManager();
 	}
 }

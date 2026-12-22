@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
@@ -30,7 +31,7 @@ public final class AttackStanceTaskManager extends AbstractPeriodicTaskManager
 	
 	public static AttackStanceTaskManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AttackStanceTaskManager.class, AttackStanceTaskManager::new);
 	}
 	
 	private final Map<L2Creature, Long> _attackStanceTasks = new ConcurrentHashMap<L2Creature, Long>();
@@ -124,11 +125,5 @@ public final class AttackStanceTaskManager extends AbstractPeriodicTaskManager
 		{
 			writeUnlock();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AttackStanceTaskManager _instance = new AttackStanceTaskManager();
 	}
 }

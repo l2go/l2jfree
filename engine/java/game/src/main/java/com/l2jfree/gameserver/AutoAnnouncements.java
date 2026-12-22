@@ -32,7 +32,7 @@ public final class AutoAnnouncements
 	
 	public static AutoAnnouncements getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AutoAnnouncements.class, AutoAnnouncements::new);
 	}
 	
 	private final List<AutoAnnouncer> _announcers = new ArrayList<AutoAnnouncer>();
@@ -131,11 +131,5 @@ public final class AutoAnnouncements
 			if (repeat == 0)
 				cancel();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AutoAnnouncements _instance = new AutoAnnouncements();
 	}
 }

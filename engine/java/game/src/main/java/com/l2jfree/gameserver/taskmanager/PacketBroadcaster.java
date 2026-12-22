@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.taskmanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -105,14 +106,9 @@ public final class PacketBroadcaster extends AbstractFIFOPeriodicTaskManager<L2C
 		}
 	}
 	
-	private static final class SingletonHolder
-	{
-		private static final PacketBroadcaster INSTANCE = new PacketBroadcaster();
-	}
-	
 	public static PacketBroadcaster getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(PacketBroadcaster.class, PacketBroadcaster::new);
 	}
 	
 	private static final BroadcastMode[] VALUES = BroadcastMode.values();

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -79,7 +80,7 @@ public class CastleManorManager
 	
 	public static final CastleManorManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CastleManorManager.class, CastleManorManager::new);
 	}
 	
 	public class CropProcure
@@ -602,11 +603,5 @@ public class CastleManorManager
 				c.saveCropData();
 			}
 		});
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CastleManorManager _instance = new CastleManorManager();
 	}
 }
