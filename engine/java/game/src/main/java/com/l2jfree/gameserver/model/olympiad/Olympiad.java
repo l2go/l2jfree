@@ -824,7 +824,7 @@ public final class Olympiad
 							@Override
 							public void run()
 							{
-								if (OlympiadGame.OlympiadRegisters.current()._battleStarted)
+								if (OlympiadGame.worldState()._battleStarted)
 								{
 									ThreadPoolManager.getInstance().schedule(this, 60000);
 								}
@@ -1613,7 +1613,7 @@ public final class Olympiad
 			String players = "&nbsp;";
 			if (matches.containsKey(i))
 			{
-				if (OlympiadGame.OlympiadRegisters.current()._gameIsStarted)
+				if (OlympiadGame.worldState()._gameIsStarted)
 					state = "Playing";
 				else
 					state = "Standby";
