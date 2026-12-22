@@ -33,101 +33,63 @@ import com.l2jfree.gameserver.model.L2TradeList;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
+import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 
 /**
- * This class ...
- * 
+ * The player asks to try on items of a merchant's list.
  */
-public class RequestWearItem extends L2ClientPacket
+public record RequestTryOn(int listId, int[] items)
 {
-	private static final String _C__C6_REQUESTWEARITEM = "[C] C6 RequestWearItem";
-	
-	protected Future<?> _removeWearItemsTask;
-	
-	//private int _unknow;
-	
-	/** List of ItemID to Wear */
-	private int _listId;
-	
-	/** Number of Item to Wear */
-	private int _count;
-	
-	/** Table of ItemId containing all Item to Wear */
-	private int[] _items;
-	
-	/** Player that request a Try on */
-	protected L2Player _activeChar;
-	
-	private class RemoveWearItemsTask implements Runnable
+	public static RequestTryOn read(PacketReader in)
 	{
-		@Override
-		public void run()
-		{
-			_activeChar.destroyWearedItems("Wear", null, true);
-		}
+		in.readD(); // unknown
+		final int listId = in.readD();
+		int count = in.readD();
+		
+		// a list that is too long asks for nothing
+		if (count < 0 || count > 100)
+			count = 0;
+		
+		final int[] items = new int[count];
+		for (int i = 0; i < count; i++)
+			items[i] = in.readD();
+		
+		return new RequestTryOn(listId, items);
 	}
 	
-	/**
-	 * Decrypt the RequestWearItem Client->Server Packet and Create _items table containing all ItemID to Wear.<BR><BR>
-	 * 
-	 */
-	@Override
-	protected void readImpl()
-	{
-		// Read and Decrypt the RequestWearItem Client->Server Packet
-		_activeChar = getClient().getActiveChar();
-		/*_unknow = */readD();
-		_listId = readD(); // List of ItemID to Wear
-		_count = readD(); // Number of Item to Wear
-		
-		if (_count < 0)
-			_count = 0;
-		if (_count > 100)
-			_count = 0; // prevent too long lists
-			
-		// Create _items table that will contain all ItemID to Wear
-		_items = new int[_count];
-		
-		// Fill _items table with all ItemID to Wear
-		for (int i = 0; i < _count; i++)
-		{
-			int itemId = readD();
-			_items[i] = itemId;
-		}
-	}
-	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// Get the current player and return if null
-		if (_activeChar == null)
+		final L2Player player = session.client().getActiveChar();
+		if (player == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			_activeChar.cancelActiveTrade();
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			player.cancelActiveTrade();
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		// If Alternate rule Karma punishment is set to true, forbid Wear to player with Karma
-		if (!Settings.current().alt().karmaPlayerCanShop() && _activeChar.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanShop() && player.getKarma() > 0)
 		{
-			sendAF();
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		// Check current target of the player and the INTERACTION_DISTANCE
-		L2Object target = _activeChar.getTarget();
-		if (!_activeChar.isGM() && (target == null // No target (ie GM Shop)
+		L2Object target = player.getTarget();
+		if (!player.isGM() && (target == null // No target (ie GM Shop)
 				|| !(target instanceof L2MerchantInstance || target instanceof L2MercManagerInstance) // Target not a merchant and not mercmanager
-		|| !_activeChar.isInsideRadius(target, L2Npc.INTERACTION_DISTANCE, false, false) // Distance is too far
+		|| !player.isInsideRadius(target, L2Npc.INTERACTION_DISTANCE, false, false) // Distance is too far
 				))
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
@@ -140,34 +102,34 @@ public class RequestWearItem extends L2ClientPacket
 		
 		if (lists == null)
 		{
-			if (_activeChar.isGM())
-				sendPacket(SystemMessageId.ID_NOT_EXIST);
+			if (player.isGM())
+				session.send(SystemMessageId.ID_NOT_EXIST);
 			else
-				sendPacket(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
-			sendAF();
+				session.send(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		for (L2TradeList tradeList : lists)
-			if (tradeList.getListId() == _listId)
+			if (tradeList.getListId() == listId)
 				list = tradeList;
 		
 		if (list == null)
 		{
-			if (_activeChar.isGM())
-				sendPacket(SystemMessageId.ID_NOT_EXIST);
+			if (player.isGM())
+				session.send(SystemMessageId.ID_NOT_EXIST);
 			else
-				sendPacket(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
-			sendAF();
+				session.send(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
-		_listId = list.getListId();
+		final int tried = list.getListId();
 		
 		// Check if the quantity of Item to Wear
-		if (_count < 1 || _listId >= 1000000)
+		if (items.length < 1 || tried >= 1000000)
 		{
-			sendAF();
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -178,13 +140,13 @@ public class RequestWearItem extends L2ClientPacket
 		int slots = 0;
 		int weight = 0;
 		
-		for (int i = 0; i < _count; i++)
+		for (int i = 0; i < items.length; i++)
 		{
-			int itemId = _items[i];
+			int itemId = items[i];
 			
 			if (!list.containsItemId(itemId))
 			{
-				requestFailed(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
+				session.fail(SystemMessageId.NO_INVENTORY_CANNOT_PURCHASE);
 				return;
 			}
 			
@@ -195,52 +157,52 @@ public class RequestWearItem extends L2ClientPacket
 			totalPrice += Settings.current().options().wearPrice();
 			if (totalPrice > PlayerInventory.MAX_ADENA)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 		}
 		
 		// Check the weight
-		if (!_activeChar.getInventory().validateWeight(weight))
+		if (!player.getInventory().validateWeight(weight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		
 		// Check the inventory capacity
-		if (!_activeChar.getInventory().validateCapacity(slots))
+		if (!player.getInventory().validateCapacity(slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Charge buyer and add tax to castle treasury if not owned by npc clan because a Try On is not Free
-		if ((totalPrice < 0) || !_activeChar.reduceAdena("Wear", (int)totalPrice, _activeChar.getLastFolkNPC(), false))
+		if ((totalPrice < 0) || !player.reduceAdena("Wear", (int)totalPrice, player.getLastFolkNPC(), false))
 		{
-			requestFailed(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+			session.fail(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 			return;
 		}
 		
 		// Proceed the wear
 		InventoryUpdate playerIU = new InventoryUpdate();
-		for (int i = 0; i < _count; i++)
+		for (int i = 0; i < items.length; i++)
 		{
-			int itemId = _items[i];
+			int itemId = items[i];
 			
 			/* Already done. Verify and remove?
 			if (!list.containsItemId(itemId))
 			{
-				Util.handleIllegalPlayerAction(_activeChar,"Warning!! Character "+_activeChar.getName()+" of account "+_activeChar.getAccountName()+" sent a false BuyList list_id.",Settings.current().options().defaultPunish());
+				Util.handleIllegalPlayerAction(player,"Warning!! Character "+player.getName()+" of account "+player.getAccountName()+" sent a false BuyList list_id.",Settings.current().options().defaultPunish());
 				return;
 			}
 			*/
 			
 			// If player doesn't own this item : Add this L2ItemInstance to Inventory and set properties lastchanged to ADDED and _wear to True
 			// If player already own this item : Return its L2ItemInstance (will not be destroy because property _wear set to False)
-			L2ItemInstance item = _activeChar.getInventory().addWearItem("Wear", itemId, _activeChar, merchant);
+			L2ItemInstance item = player.getInventory().addWearItem("Wear", itemId, player, merchant);
 			
 			// Equip player with this item (set its location)
-			_activeChar.getInventory().equipItemAndRecord(item);
+			player.getInventory().equipItemAndRecord(item);
 			
 			// Add this Item in the InventoryUpdate Server->Client Packet
 			playerIU.addItem(item);
@@ -248,28 +210,20 @@ public class RequestWearItem extends L2ClientPacket
 		
 		// Send the InventoryUpdate Server->Client Packet to the player
 		// Add Items in player inventory and equip them
-		sendPacket(playerIU);
+		session.send(playerIU);
 		
 		// Send the StatusUpdate Server->Client Packet to the player with new CUR_LOAD (0x0e) information
-		StatusUpdate su = new StatusUpdate(_activeChar.getObjectId());
-		su.addAttribute(StatusUpdate.CUR_LOAD, _activeChar.getCurrentLoad());
-		sendPacket(su);
+		StatusUpdate su = new StatusUpdate(player.getObjectId());
+		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
+		session.send(su);
 		
 		// Send a Server->Client packet UserInfo to this L2Player and CharInfo to all L2Player in its _knownPlayers
-		_activeChar.broadcastUserInfo();
+		player.broadcastUserInfo();
 		
 		// All weared items should be removed in ALLOW_WEAR_DELAY sec.
-		if (_removeWearItemsTask == null)
-			_removeWearItemsTask =
-					ThreadPoolManager.getInstance()
-							.schedule(new RemoveWearItemsTask(), Settings.current().options().wearDelay() * 1000);
+		ThreadPoolManager.getInstance().schedule(() -> player.destroyWearedItems("Wear", null, true),
+				Settings.current().options().wearDelay() * 1000);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__C6_REQUESTWEARITEM;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

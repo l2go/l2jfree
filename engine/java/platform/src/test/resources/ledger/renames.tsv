@@ -3,3 +3,4 @@
 com.l2jfree.Config	com.l2jfree.SettingsFiles
 com.l2jfree.gameserver.network.packets.client.AbstractEnchantPacket	com.l2jfree.gameserver.network.packets.client.EnchantRules
 com.l2jfree.gameserver.network.packets.client.AbstractRefinePacket	com.l2jfree.gameserver.network.packets.client.AugmentRules
+com.l2jfree.gameserver.network.packets.client.RequestWearItem	com.l2jfree.gameserver.network.packets.client.RequestTryOn
