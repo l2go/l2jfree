@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver;
 
+import com.l2jfree.SettingsFiles;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
