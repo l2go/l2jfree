@@ -300,7 +300,10 @@ class ServerPacketBytesTest
 		}
 		if (Map.class.isAssignableFrom(type))
 			return new TreeMap<>();
-		if (type.isInterface() || !Modifier.isFinal(type.getModifiers()))
+		// the domain classes that are final, L2Player among them, are mocked only for the named case: a recorded case
+		// with empty values was written with no object there
+		if (type.isInterface() || !Modifier.isFinal(type.getModifiers())
+				|| answer == NAMED && type.getName().startsWith("com.l2jfree."))
 			return mock(type, answer);
 		return null;
 	}
