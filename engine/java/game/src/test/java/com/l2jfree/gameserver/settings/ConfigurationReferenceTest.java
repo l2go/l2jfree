@@ -24,11 +24,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -76,7 +78,7 @@ class ConfigurationReferenceTest
 			"Deployment\\.(?:value|secret)\\(\"(\\w+)\",\\s*\\w+\\.getProperty\\(\\s*\"([^\"]+)\"");
 	private static final Pattern ENTRY = Pattern.compile("\\s*([\\w.\\-]+)\\s*[=:]\\s*(.*)");
 	
-	private record Key(String fallback, String environment)
+	private record Key(@Nullable String fallback, @Nullable String environment)
 	{
 	}
 	
@@ -139,14 +141,14 @@ class ConfigurationReferenceTest
 			missing.removeAll(shipped.keySet());
 			for (String name : shipped.keySet())
 				if (keys.containsKey(name))
-					row(page, name, shipped.get(name), keys.get(name));
+					row(page, name, shipped.get(name), Objects.requireNonNull(keys.get(name)));
 			for (String name : missing)
-				row(page, name, null, keys.get(name));
+				row(page, name, null, Objects.requireNonNull(keys.get(name)));
 		}
 		return page.toString();
 	}
 	
-	private static void row(StringBuilder page, String name, Shipped shipped, Key key)
+	private static void row(StringBuilder page, String name, @Nullable Shipped shipped, Key key)
 	{
 		String about = shipped == null ? "" : shipped.about();
 		if (key.environment() != null)
@@ -155,7 +157,7 @@ class ConfigurationReferenceTest
 		page.append(" | ").append(code(key.fallback())).append(" | ").append(cell(about)).append(" |\n");
 	}
 	
-	private static String code(String value)
+	private static String code(@Nullable String value)
 	{
 		return value == null || value.isEmpty() ? "" : "`" + cell(value) + "`";
 	}
