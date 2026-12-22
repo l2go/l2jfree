@@ -44,8 +44,12 @@ import com.l2jfree.gameserver.network.packets.PacketReader;
 import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.Die;
 
-/** [C] 6d RequestRestartPoint */
-public record RequestRestartPoint(int requestedPointType)
+/**
+ * [C] 6d RequestRestartPoint
+ * 
+ * The client does not send a continuation, so it is always false.
+ */
+public record RequestRestartPoint(int requestedPointType, boolean continuation)
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
@@ -56,7 +60,7 @@ public record RequestRestartPoint(int requestedPointType)
 	 */
 	public static RequestRestartPoint read(PacketReader in)
 	{
-		return new RequestRestartPoint(in.readD());
+		return new RequestRestartPoint(in.readD(), false);
 	}
 	
 	private static class DeathTask implements Runnable
