@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
-import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
@@ -34,16 +33,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 {
 	private static final String[] ADMIN_COMMANDS = { "admin_mons" };
 	
-	/** What one world holds of this class. */
-	private static final class State
-	{
-		int state = -1;
-	}
-	
-	static State worldState()
-	{
-		return WorldServices.current().get(State.class, State::new);
-	}
+	protected static int state = -1;
 	
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
@@ -75,18 +65,18 @@ public class AdminMonsterRace implements IAdminCommandHandler
 		int[][] codes = { { -1, 0 }, { 0, 15322 }, { 13765, -1 }, { -1, 0 } };
 		MonsterRace race = MonsterRace.getInstance();
 		
-		if (worldState().state == -1)
+		if (state == -1)
 		{
-			worldState().state++;
+			state++;
 			race.newRace();
 			race.newSpeeds();
-			MonRaceInfo spk = new MonRaceInfo(codes[worldState().state][0], codes[worldState().state][1], race.getMonsters(), race.getSpeeds());
+			MonRaceInfo spk = new MonRaceInfo(codes[state][0], codes[state][1], race.getMonsters(), race.getSpeeds());
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
 		}
-		else if (worldState().state == 0)
+		else if (state == 0)
 		{
-			worldState().state++;
+			state++;
 			SystemMessage sm = new SystemMessage(SystemMessageId.MONSRACE_RACE_START);
 			sm.addNumber(0);
 			activeChar.sendPacket(sm);
@@ -96,7 +86,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 			PlaySound SRace2 = new PlaySound(0, activeChar, 0, "ItemSound2.race_start");
 			activeChar.sendPacket(SRace2);
 			activeChar.broadcastPacket(SRace2);
-			MonRaceInfo spk = new MonRaceInfo(codes[worldState().state][0], codes[worldState().state][1], race.getMonsters(), race.getSpeeds());
+			MonRaceInfo spk = new MonRaceInfo(codes[state][0], codes[state][1], race.getMonsters(), race.getSpeeds());
 			activeChar.sendPacket(spk);
 			activeChar.broadcastPacket(spk);
 			
@@ -161,7 +151,7 @@ public class AdminMonsterRace implements IAdminCommandHandler
 				activeChar.sendPacket(obj);
 				activeChar.broadcastPacket(obj);
 			}
-			worldState().state = -1;
+			state = -1;
 		}
 	}
 }

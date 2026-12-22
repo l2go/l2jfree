@@ -61,26 +61,11 @@ public class CastleManorManager
 	private static final String CASTLE_MANOR_LOAD_PRODUCTION =
 			"SELECT seed_item_template_id, remaining_amount, start_amount, price, period FROM castle_manor_production WHERE castle_id=?";
 	
-	private static int nextPeriodApprove()
-	{
-		return Settings.current().alt().manorApproveTime();
-	}
-	private static int nextPeriodApproveMin()
-	{
-		return Settings.current().alt().manorApproveMin();
-	}
-	private static int manorRefresh()
-	{
-		return Settings.current().alt().manorRefreshTime();
-	}
-	private static int manorRefreshMin()
-	{
-		return Settings.current().alt().manorRefreshMin();
-	}
-	protected static long maintenancePeriod()
-	{
-		return Settings.current().alt().manorMaintenancePeriod();
-	}
+	private static final int NEXT_PERIOD_APPROVE = Settings.current().alt().manorApproveTime(); // 6:00
+	private static final int NEXT_PERIOD_APPROVE_MIN = Settings.current().alt().manorApproveMin();
+	private static final int MANOR_REFRESH = Settings.current().alt().manorRefreshTime(); // 20:00
+	private static final int MANOR_REFRESH_MIN = Settings.current().alt().manorRefreshMin(); //
+	protected static final long MAINTENANCE_PERIOD = Settings.current().alt().manorMaintenancePeriod(); // 6
 	// mins
 	
 	private Calendar _manorRefresh;
@@ -304,12 +289,12 @@ public class CastleManorManager
 	protected void init()
 	{
 		_manorRefresh = Calendar.getInstance();
-		_manorRefresh.set(Calendar.HOUR_OF_DAY, manorRefresh());
-		_manorRefresh.set(Calendar.MINUTE, manorRefreshMin());
+		_manorRefresh.set(Calendar.HOUR_OF_DAY, MANOR_REFRESH);
+		_manorRefresh.set(Calendar.MINUTE, MANOR_REFRESH_MIN);
 		
 		_periodApprove = Calendar.getInstance();
-		_periodApprove.set(Calendar.HOUR_OF_DAY, nextPeriodApprove());
-		_periodApprove.set(Calendar.MINUTE, nextPeriodApproveMin());
+		_periodApprove.set(Calendar.HOUR_OF_DAY, NEXT_PERIOD_APPROVE);
+		_periodApprove.set(Calendar.MINUTE, NEXT_PERIOD_APPROVE_MIN);
 		
 		updateManorRefresh();
 		updatePeriodApprove();
@@ -344,7 +329,7 @@ public class CastleManorManager
 							}
 							setUnderMaintenance(false);
 						}
-					}, maintenancePeriod());
+					}, MAINTENANCE_PERIOD);
 				}
 				updateManorRefresh();
 			}
@@ -379,8 +364,8 @@ public class CastleManorManager
 	public long setNewManorRefresh()
 	{
 		_manorRefresh = Calendar.getInstance();
-		_manorRefresh.set(Calendar.HOUR_OF_DAY, manorRefresh());
-		_manorRefresh.set(Calendar.MINUTE, manorRefreshMin());
+		_manorRefresh.set(Calendar.HOUR_OF_DAY, MANOR_REFRESH);
+		_manorRefresh.set(Calendar.MINUTE, MANOR_REFRESH_MIN);
 		_manorRefresh.add(Calendar.HOUR_OF_DAY, 24);
 		
 		_log.info("ManorSystem: Schedule for manor refresh @ " + _manorRefresh.getTime());
@@ -399,8 +384,8 @@ public class CastleManorManager
 	public long setNewPeriodApprove()
 	{
 		_periodApprove = Calendar.getInstance();
-		_periodApprove.set(Calendar.HOUR_OF_DAY, nextPeriodApprove());
-		_periodApprove.set(Calendar.MINUTE, nextPeriodApproveMin());
+		_periodApprove.set(Calendar.HOUR_OF_DAY, NEXT_PERIOD_APPROVE);
+		_periodApprove.set(Calendar.MINUTE, NEXT_PERIOD_APPROVE_MIN);
 		_periodApprove.add(Calendar.HOUR_OF_DAY, 24);
 		
 		_log.info("ManorSystem: Schedule for period approve @ " + _periodApprove.getTime());

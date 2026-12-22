@@ -13,7 +13,8 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 package com.l2jfree.gameserver.instancemanager.hellbound;
-	
+
+
 import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
@@ -47,28 +48,19 @@ public final class TowerOfNaiaManager
 	public static final int ROOM_CONTROLLER_ID = 18494; // Ingenious Contraption
 	public static final int DARION_ID = 25603;
 	
-	/** What one world holds of this class. */
-	private static final class State
-	{
-		List<TowerOfNaiaRoom> ROOMS = new ArrayList<TowerOfNaiaRoom>();
-	}
-	
-	static State worldState()
-	{
-		return WorldServices.current().get(State.class, State::new);
-	}
+	public static List<TowerOfNaiaRoom> ROOMS = new ArrayList<TowerOfNaiaRoom>();
 	
 	private int _instanceCount = 0;
 	
 	public void init()
 	{
 		_log.info("TowerOfNaiaManager: Init.");
-		worldState().ROOMS.clear();
+		ROOMS.clear();
 		for (int i = 0; i < 12; i++)
 		{
 			TowerOfNaiaRoom room = new TowerOfNaiaRoom();
 			room.init(i + 1);
-			worldState().ROOMS.add(room);
+			ROOMS.add(room);
 		}
 		Instance.registerInstanceFactory(new TowerOfNaiaInstance.NaiaFactory());
 		openEnteranceDoors(); // Open doors first, if Darion spawns close them

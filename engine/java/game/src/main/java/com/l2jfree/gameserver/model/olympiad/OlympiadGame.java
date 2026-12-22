@@ -13,8 +13,8 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 package com.l2jfree.gameserver.model.olympiad;
-	
-import com.l2jfree.gameserver.WorldServices;
+
+
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,17 +71,8 @@ public class OlympiadGame
 	private static final String COMP_WON = "competitions_won";
 	private static final String COMP_LOST = "competitions_lost";
 	private static final String COMP_DRAWN = "competitions_drawn";
-	/** What one world holds of this class. */
-	private static final class State
-	{
-		boolean _battleStarted;
-		boolean _gameIsStarted;
-	}
-	
-	static State worldState()
-	{
-		return WorldServices.current().get(State.class, State::new);
-	}
+	protected static boolean _battleStarted;
+	protected static boolean _gameIsStarted;
 	
 	public int _damageP1 = 0;
 	public int _damageP2 = 0;
@@ -377,7 +368,7 @@ public class OlympiadGame
 			_playerTwo.setOlympiadSide(2);
 			_playerTwo.olyBuff = 5;
 			
-			worldState()._gameIsStarted = false;
+			_gameIsStarted = false;
 		}
 		catch (NullPointerException e)
 		{
@@ -876,7 +867,7 @@ public class OlympiadGame
 		
 		_sm = SystemMessageId.STARTS_THE_GAME.getSystemMessage();
 		broadcastMessage(_sm, true);
-		worldState()._gameIsStarted = true;
+		_gameIsStarted = true;
 		try
 		{
 			for (L2Player player : _players)
@@ -962,10 +953,7 @@ class OlympiadGameTask implements Runnable
 	private static final Logger _log = LoggerFactory.getLogger(OlympiadGameTask.class);
 	
 	public OlympiadGame _game = null;
-	protected static long battlePeriod()
-	{
-		return Settings.current().alt().olyBattle();
-	}
+	protected static final long BATTLE_PERIOD = Settings.current().alt().olyBattle(); // 6 mins
 	
 	private boolean _terminated = false;
 	private boolean _started = false;
@@ -1145,8 +1133,8 @@ class OlympiadGameTask implements Runnable
 		
 		synchronized (this)
 		{
-			if (!worldState()._battleStarted)
-				worldState()._battleStarted = true;
+			if (!OlympiadGame._battleStarted)
+				OlympiadGame._battleStarted = true;
 		}
 		
 		byte step = 10;
@@ -1211,7 +1199,7 @@ class OlympiadGameTask implements Runnable
 		}
 		
 		// Wait 3 mins (Battle)
-		for (int i = 0; i < battlePeriod(); i += 10000)
+		for (int i = 0; i < BATTLE_PERIOD; i += 10000)
 		{
 			try
 			{

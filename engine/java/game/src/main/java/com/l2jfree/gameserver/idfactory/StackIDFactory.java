@@ -122,7 +122,7 @@ public class StackIDFactory extends IdFactory
 	
 	public static IdFactory getInstance()
 	{
-		return worldState()._instance;
+		return _instance;
 	}
 	
 	@Override

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.world.spawn;
 
-import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Constructor;
 
@@ -637,30 +636,21 @@ public class L2Spawn
 		return mob;
 	}
 	
-	/** What one world holds of this class. */
-	private static final class State
-	{
-		SpawnListener[] _spawnListeners = new SpawnListener[0];
-	}
-	
-	static State worldState()
-	{
-		return WorldServices.current().get(State.class, State::new);
-	}
+	private static SpawnListener[] _spawnListeners = new SpawnListener[0];
 	
 	public static void addSpawnListener(SpawnListener listener)
 	{
-		synchronized (worldState()._spawnListeners)
+		synchronized (_spawnListeners)
 		{
-			worldState()._spawnListeners = ArrayUtils.add(worldState()._spawnListeners, listener);
+			_spawnListeners = ArrayUtils.add(_spawnListeners, listener);
 		}
 	}
 	
 	public static void notifyNpcSpawned(L2Npc npc)
 	{
-		synchronized (worldState()._spawnListeners)
+		synchronized (_spawnListeners)
 		{
-			for (SpawnListener listener : worldState()._spawnListeners)
+			for (SpawnListener listener : _spawnListeners)
 				listener.npcSpawned(npc);
 		}
 	}

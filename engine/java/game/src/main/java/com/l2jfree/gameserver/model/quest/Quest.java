@@ -89,6 +89,8 @@ public class Quest extends ManagedScript
 	/** What one world holds of this class. */
 	private static final class State
 	{
+		final Map<String, List<QuestTimer>> _allEventTimers =
+				new ConcurrentHashMap<String, List<QuestTimer>>();
 		Map<String, Quest> _allEventsS = new LinkedHashMap<String, Quest>();
 	}
 	
@@ -98,17 +100,6 @@ public class Quest extends ManagedScript
 	}
 	
 	/** HashMap containing lists of timers from the name of the timer */
-	/** What one world holds of this class. */
-	private static final class State
-	{
-		final Map<String, List<QuestTimer>> _allEventTimers =
-				new ConcurrentHashMap<String, List<QuestTimer>>();
-	}
-	
-	static State worldState()
-	{
-		return WorldServices.current().get(State.class, State::new);
-	}
 	
 	private final ReentrantReadWriteLock _rwLock = new ReentrantReadWriteLock();
 	

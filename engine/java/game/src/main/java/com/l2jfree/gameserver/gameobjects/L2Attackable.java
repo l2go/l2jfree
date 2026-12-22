@@ -2358,7 +2358,7 @@ public class L2Attackable extends L2Npc
 			 * While not confirmed, it is most reasonable that crystals leveled up at bosses will never break.
 			 * Also, the chance to level up is guessed as around 70% if not higher.
 			 */
-			int chanceLevelUp = isBossMob ? 70 : SoulCrystal.levelChance();
+			int chanceLevelUp = isBossMob ? 70 : SoulCrystal.LEVEL_CHANCE;
 			
 			// If succeeds or it is a full party absorb, level up the crystal.
 			if (((absorbType == L2NpcTemplate.AbsorbCrystalType.FULL_PARTY) && doLevelup) || (dice <= chanceLevelUp))

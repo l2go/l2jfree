@@ -226,7 +226,11 @@ public abstract class L2Effect implements FuncOwner, Runnable
 			_inUse = inUse;
 			
 			// Asynchronous FIFO execution to avoid deadlocks and concurrency
-			worldState().EFFECT_QUEUE.execute(_inUse ? ON_START : ON_EXI	/** What one world holds of this class. */
+			worldState().EFFECT_QUEUE.execute(_inUse ? ON_START : ON_EXIT);
+		}
+	}
+	
+	/** What one world holds of this class. */
 	private static final class State
 	{
 		final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};
@@ -235,10 +239,6 @@ public abstract class L2Effect implements FuncOwner, Runnable
 	static State worldState()
 	{
 		return WorldServices.current().get(State.class, State::new);
-	}
-	
-T);
-		}
 	}
 	
 	private final Runnable ON_START = new Runnable() {

@@ -40,19 +40,10 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  */
 public class L2OlympiadManagerInstance extends L2Npc
 {
-	private static int gatePass()
-	{
-		return Settings.current().alt().olyBattleRewItem();
-	}
+	private static final int GATE_PASS = Settings.current().alt().olyBattleRewItem();
 	
-	private static String fewerThan()
-	{
-		return "Fewer than" + String.valueOf(Settings.current().alt().olyRegistrationDisplayNumber());
-	}
-	private static String moreThan()
-	{
-		return "More than" + String.valueOf(Settings.current().alt().olyRegistrationDisplayNumber());
-	}
+	private static final String FEWER_THAN = "Fewer than" + String.valueOf(Settings.current().alt().olyRegistrationDisplayNumber());
+	private static final String MORE_THAN = "More than" + String.valueOf(Settings.current().alt().olyRegistrationDisplayNumber());
 	
 	public L2OlympiadManagerInstance(int objectId, L2NpcTemplate template)
 	{
@@ -95,10 +86,10 @@ public class L2OlympiadManagerInstance extends L2Npc
 					html.setFile(Olympiad.OLYMPIAD_HTML_PATH + "noble_registered.htm");
 					if (Settings.current().alt().olyRegistrationDisplayNumber() > 0)
 					{
-						html.replace("%listClassed%", classed < Settings.current().alt().olyRegistrationDisplayNumber() ? fewerThan() : moreThan());
-						html.replace("%listNonClassedTeam%", fewerThan());
-						html.replace("%listNonClassed%", nonClassed < Settings.current().alt().olyRegistrationDisplayNumber() ? fewerThan()
-								: moreThan());
+						html.replace("%listClassed%", classed < Settings.current().alt().olyRegistrationDisplayNumber() ? FEWER_THAN : MORE_THAN);
+						html.replace("%listNonClassedTeam%", FEWER_THAN);
+						html.replace("%listNonClassed%", nonClassed < Settings.current().alt().olyRegistrationDisplayNumber() ? FEWER_THAN
+								: MORE_THAN);
 					}
 					else
 					{
@@ -155,7 +146,7 @@ public class L2OlympiadManagerInstance extends L2Npc
 					if (passes > 0)
 					{
 						L2ItemInstance item =
-								player.getInventory().addItem("Olympiad", gatePass(), passes, player, this);
+								player.getInventory().addItem("Olympiad", GATE_PASS, passes, player, this);
 						
 						InventoryUpdate iu = new InventoryUpdate();
 						iu.addModifiedItem(item);
