@@ -395,6 +395,13 @@ jobs:
           L2JFREE_IMAGE: l2jfree:ci
         run: docker compose -f deploy/compose.yaml up -d --wait --wait-timeout 600
 
+      # a session that ends inside a packet leaves no trace in the logs: the headers show which side ended the
+      # stream first and whether the server had sent everything by then
+      - name: Record the TCP headers of the world port
+        run: |
+          sudo tcpdump -i any -U -s 96 -w "$RUNNER_TEMP/world.pcap" 'tcp port 7777' \
+            > /dev/null 2> "$RUNNER_TEMP/tcpdump.log" &
+
       - name: Probe the login and world ports
         run: |
           python3 deploy/probe/login_init.py --host 127.0.0.1 --port 2106 --timeout 60
@@ -628,6 +635,9 @@ jobs:
           echo "::endgroup::"
           echo "::group::db and secrets, last 50 lines"
           docker compose -f deploy/compose.yaml logs --no-color --tail 50 db secrets || true
+          echo "::endgroup::"
+          echo "::group::world port, last 300 segments"
+          sudo tcpdump -r "$RUNNER_TEMP/world.pcap" -nn -tt 2> /dev/null | tail -300 || true
           echo "::endgroup::"
 
       - name: Stop the stack
