@@ -17,6 +17,7 @@ package com.l2jfree;
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
+import com.l2jfree.gameserver.settings.ChatMode;
 import com.l2jfree.gameserver.settings.AltSettings;
 import com.l2jfree.gameserver.settings.OptionsSettings;
 import com.l2jfree.gameserver.settings.Settings;
