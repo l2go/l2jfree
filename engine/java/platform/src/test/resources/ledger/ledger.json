@@ -1,10 +1,10 @@
 {
   "metrics": {
-    "broadCatch": { "total": 866, "classes": {
-      "com.l2jfree.Config": 6,
+    "broadCatch": { "total": 863, "classes": {
       "com.l2jfree.L2AutoInitialization": 2,
       "com.l2jfree.L2DatabaseFactory": 2,
       "com.l2jfree.L2Registry": 2,
+      "com.l2jfree.SettingsFiles": 3,
       "com.l2jfree.config.L2Properties": 16,
       "com.l2jfree.gameserver.AutoAnnouncements": 1,
       "com.l2jfree.gameserver.LoginLink": 2,
@@ -526,17 +526,7 @@
       "com.l2jfree.loginserver.network.packets.client.RequestSubmitCardNo": 1
     } },
     "commentedCode": { "total": 0, "classes": {} },
-    "configAccess": { "total": 39, "classes": {
-      "com.l2jfree.Config": 21,
-      "com.l2jfree.gameserver.LoginLink": 1,
-      "com.l2jfree.gameserver.gameobjects.L2Npc": 1,
-      "com.l2jfree.gameserver.gameobjects.knownlist.PlayerKnownList": 1,
-      "com.l2jfree.gameserver.handler.AdminCommandHandler": 4,
-      "com.l2jfree.gameserver.handler.admincommands.AdminAnnouncements": 5,
-      "com.l2jfree.gameserver.handler.admincommands.AdminTest": 3,
-      "com.l2jfree.gameserver.network.packets.client.NewCharacter": 1,
-      "com.l2jfree.gameserver.network.packets.client.Say2": 2
-    } },
+    "configAccess": { "total": 0, "classes": {} },
     "cvsTags": { "total": 0, "classes": {} },
     "gameRandomAndClock": { "total": 2, "classes": {
       "com.l2jfree.gameserver.gameobjects.instance.L2CastleChamberlainInstance": 1,
@@ -1223,8 +1213,7 @@
       "com.l2jfree.gameserver.taskmanager.tasks.TaskManager": 1,
       "com.l2jfree.gameserver.util.OfflineTradeManager": 1
     } },
-    "mutableStatics": { "total": 528, "classes": {
-      "com.l2jfree.Config": 8,
+    "mutableStatics": { "total": 520, "classes": {
       "com.l2jfree.L2AutoInitialization": 1,
       "com.l2jfree.L2Registry": 3,
       "com.l2jfree.config.ConfigOverlay": 1,
