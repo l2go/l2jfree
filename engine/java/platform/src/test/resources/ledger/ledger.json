@@ -253,9 +253,7 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 1, "classes": {
-      "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1
-    } },
+    "clientPacketsWithLogic": { "total": 0, "classes": {} },
     "commentedCode": { "total": 0, "classes": {} },
     "configAccess": { "total": 0, "classes": {} },
     "cvsTags": { "total": 0, "classes": {} },
@@ -774,7 +772,7 @@
       "com.l2jfree.gameserver.network.packets.client.RequestStartPledgeWar": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestStopPledgeWar": 3,
       "com.l2jfree.gameserver.network.packets.client.RequestSurrenderPledgeWar": 2,
-      "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 3,
+      "com.l2jfree.gameserver.network.packets.client.RequestTryOn": 3,
       "com.l2jfree.gameserver.network.packets.client.RequestWithdrawPartyRoom": 1,
       "com.l2jfree.gameserver.network.packets.client.Say2": 3,
       "com.l2jfree.gameserver.network.packets.client.SendBypassBuildCmd": 1,
