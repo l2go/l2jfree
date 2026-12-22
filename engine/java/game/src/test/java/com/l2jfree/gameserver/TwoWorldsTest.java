@@ -56,8 +56,8 @@ class TwoWorldsTest
 		final WorldServices second = world(5, 2_000);
 		try
 		{
-			assertThat((double)first.call(() -> Settings.current().rates().dropAdena())).isEqualTo(2);
-			assertThat((double)second.call(() -> Settings.current().rates().dropAdena())).isEqualTo(5);
+			assertThat((double)first.call(() -> Settings.current().rates().rateDropAdena())).isEqualTo(2);
+			assertThat((double)second.call(() -> Settings.current().rates().rateDropAdena())).isEqualTo(5);
 			assertThat((long)first.call(() -> WorldClock.current().millis())).isEqualTo(1_000);
 			assertThat((long)second.call(() -> WorldClock.current().millis())).isEqualTo(2_000);
 			
@@ -69,7 +69,10 @@ class TwoWorldsTest
 			assertThat(second.call(() -> L2World.getInstance().findObject(PLAYER))).isNull();
 			
 			// a player written by one world is read from its database alone
-			first.run(() -> PlayerRepository.getInstance().insertPlayer(player()));
+			first.<Void, Exception> call(() -> {
+				PlayerRepository.getInstance().insertPlayer(player());
+				return null;
+			});
 			assertThat((int)first.call(TwoWorldsTest::storedPlayers)).isEqualTo(1);
 			assertThat((int)second.call(TwoWorldsTest::storedPlayers)).isZero();
 			
