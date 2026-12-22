@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance;
 import com.l2jfree.gameserver.instancemanager.BoatManager;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.GetOnVehicle;
 import com.l2jfree.tools.geometry.Point3D;
@@ -26,45 +27,34 @@ import com.l2jfree.tools.geometry.Point3D;
  * This class ...
  * 
  */
-public class RequestGetOnVehicle extends L2ClientPacket
+public record RequestGetOnVehicle(int id, int x, int y, int z)
 {
-	private static final String _C__5C_GETONVEHICLE = "[C] 5C GetOnVehicle";
-	
-	private int _id, _x, _y, _z;
-	
-	@Override
-	protected void readImpl()
+	public static RequestGetOnVehicle read(PacketReader in)
 	{
-		_id = readD();
-		_x = readD();
-		_y = readD();
-		_z = readD();
+		int id = in.readD();
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		return new RequestGetOnVehicle(id, x, y, z);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2BoatInstance boat = BoatManager.getInstance().getBoat(_id);
+		L2BoatInstance boat = BoatManager.getInstance().getBoat(id);
 		if (boat != null)
 		{
-			GetOnVehicle gon = new GetOnVehicle(activeChar, boat, _x, _y, _z);
-			activeChar.setInBoatPosition(new Point3D(_x, _y, _z));
+			GetOnVehicle gon = new GetOnVehicle(activeChar, boat, x, y, z);
+			activeChar.setInBoatPosition(new Point3D(x, y, z));
 			activeChar.getPosition().setXYZ(boat.getPosition().getX(), boat.getPosition().getY(),
 					boat.getPosition().getZ());
 			activeChar.broadcastPacket(gon);
 			activeChar.revalidateZone(true);
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__5C_GETONVEHICLE;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

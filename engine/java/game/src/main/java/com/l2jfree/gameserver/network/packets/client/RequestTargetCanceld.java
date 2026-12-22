@@ -15,43 +15,39 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestTargetCanceld extends L2ClientPacket
+public record RequestTargetCanceld(int unselect)
 {
-	private static final String _C__37_REQUESTTARGETCANCELD = "[C] 37 RequestTargetCanceld";
-	
-	private int _unselect;
-	
 	/**
 	 * packet type id 0x37
 	 * packet format rev656  ch
 	 * @param rawPacket
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestTargetCanceld read(PacketReader in)
 	{
-		_unselect = readH();
+		int unselect = in.readH();
+		return new RequestTargetCanceld(unselect);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (!activeChar.canChangeLockedTarget(null))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (_unselect == 0)
+		if (unselect == 0)
 		{
 			if (activeChar.isCastingNow())
 				activeChar.abortCast();
@@ -61,12 +57,6 @@ public class RequestTargetCanceld extends L2ClientPacket
 		else if (activeChar.getTarget() != null)
 			activeChar.setTarget(null);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__37_REQUESTTARGETCANCELD;
+		session.actionFailed();
 	}
 }

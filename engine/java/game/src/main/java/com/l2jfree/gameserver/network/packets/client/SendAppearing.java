@@ -15,36 +15,29 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
 
-public final class SendAppearing extends L2ClientPacket
+/** [C] 3A SendAppearing c */
+public record SendAppearing()
 {
-	private static final String _C__SENDAPPEARING = "[C] 3A SendAppearing c";
-	
-	@Override
-	protected void readImpl()
+	public static SendAppearing read(PacketReader in)
 	{
 		// trigger packet
+		return new SendAppearing();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.isTeleporting())
 			activeChar.onTeleported();
 		
-		sendPacket(new UserInfo(activeChar));
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SENDAPPEARING;
+		session.send(new UserInfo(activeChar));
+		session.actionFailed();
 	}
 }

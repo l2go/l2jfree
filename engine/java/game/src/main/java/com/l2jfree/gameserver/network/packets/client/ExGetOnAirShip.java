@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (c) dddd
@@ -25,32 +26,20 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * d: AirShip id ??
  * @author -Wooden-
  */
-public class ExGetOnAirShip extends L2ClientPacket
+public record ExGetOnAirShip(int x, int y, int z, int shipId)
 {
-	private int _x;
-	private int _y;
-	private int _z;
-	private int _shipId;
-	
-	@Override
-	protected void readImpl()
+	public static ExGetOnAirShip read(PacketReader in)
 	{
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_shipId = readD();
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		int shipId = in.readD();
+		return new ExGetOnAirShip(x, y, z, shipId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// boarding an airship from the ground is not supported: the client is told so
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] 0xD0:0x35 ExGetOnAirShip";
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }
