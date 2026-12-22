@@ -40,33 +40,6 @@ final class ClientPacketTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(ClientPacketTable.class);
 	
-	/** The size of the opcode that follows another one, and what it counts as when the client did not send it. */
-	private enum Width
-	{
-		BYTE(1, -1),
-		SHORT(2, -1),
-		INT(4, 0);
-		
-		private final int _bytes;
-		private final int _missing;
-		
-		Width(int bytes, int missing)
-		{
-			_bytes = bytes;
-			_missing = missing;
-		}
-		
-		int read(ByteBuffer buf)
-		{
-			return switch (this)
-			{
-				case BYTE -> buf.get() & 0xff;
-				case SHORT -> buf.getShort() & 0xffff;
-				case INT -> buf.getInt();
-			};
-		}
-	}
-	
 	private sealed interface Slot
 	{
 	}
@@ -79,7 +52,7 @@ final class ClientPacketTable
 	{
 	}
 	
-	private record Nested(Width width, Table table) implements Slot
+	private record Nested(int bytes, Table table) implements Slot
 	{
 	}
 	
@@ -97,10 +70,11 @@ final class ClientPacketTable
 			add(opcode, new Skipped(reason));
 		}
 		
-		Table nested(int opcode, Width width)
+		/** A table of the opcodes that follow this one, {@code bytes} long each. */
+		Table nested(int opcode, int bytes)
 		{
 			Table table = new Table();
-			add(opcode, new Nested(width, table));
+			add(opcode, new Nested(bytes, table));
 			return table;
 		}
 		
@@ -148,9 +122,10 @@ final class ClientPacketTable
 			if (!(slot instanceof Nested nested))
 				break;
 			
-			int next = nested.width()._missing;
-			if (buf.remaining() >= nested.width()._bytes)
-				next = nested.width().read(buf);
+			// a third opcode that was not sent counts as zero, a second one as an opcode nothing has
+			int next = nested.bytes() == Integer.BYTES ? 0 : -1;
+			if (buf.remaining() >= nested.bytes())
+				next = readOpcode(buf, nested.bytes());
 			else if (Settings.current().server().packetHandlerDebug())
 				_log.warn("A client sent opcode 0x" + Integer.toHexString(path[path.length - 1])
 						+ " without the opcode that follows it.");
@@ -161,6 +136,16 @@ final class ClientPacketTable
 		}
 		unknown.accept(state, path);
 		return null;
+	}
+	
+	private static int readOpcode(ByteBuffer buf, int bytes)
+	{
+		return switch (bytes)
+		{
+			case Byte.BYTES -> buf.get() & 0xff;
+			case Short.BYTES -> buf.getShort() & 0xffff;
+			default -> buf.getInt();
+		};
 	}
 	
 	/** Every factory of the table. */
@@ -190,12 +175,12 @@ final class ClientPacketTable
 		authed.on(0x13, NewCharacterInit::new);
 		authed.skip(0x57, "RequestRestart, lag issue");
 		authed.on(0x7b, CharacterRestore::new);
-		Table authedD0 = authed.nested(0xd0, Width.SHORT);
+		Table authedD0 = authed.nested(0xd0, Short.BYTES);
 		authedD0.skip(0x24, "RequestSaveInventoryOrder, lag issue");
 		authedD0.on(0x36, CharacterPrevState::new);
 		authedD0.skip(0x39, "most probably using L2NET");
 		authedD0.skip(0x3d, "client definitely sends it right now, enable if supposed to be");
-		Table authedD05A = authedD0.nested(0x5a, Width.INT);
+		Table authedD05A = authedD0.nested(0x5a, Integer.BYTES);
 		authedD05A.on(0x00, RequestExCubeGameChangeTeam::new);
 		authed.skip(0x59, "ValidatePosition");
 
@@ -260,7 +245,7 @@ final class ClientPacketTable
 		inGame.on(0x47, CannotMoveAnymore::new);
 		inGame.on(0x48, RequestTargetCanceld::new);
 		inGame.on(0x49, Say2::new);
-		Table inGame4A = inGame.nested(0x4a, Width.BYTE);
+		Table inGame4A = inGame.nested(0x4a, Byte.BYTES);
 		inGame4A.on(0x00, SuperCmdCharacterInfo::new);
 		inGame4A.on(0x01, SuperCmdSummonCmd::new);
 		inGame4A.on(0x02, SuperCmdServerStatus::new);
@@ -377,7 +362,7 @@ final class ClientPacketTable
 		inGame.on(0xcd, RequestMakeMacro::new);
 		inGame.on(0xce, RequestDeleteMacro::new);
 		inGame.on(0xcf, RequestBuyProcure::new);
-		Table inGameD0 = inGame.nested(0xd0, Width.SHORT);
+		Table inGameD0 = inGame.nested(0xd0, Short.BYTES);
 		inGameD0.on(0x01, RequestManorList::new);
 		inGameD0.on(0x02, RequestProcureCropList::new);
 		inGameD0.on(0x03, RequestSetSeed::new);
@@ -455,7 +440,7 @@ final class ClientPacketTable
 		inGameD0.on(0x4e, RequestExCancelEnchantItem::new);
 		inGameD0.on(0x4f, RequestChangeNicknameColor::new);
 		inGameD0.on(0x50, RequestResetNickname::new);
-		Table inGameD051 = inGameD0.nested(0x51, Width.INT);
+		Table inGameD051 = inGameD0.nested(0x51, Integer.BYTES);
 		inGameD051.on(0x00, RequestBookMarkSlotInfo::new);
 		inGameD051.on(0x01, RequestSaveBookMarkSlot::new);
 		inGameD051.on(0x02, RequestModifyBookMarkSlot::new);
@@ -470,7 +455,7 @@ final class ClientPacketTable
 		inGameD0.on(0x57, RequestJoinDominionWar::new);
 		inGameD0.on(0x58, RequestDominionInfo::new);
 		inGameD0.on(0x59, RequestExCleftEnter::new);
-		Table inGameD05A = inGameD0.nested(0x5a, Width.INT);
+		Table inGameD05A = inGameD0.nested(0x5a, Integer.BYTES);
 		inGameD05A.on(0x00, RequestExCubeGameChangeTeam::new);
 		inGameD0.on(0x5b, EndScenePlayer::new);
 		inGameD0.on(0x5c, RequestExBlockGameVote::new);
