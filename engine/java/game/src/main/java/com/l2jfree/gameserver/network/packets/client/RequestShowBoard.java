@@ -15,15 +15,14 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * The client asks for the community board, which this server does not have.
  */
-public class RequestShowBoard extends L2ClientPacket
+public record RequestShowBoard()
 {
-	private static final String _C__57_REQUESTSHOWBOARD = "[C] 57 RequestShowBoard";
-	
 	//private int _unknown;
 	
 	/**
@@ -36,22 +35,15 @@ public class RequestShowBoard extends L2ClientPacket
 	 * 
 	 * format:		cd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestShowBoard read(PacketReader in)
 	{
-		/*_unknown = */readD();
+		/*_unknown = */in.readD();
+		return new RequestShowBoard();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// there is no community board; the client is told so, as it was with CommunityType = 0
-		sendPacket(SystemMessageId.CB_OFFLINE);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__57_REQUESTSHOWBOARD;
+		session.send(SystemMessageId.CB_OFFLINE);
 	}
 }

@@ -14,8 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.NpcLinkHtmlMessage;
 import com.l2jfree.gameserver.util.Util;
 
@@ -24,48 +29,41 @@ import com.l2jfree.gameserver.util.Util;
  * 
  * @author zabbix
  */
-public final class RequestLinkHtml extends L2ClientPacket
+public record RequestLinkHtml(String link)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final String REQUESTLINKHTML__C__20 = "[C] 20 RequestLinkHtml";
 	
-	private String _link;
-	
-	@Override
-	protected void readImpl()
+	public static RequestLinkHtml read(PacketReader in)
 	{
-		_link = readS();
+		String link = in.readS();
+		return new RequestLinkHtml(link);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player actor = getClient().getActiveChar();
+		L2Player actor = session.client().getActiveChar();
 		if (actor == null)
 			return;
 		
-		if (_link.contains("..") || !_link.contains(".htm"))
+		if (link.contains("..") || !link.contains(".htm"))
 		{
 			Util.handleIllegalPlayerAction(actor, "[RequestLinkHtml] hack by " + actor.getName()
-					+ "? link contains prohibited characters: '" + _link + "', skipped");
+					+ "? link contains prohibited characters: '" + link + "', skipped");
 			return;
 		}
 		
 		try
 		{
-			String filename = "data/html/" + _link;
+			String filename = "data/html/" + link;
 			NpcLinkHtmlMessage msg = new NpcLinkHtmlMessage();
 			msg.setFile(filename);
-			sendPacket(msg);
+			session.send(msg);
 		}
 		catch (Exception e)
 		{
 			_log.warn("Bad RequestLinkHtml: ", e);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return REQUESTLINKHTML__C__20;
 	}
 }

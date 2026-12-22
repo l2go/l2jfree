@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.PetSkillsTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -31,6 +34,8 @@ import com.l2jfree.gameserver.model.items.manufacture.L2ManufactureList;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.RecipeShopManageList;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
@@ -42,30 +47,25 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * in the action list (sit,attack,assist,social...)
  *
  */
-public class RequestActionUse extends L2ClientPacket
+public record RequestActionUse(int actionId, boolean ctrlPressed, boolean shiftPressed)
 {
-	private static final String _C__45_REQUESTACTIONUSE = "[C] 45 RequestActionUse";
-	
-	private int _actionId;
-	private boolean _ctrlPressed;
-	private boolean _shiftPressed;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x45
 	 * format:      cddc
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestActionUse read(PacketReader in)
 	{
-		_actionId = readD();
-		_ctrlPressed = (readD() == 1);
-		_shiftPressed = (readC() == 1);
+		int actionId = in.readD();
+		boolean ctrlPressed = (in.readD() == 1);
+		boolean shiftPressed = (in.readC() == 1);
+		return new RequestActionUse(actionId, ctrlPressed, shiftPressed);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -73,19 +73,19 @@ public class RequestActionUse extends L2ClientPacket
 		activeChar.onActionRequest();
 		
 		if (_log.isDebugEnabled())
-			_log.debug(activeChar.getName() + " request Action use: id " + _actionId + " 2:" + _ctrlPressed + " 3:"
-					+ _shiftPressed);
+			_log.debug(activeChar.getName() + " request Action use: id " + actionId + " 2:" + ctrlPressed + " 3:"
+					+ shiftPressed);
 		
 		if (activeChar.isAlikeDead() || activeChar.isOutOfControl() || activeChar.isTryingToSitOrStandup())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// don't allow to do some action if player is transformed
 		if (activeChar.isTransformed())
 		{
-			switch (_actionId)
+			switch (actionId)
 			{
 				case 0:
 				case 10:
@@ -94,7 +94,7 @@ public class RequestActionUse extends L2ClientPacket
 				case 51:
 				case 61:
 				{
-					sendAF();
+					session.actionFailed();
 					return;
 				}
 			}
@@ -104,9 +104,9 @@ public class RequestActionUse extends L2ClientPacket
 		L2Object target = activeChar.getTarget();
 		
 		if (_log.isDebugEnabled())
-			_log.info("Requested Action ID: " + String.valueOf(_actionId));
+			_log.info("Requested Action ID: " + String.valueOf(actionId));
 		
-		switch (_actionId)
+		switch (actionId)
 		{
 			case 0:
 				if (activeChar.getMountType() != 0)
@@ -116,7 +116,7 @@ public class RequestActionUse extends L2ClientPacket
 				{
 					if (((L2StaticObjectInstance)target).onSit(activeChar))
 					{
-						sendAF();
+						session.actionFailed();
 						return;
 					}
 				}
@@ -158,32 +158,32 @@ public class RequestActionUse extends L2ClientPacket
 				{
 					if (pet instanceof L2PetInstance && (pet.getLevel() - activeChar.getLevel() > 20))
 					{
-						requestFailed(SystemMessageId.PET_TOO_HIGH_TO_CONTROL);
+						session.fail(SystemMessageId.PET_TOO_HIGH_TO_CONTROL);
 						return;
 					}
 					else if (activeChar.isInOlympiadMode() && !activeChar.isOlympiadStart())
 					{
-						sendAF();
+						session.actionFailed();
 						return;
 					}
 					
 					if (L2Creature.isInsidePeaceZone(pet, target))
 					{
-						requestFailed(SystemMessageId.TARGET_IN_PEACEZONE);
+						session.fail(SystemMessageId.TARGET_IN_PEACEZONE);
 						return;
 					}
 					
 					if (pet.getNpcId() == 12564 || pet.getNpcId() == 12621)
 					{
 						// sin eater and wyvern can't attack with attack button
-						sendAF();
+						session.actionFailed();
 						return;
 					}
 					
 					if (!pet.canChangeLockedTarget(target))
 						return;
 					
-					if (target.isAutoAttackable(activeChar) || _ctrlPressed)
+					if (target.isAutoAttackable(activeChar) || ctrlPressed)
 					{
 						if (target instanceof L2DoorInstance)
 						{
@@ -236,10 +236,10 @@ public class RequestActionUse extends L2ClientPacket
 				activeChar.tryOpenPrivateBuyStore();
 				break;
 			case 32: // Wild Hog Cannon - Mode Change
-				useSkill(4230);
+				useSkill(session, 4230);
 				break;
 			case 36: // Soulless - Toxic Smoke
-				useSkill(4259);
+				useSkill(session, 4259);
 				break;
 			case 37: // Manufacture - Dwarven
 				if (activeChar.getPrivateStoreType() != 0)
@@ -256,31 +256,31 @@ public class RequestActionUse extends L2ClientPacket
 				activeChar.sendPacket(new RecipeShopManageList(activeChar, true));
 				break;
 			case 39: // Soulless - Parasite Burst
-				useSkill(4138);
+				useSkill(session, 4138);
 				break;
 			case 41: // Wild Hog Cannon - Attack
-				useSkill(4230);
+				useSkill(session, 4230);
 				break;
 			case 42: // Kai the Cat - Self Damage Shield
-				useSkill(4378, activeChar);
+				useSkill(session, 4378, activeChar);
 				break;
 			case 43: // Unicorn Merrow - Hydro Screw
-				useSkill(4137);
+				useSkill(session, 4137);
 				break;
 			case 44: // Big Boom - Boom Attack
-				useSkill(4139, activeChar.getTarget());
+				useSkill(session, 4139, activeChar.getTarget());
 				break;
 			case 45: // Unicorn Boxer - Master Recharge
-				useSkill(4025, activeChar);
+				useSkill(session, 4025, activeChar);
 				break;
 			case 46: // Mew the Cat - Mega Storm Strike
-				useSkill(4261);
+				useSkill(session, 4261);
 				break;
 			case 47: // Silhouette - Steal Blood
-				useSkill(4260);
+				useSkill(session, 4260);
 				break;
 			case 48: // Mechanic Golem - Mech. Cannon
-				useSkill(4068);
+				useSkill(session, 4068);
 				break;
 			case 51: // Manufacture -  non-dwarven
 				if (activeChar.getPrivateStoreType() != 0)
@@ -299,11 +299,11 @@ public class RequestActionUse extends L2ClientPacket
 				if (pet != null && pet instanceof L2SummonInstance)
 				{
 					if (pet.isOutOfControl())
-						sendPacket(SystemMessageId.PET_REFUSING_ORDER);
+						session.send(SystemMessageId.PET_REFUSING_ORDER);
 					else if (pet.isAttackingNow() || pet.isInCombat())
-						sendPacket(SystemMessageId.PET_CANNOT_SENT_BACK_DURING_BATTLE);
+						session.send(SystemMessageId.PET_CANNOT_SENT_BACK_DURING_BATTLE);
 					else if (pet.isDead())
-						sendPacket(SystemMessageId.DEAD_PET_CANNOT_BE_RETURNED);
+						session.send(SystemMessageId.DEAD_PET_CANNOT_BE_RETURNED);
 					else
 						pet.unSummon(activeChar);
 				}
@@ -334,7 +334,7 @@ public class RequestActionUse extends L2ClientPacket
 				// Teleport bookmark button
 			case 65:
 				// Bot report Button.
-				sendPacket(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+				session.send(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 				break;
 			case 96: // Quit Party Command Channel
 				_log.info("96 Accessed");
@@ -344,280 +344,280 @@ public class RequestActionUse extends L2ClientPacket
 				break;
 			case 1000: // Siege Golem - Siege Hammer
 				if (target instanceof L2DoorInstance)
-					useSkill(4079);
+					useSkill(session, 4079);
 				break;
 			case 1001: // Sin Eater - Ultimate Bombastic Buster
 				break;
 			case 1003: // Wind Hatchling/Strider - Wild Stun
-				useSkill(4710);
+				useSkill(session, 4710);
 				break;
 			case 1004: // Wind Hatchling/Strider - Wild Defense
-				useSkill(4711, activeChar);
+				useSkill(session, 4711, activeChar);
 				break;
 			case 1005: // Star Hatchling/Strider - Bright Burst
-				useSkill(4712);
+				useSkill(session, 4712);
 				break;
 			case 1006: // Star Hatchling/Strider - Bright Heal
-				useSkill(4713, activeChar);
+				useSkill(session, 4713, activeChar);
 				break;
 			case 1007: // Cat Queen - Blessing of Queen
-				useSkill(4699, activeChar);
+				useSkill(session, 4699, activeChar);
 				break;
 			case 1008: // Cat Queen - Gift of Queen
-				useSkill(4700, activeChar);
+				useSkill(session, 4700, activeChar);
 				break;
 			case 1009: // Cat Queen - Cure of Queen
-				useSkill(4701);
+				useSkill(session, 4701);
 				break;
 			case 1010: // Unicorn Seraphim - Blessing of Seraphim
-				useSkill(4702, activeChar);
+				useSkill(session, 4702, activeChar);
 				break;
 			case 1011: // Unicorn Seraphim - Gift of Seraphim
-				useSkill(4703, activeChar);
+				useSkill(session, 4703, activeChar);
 				break;
 			case 1012: // Unicorn Seraphim - Cure of Seraphim
-				useSkill(4704);
+				useSkill(session, 4704);
 				break;
 			case 1013: // Nightshade - Curse of Shade
-				useSkill(4705);
+				useSkill(session, 4705);
 				break;
 			case 1014: // Nightshade - Mass Curse of Shade
-				useSkill(4706);
+				useSkill(session, 4706);
 				break;
 			case 1015: // Nightshade - Shade Sacrifice
-				useSkill(4707);
+				useSkill(session, 4707);
 				break;
 			case 1016: // Cursed Man - Cursed Blow
-				useSkill(4709);
+				useSkill(session, 4709);
 				break;
 			case 1017: // Cursed Man - Cursed Strike/Stun
-				useSkill(4708);
+				useSkill(session, 4708);
 				break;
 			case 1031: // Feline King - Slash
-				useSkill(5135);
+				useSkill(session, 5135);
 				break;
 			case 1032: // Feline King - Spinning Slash
-				useSkill(5136);
+				useSkill(session, 5136);
 				break;
 			case 1033: // Feline King - Grip of the Cat
-				useSkill(5137);
+				useSkill(session, 5137);
 				break;
 			case 1034: // Magnus the Unicorn - Whiplash
-				useSkill(5138);
+				useSkill(session, 5138);
 				break;
 			case 1035: // Magnus the Unicorn - Tridal Wave
-				useSkill(5139);
+				useSkill(session, 5139);
 				break;
 			case 1036: // Spectral Lord - Corpse Kaboom
-				useSkill(5142);
+				useSkill(session, 5142);
 				break;
 			case 1037: // Spectral Lord - Dicing Death
-				useSkill(5141);
+				useSkill(session, 5141);
 				break;
 			case 1038: // Spectral Lord - Force Curse
-				useSkill(5140);
+				useSkill(session, 5140);
 				break;
 			case 1039: // Swoop Cannon - Cannon Fodder
 				if (!(target instanceof L2DoorInstance))
-					useSkill(5110);
+					useSkill(session, 5110);
 				break;
 			case 1040: // Swoop Cannon - Big Bang
 				if (!(target instanceof L2DoorInstance))
-					useSkill(5111);
+					useSkill(session, 5111);
 				break;
 			case 1041: // Great Wolf - Bite Attack
-				useSkill(5442);
+				useSkill(session, 5442);
 				break;
 			case 1042: // Great Wolf - Maul
-				useSkill(5444);
+				useSkill(session, 5444);
 				break;
 			case 1043: // Great Wolf - Cry of the Wolf
-				useSkill(5443);
+				useSkill(session, 5443);
 				break;
 			case 1044: // Great Wolf - Awakening
-				useSkill(5445);
+				useSkill(session, 5445);
 				break;
 			case 1045: // Great Wolf - Howl
-				useSkill(5584);
+				useSkill(session, 5584);
 				break;
 			// Added by Skatershi
 			case 1046: // Strider - Roar
-				useSkill(5585);
+				useSkill(session, 5585);
 				break;
 			// CT2.3
 			case 1047: // Bite (Divine Beast)
-				useSkill(5580);
+				useSkill(session, 5580);
 				break;
 			case 1048: // Stun Attack (Divine Beast)
-				useSkill(5581);
+				useSkill(session, 5581);
 				break;
 			case 1049: // Fire Breath (Divine Beast)
-				useSkill(5582);
+				useSkill(session, 5582);
 				break;
 			case 1050: // Roar (Divine Beast)
-				useSkill(5583);
+				useSkill(session, 5583);
 				break;
 			case 1051: // Bless the Body (Feline Queen)
-				useSkill(5638);
+				useSkill(session, 5638);
 				break;
 			case 1052: // Bless the Soul (Feline Queen)
-				useSkill(5639);
+				useSkill(session, 5639);
 				break;
 			case 1053: // Haste (Feline Queen)
-				useSkill(5640);
+				useSkill(session, 5640);
 				break;
 			case 1054: // Acumen (Seraphim Unicorn)
-				useSkill(5643);
+				useSkill(session, 5643);
 				break;
 			case 1055: // Clarity (Seraphim Unicorn)
-				useSkill(5647);
+				useSkill(session, 5647);
 				break;
 			case 1056: // Empower (Seraphim Unicorn)
-				useSkill(5648);
+				useSkill(session, 5648);
 				break;
 			case 1057: // Wild Magic (Seraphim Unicorn)
-				useSkill(5646);
+				useSkill(session, 5646);
 				break;
 			case 1058: // Death Whisper (Nightshade)
-				useSkill(5652);
+				useSkill(session, 5652);
 				break;
 			case 1059: // Focus (Nightshade)
-				useSkill(5653);
+				useSkill(session, 5653);
 				break;
 			case 1060: // Guidance (Nightshade)
-				useSkill(5654);
+				useSkill(session, 5654);
 				break;
 			case 1061: // Death Blow
-				useSkill(5745);
+				useSkill(session, 5745);
 				break;
 			case 1062: // Double Attack
-				useSkill(5746);
+				useSkill(session, 5746);
 				break;
 			case 1063: // Spin Attack
-				useSkill(5747);
+				useSkill(session, 5747);
 				break;
 			case 1064: // Meteor Shower
-				useSkill(5748);
+				useSkill(session, 5748);
 				break;
 			case 1065: // Awakening
-				useSkill(5753);
+				useSkill(session, 5753);
 				break;
 			case 1066: // Thunder Bolt
-				useSkill(5749);
+				useSkill(session, 5749);
 				break;
 			case 1067: // Flash
-				useSkill(5750);
+				useSkill(session, 5750);
 				break;
 			case 1068: // Lightning Wave
-				useSkill(5751);
+				useSkill(session, 5751);
 				break;
 			case 1069: // Flare
-				useSkill(5752);
+				useSkill(session, 5752);
 				break;
 			case 1070: // Buff Control
-				useSkill(5771);
+				useSkill(session, 5771);
 				break;
 			case 1071: // Power Strike
-				useSkill(5761);
+				useSkill(session, 5761);
 				break;
 			case 1072: // Piercing Attack
-				useSkill(6046);
+				useSkill(session, 6046);
 				break;
 			case 1073: // Whirlwind
-				useSkill(6047);
+				useSkill(session, 6047);
 				break;
 			case 1074: // Lance Smash
-				useSkill(6048);
+				useSkill(session, 6048);
 				break;
 			case 1075: // Battle Cry
-				useSkill(6049);
+				useSkill(session, 6049);
 				break;
 			case 1076: // Power Smash
-				useSkill(6050);
+				useSkill(session, 6050);
 				break;
 			case 1077: // Energy Burst
-				useSkill(6051);
+				useSkill(session, 6051);
 				break;
 			case 1078: // Shockwave
-				useSkill(6052);
+				useSkill(session, 6052);
 				break;
 			case 1079: // Howl
-				useSkill(6053);
+				useSkill(session, 6053);
 				break;
 			case 1080: // Rush (Phoenix)
-				useSkill(6041);
+				useSkill(session, 6041);
 				break;
 			case 1081: // Cleanse (Phoenix)
-				useSkill(6042);
+				useSkill(session, 6042);
 				break;
 			case 1082: // Flame Feather (Phoenix)
-				useSkill(6043);
+				useSkill(session, 6043);
 				break;
 			case 1083: // Flame Beak (Phoenix)
-				useSkill(6044);
+				useSkill(session, 6044);
 				break;
 			case 1084: // Switch State
-				useSkill(6054);
+				useSkill(session, 6054);
 				break;
 			case 1086: // Cancel (Panther)
-				useSkill(6094);
+				useSkill(session, 6094);
 				break;
 			case 1087: // Dark Claw (Panther)
-				useSkill(6095);
+				useSkill(session, 6095);
 				break;
 			case 1088: // Fatal Claw (Panther)
-				useSkill(6096);
+				useSkill(session, 6096);
 				break;
 			// CT2.3 Social Packets
 			case 12:
-				useSocial(2, activeChar);
+				useSocial(session, 2, activeChar);
 				break;
 			case 13:
-				useSocial(3, activeChar);
+				useSocial(session, 3, activeChar);
 				break;
 			case 14:
-				useSocial(4, activeChar);
+				useSocial(session, 4, activeChar);
 				break;
 			case 24:
-				useSocial(6, activeChar);
+				useSocial(session, 6, activeChar);
 				break;
 			case 25:
-				useSocial(5, activeChar);
+				useSocial(session, 5, activeChar);
 				break;
 			case 26:
-				useSocial(7, activeChar);
+				useSocial(session, 7, activeChar);
 				break;
 			case 29:
-				useSocial(8, activeChar);
+				useSocial(session, 8, activeChar);
 				break;
 			case 30:
-				useSocial(9, activeChar);
+				useSocial(session, 9, activeChar);
 				break;
 			case 31:
-				useSocial(10, activeChar);
+				useSocial(session, 10, activeChar);
 				break;
 			case 33:
-				useSocial(11, activeChar);
+				useSocial(session, 11, activeChar);
 				break;
 			case 34:
-				useSocial(12, activeChar);
+				useSocial(session, 12, activeChar);
 				break;
 			case 35:
-				useSocial(13, activeChar);
+				useSocial(session, 13, activeChar);
 				break;
 			case 62:
-				useSocial(14, activeChar);
+				useSocial(session, 14, activeChar);
 				break;
 			case 63:
 				break;
 			case 66:
-				useSocial(15, activeChar);
+				useSocial(session, 15, activeChar);
 				break;
 			case 67:
 			case 68:
 			case 69:
 			case 70:
-				sendPacket(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+				session.send(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 				break;
 			case 71:
 				break;
@@ -627,9 +627,9 @@ public class RequestActionUse extends L2ClientPacket
 				break;
 			
 			default:
-				_log.warn(activeChar.getName() + ": unhandled action type " + _actionId);
+				_log.warn(activeChar.getName() + ": unhandled action type " + actionId);
 		}
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
 	/*
@@ -637,9 +637,9 @@ public class RequestActionUse extends L2ClientPacket
 	 * Target is specified as a parameter but can be
 	 * overwrited or ignored depending on skill type.
 	 */
-	private void useSkill(int skillId, L2Object target)
+	private void useSkill(Session session, int skillId, L2Object target)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -652,7 +652,7 @@ public class RequestActionUse extends L2ClientPacket
 		{
 			if (activeSummon instanceof L2PetInstance && (activeSummon.getLevel() - activeChar.getLevel() > 20))
 			{
-				sendPacket(SystemMessageId.PET_TOO_HIGH_TO_CONTROL);
+				session.send(SystemMessageId.PET_TOO_HIGH_TO_CONTROL);
 				return;
 			}
 			
@@ -667,29 +667,29 @@ public class RequestActionUse extends L2ClientPacket
 				return;
 			
 			activeSummon.setTarget(target);
-			activeSummon.useMagic(skill, _ctrlPressed, _shiftPressed);
+			activeSummon.useMagic(skill, ctrlPressed, shiftPressed);
 		}
 	}
 	
 	/**
 	 * Cast a skill for active pet/servitor.
 	 * Target is retrieved from owner' target,
-	 * then validated by overloaded method useSkill(int, L2Creature).
+	 * then validated by overloaded method useSkill(session, int, L2Creature).
 	 */
-	private void useSkill(int skillId)
+	private void useSkill(Session session, int skillId)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		useSkill(skillId, activeChar.getTarget());
+		useSkill(session, skillId, activeChar.getTarget());
 	}
 	
-	private void useSocial(int socialId, L2Player activeChar)
+	private void useSocial(Session session, int socialId, L2Player activeChar)
 	{
 		if (activeChar.isFishing())
 		{
-			sendPacket(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
+			session.send(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
 			return;
 		}
 		
@@ -701,11 +701,5 @@ public class RequestActionUse extends L2ClientPacket
 		{
 			activeChar.broadcastPacket(new SocialAction(activeChar.getObjectId(), socialId));
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__45_REQUESTACTIONUSE;
 	}
 }

@@ -18,39 +18,30 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IUserCommandHandler;
 import com.l2jfree.gameserver.handler.UserCommandHandler;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class BypassUserCmd extends L2ClientPacket
+/** [C] B3 BypassUserCmd c[d] */
+public record BypassUserCmd(int command)
 {
-	private static final String _C__BYPASSUSERCMD = "[C] B3 BypassUserCmd c[d]";
-	
-	private int _command;
-	
-	@Override
-	protected void readImpl()
+	public static BypassUserCmd read(PacketReader in)
 	{
-		_command = readD();
+		int command = in.readD();
+		return new BypassUserCmd(command);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
-		IUserCommandHandler handler = UserCommandHandler.getInstance().getUserCommandHandler(_command);
+		IUserCommandHandler handler = UserCommandHandler.getInstance().getUserCommandHandler(command);
 		if (handler == null)
-			sendPacket(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+			session.send(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 		else
-			handler.useUserCommand(_command, player);
+			handler.useUserCommand(command, player);
 		
 		// no AF here
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BYPASSUSERCMD;
 	}
 }

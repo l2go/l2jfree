@@ -14,73 +14,75 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class represents a packet that is sent by the client clicking an object
  * (also clicking on a "selected"/targeted object).
  * Client also sends this packet after successful /nexttarget.
  */
-public final class Action extends L2ClientPacket
+public record Action(int objectId, boolean shift)
 {
-	private static final String _C__ACTION = "[C] 1F Action c[ddddc]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _objectId;
 	//	private int					_originX;
 	//	private int					_originY;
 	//	private int					_originZ;
-	private boolean _shift;
 	
-	@Override
-	protected void readImpl()
+	public static Action read(PacketReader in)
 	{
-		_objectId = readD(); // Target object Identifier
-		/*_originX =*/readD();
-		/*_originY =*/readD();
-		/*_originZ =*/readD();
-		_shift = (readC() == 1);
+		int objectId = in.readD(); // Target object Identifier
+		/*_originX =*/in.readD();
+		/*_originY =*/in.readD();
+		/*_originZ =*/in.readD();
+		boolean shift = (in.readC() == 1);
+		return new Action(objectId, shift);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		if (_log.isDebugEnabled())
 		{
-			_log.debug("Action shift: " + _shift);
-			_log.debug("ObjectID: " + _objectId);
+			_log.debug("Action shift: " + shift);
+			_log.debug("ObjectID: " + objectId);
 		}
 		
 		// Get the current L2Player of the player
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.inObserverMode())
 		{
-			requestFailed(SystemMessageId.OBSERVERS_CANNOT_PARTICIPATE);
+			session.fail(SystemMessageId.OBSERVERS_CANNOT_PARTICIPATE);
 			return;
 		}
 		
 		final L2Object obj;
 		// Get object from target
-		if (activeChar.getTargetId() == _objectId)
+		if (activeChar.getTargetId() == objectId)
 		{
 			obj = activeChar.getTarget();
 			// removes spawn protection
 			activeChar.onActionRequest();
 		}
 		else
-			obj = L2World.getInstance().findObject(_objectId);
+			obj = L2World.getInstance().findObject(objectId);
 		
 		if (obj == null)
 		{
 			// pressing e.g. pickup many times quickly would get you here
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (obj instanceof L2Player)
@@ -88,32 +90,26 @@ public final class Action extends L2ClientPacket
 			L2Player target = (L2Player)obj;
 			if (target.getAppearance().isInvisible() && !activeChar.isGM())
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
 		
 		if (!activeChar.isSameInstance(obj))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (activeChar.getActiveRequester() == null)
 		{
 			L2Creature target = obj.getActingCharacter();
-			if (!_shift || (target != null && target.isAlikeDead() && !activeChar.isGM()))
+			if (!shift || (target != null && target.isAlikeDead() && !activeChar.isGM()))
 				obj.onAction(activeChar);
 			else
 				obj.onActionShift(activeChar);
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ACTION;
+		session.actionFailed();
 	}
 }

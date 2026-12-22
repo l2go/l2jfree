@@ -14,39 +14,32 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
  * Format SSSSSS. The community board is gone: the strings are read and dropped.
  */
-public class RequestBBSwrite extends L2ClientPacket
+public record RequestBBSwrite()
 {
-	private static final String _C__22_REQUESTBBSWRITE = "[C] 22 RequestBBSwrite";
 
 	/**
 	 * Format SSSSSS
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestBBSwrite read(PacketReader in)
 	{
-		readS();
-		readS();
-		readS();
-		readS();
-		readS();
-		readS();
+		in.readS();
+		in.readS();
+		in.readS();
+		in.readS();
+		in.readS();
+		in.readS();
+		return new RequestBBSwrite();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__22_REQUESTBBSWRITE;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

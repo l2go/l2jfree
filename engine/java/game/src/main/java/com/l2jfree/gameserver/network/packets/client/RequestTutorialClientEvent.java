@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.quest.QuestState;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /*
  * events:
@@ -38,35 +39,24 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * 
  * @author  DaDummy
  */
-public class RequestTutorialClientEvent extends L2ClientPacket
+public record RequestTutorialClientEvent(int event)
 {
-	private static final String _C__7E_REQUESTTUTORIALCLIENTEVENT = "[C] 7E RequestTutorialClientEvent";
-	
-	private int _event;
-	
-	@Override
-	protected void readImpl()
+	public static RequestTutorialClientEvent read(PacketReader in)
 	{
-		_event = readD(); // event
+		int event = in.readD(); // event
+		return new RequestTutorialClientEvent(event);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		QuestState qs = player.getQuestState("255_Tutorial");
 		if (qs != null)
-			qs.getQuest().notifyEvent("CE" + _event + "", null, player);
+			qs.getQuest().notifyEvent("CE" + event + "", null, player);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__7E_REQUESTTUTORIALCLIENTEVENT;
+		session.actionFailed();
 	}
 }

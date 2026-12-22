@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
 /**
@@ -29,41 +30,29 @@ import com.l2jfree.gameserver.settings.Settings;
  * the check is done using server-side character's coordinates.
  * 
  */
-public class AttackRequest extends L2ClientPacket
+public record AttackRequest(int objectId)
 {
-	private static final String _C__ATTACKREQUEST = "[C] 01 AttackRequest c[ddddc]";
-	
-	private int _objectId;
-	
-	/*
-	    private int _originX;
-	    private int _originY;
-	    private int _originZ;
-	    private boolean _shift;
-	*/
-	
-	@Override
-	protected void readImpl()
+	public static AttackRequest read(PacketReader in)
 	{
-		_objectId = readD();
-		/*_originX	= */readD();
-		/*_originY	= */readD();
-		/*_originZ	= */readD();
-		/*_shift	= (readC() == 1);*/readC();
+		int objectId = in.readD();
+		/*_originX	= */in.readD();
+		/*_originY	= */in.readD();
+		/*_originZ	= */in.readD();
+		/*_shift	= (in.readC() == 1);*/in.readC();
+		return new AttackRequest(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		// prevent target jumping
-		if (activeChar.getLastTargetId() == _objectId
+		if (activeChar.getLastTargetId() == objectId
 				&& activeChar.getLastTargetTime() > (System.currentTimeMillis() - Settings.current().options().cannotRetargetFor()))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -71,14 +60,14 @@ public class AttackRequest extends L2ClientPacket
 		activeChar.onActionRequest();
 		
 		final L2Object target;
-		if (activeChar.getTargetId() == _objectId)
+		if (activeChar.getTargetId() == objectId)
 			target = activeChar.getTarget();
 		else
-			target = L2World.getInstance().findObject(_objectId);
+			target = L2World.getInstance().findObject(objectId);
 		
 		if (target == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (target instanceof L2Player)
@@ -86,14 +75,14 @@ public class AttackRequest extends L2ClientPacket
 			L2Player tgt = (L2Player)target;
 			if (tgt.getAppearance().isInvisible() && !activeChar.isGM())
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
 		
 		if (!activeChar.isSameInstance(target))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -104,12 +93,6 @@ public class AttackRequest extends L2ClientPacket
 			target.onForcedAttack(activeChar);
 		
 		// actually AF is sent after moving to target, just before auto attack starts
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ATTACKREQUEST;
+		session.actionFailed();
 	}
 }

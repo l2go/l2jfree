@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2ClassMasterInstance;
 import com.l2jfree.gameserver.model.quest.QuestState;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * 7B 74 00 75 00 74 00 6F 00 72 00 69 00 61 00 6C
@@ -28,39 +29,28 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * 
  * @author  DaDummy
  */
-public class RequestTutorialLinkHtml extends L2ClientPacket
+public record RequestTutorialLinkHtml(String link)
 {
-	private static final String _C__7B_REQUESTTUTORIALLINKHTML = "[C] 7B equestTutorialLinkHtml";
-	
-	private String _link;
-	
-	@Override
-	protected void readImpl()
+	public static RequestTutorialLinkHtml read(PacketReader in)
 	{
-		_link = readS(); // link
+		String link = in.readS(); // link
+		return new RequestTutorialLinkHtml(link);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		L2ClassMasterInstance.onTutorialLink(player, _link);
+		L2ClassMasterInstance.onTutorialLink(player, link);
 		
-		player.onTutorialLink(_link);
+		player.onTutorialLink(link);
 		
 		QuestState qs = player.getQuestState("255_Tutorial");
 		if (qs != null)
-			qs.getQuest().notifyEvent(_link, null, player);
+			qs.getQuest().notifyEvent(link, null, player);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__7B_REQUESTTUTORIALLINKHTML;
+		session.actionFailed();
 	}
 }

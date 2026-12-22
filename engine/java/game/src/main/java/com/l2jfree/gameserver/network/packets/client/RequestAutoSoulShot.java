@@ -18,76 +18,67 @@ import com.l2jfree.gameserver.datatables.ShotTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
-public final class RequestAutoSoulShot extends L2ClientPacket
+/** [C] CF RequestAutoSoulShot */
+public record RequestAutoSoulShot(int shotId, int type)
 {
-	private static final String _C__CF_REQUESTAUTOSOULSHOT = "[C] CF RequestAutoSoulShot";
-	
 	// format  cd
-	private int _shotId;
-	private int _type; // 1 = on, 0 = off
 	
 	/**
 	 * packet type id 0xcf
 	 * format: chdd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestAutoSoulShot read(PacketReader in)
 	{
-		_shotId = readD();
-		_type = readD();
+		int shotId = in.readD();
+		int type = in.readD();
+		return new RequestAutoSoulShot(shotId, type);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		if (!Settings.current().alt().allowAutoFishShot() && ShotTable.isFishingShot(_shotId))
+		if (!Settings.current().alt().allowAutoFishShot() && ShotTable.isFishingShot(shotId))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (activeChar.getPrivateStoreType() == 0 && activeChar.getActiveRequester() == null && !activeChar.isDead())
 		{
-			if (_type == 1)
+			if (type == 1)
 			{
-				L2ItemInstance shot = activeChar.getInventory().getItemByItemId(_shotId);
+				L2ItemInstance shot = activeChar.getInventory().getItemByItemId(shotId);
 				if (shot == null)
 					return;
 				
-				if (ShotTable.isBeastShot(_shotId))
+				if (ShotTable.isBeastShot(shotId))
 				{
 					L2Summon summon = activeChar.getPet();
 					if (summon != null)
 					{
-						activeChar.getShots().addAutoSoulShot(_shotId);
+						activeChar.getShots().addAutoSoulShot(shotId);
 						summon.rechargeShot();
 					}
 				}
 				else if (activeChar.getActiveWeaponItem() != null)
 				{
-					activeChar.getShots().addAutoSoulShot(_shotId);
+					activeChar.getShots().addAutoSoulShot(shotId);
 					activeChar.rechargeShot();
 				}
 			}
-			else if (_type == 0)
+			else if (type == 0)
 			{
-				activeChar.getShots().removeAutoSoulShot(_shotId);
+				activeChar.getShots().removeAutoSoulShot(shotId);
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CF_REQUESTAUTOSOULSHOT;
+		session.actionFailed();
 	}
 }
