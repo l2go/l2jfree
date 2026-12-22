@@ -1,2 +1,3 @@
 # Classes that moved or were renamed: old name, a tab, new name. tools/ci/check-references.py follows the chain, so a
 # class that moved keeps its number in the ledger instead of looking like a new one.
+com.l2jfree.Config	com.l2jfree.SettingsFiles

@@ -26,12 +26,8 @@ import static org.mockito.Mockito.when;
 
 import com.l2jfree.gameserver.settings.RatesSettings;
 import com.l2jfree.gameserver.settings.Settings;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,17 +47,11 @@ class DefaultRewardRatesTest
 	private static final int SAMPLE_XP = 100;
 	private static final int SAMPLE_SP = 10;
 
-	private final Map<Field, Object> saved = new LinkedHashMap<>();
 	private Settings savedSettings;
 
 	@BeforeEach
 	void loadShippedRewardDefaults() throws Exception
 	{
-		// The loaders write legacy static fields. Restore every mutable field so
-		// this test cannot change the economy seen by another test in the JVM.
-		for (Field field : Config.class.getFields())
-			if (Modifier.isStatic(field.getModifiers()) && !Modifier.isFinal(field.getModifiers()))
-				saved.put(field, field.get(null));
 		savedSettings = Settings.current();
 		load("RatesConfig", properties("rates.properties"));
 		load("VitalityConfig", properties("vitality.properties"));
@@ -70,8 +60,6 @@ class DefaultRewardRatesTest
 	@AfterEach
 	void restoreRewardSettings() throws Exception
 	{
-		for (Map.Entry<Field, Object> entry : saved.entrySet())
-			entry.getKey().set(null, entry.getValue());
 		WorldServices.publish(settings -> savedSettings);
 	}
 
@@ -127,7 +115,7 @@ class DefaultRewardRatesTest
 	private static void load(String name, L2Properties properties) throws Exception
 	{
 		// Exercise the actual loaders without booting a server or changing their visibility.
-		Class<?> type = Class.forName(Config.class.getName() + "$" + name);
+		Class<?> type = Class.forName(SettingsFiles.class.getName() + "$" + name);
 		var constructor = type.getDeclaredConstructor();
 		constructor.setAccessible(true);
 		var method = type.getDeclaredMethod("loadImpl", L2Properties.class);

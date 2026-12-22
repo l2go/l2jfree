@@ -18,7 +18,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.util.function.Consumer;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.admincommands.AdminAI;
@@ -179,7 +178,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		
 		_log.info("AdminCommandHandler: Loaded " + size() + " handlers.");
 		
-		for (String cmd : Config.GM_COMMAND_PRIVILEGES.keySet())
+		for (String cmd : Settings.current().commandPrivilege().levels().keySet())
 			if (get(cmd) == null)
 				_log.info("AdminCommandHandler: Command \"" + cmd + "\" isn't used anymore.");
 	}
@@ -189,7 +188,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		registerAll(handler, handler.getAdminCommandList());
 		
 		for (String element : handler.getAdminCommandList())
-			if (!Config.GM_COMMAND_PRIVILEGES.containsKey(element))
+			if (!Settings.current().commandPrivilege().levels().containsKey(element))
 				_log.warn("Command \"" + element + "\" have no access level definition. Can't be used.");
 	}
 	
@@ -224,14 +223,14 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 			return;
 		}
 		
-		if (!Config.GM_COMMAND_PRIVILEGES.containsKey(command))
+		if (!Settings.current().commandPrivilege().levels().containsKey(command))
 		{
 			activeChar.sendMessage("It has no access level definition. It can't be used.");
 			_log.warn(message + "' has no access level definition. It can't be used.");
 			return;
 		}
 		
-		if (activeChar.getAccessLevel() < Config.GM_COMMAND_PRIVILEGES.get(command))
+		if (activeChar.getAccessLevel() < Settings.current().commandPrivilege().levels().get(command))
 		{
 			activeChar.sendMessage("You don't have sufficient privileges.");
 			_log.warn(activeChar + " does not have sufficient privileges for '" + message + "'.");

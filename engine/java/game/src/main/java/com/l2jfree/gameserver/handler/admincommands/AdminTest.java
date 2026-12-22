@@ -14,9 +14,10 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -120,8 +121,9 @@ public class AdminTest implements IAdminCommandHandler
 		}
 		else if (cmd.equals("admin_known"))
 		{
-			Config.TEST_KNOWNLIST = !Config.TEST_KNOWNLIST;
-			activeChar.sendMessage("Knownlist debug is " + (Config.TEST_KNOWNLIST ? "enabled" : "disabled") + ".");
+			WorldServices.publish(
+					settings -> settings.withRuntime(settings.runtime().withTestKnownlist(!settings.runtime().testKnownlist())));
+			activeChar.sendMessage("Knownlist debug is " + (Settings.current().runtime().testKnownlist() ? "enabled" : "disabled") + ".");
 		}
 		else if (cmd.equals("admin_targets"))
 		{

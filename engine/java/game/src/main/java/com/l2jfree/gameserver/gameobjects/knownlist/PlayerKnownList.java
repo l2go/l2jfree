@@ -14,7 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.knownlist;
 
-import com.l2jfree.Config;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -116,7 +116,7 @@ public final class PlayerKnownList extends PlayableKnownList
 		// Send Server-Client Packet DeleteObject to the L2Player
 		getActiveChar().sendPacket(new DeleteObject(object));
 		
-		if (Config.TEST_KNOWNLIST && getActiveChar().isGM() && object instanceof L2Npc)
+		if (Settings.current().runtime().testKnownlist() && getActiveChar().isGM() && object instanceof L2Npc)
 			getActiveChar().sendMessage("Knownlist,removed NPC: " + object.getName());
 		return true;
 	}
