@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import static com.l2jfree.gameserver.network.packets.client.AugmentRules.*;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -23,55 +25,44 @@ import com.l2jfree.gameserver.network.packets.server.ExPutItemResultForVariation
  * Format:(ch) d
  * @author  -Wooden-
  */
-public final class RequestConfirmTargetItem extends AbstractRefinePacket
+public record RequestConfirmTargetItem(int itemObjId)
 {
-	private static final String _C__D0_29_REQUESTCONFIRMTARGETITEM = "[C] D0:29 RequestConfirmTargetItem";
-	
-	private int _itemObjId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestConfirmTargetItem read(PacketReader in)
 	{
-		_itemObjId = readD();
+		int itemObjId = in.readD();
+		return new RequestConfirmTargetItem(itemObjId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
-		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(_itemObjId);
+		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(itemObjId);
 		if (item == null)
 		{
-			requestFailed(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
+			session.fail(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
 			return;
 		}
 		
 		if (!isValid(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		if (!isValid(activeChar, item))
 		{
 			// Different system message here
 			if (item.isAugmented())
-				requestFailed(SystemMessageId.ONCE_AN_ITEM_IS_AUGMENTED_IT_CANNOT_BE_AUGMENTED_AGAIN);
+				session.fail(SystemMessageId.ONCE_AN_ITEM_IS_AUGMENTED_IT_CANNOT_BE_AUGMENTED_AGAIN);
 			else
-				requestFailed(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
+				session.fail(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
 			return;
 		}
 		
-		sendPacket(new ExPutItemResultForVariationMake(_itemObjId));
-		sendPacket(SystemMessageId.SELECT_THE_CATALYST_FOR_AUGMENTATION);
+		session.send(new ExPutItemResultForVariationMake(itemObjId));
+		session.send(SystemMessageId.SELECT_THE_CATALYST_FOR_AUGMENTATION);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_29_REQUESTCONFIRMTARGETITEM;
+		session.actionFailed();
 	}
 }

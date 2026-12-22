@@ -14,6 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import static com.l2jfree.gameserver.network.packets.client.EnchantRules.*;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -30,25 +35,24 @@ import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.tools.random.Rnd;
 
-public class RequestEnchantItem extends AbstractEnchantPacket
+/** [C] 5F RequestEnchantItem c[dd] */
+public record RequestEnchantItem(int objectId)
 {
-	private static final String _C__REQUESTENCHANTITEM = "[C] 5F RequestEnchantItem c[dd]";
-	
-	private int _objectId = 0;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	//private int				_unk;
 	
-	@Override
-	protected void readImpl()
+	public static RequestEnchantItem read(PacketReader in)
 	{
-		_objectId = readD();
-		/*_unk = */readD();
+		int objectId = 0;
+		objectId = in.readD();
+		/*_unk = */in.readD();
+		return new RequestEnchantItem(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -58,16 +62,16 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 			return;
 		}
 		
-		if (_objectId == 0)
+		if (objectId == 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// Restrict enchant during restart/shutdown (because of an existing exploit)
 		if (Shutdown.isActionDisabled(DisableType.ENCHANT))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
@@ -77,17 +81,17 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 			// Cancel trade
 			activeChar.cancelActiveTrade();
 			activeChar.setActiveEnchantItem(null);
-			requestFailed(SystemMessageId.CANNOT_PICKUP_OR_USE_ITEM_WHILE_TRADING);
+			session.fail(SystemMessageId.CANNOT_PICKUP_OR_USE_ITEM_WHILE_TRADING);
 			return;
 		}
 		else if (activeChar.getPrivateStoreType() != L2Player.STORE_PRIVATE_NONE)
 		{
 			activeChar.setActiveEnchantItem(null);
-			requestFailed(SystemMessageId.CANNOT_ENCHANT_WHILE_STORE);
+			session.fail(SystemMessageId.CANNOT_ENCHANT_WHILE_STORE);
 			return;
 		}
 		
-		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(objectId);
 		L2ItemInstance scroll = activeChar.getActiveEnchantItem();
 		L2ItemInstance support = activeChar.getActiveEnchantSupportItem();
 		if (_log.isDebugEnabled())
@@ -95,14 +99,14 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 		if (item == null || scroll == null || item.isWear())
 		{
 			activeChar.setActiveEnchantItem(null);
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			return;
 		}
 		else if (item.getLocation() != L2ItemInstance.ItemLocation.INVENTORY
 				&& item.getLocation() != L2ItemInstance.ItemLocation.PAPERDOLL)
 		{
 			activeChar.setActiveEnchantItem(null);
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			return;
 		}
 		
@@ -121,7 +125,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 		// first validation check
 		if (!scrollTemplate.isValid(item, supportTemplate) || !isEnchantable(item))
 		{
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			activeChar.setActiveEnchantItem(null);
 			activeChar.sendPacket(new EnchantResult(2, 0, 0));
 			return;
@@ -142,7 +146,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 		scroll = activeChar.getInventory().destroyItem("Enchant", scroll.getObjectId(), 1, activeChar, item);
 		if (scroll == null)
 		{
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			activeChar.setActiveEnchantItem(null);
 			activeChar.sendPacket(new EnchantResult(2, 0, 0));
 			return;
@@ -155,7 +159,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 			support = activeChar.getInventory().destroyItem("Enchant", support.getObjectId(), 1, activeChar, item);
 			if (support == null)
 			{
-				requestFailed(SystemMessageId.NOT_ENOUGH_ITEMS);
+				session.fail(SystemMessageId.NOT_ENOUGH_ITEMS);
 				Util.handleIllegalPlayerAction(activeChar, "Player " + activeChar.getName()
 						+ " tried to enchant with a support item he doesn't have", Settings.current().options().defaultPunish());
 				activeChar.setActiveEnchantItem(null);
@@ -229,20 +233,20 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 							sm = new SystemMessage(SystemMessageId.EQUIPMENT_S1_S2_REMOVED);
 							sm.addNumber(item.getEnchantLevel());
 							sm.addItemName(item);
-							sendPacket(sm);
+							session.send(sm);
 						}
 						else
 						{
 							sm = new SystemMessage(SystemMessageId.S1_DISARMED);
 							sm.addItemName(item);
-							sendPacket(sm);
+							session.send(sm);
 						}
 						L2ItemInstance[] unequiped =
 								activeChar.getInventory().unEquipItemInSlotAndRecord(item.getLocationSlot());
 						InventoryUpdate iu = new InventoryUpdate();
 						for (L2ItemInstance element : unequiped)
 							iu.addItem(element);
-						sendPacket(iu);
+						session.send(iu);
 						iu = null;
 					}
 					
@@ -280,7 +284,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 						}
 						sm = new SystemMessage(SystemMessageId.S1_DISAPPEARED);
 						sm.addItemName(destroyItem);
-						sendPacket(sm);
+						session.send(sm);
 						L2World.getInstance().removeObject(destroyItem);
 						
 						L2ItemInstance crystals = null;
@@ -292,7 +296,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 							sm = new SystemMessage(SystemMessageId.EARNED_S2_S1_S);
 							sm.addItemName(crystals);
 							sm.addItemNumber(count);
-							sendPacket(sm);
+							session.send(sm);
 						}
 						if (crystals != null)
 						{
@@ -312,12 +316,6 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 		activeChar.broadcastUserInfo();
 		activeChar.setActiveEnchantItem(null);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTENCHANTITEM;
+		session.actionFailed();
 	}
 }

@@ -72,12 +72,12 @@ public record RequestAnswerJoinPledge(int answer)
 			RequestJoinPledge requestPacket = (RequestJoinPledge)requestor.getRequest().getRequestPacket();
 			L2Clan clan = requestor.getClan();
 			// we must double check this cause during response time conditions can be changed, i.e. another player could join clan
-			if (clan.checkClanJoinCondition(requestor, activeChar, requestPacket.getSubPledgeType()))
+			if (clan.checkClanJoinCondition(requestor, activeChar, requestPacket.pledgeType()))
 			{
 				session.send(new JoinPledge(requestor.getClanId()));
 				
-				activeChar.setSubPledgeType(requestPacket.getSubPledgeType());
-				if (requestPacket.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
+				activeChar.setSubPledgeType(requestPacket.pledgeType());
+				if (requestPacket.pledgeType() == L2Clan.SUBUNIT_ACADEMY)
 				{
 					activeChar.setPledgeRank(9); // academy
 					activeChar.setLvlJoinedAcademy(activeChar.getLevel());

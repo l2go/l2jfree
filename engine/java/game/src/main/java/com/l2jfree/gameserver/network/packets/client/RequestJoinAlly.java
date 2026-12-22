@@ -19,7 +19,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.AskJoinAlly;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
@@ -29,49 +30,44 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * another clan.
  * 
  */
-public class RequestJoinAlly extends L2ClientPacket
+public record RequestJoinAlly(int objectId)
 {
-	private static final String _C__82_REQUESTJOINALLY = "[C] 82 RequestJoinAlly";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestJoinAlly read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestJoinAlly(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.getClan() == null)
 		{
-			requestFailed(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
+			session.fail(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
 			return;
 		}
 		
 		L2Object obj = null;
 		// Get object from target
-		if (activeChar.getTargetId() == _objectId)
+		if (activeChar.getTargetId() == objectId)
 			obj = activeChar.getTarget();
 		// Try to get object from world
 		if (obj == null)
-			obj = L2World.getInstance().getPlayer(_objectId);
+			obj = L2World.getInstance().getPlayer(objectId);
 		
 		if (!(obj instanceof L2Player))
 		{
-			requestFailed(SystemMessageId.YOU_HAVE_INVITED_THE_WRONG_TARGET);
+			session.fail(SystemMessageId.YOU_HAVE_INVITED_THE_WRONG_TARGET);
 			return;
 		}
 		
 		L2Player target = (L2Player)obj;
 		if (!L2Clan.checkAllyJoinCondition(activeChar, target) || !activeChar.getRequest().setRequest(target, this))
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -80,14 +76,8 @@ public class RequestJoinAlly extends L2ClientPacket
 		sm.addString(activeChar.getName());
 		target.sendPacket(sm);
 		target.sendPacket(new AskJoinAlly(activeChar.getObjectId(), activeChar.getClan().getAllyName()));
-		sendPacket(SystemMessageId.YOU_INVITED_FOR_ALLIANCE);
+		session.send(SystemMessageId.YOU_INVITED_FOR_ALLIANCE);
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__82_REQUESTJOINALLY;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

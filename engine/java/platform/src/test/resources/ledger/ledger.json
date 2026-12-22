@@ -253,17 +253,8 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 16, "classes": {
+    "clientPacketsWithLogic": { "total": 7, "classes": {
       "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestConfirmGemStone": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestConfirmRefinerItem": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestConfirmTargetItem": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestEnchantItem": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestExTryToPutEnchantSupportItem": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestExTryToPutEnchantTargetItem": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestJoinAlly": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestJoinPledge": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestRefine": 1,
       "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1,
       "com.l2jfree.loginserver.network.packets.client.AuthGameGuard": 1,
       "com.l2jfree.loginserver.network.packets.client.RequestAuthLogin": 1,

@@ -14,6 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import static com.l2jfree.gameserver.network.packets.client.EnchantRules.*;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.world.L2World;
@@ -24,31 +29,31 @@ import com.l2jfree.gameserver.network.packets.server.ExPutEnchantTargetItemResul
  * @author evill33t
  * 
  */
-public class RequestExTryToPutEnchantTargetItem extends AbstractEnchantPacket
+public record RequestExTryToPutEnchantTargetItem(int objectId)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final String _C__D0_78_REQUESTEXTRYTOPUTENCHANTTARGETITEM =
 			"[C] D0 4F RequestExTryToPutEnchantTargetItem";
 	
-	private int _objectId = 0;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExTryToPutEnchantTargetItem read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = 0;
+		objectId = in.readD();
+		return new RequestExTryToPutEnchantTargetItem(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		if (_objectId == 0)
+		if (objectId == 0)
 		{
 			if (_log.isDebugEnabled())
 				_log.info("ENCHANT: Nonexisting item dragged on. Bye.");
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -56,11 +61,11 @@ public class RequestExTryToPutEnchantTargetItem extends AbstractEnchantPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.info("ENCHANT: Item dragged on while enchanting. Bye.");
-			requestFailed(SystemMessageId.ENCHANTMENT_ALREADY_IN_PROGRESS);
+			session.fail(SystemMessageId.ENCHANTMENT_ALREADY_IN_PROGRESS);
 			return;
 		}
 		
-		L2ItemInstance item = (L2ItemInstance)L2World.getInstance().findObject(_objectId);
+		L2ItemInstance item = (L2ItemInstance)L2World.getInstance().findObject(objectId);
 		if (_log.isDebugEnabled())
 			_log.info("ENCHANT: Trying to insert " + item + " to enchanting slot.");
 		L2ItemInstance scroll = activeChar.getActiveEnchantItem();
@@ -69,7 +74,7 @@ public class RequestExTryToPutEnchantTargetItem extends AbstractEnchantPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.info("ENCHANT: Slot item is null. Bye.");
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			return;
 		}
 		
@@ -79,7 +84,7 @@ public class RequestExTryToPutEnchantTargetItem extends AbstractEnchantPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.info("ENCHANT: Slot item is invalid. Bye.");
-			sendPacket(SystemMessageId.DOES_NOT_FIT_SCROLL_CONDITIONS);
+			session.send(SystemMessageId.DOES_NOT_FIT_SCROLL_CONDITIONS);
 			activeChar.setActiveEnchantItem(null);
 			activeChar.sendPacket(new ExPutEnchantTargetItemResult(0));
 			return;
@@ -88,14 +93,8 @@ public class RequestExTryToPutEnchantTargetItem extends AbstractEnchantPacket
 			_log.info("Item added to enchanting slot: " + item);
 		activeChar.setIsEnchanting(true);
 		activeChar.setActiveEnchantTimestamp(System.currentTimeMillis());
-		activeChar.sendPacket(new ExPutEnchantTargetItemResult(_objectId));
+		activeChar.sendPacket(new ExPutEnchantTargetItemResult(objectId));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_78_REQUESTEXTRYTOPUTENCHANTTARGETITEM;
+		session.actionFailed();
 	}
 }

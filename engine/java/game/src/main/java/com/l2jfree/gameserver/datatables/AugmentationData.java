@@ -35,7 +35,7 @@ import com.l2jfree.gameserver.model.L2Augmentation;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.Stats;
-import com.l2jfree.gameserver.network.packets.client.AbstractRefinePacket;
+import com.l2jfree.gameserver.network.packets.client.AugmentRules;
 
 /**
  * This class manages the augmentation data and can also create new augmentations.
@@ -546,31 +546,31 @@ public class AugmentationData
 		
 		switch (lifeStoneGrade)
 		{
-			case AbstractRefinePacket.GRADE_NONE:
+			case AugmentRules.GRADE_NONE:
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationNGSkillChance())
 					generateSkill = true;
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationNGGlowChance())
 					generateGlow = true;
 				break;
-			case AbstractRefinePacket.GRADE_MID:
+			case AugmentRules.GRADE_MID:
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationMidSkillChance())
 					generateSkill = true;
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationMidGlowChance())
 					generateGlow = true;
 				break;
-			case AbstractRefinePacket.GRADE_HIGH:
+			case AugmentRules.GRADE_HIGH:
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationHighSkillChance())
 					generateSkill = true;
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationHighGlowChance())
 					generateGlow = true;
 				break;
-			case AbstractRefinePacket.GRADE_TOP:
+			case AugmentRules.GRADE_TOP:
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationTopSkillChance())
 					generateSkill = true;
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationTopGlowChance())
 					generateGlow = true;
 				break;
-			case AbstractRefinePacket.GRADE_ACC:
+			case AugmentRules.GRADE_ACC:
 				if (WorldRandom.current().get(1, 100) <= Settings.current().enchant().augmentationAccSkillChance())
 					generateSkill = true;
 		}

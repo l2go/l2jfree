@@ -24,20 +24,23 @@ import com.l2jfree.gameserver.gameobjects.base.Race;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 
-public abstract class AbstractEnchantPacket extends L2ClientPacket
+public final class EnchantRules
 {
+	private EnchantRules()
+	{
+	}
+	
 	public static final Map<Integer, EnchantScroll> _scrolls = new LinkedHashMap<Integer, EnchantScroll>();
 	public static final Map<Integer, EnchantItem> _supports = new LinkedHashMap<Integer, EnchantItem>();
 	
 	public static class EnchantItem
 	{
-		protected final boolean _isWeapon;
-		protected final int _grade;
-		protected final int _maxEnchantLevel;
-		protected final int _chanceAdd;
-		protected final int[] _itemIds;
+		final boolean _isWeapon;
+		final int _grade;
+		final int _maxEnchantLevel;
+		final int _chanceAdd;
+		final int[] _itemIds;
 		
 		public EnchantItem(boolean wep, int type, int level, int chance, int[] itemIds)
 		{
@@ -307,7 +310,7 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 	/**
 	 * Return enchant template for scroll
 	 */
-	protected static final EnchantScroll getEnchantScroll(L2ItemInstance scroll)
+	static final EnchantScroll getEnchantScroll(L2ItemInstance scroll)
 	{
 		return _scrolls.get(scroll.getItemId());
 	}
@@ -315,7 +318,7 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 	/**
 	 * Return enchant template for support item
 	 */
-	protected static final EnchantItem getSupportItem(L2ItemInstance item)
+	static final EnchantItem getSupportItem(L2ItemInstance item)
 	{
 		return _supports.get(item.getItemId());
 	}
@@ -323,7 +326,7 @@ public abstract class AbstractEnchantPacket extends L2ClientPacket
 	/**
 	 * Return true if item can be enchanted
 	 */
-	protected static final boolean isEnchantable(L2ItemInstance item)
+	static final boolean isEnchantable(L2ItemInstance item)
 	{
 		if (!Settings.current().enchant().enchantHeroWeapons() && item.isHeroItem())
 			return false;
