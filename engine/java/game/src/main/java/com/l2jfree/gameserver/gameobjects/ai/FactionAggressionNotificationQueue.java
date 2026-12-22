@@ -145,12 +145,12 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 	}
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final HashMap<String, FactionAggressionNotificationQueue> _queues =
 				new HashMap<String, FactionAggressionNotificationQueue>();
 		
-		State()
+		PerWorld()
 		{
 			ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
 				@Override
@@ -162,9 +162,9 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 		}
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static void add(String factionId, L2Npc npc, L2Creature target)

@@ -231,14 +231,14 @@ public abstract class L2Effect implements FuncOwner, Runnable
 	}
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	private final Runnable ON_START = new Runnable() {

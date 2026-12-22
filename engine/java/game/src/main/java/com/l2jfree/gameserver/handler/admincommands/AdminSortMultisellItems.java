@@ -61,7 +61,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 	private static final Logger _log = LoggerFactory.getLogger(AdminSortMultisellItems.class);
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		boolean MULTISELL_GENERATE_OUTPUT_TEXT = true;
 		boolean MULTISELL_BREAK_PROCESS = false;
@@ -80,9 +80,9 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		int DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	private static String dataPath()

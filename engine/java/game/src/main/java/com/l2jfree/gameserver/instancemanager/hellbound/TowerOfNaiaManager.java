@@ -48,14 +48,14 @@ public final class TowerOfNaiaManager
 	public static final int DARION_ID = 25603;
 	
 	/** What one world holds of this class. */
-	static final class State
+	public static final class PerWorld
 	{
-		List<TowerOfNaiaRoom> ROOMS = new ArrayList<TowerOfNaiaRoom>();
+		public List<TowerOfNaiaRoom> ROOMS = new ArrayList<TowerOfNaiaRoom>();
 	}
 	
-	static State worldState()
+	public static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	private int _instanceCount = 0;

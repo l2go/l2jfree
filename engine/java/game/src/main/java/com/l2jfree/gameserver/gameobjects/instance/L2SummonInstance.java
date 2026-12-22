@@ -47,14 +47,14 @@ public class L2SummonInstance extends L2Summon
 	private static final int SUMMON_LIFETIME_INTERVAL = 1200000; // 20 minutes
 	private Future<?> _summonConsumeTask;
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		int _lifeTime = SUMMON_LIFETIME_INTERVAL;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public L2SummonInstance(int objectId, L2NpcTemplate template, L2Player owner, L2SkillSummon skill)

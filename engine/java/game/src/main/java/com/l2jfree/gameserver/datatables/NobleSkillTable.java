@@ -33,11 +33,11 @@ public final class NobleSkillTable
 	private static final int[] NOBLE_SKILL_IDS = { 325, 326, 327, 1323, 1324, 1325, 1326, 1327 };
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final ArrayList<L2Skill> _nobleSkills = new ArrayList<L2Skill>();
 		
-		State()
+		PerWorld()
 		{
 			for (int skillId : NOBLE_SKILL_IDS)
 				_nobleSkills.add(SkillTable.getInstance().getInfo(skillId, 1));
@@ -52,9 +52,9 @@ public final class NobleSkillTable
 		worldState();
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static Iterable<L2Skill> getNobleSkills()

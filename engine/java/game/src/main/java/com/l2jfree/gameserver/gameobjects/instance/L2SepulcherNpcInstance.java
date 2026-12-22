@@ -46,14 +46,14 @@ import com.l2jfree.gameserver.util.Util;
 public class L2SepulcherNpcInstance extends L2Npc
 {
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		Map<Integer, Integer> _hallGateKeepers = new LinkedHashMap<Integer, Integer>();
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	protected Future<?> _closeTask = null;

@@ -638,14 +638,14 @@ public class L2Spawn
 	}
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		SpawnListener[] _spawnListeners = new SpawnListener[0];
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static void addSpawnListener(SpawnListener listener)

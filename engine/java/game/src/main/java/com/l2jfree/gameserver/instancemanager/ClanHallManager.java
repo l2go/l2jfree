@@ -44,14 +44,14 @@ public class ClanHallManager
 	private final Map<Integer, ClanHall[]> _townClanHalls;
 	private final Town[] _towns;
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		boolean _loaded = false;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static ClanHallManager getInstance()

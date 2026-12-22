@@ -30,15 +30,15 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
 public class AdminVitality implements IAdminCommandHandler
 {
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		int level = 0;
 		int vitality = 0;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	private static final String[] ADMIN_COMMANDS = { "admin_set_vitality", "admin_set_vitality_level",

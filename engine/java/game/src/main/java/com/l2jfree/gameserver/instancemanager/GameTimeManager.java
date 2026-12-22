@@ -203,14 +203,14 @@ public final class GameTimeManager
 	
 	private static final long _gameStarted = WorldClock.current().millis();
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		volatile int _gameTicks;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static int getGameTicks()

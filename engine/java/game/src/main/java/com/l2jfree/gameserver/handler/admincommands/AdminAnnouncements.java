@@ -46,14 +46,14 @@ public class AdminAnnouncements implements IAdminCommandHandler
 			"admin_announce_menu", "admin_reload_autoannounce", "admin_disable_chat", "admin_enable_chat", "admin_ca",
 			"admin_anno" };
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		ScheduledFuture<?> _chatReEnable = null;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	@Override

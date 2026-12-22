@@ -60,14 +60,14 @@ public class AdminSkill implements IAdminCommandHandler
 			"admin_cast_skill", "admin_give_full_skills" };
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		L2Skill[] adminSkills;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	@Override

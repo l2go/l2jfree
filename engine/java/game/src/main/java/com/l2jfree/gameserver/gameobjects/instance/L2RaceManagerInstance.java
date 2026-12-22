@@ -44,7 +44,7 @@ public class L2RaceManagerInstance extends L2Npc
 	public static final int WINDOW_START = 0;
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		List<L2RaceManagerInstance> _managers;
 		int _raceNumber = 4;
@@ -54,9 +54,9 @@ public class L2RaceManagerInstance extends L2Npc
 		MonRaceInfo _packet;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	// Time Constants

@@ -64,7 +64,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 	private static final String[] ADMIN_COMMANDS = { "admin_smartshop" };
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		List<Integer> smartList;
 		List<Boolean> questList;
@@ -74,9 +74,9 @@ public class AdminSmartShop implements IAdminCommandHandler
 		int _itemsPerView = 9;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	// Any number will do as long as it can be divided by 3, for viewing sake =P
@@ -162,11 +162,11 @@ public class AdminSmartShop implements IAdminCommandHandler
 		if (worldState().smartList.isEmpty())
 		{
 			worldState().itemsStart = 0;
-			itemsEnd = -1;
-			weapnStart = -1;
-			weapnEnd = -1;
-			armorStart = -1;
-			armorEnd = -1;
+			worldState().itemsEnd = -1;
+			worldState().weapnStart = -1;
+			worldState().weapnEnd = -1;
+			worldState().armorStart = -1;
+			worldState().armorEnd = -1;
 			
 			worldState().smartList.clear();
 			worldState().questList.clear();
@@ -403,15 +403,15 @@ public class AdminSmartShop implements IAdminCommandHandler
 					worldState().smartList.add(i);
 					index++;
 					
-					if (selectQuery.contains("FROM armor_template") && (armorStart == -1 || itemsEnd == -1))
+					if (selectQuery.contains("FROM armor_template") && (worldState().armorStart == -1 || worldState().itemsEnd == -1))
 					{
-						armorStart = index;
-						itemsEnd = index - 1;
+						worldState().armorStart = index;
+						worldState().itemsEnd = index - 1;
 					}
-					else if (selectQuery.contains("FROM weapon_template") && (armorEnd == -1 || weapnStart == -1))
+					else if (selectQuery.contains("FROM weapon_template") && (worldState().armorEnd == -1 || worldState().weapnStart == -1))
 					{
-						weapnStart = index;
-						armorEnd = index - 1;
+						worldState().weapnStart = index;
+						worldState().armorEnd = index - 1;
 					}
 				}
 				rset.close();
@@ -419,7 +419,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 				
 			}
 			
-			weapnEnd = index - 1;
+			worldState().weapnEnd = index - 1;
 		}
 		catch (Exception e)
 		{
@@ -593,23 +593,23 @@ public class AdminSmartShop implements IAdminCommandHandler
 		int index = worldState().itemsStart, endId = worldState().smartList.size(), start = worldState().itemsStart, view = valueOfMark("_view", marks);
 		if (marks.contains("_items"))
 		{
-			endId = itemsEnd;
+			endId = worldState().itemsEnd;
 		}
 		else if (marks.contains("_armor"))
 		{
-			start = armorStart;
-			endId = armorEnd;
+			start = worldState().armorStart;
+			endId = worldState().armorEnd;
 		}
 		else if (marks.contains("_weapn"))
 		{
-			start = weapnStart;
-			endId = weapnEnd;
+			start = worldState().weapnStart;
+			endId = worldState().weapnEnd;
 		}
 		
 		if (marks.contains("_equip"))
 		{
-			start = armorStart;
-			endId = weapnEnd;
+			start = worldState().armorStart;
+			endId = worldState().weapnEnd;
 		}
 		
 		index = start;
@@ -651,8 +651,8 @@ public class AdminSmartShop implements IAdminCommandHandler
 		else if (marks.contains("_searchAll") || marks.contains("_idList") || marks.contains("_grade="))
 		{
 			int listSize =
-					(marks.contains("_equip")) ? weapnEnd : (marks.contains("_armor")) ? armorEnd : (marks
-							.contains("_weapn")) ? weapnEnd : (marks.contains("_items")) ? itemsEnd : worldState().smartList.size();
+					(marks.contains("_equip")) ? worldState().weapnEnd : (marks.contains("_armor")) ? worldState().armorEnd : (marks
+							.contains("_weapn")) ? worldState().weapnEnd : (marks.contains("_items")) ? worldState().itemsEnd : worldState().smartList.size();
 			
 			list = getSearchItems(marks, worldState().smartList.subList(i, listSize));
 		}
@@ -929,18 +929,18 @@ public class AdminSmartShop implements IAdminCommandHandler
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " does not exist!</center></font><br>";
 				else if (mark.contains("_equip")
-						&& (worldState().smartList.indexOf(itemid) < armorStart || worldState().smartList.indexOf(itemid) > weapnEnd))
+						&& (worldState().smartList.indexOf(itemid) < worldState().armorStart || worldState().smartList.indexOf(itemid) > worldState().weapnEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not equippable!</center></font><br>";
 				else if (mark.contains("_armor")
-						&& (worldState().smartList.indexOf(itemid) < armorStart || worldState().smartList.indexOf(itemid) > armorEnd))
+						&& (worldState().smartList.indexOf(itemid) < worldState().armorStart || worldState().smartList.indexOf(itemid) > worldState().armorEnd))
 					message += "<font color = \"FF0000\"><center>Warning! " + s + " not in Armors!</center></font><br>";
 				else if (mark.contains("_weapn")
-						&& (worldState().smartList.indexOf(itemid) < weapnStart || worldState().smartList.indexOf(itemid) > weapnEnd))
+						&& (worldState().smartList.indexOf(itemid) < worldState().weapnStart || worldState().smartList.indexOf(itemid) > worldState().weapnEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not in Weapons!</center></font><br>";
 				else if (mark.contains("_items")
-						&& (worldState().smartList.indexOf(itemid) < worldState().itemsStart || worldState().smartList.indexOf(itemid) > itemsEnd))
+						&& (worldState().smartList.indexOf(itemid) < worldState().itemsStart || worldState().smartList.indexOf(itemid) > worldState().itemsEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not in EtcItems!</center></font><br>";
 				else if (mark.contains("_quest") && !worldState().questList.get(worldState().smartList.indexOf(itemid)))
@@ -1494,20 +1494,20 @@ public class AdminSmartShop implements IAdminCommandHandler
 		
 		if (marks.contains("_armor"))
 		{
-			pages = (armorEnd - armorStart);
+			pages = (worldState().armorEnd - worldState().armorStart);
 		}
 		else if (marks.contains("_weapn"))
 		{
-			pages = weapnEnd - weapnStart;
+			pages = worldState().weapnEnd - worldState().weapnStart;
 		}
 		else if (marks.contains("_items"))
 		{
-			pages = itemsEnd - worldState().itemsStart;
+			pages = worldState().itemsEnd - worldState().itemsStart;
 		}
 		
 		if (marks.contains("_equip"))
 		{
-			pages = weapnEnd - armorStart;
+			pages = worldState().weapnEnd - worldState().armorStart;
 		}
 		
 		int view = valueOfMark("_view", marks);

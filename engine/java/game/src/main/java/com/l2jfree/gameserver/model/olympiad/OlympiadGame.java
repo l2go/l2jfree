@@ -72,15 +72,15 @@ public class OlympiadGame
 	private static final String COMP_LOST = "competitions_lost";
 	private static final String COMP_DRAWN = "competitions_drawn";
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		boolean _battleStarted;
 		boolean _gameIsStarted;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public int _damageP1 = 0;

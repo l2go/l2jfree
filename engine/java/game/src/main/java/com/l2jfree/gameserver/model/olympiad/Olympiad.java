@@ -62,16 +62,16 @@ public final class Olympiad
 	private static final Logger _log = LoggerFactory.getLogger(Olympiad.class);
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		Map<Integer, StatsSet> _nobles;
 		List<L2Player> _nonClassBasedRegisters;
 		Map<Integer, List<L2Player>> _classBasedRegisters;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	protected List<StatsSet> _heroesToBe;

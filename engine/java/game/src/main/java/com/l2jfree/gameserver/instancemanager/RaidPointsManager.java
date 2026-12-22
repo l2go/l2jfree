@@ -39,14 +39,14 @@ public final class RaidPointsManager
 	private static final Logger _log = LoggerFactory.getLogger(RaidPointsManager.class);
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final Map<Integer, Map<Integer, Integer>> _list = new ConcurrentHashMap<Integer, Map<Integer, Integer>>();
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static void init()

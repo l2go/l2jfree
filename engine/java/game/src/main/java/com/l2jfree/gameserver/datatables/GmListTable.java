@@ -35,14 +35,14 @@ public final class GmListTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(GmListTable.class);
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final Map<L2Player, Boolean> _allGms = new ConcurrentHashMap<L2Player, Boolean>();
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	/** Shouldn't be instantiated */

@@ -38,7 +38,7 @@ public final class L2UrnInstance extends L2NpcInstance
 	}
 	
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		int _ingredient1;
 		int _ingCount1;
@@ -51,9 +51,9 @@ public final class L2UrnInstance extends L2NpcInstance
 		int tempChance;
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	@Override

@@ -87,16 +87,16 @@ public class Quest extends ManagedScript
 	
 	/** HashMap containing events from String value of the event */
 	/** What one world holds of this class. */
-	static final class State
+	static final class PerWorld
 	{
 		final Map<String, List<QuestTimer>> _allEventTimers =
 				new ConcurrentHashMap<String, List<QuestTimer>>();
 		Map<String, Quest> _allEventsS = new LinkedHashMap<String, Quest>();
 	}
 	
-	static State worldState()
+	static PerWorld worldState()
 	{
-		return WorldServices.current().get(State.class, State::new);
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	/** HashMap containing lists of timers from the name of the timer */
