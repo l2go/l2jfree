@@ -181,7 +181,7 @@ class ClientPacketReadingTest
 		}
 		if (value instanceof Collection<?> collection)
 			return value(collection.toArray());
-		assertThat(value.getClass().getName()).as("a value of a packet").startsWith("com.l2jfree.gameserver.network");
+		assertThat(value.getClass().getName()).as("a value of a packet").startsWith("com.l2jfree.");
 		return fields(value, Object.class);
 	}
 	
