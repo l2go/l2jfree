@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Set;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.instance.QueenAntInstance;
 import com.l2jfree.gameserver.gameobjects.instance.QueenAntLarvaInstance;
@@ -62,7 +62,7 @@ public final class QueenAntManager
 			nurseSpawn.setLocy(QUEEN_ANT_POS.y + (int)(400 * Math.sin(i * 1.407)));
 			nurseSpawn.setLocz(QUEEN_ANT_POS.z);
 			nurseSpawn.setHeading(QUEEN_ANT_POS.heading);
-			nurseSpawn.setRespawnDelay(Config.NURSEANT_RESPAWN_DELAY);
+			nurseSpawn.setRespawnDelay(Settings.current().boss().nurseAntRespawnDelay());
 			nurseSpawn.startRespawn();
 			
 			_nurses.add((QueenAntNurseInstance)nurseSpawn.doSpawn());

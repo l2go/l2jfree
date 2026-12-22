@@ -21,7 +21,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -1558,7 +1557,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	
 	public boolean checkCondition(L2Creature activeChar, L2Object target)
 	{
-		if (activeChar instanceof L2Player && ((L2Player)activeChar).isGM() && !Config.GM_SKILL_RESTRICTION)
+		if (activeChar instanceof L2Player && ((L2Player)activeChar).isGM() && !Settings.current().gm().skillRestriction())
 			return true;
 		
 		Condition preCondition = _preCondition;

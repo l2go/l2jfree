@@ -24,7 +24,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
@@ -114,7 +113,7 @@ public class ValakasManager extends BossLair
 			tempSpawn.setLocz(-1632);
 			tempSpawn.setHeading(833);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWV_ACTIVITYTIMEOFVALAKAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfValakas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(29028, tempSpawn);
 			
@@ -126,7 +125,7 @@ public class ValakasManager extends BossLair
 			tempSpawn.setLocz(-1632);
 			tempSpawn.setHeading(833);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWV_ACTIVITYTIMEOFVALAKAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfValakas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(32123, tempSpawn);
 		}
@@ -173,7 +172,7 @@ public class ValakasManager extends BossLair
 	@Override
 	public boolean isEnableEnterToLair()
 	{
-		return getPlayersInside().size() < Config.FWV_CAPACITYOFLAIR && super.isEnableEnterToLair();
+		return getPlayersInside().size() < Settings.current().boss().capacityOfLairOfValakas() && super.isEnableEnterToLair();
 	}
 	
 	// Do spawn teleport cube.
@@ -197,7 +196,7 @@ public class ValakasManager extends BossLair
 		{
 			_monsterSpawnTask =
 					ThreadPoolManager.getInstance().schedule(new ValakasSpawn(1, null),
-							Config.FWV_APPTIMEOFVALAKAS);
+							Settings.current().boss().appTimeOfValakas());
 		}
 	}
 	
@@ -231,9 +230,9 @@ public class ValakasManager extends BossLair
 					_valakas.setIsImmobilized(true);
 					_valakas.setIsInSocialAction(true);
 					
-					_state.setRespawnDate(WorldRandom.current().get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
-							+ Config.FWV_RANDOMINTERVALOFVALAKAS)
-							+ Config.FWV_ACTIVITYTIMEOFVALAKAS);
+					_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfValakas(), Settings.current().boss().fixIntervalOfValakas()
+							+ Settings.current().boss().randomIntervalOfValakas())
+							+ Settings.current().boss().activityTimeOfValakas());
 					_state.setState(GrandBossState.StateEnum.ALIVE);
 					_state.update();
 					
@@ -511,7 +510,7 @@ public class ValakasManager extends BossLair
 					_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(_valakas), 16);
 					
 					// Move at random.
-					if (Config.FWV_MOVEATRANDOM)
+					if (Settings.current().boss().moveAtRandom())
 					{
 						L2CharPosition pos =
 								new L2CharPosition(WorldRandom.current().get(211080, 214909), WorldRandom.current().get(-115841, -112822), -1662, 0);
@@ -522,7 +521,7 @@ public class ValakasManager extends BossLair
 					// Set delete task.
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(),
-									Config.FWV_ACTIVITYTIMEOFVALAKAS);
+									Settings.current().boss().activityTimeOfValakas());
 					
 					break;
 			}
@@ -614,8 +613,8 @@ public class ValakasManager extends BossLair
 		//init state of Valakas's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(WorldRandom.current().get(Config.FWV_FIXINTERVALOFVALAKAS, Config.FWV_FIXINTERVALOFVALAKAS
-					+ Config.FWV_RANDOMINTERVALOFVALAKAS));
+			_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfValakas(), Settings.current().boss().fixIntervalOfValakas()
+					+ Settings.current().boss().randomIntervalOfValakas()));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}

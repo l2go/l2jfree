@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.Config;
@@ -103,7 +104,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		else if (command.startsWith("admin_announce"))
 		{
 			// Call method from another class
-			if (Config.GM_ANNOUNCER_NAME)
+			if (Settings.current().gm().showAnnouncerName())
 				command += " [" + activeChar.getName() + "]";
 			Announcements.getInstance().handleAnnounce(command, 15);
 		}
@@ -114,7 +115,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		}
 		else if (command.startsWith("admin_anno"))
 		{
-			if (Config.GM_ANNOUNCER_NAME)
+			if (Settings.current().gm().showAnnouncerName())
 				command += " [" + activeChar.getName() + "]";
 			Announcements.getInstance().handleAnnounce(command, 11);
 		}
@@ -125,7 +126,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 				activeChar.sendMessage("You must //disable_chat before using this!");
 				return false;
 			}
-			if (Config.GM_ANNOUNCER_NAME)
+			if (Settings.current().gm().showAnnouncerName())
 				command += " [" + activeChar.getName() + "]";
 			CreatureSay cs =
 					new CreatureSay(activeChar.getObjectId(), SystemChatChannelId.Chat_Critical_Announce,

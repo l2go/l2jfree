@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.TradeListTable;
@@ -338,7 +337,7 @@ public class RequestBuyItem extends L2ClientPacket
 		}
 		
 		boolean paid = false;
-		if (!player.isGM() || (player.isGM() && (player.getAccessLevel() < Config.GM_FREE_SHOP)))
+		if (!player.isGM() || (player.isGM() && (player.getAccessLevel() < Settings.current().gm().canBuyFree())))
 		{
 			if ((taxedPriceTotal < 0) || !player.reduceAdena("Buy", taxedPriceTotal, (L2Creature)merchant, false))
 			{
@@ -356,7 +355,7 @@ public class RequestBuyItem extends L2ClientPacket
 				NpcCastle.addPurchaseTax(((L2MerchantInstance)merchant).getCastle(), taxTotal);
 		}
 		//  Check if player is GM and buying from GM shop or have proper access level
-		else if (list.isGm() && (player.getAccessLevel() < Config.GM_CREATE_ITEM))
+		else if (list.isGm() && (player.getAccessLevel() < Settings.current().gm().canShop()))
 		{
 			releaseReserved(list, accepted);
 			if (paid)

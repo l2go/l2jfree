@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.skills.effects.impl;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.geodata.GeoData;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.model.skills.templates.L2EffectType;
 import com.l2jfree.gameserver.network.packets.server.FlyToLocation;
 import com.l2jfree.gameserver.network.packets.server.FlyToLocation.FlyType;
 import com.l2jfree.gameserver.network.packets.server.ValidateLocation;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Util;
 
 /**
@@ -79,7 +79,7 @@ public final class EffectWarp extends L2Effect
 		y = _actor.getY() + y1;
 		z = _actor.getZ();
 		
-		if (Config.GEODATA > 0)
+		if (Settings.current().geodata().geoData() > 0)
 		{
 			Location destiny =
 					GeoData.getInstance().moveCheck(_actor.getX(), _actor.getY(), _actor.getZ(), x, y, z,

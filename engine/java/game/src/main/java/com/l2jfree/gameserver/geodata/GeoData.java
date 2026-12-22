@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.geodata;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2DoorInstance;
@@ -48,7 +48,7 @@ public class GeoData
 	
 	public static GeoData getInstance()
 	{
-		if (Config.GEODATA > 0)
+		if (Settings.current().geodata().geoData() > 0)
 			return GeoEngine.getInstance();
 		else
 			return SingletonHolder.INSTANCE;

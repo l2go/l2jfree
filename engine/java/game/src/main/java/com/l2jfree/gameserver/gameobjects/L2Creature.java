@@ -4183,7 +4183,7 @@ public abstract class L2Creature extends L2Object
 			dy = m._yDestination - m._yAccurate;
 		}
 		// Z coordinate will follow geodata or client values
-		if (Config.GEODATA > 0 && Settings.current().options().coordSynchronize() == 2 && !isFlying() && !isInsideZone(L2Zone.FLAG_WATER)
+		if (Settings.current().geodata().geoData() > 0 && Settings.current().options().coordSynchronize() == 2 && !isFlying() && !isInsideZone(L2Zone.FLAG_WATER)
 				&& !m.disregardingGeodata && GameTimeManager.getGameTicks() % 10 == 0
 				&& !(this instanceof L2BoatInstance) // once a second to reduce possible cpu load
 				&& !(this instanceof L2AirShipInstance))
@@ -4468,7 +4468,7 @@ public abstract class L2Creature extends L2Object
 		
 		// make water move short and use no geodata checks for swimming chars
 		// distance in a click can easily be over 3000
-		if (Config.GEODATA > 0 && isInsideZone(L2Zone.FLAG_WATER) && distance > 700)
+		if (Settings.current().geodata().geoData() > 0 && isInsideZone(L2Zone.FLAG_WATER) && distance > 700)
 		{
 			double divider = 700 / distance;
 			x = curX + (int)(divider * dx);
@@ -4539,7 +4539,7 @@ public abstract class L2Creature extends L2Object
 		m.onGeodataPathIndex = -1; // Initialize not on geodata path
 		m.disregardingGeodata = false;
 		
-		if (Config.GEODATA > 0 && !isFlying() // flying chars not checked - even canSeeTarget doesn't work yet
+		if (Settings.current().geodata().geoData() > 0 && !isFlying() // flying chars not checked - even canSeeTarget doesn't work yet
 				&& (!isInsideZone(L2Zone.FLAG_WATER) || isInsideZone(L2Zone.FLAG_SIEGE)) // swimming also not checked unless in siege zone - but distance is limited
 				&& !(this instanceof L2NpcWalkerInstance)) // npc walkers not checked
 		{
@@ -4553,7 +4553,7 @@ public abstract class L2Creature extends L2Object
 			// Movement checks:
 			// when geodata == 2, for all characters except mobs returning home (could be changed later to teleport if pathfinding fails)
 			// when geodata == 1, for L2Playable and l2riftinstance only
-			if ((Config.GEODATA == 2 && !(this instanceof L2Attackable && ((L2Attackable)this)
+			if ((Settings.current().geodata().geoData() == 2 && !(this instanceof L2Attackable && ((L2Attackable)this)
 					.isReturningToSpawnPoint()))
 					|| this instanceof L2Player
 					|| (this instanceof L2Summon && !(getAI().getIntention() == AI_INTENTION_FOLLOW)) // assuming intention_follow only when following owner
@@ -4597,7 +4597,7 @@ public abstract class L2Creature extends L2Object
 			// Pathfinding checks. Only when geodata setting is 2, the LoS check gives shorter result
 			// than the original movement was and the LoS gives a shorter distance than 2000
 			// This way of detecting need for pathfinding could be changed.
-			if (Config.GEODATA == 2 && originalDistance - distance > 100 && distance < 2000 && !isAfraid())
+			if (Settings.current().geodata().geoData() == 2 && originalDistance - distance > 100 && distance < 2000 && !isAfraid())
 			{
 				// Path calculation
 				// Overrides previous movement check
@@ -4654,7 +4654,7 @@ public abstract class L2Creature extends L2Object
 			}
 			// If no distance to go through, the movement is canceled
 			if (distance < 1
-					&& (Config.GEODATA == 2 || this instanceof L2Playable || isAfraid() || this instanceof L2RiftInvaderInstance))
+					&& (Settings.current().geodata().geoData() == 2 || this instanceof L2Playable || isAfraid() || this instanceof L2RiftInvaderInstance))
 			{
 				if (this instanceof L2Summon)
 					((L2Summon)this).setFollowStatus(false);
@@ -5392,7 +5392,7 @@ public abstract class L2Creature extends L2Object
 			return;
 		}
 		
-		if (!isAttackable() && player.getAccessLevel() < Config.GM_PEACEATTACK)
+		if (!isAttackable() && player.getAccessLevel() < Settings.current().gm().peaceAttack())
 		{
 			// If target is not attackable, send a Server->Client packet ActionFailed
 			player.sendPacket(ActionFailed.STATIC_PACKET);
@@ -5427,7 +5427,7 @@ public abstract class L2Creature extends L2Object
 		if (attackerPlayer == null || targetPlayer == null)
 			return false;
 		
-		if (attackerPlayer.getAccessLevel() >= Config.GM_PEACEATTACK)
+		if (attackerPlayer.getAccessLevel() >= Settings.current().gm().peaceAttack())
 			return false;
 		
 		if (InstanceManager.getInstance().getInstance(attacker.getInstanceId()).isPvPInstance())
@@ -6238,7 +6238,7 @@ public abstract class L2Creature extends L2Object
 		
 		for (L2Object trg : targets)
 		{
-			if (player != null && trg instanceof L2Player && Config.SIEGE_ONLY_REGISTERED)
+			if (player != null && trg instanceof L2Player && Settings.current().siege().onlyRegistered())
 			{
 				if (!((L2Player)trg).canBeTargetedByAtSiege(player))
 				{

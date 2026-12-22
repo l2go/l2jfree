@@ -167,7 +167,7 @@ public class AdminAdmin implements IAdminCommandHandler
 					spawn.setLocz(activeChar.getZ());
 					spawn.setAmount(1);
 					spawn.setHeading(activeChar.getHeading());
-					spawn.setRespawnDelay(Config.STANDARD_RESPAWN_DELAY);
+					spawn.setRespawnDelay(Settings.current().gm().standardRespawnDelay());
 					spawn.setInstanceId(activeChar.getInstanceId());
 					spawn.init();
 					spawn.stopRespawn();
@@ -460,7 +460,7 @@ public class AdminAdmin implements IAdminCommandHandler
 				filename = "server";
 				break;
 			default:
-				if (Config.GM_ADMIN_MENU_STYLE.equals("modern"))
+				if (Settings.current().gm().adminMenuStyle().equals("modern"))
 					filename = "main";
 				else
 					filename = "classic";
@@ -476,9 +476,9 @@ public class AdminAdmin implements IAdminCommandHandler
 		StringBuilder replyMSG = new StringBuilder("<html><body>");
 		replyMSG.append("<center><table width=270><tr><td width=60><button value=\"Admin\" action=\"bypass -h admin_admin\" width=60 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td><td width=150><font color=\"LEVEL\">Config Server Panel</font></td><td width=60><button value=\"Panel1\" action=\"bypass -h admin_config_server\" width=60 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr></table></center><br>");
 		replyMSG.append("<center><table width=260>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Show GM Login</font> = " + Config.SHOW_GM_LOGIN
-				+ "</td><td></td><td><button value=\"" + !Config.SHOW_GM_LOGIN
-				+ "\" action=\"bypass -h admin_set ShowGMLogin " + !Config.SHOW_GM_LOGIN
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Show GM Login</font> = " + Settings.current().gm().showGMLogin()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().gm().showGMLogin()
+				+ "\" action=\"bypass -h admin_set ShowGMLogin " + !Settings.current().gm().showGMLogin()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Spawn Siege Guard</font> = " + Settings.current().alt().spawnSiegeGuard()
 				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().spawnSiegeGuard()

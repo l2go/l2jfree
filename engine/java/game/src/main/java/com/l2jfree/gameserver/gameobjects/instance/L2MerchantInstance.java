@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.gameobjects.instance;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.MerchantPriceConfigTable;
 import com.l2jfree.gameserver.datatables.MerchantPriceConfigTable.MerchantPriceConfig;
 import com.l2jfree.gameserver.datatables.MultisellTable;
@@ -270,7 +269,7 @@ public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 	@Override
 	public final void onActionShift(L2Player player)
 	{
-		if (player.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+		if (player.getAccessLevel() >= Settings.current().gm().accessLevel())
 		{
 			player.setTarget(this);
 			

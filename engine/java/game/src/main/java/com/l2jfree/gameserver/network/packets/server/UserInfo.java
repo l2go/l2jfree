@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.appearance.PlayerAppearance;
@@ -27,6 +26,7 @@ import com.l2jfree.gameserver.gameobjects.view.PlayerView;
 import com.l2jfree.gameserver.model.skills.effects.AbnormalEffect;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * 0000: 04 03 15 00 00 77 ff 00 00 80 f1 ff ff 00 00 00    .....w..........
@@ -185,7 +185,7 @@ public final class UserInfo extends L2ServerPacket
 		writeD(_appearance.getHairStyle());
 		writeD(_appearance.getHairColor());
 		writeD(_appearance.getFace());
-		writeD((_activeChar.getAccessLevel() >= Config.GM_ALTG_MIN_LEVEL) ? 1 : 0); // builder level
+		writeD((_activeChar.getAccessLevel() >= Settings.current().gm().canAltG()) ? 1 : 0); // builder level
 		
 		String title = _appearance.getVisibleTitle();
 		if (_appearance.isInvisible() && _activeChar.isGM())
@@ -250,7 +250,7 @@ public final class UserInfo extends L2ServerPacket
 			
 		writeD(_activeChar.getClanCrestLargeId());
 		writeC(_activeChar.isNoble() ? 1 : 0); //0x01: symbol on char menu ctrl+I
-		writeC((_activeChar.isHero() || (_activeChar.isGM() && Config.GM_HERO_AURA)) ? 1 : 0); //0x01: Hero Aura
+		writeC((_activeChar.isHero() || (_activeChar.isGM() && Settings.current().gm().heroAura())) ? 1 : 0); //0x01: Hero Aura
 		
 		writeC(_activeChar.isFishing() ? 1 : 0); //Fishing Mode
 		writeD(_activeChar.getFishx()); //fishing x

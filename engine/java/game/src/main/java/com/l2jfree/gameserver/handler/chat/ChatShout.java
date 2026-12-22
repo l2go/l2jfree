@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.chat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
@@ -58,7 +57,7 @@ public class ChatShout implements IChatHandler
 		}
 		
 		String name =
-				(activeChar.isGM() && Config.GM_NAME_HAS_BRACELETS) ? "[GM]" + activeChar.getName() : activeChar
+				(activeChar.isGM() && Settings.current().gm().gmBracelets()) ? "[GM]" + activeChar.getName() : activeChar
 						.getName();
 		CreatureSay cs = new CreatureSay(activeChar.getObjectId(), chatType, name, text);
 		

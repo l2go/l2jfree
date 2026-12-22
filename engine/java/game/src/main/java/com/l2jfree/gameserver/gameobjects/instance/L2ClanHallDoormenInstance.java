@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Arrays;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -81,7 +81,7 @@ public class L2ClanHallDoormenInstance extends L2DoormenInstance
 				player.sendPacket(html);
 			}
 		}
-		else if (!Config.SIEGE_GATE_CONTROL && getClanHall().getSiege() != null
+		else if (!Settings.current().siege().allowGateControl() && getClanHall().getSiege() != null
 				&& getClanHall().getSiege().getIsInProgress() && command.startsWith("open_doors"))
 		{
 			NpcHtmlMessage infoHtml = new NpcHtmlMessage(getObjectId());

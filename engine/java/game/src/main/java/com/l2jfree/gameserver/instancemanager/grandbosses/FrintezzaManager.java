@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -22,7 +23,6 @@ import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -139,10 +139,10 @@ public class FrintezzaManager extends BossLair
 		
 		_intervalOfFrintezzaSongs = 30000;
 		
-		_intervalOfDemons = Config.FWF_INTERVALOFNEXTMONSTER;
-		_intervalOfBoss = Config.FWF_INTERVALOFFRINTEZZA;
-		_appTimeOfBoss = Config.FWF_INTERVALOFNEXTMONSTER;
-		_activityTimeOfBoss = Config.FWF_ACTIVITYTIMEOFFRINTEZZA;
+		_intervalOfDemons = Settings.current().boss().intervalOfNextMonsterFrintezza();
+		_intervalOfBoss = Settings.current().boss().intervalOfFrintezzaSpawn();
+		_appTimeOfBoss = Settings.current().boss().intervalOfNextMonsterFrintezza();
+		_activityTimeOfBoss = Settings.current().boss().activityTimeOfMobsFrintezza();
 		
 		// initialize status in lair.
 		_scarletIsWeakest = true;

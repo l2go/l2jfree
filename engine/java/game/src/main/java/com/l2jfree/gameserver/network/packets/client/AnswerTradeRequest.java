@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.TradeDone;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet sent by the client when a player clicks either "Yes"
@@ -78,8 +78,7 @@ public class AnswerTradeRequest extends L2ClientPacket
 				return;
 			}
 			
-			if (Config.GM_DISABLE_TRANSACTION && player.getAccessLevel() >= Config.GM_TRANSACTION_MIN
-					&& player.getAccessLevel() <= Config.GM_TRANSACTION_MAX)
+			if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 			{
 				partner.sendPacket(SystemMessageId.CANT_TRADE_WITH_TARGET);
 				sendPacket(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);

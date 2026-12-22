@@ -22,7 +22,6 @@ import java.util.List;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -346,7 +345,7 @@ public final class GlobalRestrictions
 		{
 			if (attacker_.isGM())
 			{
-				if (isOffensive && attacker_.getAccessLevel() < Config.GM_CAN_GIVE_DAMAGE)
+				if (isOffensive && attacker_.getAccessLevel() < Settings.current().gm().canGiveDamage())
 					return true;
 				else if (!target_.isGM()) // TODO
 					return false;
@@ -414,7 +413,7 @@ public final class GlobalRestrictions
 		
 		if (attacker_ != null && target_ != null && attacker_ != target_)
 		{
-			if (Config.SIEGE_ONLY_REGISTERED)
+			if (Settings.current().siege().onlyRegistered())
 			{
 				if (!target_.canBeTargetedByAtSiege(attacker_))
 				{

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata.pathfinding.geonodes;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -28,7 +29,6 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.geodata.pathfinding.Node;
 import com.l2jfree.gameserver.geodata.pathfinding.PathFinding;
@@ -315,7 +315,7 @@ public final class GeoPathFinding extends PathFinding
 			roChannel = new RandomAccessFile(Pn, "r").getChannel();
 			size = (int)roChannel.size();
 			MappedByteBuffer nodes;
-			if (Config.FORCE_GEODATA) //Force O/S to Loads this buffer's content into physical memory.
+			if (Settings.current().geodata().forceGeoData()) //Force O/S to Loads this buffer's content into physical memory.
 				//it is not guarantee, because the underlying operating system may have paged out some of the buffer's data
 				nodes = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, size).load();
 			else

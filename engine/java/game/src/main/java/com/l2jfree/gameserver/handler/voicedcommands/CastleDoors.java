@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.handler.voicedcommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2DoorInstance;
 import com.l2jfree.gameserver.handler.IVoicedCommandHandler;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.network.SystemMessageId;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class CastleDoors implements IVoicedCommandHandler
 {
@@ -38,7 +38,7 @@ public class CastleDoors implements IVoicedCommandHandler
 				
 				if (door != null && castle != null && castle.checkIfInZone(door.getX(), door.getY(), door.getZ()))
 				{
-					if (Config.SIEGE_GATE_CONTROL || !castle.getSiege().getIsInProgress())
+					if (Settings.current().siege().allowGateControl() || !castle.getSiege().getIsInProgress())
 						door.openMe();
 					else
 						activeChar.sendPacket(SystemMessageId.GATES_NOT_OPENED_CLOSED_DURING_SIEGE);
@@ -56,7 +56,7 @@ public class CastleDoors implements IVoicedCommandHandler
 				
 				if (door != null && castle != null && castle.checkIfInZone(door.getX(), door.getY(), door.getZ()))
 				{
-					if (Config.SIEGE_GATE_CONTROL || !castle.getSiege().getIsInProgress())
+					if (Settings.current().siege().allowGateControl() || !castle.getSiege().getIsInProgress())
 						door.closeMe();
 					else
 						activeChar.sendPacket(SystemMessageId.GATES_NOT_OPENED_CLOSED_DURING_SIEGE);

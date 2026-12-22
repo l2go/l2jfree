@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.status;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -21,7 +22,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.stat.CreatureStat;
@@ -192,7 +192,7 @@ public class CreatureStatus
 		// Additional prevention
 		// Check if player is GM and has sufficient rights to make damage
 		if (attackerPlayer != null)
-			if (attackerPlayer.isGM() && attackerPlayer.getAccessLevel() < Config.GM_CAN_GIVE_DAMAGE)
+			if (attackerPlayer.isGM() && attackerPlayer.getAccessLevel() < Settings.current().gm().canGiveDamage())
 				return false;
 		
 		if (Duel.isInvul(attacker, getActiveChar()))

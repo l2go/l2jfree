@@ -10,10 +10,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 
@@ -28,7 +28,7 @@ class AreaSkillSightTest
 	@DisplayName("an NPC does not cast an area skill at a target it cannot see")
 	void npcCasterNeedsSightOfThePrimaryTarget()
 	{
-		assertThat(Config.GEODATA).isZero();
+		assertThat(Settings.current().geodata().geoData()).isZero();
 		L2Npc npc = creature(L2Npc.class, 0);
 		
 		assertThat(L2Skill.isHiddenFromNpcCaster(npc, creature(L2Creature.class, 1000))).isTrue();

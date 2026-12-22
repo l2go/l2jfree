@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.skills.l2skills;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.model.skills.Formulas;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.templates.StatsSet;
 
 public class L2SkillDrain extends L2Skill
@@ -100,7 +100,7 @@ public class L2SkillDrain extends L2Skill
 				{
 					L2Player activeCaster = (L2Player)activeChar;
 					
-					if (activeCaster.isGM() && activeCaster.getAccessLevel() < Config.GM_CAN_GIVE_DAMAGE)
+					if (activeCaster.isGM() && activeCaster.getAccessLevel() < Settings.current().gm().canGiveDamage())
 						damage = 0;
 				}
 				

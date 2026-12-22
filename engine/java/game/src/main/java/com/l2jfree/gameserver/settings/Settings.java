@@ -23,6 +23,7 @@ import com.l2jfree.gameserver.WorldServices;
  */
 public record Settings(
 		AltSettings alt,
+		BossSettings boss,
 		CastleSettings castle,
 		ClanHallSettings clanHall,
 		ClansSettings clans,
@@ -30,12 +31,15 @@ public record Settings(
 		EnchantSettings enchant,
 		FortSiegeSettings fortSiege,
 		FunEnginesSettings funEngines,
+		GeodataSettings geodata,
+		GmSettings gm,
 		LastImperialTombSettings lastImperialTomb,
 		OptionsSettings options,
 		OtherSettings other,
 		PvpSettings pvp,
 		RatesSettings rates,
 		SevenSignsSettings sevenSigns,
+		SiegeSettings siege,
 		VitalitySettings vitality)
 {
 	/** The settings the world runs on now. */
@@ -50,6 +54,7 @@ public record Settings(
 		L2Properties empty = new L2Properties().setLog(false);
 		return new Settings(
 				AltSettings.from(empty),
+				BossSettings.from(empty),
 				CastleSettings.from(empty),
 				ClanHallSettings.from(empty),
 				ClansSettings.from(empty),
@@ -57,87 +62,110 @@ public record Settings(
 				EnchantSettings.from(empty),
 				FortSiegeSettings.from(empty),
 				FunEnginesSettings.from(empty),
+				GeodataSettings.from(empty),
+				GmSettings.from(empty),
 				LastImperialTombSettings.from(empty),
 				OptionsSettings.from(empty),
 				OtherSettings.from(empty),
 				PvpSettings.from(empty),
 				RatesSettings.from(empty),
 				SevenSignsSettings.from(empty),
+				SiegeSettings.from(empty),
 				VitalitySettings.from(empty));
 	}
 	
 	public Settings withAlt(AltSettings value)
 	{
-		return new Settings(value, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(value, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
+	}
+	
+	public Settings withBoss(BossSettings value)
+	{
+		return new Settings(alt, value, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withCastle(CastleSettings value)
 	{
-		return new Settings(alt, value, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, value, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withClanHall(ClanHallSettings value)
 	{
-		return new Settings(alt, castle, value, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, value, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withClans(ClansSettings value)
 	{
-		return new Settings(alt, castle, clanHall, value, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, value, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withDimensionalMerchants(DimensionalMerchantsSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, value, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, value, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withEnchant(EnchantSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, value, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, value, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withFortSiege(FortSiegeSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, value, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, value, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withFunEngines(FunEnginesSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, value, lastImperialTomb, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, value, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
+	}
+	
+	public Settings withGeodata(GeodataSettings value)
+	{
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, value, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
+	}
+	
+	public Settings withGm(GmSettings value)
+	{
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, value, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withLastImperialTomb(LastImperialTombSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, value, options, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, value, options, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withOptions(OptionsSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, value, other, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, value, other, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withOther(OtherSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, value, pvp, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, value, pvp, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withPvp(PvpSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, value, rates, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, value, rates, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withRates(RatesSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, value, sevenSigns, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, value, sevenSigns, siege, vitality);
 	}
 	
 	public Settings withSevenSigns(SevenSignsSettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, value, vitality);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, value, siege, vitality);
+	}
+	
+	public Settings withSiege(SiegeSettings value)
+	{
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, value, vitality);
 	}
 	
 	public Settings withVitality(VitalitySettings value)
 	{
-		return new Settings(alt, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, lastImperialTomb, options, other, pvp, rates, sevenSigns, value);
+		return new Settings(alt, boss, castle, clanHall, clans, dimensionalMerchants, enchant, fortSiege, funEngines, geodata, gm, lastImperialTomb, options, other, pvp, rates, sevenSigns, siege, value);
 	}
 }

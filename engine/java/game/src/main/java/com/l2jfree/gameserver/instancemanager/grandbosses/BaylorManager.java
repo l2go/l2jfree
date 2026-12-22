@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -21,7 +22,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
 import com.l2jfree.gameserver.datatables.NpcTable;
@@ -133,7 +133,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn1.setLocz(-12711);
 			_crystalineSpawn1.setHeading(44732);
 			_crystalineSpawn1.setAmount(1);
-			_crystalineSpawn1.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn1.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn1, false);
 			
 			// Crystaline2
@@ -144,7 +144,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn2.setLocz(-12711);
 			_crystalineSpawn2.setHeading(44732);
 			_crystalineSpawn2.setAmount(1);
-			_crystalineSpawn2.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn2.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn2, false);
 			
 			// Crystaline3
@@ -155,7 +155,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn3.setLocz(-12711);
 			_crystalineSpawn3.setHeading(44732);
 			_crystalineSpawn3.setAmount(1);
-			_crystalineSpawn3.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn3.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn3, false);
 			
 			// Crystaline4
@@ -166,7 +166,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn4.setLocz(-12711);
 			_crystalineSpawn4.setHeading(44732);
 			_crystalineSpawn4.setAmount(1);
-			_crystalineSpawn4.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn4.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn4, false);
 			
 			// Crystaline5
@@ -177,7 +177,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn5.setLocz(-12711);
 			_crystalineSpawn5.setHeading(44732);
 			_crystalineSpawn5.setAmount(1);
-			_crystalineSpawn5.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn5.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn5, false);
 			
 			// Crystaline6
@@ -188,7 +188,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn6.setLocz(-12711);
 			_crystalineSpawn6.setHeading(44732);
 			_crystalineSpawn6.setAmount(1);
-			_crystalineSpawn6.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn6.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn6, false);
 			
 			// Crystaline7
@@ -199,7 +199,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn7.setLocz(-12711);
 			_crystalineSpawn7.setHeading(44732);
 			_crystalineSpawn7.setAmount(1);
-			_crystalineSpawn7.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn7.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn7, false);
 			
 			// Crystaline8
@@ -210,7 +210,7 @@ public class BaylorManager extends BossLair
 			_crystalineSpawn8.setLocz(-12711);
 			_crystalineSpawn8.setHeading(44732);
 			_crystalineSpawn8.setAmount(1);
-			_crystalineSpawn8.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2);
+			_crystalineSpawn8.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2);
 			SpawnTable.getInstance().addNewSpawn(_crystalineSpawn8, false);
 			
 			// Baylor
@@ -221,7 +221,7 @@ public class BaylorManager extends BossLair
 			_baylorSapwn.setLocz(-12732);
 			_baylorSapwn.setHeading(59864);
 			_baylorSapwn.setAmount(1);
-			_baylorSapwn.setRespawnDelay(Config.FWBA_ACTIVITYTIMEOFMOBS * 2 + 30);
+			_baylorSapwn.setRespawnDelay(Settings.current().boss().activityTimeOfMobsBaylor() * 2 + 30);
 			SpawnTable.getInstance().addNewSpawn(_baylorSapwn, false);
 			
 		}
@@ -267,7 +267,7 @@ public class BaylorManager extends BossLair
 	// Whether it is permitted to enter the baylor's lair is confirmed.
 	public int canIntoBaylorLair(L2Player pc)
 	{
-		if ((!Config.FWBA_ENABLESINGLEPLAYER) && !pc.isInParty())
+		if ((!Settings.current().boss().enableSinglePlayerBaylor()) && !pc.isInParty())
 			return 4;
 		else if (_isAlreadyEnteredOtherParty)
 			return 2;
@@ -424,8 +424,8 @@ public class BaylorManager extends BossLair
 	{
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(WorldRandom.current().get(Config.FWBA_FIXINTERVALOFBAYLORSPAWN, Config.FWBA_FIXINTERVALOFBAYLORSPAWN
-					+ Config.FWBA_RANDOMINTERVALOFBAYLORSPAWN));
+			_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfBaylorSpawn(), Settings.current().boss().fixIntervalOfBaylorSpawn()
+					+ Settings.current().boss().randomIntervalOfBaylorSpawn()));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
@@ -484,9 +484,9 @@ public class BaylorManager extends BossLair
 				case 29099:
 					_baylor = _baylorSapwn.doSpawn();
 					
-					_state.setRespawnDate(WorldRandom.current().get(Config.FWBA_FIXINTERVALOFBAYLORSPAWN,
-							Config.FWBA_FIXINTERVALOFBAYLORSPAWN + Config.FWBA_RANDOMINTERVALOFBAYLORSPAWN)
-							+ Config.FWBA_ACTIVITYTIMEOFMOBS);
+					_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfBaylorSpawn(),
+							Settings.current().boss().fixIntervalOfBaylorSpawn() + Settings.current().boss().randomIntervalOfBaylorSpawn())
+							+ Settings.current().boss().activityTimeOfMobsBaylor());
 					_state.setState(GrandBossState.StateEnum.ALIVE);
 					_state.update();
 					
@@ -503,7 +503,7 @@ public class BaylorManager extends BossLair
 					}
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_baylor),
-									Config.FWBA_ACTIVITYTIMEOFMOBS);
+									Settings.current().boss().activityTimeOfMobsBaylor());
 					
 					_crystalineSpawn1.stopRespawn();
 					_crystalineSpawn2.stopRespawn();

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.TradeOtherAdd;
 import com.l2jfree.gameserver.network.packets.server.TradeOwnAdd;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet that is sent by the client when you are adding an item
@@ -80,8 +80,7 @@ public class AddTradeItem extends L2ClientPacket
 			return;
 		}
 		
-		if (Config.GM_DISABLE_TRANSACTION && player.getAccessLevel() >= Config.GM_TRANSACTION_MIN
-				&& player.getAccessLevel() <= Config.GM_TRANSACTION_MAX)
+		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
 			trade.getPartner().sendPacket(SystemMessageId.CANT_TRADE_WITH_TARGET);
 			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);

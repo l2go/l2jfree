@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.network.packets.server.GMViewPledgeInfo;
 import com.l2jfree.gameserver.network.packets.server.GMViewQuestInfo;
 import com.l2jfree.gameserver.network.packets.server.GMViewSkillInfo;
 import com.l2jfree.gameserver.network.packets.server.GMViewWarehouseWithdrawList;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet that is sent whenever a GM clicks something
@@ -55,7 +55,7 @@ public class RequestGMCommand extends L2ClientPacket
 		if (activeChar == null)
 			return;
 		
-		if (activeChar.getAccessLevel() < Config.GM_ALTG_MIN_LEVEL)
+		if (activeChar.getAccessLevel() < Settings.current().gm().canAltG())
 		{
 			sendAF();
 			return;
@@ -72,7 +72,7 @@ public class RequestGMCommand extends L2ClientPacket
 		{
 			case 1: // player status
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_VIEW_INFO)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewCharacterInfo())
 				{
 					sendPacket(new GMViewCharacterInfo(player));
 					sendPacket(new GMHennaInfo(player));
@@ -81,25 +81,25 @@ public class RequestGMCommand extends L2ClientPacket
 			}
 			case 2: // player clan
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_CLAN_VIEW && player.getClan() != null)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewClanInfo() && player.getClan() != null)
 					sendPacket(new GMViewPledgeInfo(player.getClan(), player));
 				break;
 			}
 			case 3: // player skills
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_VIEW_SKILL)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewSkillInfo())
 					sendPacket(new GMViewSkillInfo(player));
 				break;
 			}
 			case 4: // player quests
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_VIEW_QUEST)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewQuestList())
 					sendPacket(new GMViewQuestInfo(player));
 				break;
 			}
 			case 5: // player inventory
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_INVENTORY)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewItemList())
 				{
 					sendPacket(new GMViewItemList(player));
 					sendPacket(new GMHennaInfo(player));
@@ -108,7 +108,7 @@ public class RequestGMCommand extends L2ClientPacket
 			}
 			case 6: // player warehouse
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_CHAR_VIEW_WAREHOUSE)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().viewWarehouseWithdrawList())
 					sendPacket(new GMViewWarehouseWithdrawList(player));
 				break;
 			}

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.usercommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Player.TeleportMode;
@@ -40,11 +39,11 @@ public class Escape implements IUserCommandHandler
 			return false;
 		}
 		
-		int unstuckTimer = (activeChar.getAccessLevel() >= Config.GM_ESCAPE ? 1000 : Settings.current().other().unstuckInterval() * 1000);
+		int unstuckTimer = (activeChar.getAccessLevel() >= Settings.current().gm().fastUnstuck() ? 1000 : Settings.current().other().unstuckInterval() * 1000);
 		
 		L2Skill GM_escape = SkillTable.getInstance().getInfo(2100, 1); // 1 second escape
 		L2Skill escape = SkillTable.getInstance().getInfo(2099, 1); // 5 minutes escape
-		if (activeChar.getAccessLevel() >= Config.GM_ESCAPE)
+		if (activeChar.getAccessLevel() >= Settings.current().gm().fastUnstuck())
 		{
 			if (GM_escape != null)
 			{

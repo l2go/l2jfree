@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.model.L2CharPosition;
@@ -106,7 +105,7 @@ public final class MoveBackwardToLocation extends L2ClientPacket
 			return;
 		}
 		
-		if (_moveMovement == 0 && Config.GEODATA == 0) // cursor movement without geodata movement check is disabled
+		if (_moveMovement == 0 && Settings.current().geodata().geoData() == 0) // cursor movement without geodata movement check is disabled
 		{
 			sendAF();
 		}

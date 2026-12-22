@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.skills.effects.impl;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.model.skills.Env;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.model.skills.templates.L2EffectType;
 import com.l2jfree.gameserver.network.packets.server.FlyToLocation;
 import com.l2jfree.gameserver.network.packets.server.FlyToLocation.FlyType;
 import com.l2jfree.gameserver.network.packets.server.ValidateLocation;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class EffectEnemyCharge extends L2Effect
 {
@@ -84,7 +84,7 @@ public final class EffectEnemyCharge extends L2Effect
 		_y = curY + (int)((distance - offset) * sin);
 		_z = getEffected().getZ();
 		
-		if (Config.GEODATA > 0)
+		if (Settings.current().geodata().geoData() > 0)
 		{
 			Location destiny =
 					GeoData.getInstance().moveCheck(getEffector().getX(), getEffector().getY(), getEffector().getZ(),

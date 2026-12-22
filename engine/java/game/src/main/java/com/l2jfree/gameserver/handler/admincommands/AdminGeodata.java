@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  *
@@ -31,7 +31,7 @@ public class AdminGeodata implements IAdminCommandHandler
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
 	{
-		if (Config.GEODATA < 1)
+		if (Settings.current().geodata().geoData() < 1)
 		{
 			activeChar.sendMessage("Geo Engine is Turned Off!");
 			return true;

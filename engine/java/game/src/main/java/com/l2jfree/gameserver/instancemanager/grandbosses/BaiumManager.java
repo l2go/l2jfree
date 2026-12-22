@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -24,7 +25,6 @@ import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -136,7 +136,7 @@ public class BaiumManager extends BossLair
 			_statueSpawn.setLocy(STATUE_LOCATION[1]);
 			_statueSpawn.setLocz(STATUE_LOCATION[2]);
 			_statueSpawn.setHeading(STATUE_LOCATION[3]);
-			_statueSpawn.setRespawnDelay(Config.FWB_ACTIVITYTIMEOFBAIUM * 2);
+			_statueSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfBaium() * 2);
 			_statueSpawn.stopRespawn();
 			SpawnTable.getInstance().addNewSpawn(_statueSpawn, false);
 			
@@ -144,7 +144,7 @@ public class BaiumManager extends BossLair
 			template1 = NpcTable.getInstance().getTemplate(BAIUM);
 			tempSpawn = new L2Spawn(template1);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWB_ACTIVITYTIMEOFBAIUM * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfBaium() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(BAIUM, tempSpawn);
 		}
@@ -272,9 +272,9 @@ public class BaiumManager extends BossLair
 		final L2GrandBossInstance baium = (L2GrandBossInstance)baiumSpawn.doSpawn();
 		_monsters.add(baium);
 		
-		_state.setRespawnDate(WorldRandom.current().get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
-				+ Config.FWB_RANDOMINTERVALOFBAIUM)
-				+ Config.FWB_ACTIVITYTIMEOFBAIUM);
+		_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfBaium(), Settings.current().boss().fixIntervalOfBaium()
+				+ Settings.current().boss().randomIntervalOfBaium())
+				+ Settings.current().boss().activityTimeOfBaium());
 		_state.setState(GrandBossState.StateEnum.ALIVE);
 		_state.update();
 		
@@ -311,7 +311,7 @@ public class BaiumManager extends BossLair
 		_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(baium), 35500);
 		
 		// Move at random.
-		if (Config.FWB_MOVEATRANDOM)
+		if (Settings.current().boss().moveAtRandom())
 		{
 			L2CharPosition pos = new L2CharPosition(WorldRandom.current().get(112826, 116241), WorldRandom.current().get(15575, 16375), 10078, 0);
 			_moveAtRandomTask = ThreadPoolManager.getInstance().schedule(new MoveAtRandom(baium, pos), 36000);
@@ -319,7 +319,7 @@ public class BaiumManager extends BossLair
 		
 		// Set delete task.
 		_activityTimeEndTask =
-				ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(), Config.FWB_ACTIVITYTIMEOFBAIUM);
+				ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(), Settings.current().boss().activityTimeOfBaium());
 		_sleepCheckTask = ThreadPoolManager.getInstance().schedule(new CheckLastAttack(), 60000);
 	}
 	
@@ -438,8 +438,8 @@ public class BaiumManager extends BossLair
 		//init state of Baium's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(WorldRandom.current().get(Config.FWB_FIXINTERVALOFBAIUM, Config.FWB_FIXINTERVALOFBAIUM
-					+ Config.FWB_RANDOMINTERVALOFBAIUM));
+			_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfBaium(), Settings.current().boss().fixIntervalOfBaium()
+					+ Settings.current().boss().randomIntervalOfBaium()));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
@@ -605,7 +605,7 @@ public class BaiumManager extends BossLair
 		{
 			if (_state.getState().equals(GrandBossState.StateEnum.ALIVE))
 			{
-				if (_lastAttackTime + Config.FWB_LIMITUNTILSLEEP < WorldClock.current().millis())
+				if (_lastAttackTime + Settings.current().boss().limitUntilSleep() < WorldClock.current().millis())
 					sleepBaium();
 				else
 				{

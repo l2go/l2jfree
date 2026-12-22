@@ -28,7 +28,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -1558,7 +1557,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		if (Settings.current().options().assertions())
 			assert getPosition().getWorldRegion() == null;
 		
-		if (Config.GEODATA > 0 && dropper != null)
+		if (Settings.current().geodata().geoData() > 0 && dropper != null)
 		{
 			Location dropDest =
 					GeoData.getInstance().moveCheck(dropper.getX(), dropper.getY(), dropper.getZ(), x, y, z,

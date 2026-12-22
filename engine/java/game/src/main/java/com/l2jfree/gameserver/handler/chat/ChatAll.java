@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.chat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.model.BlockList;
@@ -46,7 +45,7 @@ public class ChatAll implements IChatHandler
 	public void useChatHandler(L2Player activeChar, String target, SystemChatChannelId chatType, String text)
 	{
 		String name =
-				(activeChar.isGM() && Config.GM_NAME_HAS_BRACELETS) ? "[GM]"
+				(activeChar.isGM() && Settings.current().gm().gmBracelets()) ? "[GM]"
 						+ activeChar.getAppearance().getVisibleName() : activeChar.getAppearance().getVisibleName();
 		
 		CreatureSay cs = new CreatureSay(activeChar.getObjectId(), chatType, name, text);

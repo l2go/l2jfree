@@ -44,7 +44,6 @@ import org.apache.commons.lang3.ArrayUtils;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.GameServer;
@@ -2432,7 +2431,7 @@ public final class L2Player extends L2Playable
 			getClan().addSkillEffects(this, false);
 			PledgeSkillList psl = new PledgeSkillList(getClan());
 			sendPacket(psl);
-			if (getClan().getLevel() >= Config.SIEGE_CLAN_MIN_LEVEL && isClanLeader())
+			if (getClan().getLevel() >= Settings.current().siege().siegeClanMinLevel() && isClanLeader())
 				SiegeManager.getInstance().addSiegeSkills(this);
 			enableResidentialSkills(true);
 		}
@@ -6314,7 +6313,7 @@ public final class L2Player extends L2Playable
 	public void setAccessLevel(int level)
 	{
 		_accessLevel = level;
-		if (_accessLevel >= Config.GM_MIN)
+		if (_accessLevel >= Settings.current().gm().minLevel())
 			setIsGM(true);
 	}
 	
@@ -8001,7 +8000,7 @@ public final class L2Player extends L2Playable
 			}
 			
 			// Check if the target is attackable
-			if (!target.isAttackable() && (getAccessLevel() < Config.GM_PEACEATTACK))
+			if (!target.isAttackable() && (getAccessLevel() < Settings.current().gm().peaceAttack()))
 			{
 				// If target is not attackable, send a Server->Client packet ActionFailed
 				sendPacket(ActionFailed.STATIC_PACKET);
@@ -8092,7 +8091,7 @@ public final class L2Player extends L2Playable
 			case TARGET_SELF:
 				break;
 			default:
-				if (!checkPvpSkill(target, skill) && (getAccessLevel() < Config.GM_PEACEATTACK))
+				if (!checkPvpSkill(target, skill) && (getAccessLevel() < Settings.current().gm().peaceAttack()))
 				{
 					// Send a System Message to the L2Player
 					sendPacket(SystemMessageId.TARGET_IS_INCORRECT);
@@ -8662,20 +8661,20 @@ public final class L2Player extends L2Playable
 		
 		if (isGM())
 		{
-			if (Config.GM_NAME_COLOR_ENABLED)
+			if (Settings.current().gm().nameColorEnabled())
 			{
 				if (getAccessLevel() >= 100)
-					nameColor = Config.ADMIN_NAME_COLOR;
+					nameColor = Settings.current().gm().adminNameColor();
 				else if (getAccessLevel() >= 75)
-					nameColor = Config.GM_NAME_COLOR;
+					nameColor = Settings.current().gm().nameColor();
 			}
 			
-			if (Config.GM_TITLE_COLOR_ENABLED)
+			if (Settings.current().gm().titleColorEnabled())
 			{
 				if (getAccessLevel() >= 100)
-					titleColor = Config.ADMIN_TITLE_COLOR;
+					titleColor = Settings.current().gm().adminTitleColor();
 				else if (getAccessLevel() >= 75)
-					titleColor = Config.GM_TITLE_COLOR;
+					titleColor = Settings.current().gm().titleColor();
 			}
 		}
 		
@@ -11156,7 +11155,7 @@ public final class L2Player extends L2Playable
 	
 	public boolean canLogout(boolean restart)
 	{
-		if (!isGM() || !Config.GM_RESTART_FIGHTING)
+		if (!isGM() || !Settings.current().gm().restartFighting())
 		{
 			if (AttackStanceTaskManager.getInstance().getAttackStanceTask(this))
 			{

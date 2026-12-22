@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.GmListTable;
@@ -74,8 +73,7 @@ public class RequestDropItem extends L2ClientPacket
 			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
-		else if (Config.GM_DISABLE_TRANSACTION && activeChar.getAccessLevel() >= Config.GM_TRANSACTION_MIN
-				&& activeChar.getAccessLevel() <= Config.GM_TRANSACTION_MAX)
+		else if (Settings.current().gm().disableTransaction().forbids(activeChar.getAccessLevel()))
 		{
 			requestFailed(SystemMessageId.ACCOUNT_CANT_DROP_ITEMS);
 			return;
@@ -205,12 +203,12 @@ public class RequestDropItem extends L2ClientPacket
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
-		else if (!(activeChar.isGM() && Config.GM_TRADE_RESTRICTED_ITEMS) && !item.isDropable())
+		else if (!(activeChar.isGM() && Settings.current().gm().tradeRestrictedItems()) && !item.isDropable())
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
-		else if (!(activeChar.isGM() && Config.GM_TRADE_RESTRICTED_ITEMS) && item.getItemType() == L2EtcItemType.QUEST)
+		else if (!(activeChar.isGM() && Settings.current().gm().tradeRestrictedItems()) && item.getItemType() == L2EtcItemType.QUEST)
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;

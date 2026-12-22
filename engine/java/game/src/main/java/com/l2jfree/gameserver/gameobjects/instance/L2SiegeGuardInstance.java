@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -35,6 +34,7 @@ import com.l2jfree.gameserver.model.entity.FortSiege;
 import com.l2jfree.gameserver.model.entity.Siege;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents all guards in the world. It inherits all methods from
@@ -131,7 +131,7 @@ public class L2SiegeGuardInstance extends L2SiegeGuard
 	@Override
 	public void onAction(L2Player player)
 	{
-		if (Config.SIEGE_ONLY_REGISTERED)
+		if (Settings.current().siege().onlyRegistered())
 		{
 			boolean opp = false;
 			Siege siege = SiegeManager.getInstance().getSiege(player);

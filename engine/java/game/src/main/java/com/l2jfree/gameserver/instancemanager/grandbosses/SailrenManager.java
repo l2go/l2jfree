@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -21,7 +22,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
@@ -110,7 +110,7 @@ public class SailrenManager extends BossLair
 			_velociraptorSpawn.setLocz(-1983);
 			_velociraptorSpawn.setHeading(44732);
 			_velociraptorSpawn.setAmount(1);
-			_velociraptorSpawn.setRespawnDelay(Config.FWS_ACTIVITYTIMEOFMOBS * 2);
+			_velociraptorSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfMobs() * 2);
 			SpawnTable.getInstance().addNewSpawn(_velociraptorSpawn, false);
 			
 			// Pterosaur
@@ -121,7 +121,7 @@ public class SailrenManager extends BossLair
 			_pterosaurSpawn.setLocz(-1983);
 			_pterosaurSpawn.setHeading(44732);
 			_pterosaurSpawn.setAmount(1);
-			_pterosaurSpawn.setRespawnDelay(Config.FWS_ACTIVITYTIMEOFMOBS * 2);
+			_pterosaurSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfMobs() * 2);
 			SpawnTable.getInstance().addNewSpawn(_pterosaurSpawn, false);
 			
 			// Tyrannosaurus
@@ -132,7 +132,7 @@ public class SailrenManager extends BossLair
 			_tyrannoSpawn.setLocz(-1983);
 			_tyrannoSpawn.setHeading(44732);
 			_tyrannoSpawn.setAmount(1);
-			_tyrannoSpawn.setRespawnDelay(Config.FWS_ACTIVITYTIMEOFMOBS * 2);
+			_tyrannoSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfMobs() * 2);
 			SpawnTable.getInstance().addNewSpawn(_tyrannoSpawn, false);
 			
 			// Sailren
@@ -143,7 +143,7 @@ public class SailrenManager extends BossLair
 			_sailrenSapwn.setLocz(-1983);
 			_sailrenSapwn.setHeading(44732);
 			_sailrenSapwn.setAmount(1);
-			_sailrenSapwn.setRespawnDelay(Config.FWS_ACTIVITYTIMEOFMOBS * 2);
+			_sailrenSapwn.setRespawnDelay(Settings.current().boss().activityTimeOfMobs() * 2);
 			SpawnTable.getInstance().addNewSpawn(_sailrenSapwn, false);
 			
 		}
@@ -189,7 +189,7 @@ public class SailrenManager extends BossLair
 	// Whether it is permitted to enter the sailren's lair is confirmed.
 	public int canIntoSailrenLair(L2Player pc)
 	{
-		if ((!Config.FWS_ENABLESINGLEPLAYER) && (pc.getParty() == null))
+		if ((!Settings.current().boss().enableSinglePlayer()) && (pc.getParty() == null))
 			return 4;
 		else if (_isAlreadyEnteredOtherParty)
 			return 2;
@@ -215,7 +215,7 @@ public class SailrenManager extends BossLair
 		{
 			_sailrenSpawnTask =
 					ThreadPoolManager.getInstance().schedule(new SailrenSpawn(npcId),
-							Config.FWS_INTERVALOFNEXTMONSTER);
+							Settings.current().boss().intervalOfNextMonster());
 		}
 	}
 	
@@ -338,8 +338,8 @@ public class SailrenManager extends BossLair
 	{
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(WorldRandom.current().get(Config.FWS_FIXINTERVALOFSAILRENSPAWN, Config.FWS_FIXINTERVALOFSAILRENSPAWN
-					+ Config.FWS_RANDOMINTERVALOFSAILRENSPAWN));
+			_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfSailrenSpawn(), Settings.current().boss().fixIntervalOfSailrenSpawn()
+					+ Settings.current().boss().randomIntervalOfSailrenSpawn()));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}
@@ -379,7 +379,7 @@ public class SailrenManager extends BossLair
 					}
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_velociraptor),
-									Config.FWS_ACTIVITYTIMEOFMOBS);
+									Settings.current().boss().activityTimeOfMobs());
 					break;
 				case 22199: // Pterosaur
 					_velociraptorSpawn.stopRespawn();
@@ -398,7 +398,7 @@ public class SailrenManager extends BossLair
 					}
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_pterosaur),
-									Config.FWS_ACTIVITYTIMEOFMOBS);
+									Settings.current().boss().activityTimeOfMobs());
 					break;
 				case 22217: // Tyrannosaurus
 					_pterosaurSpawn.stopRespawn();
@@ -417,15 +417,15 @@ public class SailrenManager extends BossLair
 					}
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_tyranno),
-									Config.FWS_ACTIVITYTIMEOFMOBS);
+									Settings.current().boss().activityTimeOfMobs());
 					break;
 				case 29065: // Sailren
 					_tyrannoSpawn.stopRespawn();
 					_sailren = _sailrenSapwn.doSpawn();
 					
-					_state.setRespawnDate(WorldRandom.current().get(Config.FWS_FIXINTERVALOFSAILRENSPAWN,
-							Config.FWS_FIXINTERVALOFSAILRENSPAWN + Config.FWS_RANDOMINTERVALOFSAILRENSPAWN)
-							+ Config.FWS_ACTIVITYTIMEOFMOBS);
+					_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfSailrenSpawn(),
+							Settings.current().boss().fixIntervalOfSailrenSpawn() + Settings.current().boss().randomIntervalOfSailrenSpawn())
+							+ Settings.current().boss().activityTimeOfMobs());
 					_state.setState(GrandBossState.StateEnum.ALIVE);
 					_state.update();
 					
@@ -443,7 +443,7 @@ public class SailrenManager extends BossLair
 					}
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(_sailren),
-									Config.FWS_ACTIVITYTIMEOFMOBS);
+									Settings.current().boss().activityTimeOfMobs());
 					break;
 			}
 			

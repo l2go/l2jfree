@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.gameobjects.instance;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -34,6 +33,7 @@ import com.l2jfree.gameserver.model.entity.Siege;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class L2SiegeFlagInstance extends L2Npc
 {
@@ -126,7 +126,7 @@ public final class L2SiegeFlagInstance extends L2Npc
 	@Override
 	public void onAction(L2Player player)
 	{
-		if (!_player.canBeTargetedByAtSiege(player) && Config.SIEGE_ONLY_REGISTERED)
+		if (!_player.canBeTargetedByAtSiege(player) && Settings.current().siege().onlyRegistered())
 			return;
 		
 		if (player == null || !canTarget(player))
