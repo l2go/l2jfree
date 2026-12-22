@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.settings;
 
+import org.jspecify.annotations.Nullable;
+
 /** A number of a settings file that has to be above zero. */
 public final class Positive
 {
@@ -22,7 +24,7 @@ public final class Positive
 	}
 	
 	/** The number, or the fallback for a missing one and for zero or less. */
-	public static int or(String value, int fallback)
+	public static int or(@Nullable String value, int fallback)
 	{
 		int number = value == null ? fallback : Integer.parseInt(value);
 		return number > 0 ? number : fallback;
