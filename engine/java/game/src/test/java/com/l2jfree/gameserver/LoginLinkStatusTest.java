@@ -58,7 +58,9 @@ class LoginLinkStatusTest
 	@BeforeEach
 	void configure()
 	{
-		
+		_settings = Settings.current();
+		publishOptions("false");
+		publishServer();
 	}
 	
 	@AfterEach
