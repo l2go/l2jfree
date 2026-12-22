@@ -1,7 +1,7 @@
 # Script by Psycho(killer1888) / L2jFree
 
 import sys
-from com.l2jfree                               import Config
+from com.l2jfree.gameserver.scripting.api import DimensionalMerchants
 from com.l2jfree.gameserver.model.quest        import State
 from com.l2jfree.gameserver.model.quest        import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -49,7 +49,7 @@ class Quest (JQuest) :
         st = player.getQuestState(qn)
         if not st :
             st = self.newQuestState(player)
-        if Config.ALT_ENABLE_DIMENSIONAL_MERCHANTS:
+        if DimensionalMerchants.enabled():
             htmltext = "32478.htm"
         else:
             htmltext = "32478-na.htm"

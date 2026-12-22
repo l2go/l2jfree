@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.util;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +25,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.instance.L2MinionInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
@@ -121,7 +121,7 @@ public final class MinionList
 		
 		for (Map.Entry<L2MinionInstance, Long> entry : _respawnTasks.entrySet())
 		{
-			if (current - entry.getValue() > Config.RAID_MINION_RESPAWN_TIMER)
+			if (current - entry.getValue() > Settings.current().other().raidMinionRespawnTime())
 			{
 				spawnSingleMinion(entry.getKey().getNpcId(), master.getInstanceId());
 				

@@ -18,7 +18,7 @@ import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** A comma-separated list of item ids of a settings file, as the set that the game asks for membership. */
+/** A comma-separated list of item or NPC ids of a settings file, as the set that the game asks for membership. */
 public final class ItemIds
 {
 	private ItemIds()

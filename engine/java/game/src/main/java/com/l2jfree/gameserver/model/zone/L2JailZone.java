@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.model.zone;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.Location;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class L2JailZone extends L2Zone
 {
@@ -32,7 +32,7 @@ public class L2JailZone extends L2Zone
 			character.setInsideZone(FLAG_JAIL, true);
 			character.setInsideZone(FLAG_NOSUMMON, true);
 			
-			if (Config.JAIL_IS_PVP)
+			if (Settings.current().other().jailIsPvp())
 				character.setInsideZone(FLAG_PVP, true);
 		}
 		
@@ -47,7 +47,7 @@ public class L2JailZone extends L2Zone
 			character.setInsideZone(FLAG_JAIL, false);
 			character.setInsideZone(FLAG_NOSUMMON, false);
 			
-			if (Config.JAIL_IS_PVP)
+			if (Settings.current().other().jailIsPvp())
 				character.setInsideZone(FLAG_PVP, false);
 		}
 		

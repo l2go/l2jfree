@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.time.LocalDate;
@@ -175,7 +176,7 @@ public class NewCharacter extends L2ClientPacket
 		
 		L2PlayerTemplate template = newChar.getTemplate();
 		
-		newChar.addAdena("Init", Config.STARTING_ADENA, null, false);
+		newChar.addAdena("Init", Settings.current().other().startingAdena(), null, false);
 		
 		Location startPos = template.getStartingPosition();
 		newChar.getPosition().setXYZInvisible(startPos.getX(), startPos.getY(), startPos.getZ());
@@ -183,11 +184,11 @@ public class NewCharacter extends L2ClientPacket
 		
 		newChar.setVitalityPoints(PlayerStat.MAX_VITALITY_POINTS, true);
 		
-		if (Config.STARTING_LEVEL > 1)
-			newChar.getStat().addLevel((byte)(Config.STARTING_LEVEL - 1));
+		if (Settings.current().other().startingLevel() > 1)
+			newChar.getStat().addLevel((byte)(Settings.current().other().startingLevel() - 1));
 		
-		if (Config.STARTING_SP > 0)
-			newChar.getStat().addSp(Config.STARTING_SP);
+		if (Settings.current().other().startingSP() > 0)
+			newChar.getStat().addSp(Settings.current().other().startingSP());
 		
 		L2ShortCut shortcut;
 		//add attack shortcut

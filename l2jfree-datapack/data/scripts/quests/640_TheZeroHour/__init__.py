@@ -2,7 +2,7 @@
 # this script is part of the Official L2J Datapack Project.
 # Visit http://www.l2jdp.com/forum for more details.
 import sys
-from com.l2jfree                        import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest import Quest as JQuest
@@ -83,7 +83,7 @@ class Quest (JQuest) :
         if not partyMember: return
         st = partyMember.getQuestState(qn)
         if not st : return
-        st.giveItems(Fang,int(Config.RATE_DROP_QUEST))
+        st.giveItems(Fang,int(Rates.dropQuest()))
         st.playSound("ItemSound.quest_itemget")
         return
 

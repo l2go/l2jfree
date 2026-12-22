@@ -29,6 +29,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
@@ -214,7 +215,7 @@ public class RequestDropItem extends L2ClientPacket
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
-		else if (!activeChar.isGM() && activeChar.isInvul() && Config.PLAYER_SPAWN_PROTECTION > 0)
+		else if (!activeChar.isGM() && activeChar.isInvul() && Settings.current().other().playerSpawnProtection() > 0)
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;

@@ -27,6 +27,7 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ExPrivateStoreSetWholeMsg;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreManageListSell;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgSell;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class ...
@@ -46,7 +47,7 @@ public class SetPrivateStoreListSell extends L2ClientPacket
 	{
 		_packageSale = (readD() == 1);
 		int count = readD();
-		if (count < 1 || count > Config.MAX_ITEM_IN_PACKET
+		if (count < 1 || count > Settings.current().other().maxItemInPacket()
 				|| count * BATCH_LENGTH != getByteBuffer().remaining())
 			return;
 		

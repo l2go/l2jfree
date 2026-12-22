@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
 import com.l2jfree.Config;
@@ -209,7 +210,7 @@ public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 	
 	public final void showRentPetWindow(L2Player player)
 	{
-		if (!Config.LIST_PET_RENT_NPC.contains(getTemplate().getNpcId()))
+		if (!Settings.current().other().listPetRentNpc().contains(getTemplate().getNpcId()))
 			return;
 		
 		StringBuilder html1 = new StringBuilder("<html><body>Pet Manager:<br>");

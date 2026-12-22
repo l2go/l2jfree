@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.items.templates;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.apache.commons.lang3.ArrayUtils;
 
 import com.l2jfree.Config;
@@ -472,7 +473,7 @@ public abstract class L2Item implements FuncOwner
 	 */
 	public final int getReferencePrice()
 	{
-		return (isConsumable() ? (int)(_referencePrice * Config.RATE_CONSUMABLE_COST) : _referencePrice);
+		return (isConsumable() ? (int)(_referencePrice * Settings.current().rates().rateConsumableCost()) : _referencePrice);
 	}
 	
 	/**

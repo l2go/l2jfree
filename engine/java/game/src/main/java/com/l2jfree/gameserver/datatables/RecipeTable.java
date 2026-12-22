@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -590,7 +591,7 @@ public class RecipeTable
 					// divided by RATE_CONSUMABLES_COST to remove craft time increase on higher consumables rates
 					_delay =
 							(int)(Config.ALT_GAME_CREATION_SPEED * _player.getStat().getMReuseRate(_skill)
-									* GameTimeManager.TICKS_PER_SECOND / Config.RATE_CONSUMABLE_COST)
+									* GameTimeManager.TICKS_PER_SECOND / Settings.current().rates().rateConsumableCost())
 									* GameTimeManager.MILLIS_IN_TICK;
 					
 					// FIXME: please fix this packet to show crafting animation (somebody)
@@ -818,7 +819,7 @@ public class RecipeTable
 			for (L2RecipeInstance recipe : recipes)
 			{
 				long quantity =
-						_recipeList.isConsumable() ? (long)(recipe.getQuantity() * Config.RATE_CONSUMABLE_COST)
+						_recipeList.isConsumable() ? (long)(recipe.getQuantity() * Settings.current().rates().rateConsumableCost())
 								: recipe.getQuantity();
 				
 				if (quantity > 0)
@@ -944,7 +945,7 @@ public class RecipeTable
 			{
 				if (Config.ALLOW_MASTERWORK)
 				{
-					if (rareProdId > 0 && WorldRandom.current().get(100) < Config.RATE_MASTERWORK)
+					if (rareProdId > 0 && WorldRandom.current().get(100) < Settings.current().rates().rateMasterwork())
 					{
 						itemId = rareProdId;
 					}
@@ -952,9 +953,9 @@ public class RecipeTable
 				
 				if (Config.ALLOW_CRITICAL_CRAFT && _recipeList.isCriticalAffected())
 				{
-					if (WorldRandom.current().get(100) < Config.RATE_CRITICAL_CRAFT_CHANCE)
+					if (WorldRandom.current().get(100) < Settings.current().rates().rateCriticalCraftChance())
 					{
-						itemCount = itemCount * Config.RATE_CRITICAL_CRAFT_MULTIPLIER;
+						itemCount = itemCount * Settings.current().rates().rateCriticalCraftMutliplier();
 					}
 				}
 			}

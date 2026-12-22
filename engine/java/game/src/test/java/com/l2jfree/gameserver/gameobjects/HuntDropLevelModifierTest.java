@@ -25,13 +25,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
 import com.l2jfree.gameserver.model.drop.L2DropCategory;
@@ -42,8 +43,8 @@ class HuntDropLevelModifierTest
 	@Test
 	void deepBlueModifierIsPassedToBothLegacyAndHuntDropPaths()
 	{
-		boolean previous = Config.DEEPBLUE_DROP_RULES;
-		Config.DEEPBLUE_DROP_RULES = true;
+		Settings previous = Settings.current();
+		WorldServices.publish(settings -> settings.withOther(settings.other().withUseDeepBlueDropRules(true)));
 		try (MockedStatic<CursedWeaponsManager> weapons = mockStatic(CursedWeaponsManager.class))
 		{
 			weapons.when(CursedWeaponsManager::getInstance).thenReturn(mock(CursedWeaponsManager.class));
@@ -74,7 +75,7 @@ class HuntDropLevelModifierTest
 		}
 		finally
 		{
-			Config.DEEPBLUE_DROP_RULES = previous;
+			WorldServices.publish(settings -> previous);
 		}
 	}
 }

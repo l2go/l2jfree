@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.effects;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.SQLException;
 import java.util.ArrayList;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -95,7 +95,7 @@ public final class PlayerEffects extends CreatureEffects
 	 */
 	public EffectsCopy copyEffects(boolean storeActiveEffects)
 	{
-		if (!Config.STORE_EFFECTS)
+		if (!Settings.current().other().storeSkillCooltime())
 			return null;
 		
 		final ArrayList<StoredEffect> list = getEffectList();
@@ -135,7 +135,7 @@ public final class PlayerEffects extends CreatureEffects
 	
 	public void restoreEffects()
 	{
-		if (!Config.STORE_EFFECTS)
+		if (!Settings.current().other().storeSkillCooltime())
 			return;
 		
 		final ArrayList<StoredEffect> list = getEffectList();

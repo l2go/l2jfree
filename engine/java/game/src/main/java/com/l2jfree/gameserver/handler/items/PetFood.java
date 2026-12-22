@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author  Kerberos
@@ -81,7 +81,7 @@ public class PetFood implements IItemHandler
 				if (pet.destroyItem("Consume", item.getObjectId(), 1, null, false))
 				{
 					pet.broadcastPacket(new MagicSkillUse(pet, pet, magicId, 1, 0, 0));
-					pet.setCurrentFed((int)(pet.getCurrentFed() + (skill.getFeed() * Config.PET_FOOD_RATE)));
+					pet.setCurrentFed((int)(pet.getCurrentFed() + (skill.getFeed() * Settings.current().rates().petFoodRate())));
 					pet.broadcastStatusUpdate();
 					if (pet.getCurrentFed() < (0.55 * pet.getPetData().getPetMaxFeed()))
 						pet.getOwner().sendPacket(SystemMessageId.YOUR_PET_ATE_A_LITTLE_BUT_IS_STILL_HUNGRY);

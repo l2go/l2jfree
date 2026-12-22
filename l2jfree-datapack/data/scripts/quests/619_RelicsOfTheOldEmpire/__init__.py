@@ -1,6 +1,6 @@
 # Created by t0rm3nt0r
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -86,12 +86,12 @@ class Quest (JQuest) :
      st = partyMember.getQuestState(qn)
      if st :
        if st.getState() == State.STARTED :
-         numItems, chance = divmod(100*Config.RATE_DROP_QUEST,100)
+         numItems, chance = divmod(100*Rates.dropQuest(),100)
          if st.getRandom(100) < chance :
            numItems += 1
          st.giveItems(RELICS,int(numItems))
          st.playSound("ItemSound.quest_itemget")
-         if st.getRandom(100) < (5*Config.RATE_DROP_QUEST) :
+         if st.getRandom(100) < (5*Rates.dropQuest()) :
              st.giveItems(ENTRANCE,1)
              st.playSound("ItemSound.quest_middle")
      return

@@ -1,6 +1,6 @@
 # Made by Drov.
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -120,7 +120,7 @@ class Quest (JQuest) :
    if st.getRandom(1000) <= chance :
        drop += 1
    if drop != 0 :
-       st.rewardItems(SWEET_FLUID,drop*int(Config.RATE_DROP_QUEST))
+       st.rewardItems(SWEET_FLUID,drop*int(Rates.dropQuest()))
        st.playSound("ItemSound.quest_itemget")
    return
 

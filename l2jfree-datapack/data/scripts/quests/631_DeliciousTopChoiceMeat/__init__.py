@@ -1,6 +1,6 @@
 # Made by Renji v0.1
 import sys
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -73,7 +73,7 @@ class Quest (JQuest) :
       if st.getState() == State.STARTED :
          count = st.getQuestItemsCount(TOP_QUALITY_MEAT)
          if st.getInt("cond") == 1 and count < 120 :
-            chance = 100 * Config.RATE_DROP_QUEST
+            chance = 100 * Rates.dropQuest()
             numItems, chance = divmod(chance,100)
             if st.getRandom(100) < chance :
                numItems += 1

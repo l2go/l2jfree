@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -1125,9 +1126,9 @@ public class L2PetInstance extends L2Summon
 	public void addExpAndSp(long addToExp, int addToSp)
 	{
 		if (getNpcId() == 12564) // SinEater
-			getStat().addExpAndSp(Math.round(addToExp * Config.SINEATER_XP_RATE), addToSp);
+			getStat().addExpAndSp(Math.round(addToExp * Settings.current().rates().sinEaterXpRate()), addToSp);
 		else
-			getStat().addExpAndSp(Math.round(addToExp * Config.PET_XP_RATE), addToSp);
+			getStat().addExpAndSp(Math.round(addToExp * Settings.current().rates().petXpRate()), addToSp);
 	}
 	
 	@Override

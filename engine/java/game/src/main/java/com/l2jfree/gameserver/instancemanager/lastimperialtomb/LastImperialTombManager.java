@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.lastimperialtomb;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -283,7 +284,7 @@ public class LastImperialTombManager extends BossLair
 	// Registration to enter to tomb.
 	public synchronized void registration(L2Player pc, L2Npc npc)
 	{
-		switch (Config.LIT_REGISTRATION_MODE)
+		switch (Settings.current().lastImperialTomb().registrationMode())
 		{
 			case 0:
 				if (_commander != null)
@@ -340,7 +341,7 @@ public class LastImperialTombManager extends BossLair
 				npc.broadcastPacket(cs);
 				remaining = remaining - 60000;
 				
-				switch (Config.LIT_REGISTRATION_MODE)
+				switch (Settings.current().lastImperialTomb().registrationMode())
 				{
 					case 1:
 						cs =
@@ -386,7 +387,7 @@ public class LastImperialTombManager extends BossLair
 				npc.broadcastPacket(cs);
 				remaining = remaining - 10000;
 				
-				switch (Config.LIT_REGISTRATION_MODE)
+				switch (Settings.current().lastImperialTomb().registrationMode())
 				{
 					case 1:
 						cs =
@@ -432,7 +433,7 @@ public class LastImperialTombManager extends BossLair
 							"Entrance period ended.");
 			npc.broadcastPacket(cs);
 			
-			switch (Config.LIT_REGISTRATION_MODE)
+			switch (Settings.current().lastImperialTomb().registrationMode())
 			{
 				case 1:
 					if ((_partyLeaders.size() < Config.LIT_MIN_PARTY_CNT)
@@ -472,7 +473,7 @@ public class LastImperialTombManager extends BossLair
 	{
 		initDoors();
 		
-		switch (Config.LIT_REGISTRATION_MODE)
+		switch (Settings.current().lastImperialTomb().registrationMode())
 		{
 			case 0:
 				doInvadeCc();

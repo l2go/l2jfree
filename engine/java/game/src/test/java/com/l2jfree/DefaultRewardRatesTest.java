@@ -24,6 +24,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.l2jfree.gameserver.settings.RatesSettings;
 import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -79,12 +80,13 @@ class DefaultRewardRatesTest
 	{
 		assertThat(Settings.current().vitality().enableVitality()).isFalse();
 		for (String name : new String[] {
-				"RATE_XP", "RATE_SP", "RATE_PARTY_XP", "RATE_PARTY_SP",
-				"RATE_QUESTS_REWARD_EXPSP", "RATE_QUESTS_REWARD_ADENA", "RATE_QUESTS_REWARD_ITEMS",
-				"RATE_DROP_SEALSTONE", "RATE_DROP_ADENA", "RATE_DROP_ADENA_RAID", "RATE_DROP_ADENA_GRAND_BOSS",
-				"RATE_DROP_ITEMS", "RATE_DROP_ITEMS_RAID", "RATE_DROP_ITEMS_GRAND_BOSS", "RATE_DROP_ITEMS_JEWEL",
-				"RATE_DROP_SPOIL", "RATE_DROP_SPOIL_RAID", "RATE_DROP_SPOIL_GRAND_BOSS", "RATE_DROP_MANOR", "RATE_DROP_QUEST" })
-			assertThat(((Number)Config.class.getField(name).get(null)).doubleValue()).as(name).isEqualTo(1.0);
+				"rateXp", "rateSp", "ratePartyXp", "ratePartySp",
+				"rateQuestsRewardExpSp", "rateQuestsRewardAdena", "rateQuestsRewardItems",
+				"rateDropSealStone", "rateDropAdena", "rateDropAdenaRaid", "rateDropAdenaGrandBoss",
+				"rateDropItems", "rateDropItemsRaid", "rateDropItemsGrandBoss", "rateDropItemsJewel",
+				"rateDropSpoil", "rateDropSpoilRaid", "rateDropSpoilGrandBoss", "rateDropManor", "rateDropQuest" })
+			assertThat(((Number)RatesSettings.class.getMethod(name).invoke(Settings.current().rates())).doubleValue())
+					.as(name).isEqualTo(1.0);
 	}
 
 	@Test

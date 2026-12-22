@@ -1007,7 +1007,7 @@ public final class Formulas
 			cha.addStatFunc(FuncMaxMpMul.getInstance());
 			cha.addStatFunc(FuncBowAtkRange.getInstance());
 			cha.addStatFunc(FuncCrossBowAtkRange.getInstance());
-			if (Config.LEVEL_ADD_LOAD)
+			if (Settings.current().other().increaseWeightLimitByLevel())
 				cha.addStatFunc(FuncMultLevelMod.getInstance(Stats.MAX_LOAD));
 			cha.addStatFunc(FuncPAtkMod.getInstance());
 			cha.addStatFunc(FuncMAtkMod.getInstance());
@@ -1057,11 +1057,11 @@ public final class Formulas
 		double hpRegenBonus = 0;
 		
 		if (cha.isRaid())
-			hpRegenMultiplier = Config.RAID_HP_REGEN_MULTIPLIER;
+			hpRegenMultiplier = Settings.current().other().raidHpRegenMultiplier();
 		else if (cha instanceof L2Player)
-			hpRegenMultiplier = Config.PLAYER_HP_REGEN_MULTIPLIER;
+			hpRegenMultiplier = Settings.current().other().playerHpRegenMultiplier();
 		else
-			hpRegenMultiplier = Config.NPC_HP_REGEN_MULTIPLIER;
+			hpRegenMultiplier = Settings.current().other().nPCHpRegenMultiplier();
 		
 		// The recovery power of Zaken decreases under sunlight.
 		// The recovery power of Zaken increases during night.
@@ -1188,11 +1188,11 @@ public final class Formulas
 		double mpRegenBonus = 0;
 		
 		if (cha.isRaid())
-			mpRegenMultiplier = Config.RAID_MP_REGEN_MULTIPLIER;
+			mpRegenMultiplier = Settings.current().other().raidMpRegenMultiplier();
 		else if (cha instanceof L2Player)
-			mpRegenMultiplier = Config.PLAYER_MP_REGEN_MULTIPLIER;
+			mpRegenMultiplier = Settings.current().other().playerMpRegenMultiplier();
 		else
-			mpRegenMultiplier = Config.NPC_MP_REGEN_MULTIPLIER;
+			mpRegenMultiplier = Settings.current().other().nPCMpRegenMultiplier();
 		
 		if (cha instanceof L2Player)
 		{
@@ -1290,7 +1290,7 @@ public final class Formulas
 	public static final double calcCpRegen(L2Creature cha)
 	{
 		double init = cha.getTemplate().getBaseHpReg();
-		double cpRegenMultiplier = Config.PLAYER_CP_REGEN_MULTIPLIER;
+		double cpRegenMultiplier = Settings.current().other().playerCpRegenMultiplier();
 		double cpRegenBonus = 0;
 		
 		if (cha instanceof L2Player)

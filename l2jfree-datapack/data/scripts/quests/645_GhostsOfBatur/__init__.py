@@ -1,7 +1,7 @@
 #Made by Kerb
 import sys
 
-from com.l2jfree import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.model.quest import State
 from com.l2jfree.gameserver.model.quest import QuestState
 from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
@@ -80,7 +80,7 @@ class Quest (JQuest) :
   if st :
     count = st.getQuestItemsCount(GRAVE_GOODS)
     if st.getInt("cond") == 1 and count < 180 :
-      chance = DROP_CHANCE * Config.RATE_DROP_QUEST
+      chance = DROP_CHANCE * Rates.dropQuest()
       numItems, chance = divmod(chance,100)
       if st.getRandom(100) < chance :
          numItems += 1

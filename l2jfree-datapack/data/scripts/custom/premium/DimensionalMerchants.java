@@ -14,11 +14,11 @@
  */
 package custom.premium;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.quest.QuestState;
 import com.l2jfree.gameserver.model.quest.jython.QuestJython;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author savormix
@@ -90,7 +90,7 @@ public final class DimensionalMerchants extends QuestJython
 		QuestState qs = player.getQuestState(THIS);
 		if (qs == null)
 			qs = newQuestState(player);
-		if (Config.ALT_ENABLE_DIMENSIONAL_MERCHANTS)
+		if (Settings.current().dimensionalMerchants().enabled())
 			return "32478.htm";
 		else
 			return "32478-na.htm";

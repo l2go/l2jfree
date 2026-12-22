@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
@@ -117,7 +118,7 @@ public class Say2 extends L2ClientPacket
 				break;
 			default:
 				// If player is jailed
-				if ((activeChar.isInJail() || activeChar.isInsideZone(L2Zone.FLAG_JAIL)) && Config.JAIL_DISABLE_CHAT
+				if ((activeChar.isInJail() || activeChar.isInsideZone(L2Zone.FLAG_JAIL)) && Settings.current().other().jailDisableChat()
 						&& !activeChar.isGM())
 				{
 					requestFailed(SystemMessageId.REPORTED_CHAT_NOT_ALLOWED);

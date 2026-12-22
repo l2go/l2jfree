@@ -2,7 +2,7 @@
 
 import sys
 
-from com.l2jfree                                  import Config
+from com.l2jfree.gameserver.scripting.api import Rates
 from com.l2jfree.gameserver.gameobjects.itemcontainer   import Inventory
 from com.l2jfree.gameserver.model.quest           import State
 from com.l2jfree.gameserver.model.quest           import QuestState
@@ -105,7 +105,7 @@ REWARDS = [
 TEXTS = ["Don't pass up the chance to win an S80 Weapon.","Care to challenge fate and test your luck?"]
 
 if RATEADENA == 0:
-    RATE = int(Config.RATE_DROP_ADENA)
+    RATE = int(Rates.dropAdena())
 else:
     RATE = RATEADENA
 

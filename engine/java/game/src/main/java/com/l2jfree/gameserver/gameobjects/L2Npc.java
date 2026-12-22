@@ -1003,7 +1003,7 @@ public class L2Npc extends L2Creature
 				html.replace("%playername%", player.getName());
 				player.sendPacket(html);
 			}
-			else if (Config.ALLOW_WYVERN_UPGRADER && command.startsWith("upgrade") && player.getClan() != null
+			else if (Settings.current().other().allowWyvernUpgrader() && command.startsWith("upgrade") && player.getClan() != null
 					&& player.getClan().getHasCastle() != 0)
 			{
 				String type = command.substring(8);
@@ -1446,7 +1446,7 @@ public class L2Npc extends L2Creature
 			{
 				int cmdChoice = Integer.parseInt(command.substring(10, 11).trim());
 				int[] pen_clear_price = { 3600, 8640, 25200, 50400, 86400, 144000, 144000, 144000 };
-				int price = pen_clear_price[player.getExpertiseIndex()] * (int)Config.RATE_DROP_ADENA;
+				int price = pen_clear_price[player.getExpertiseIndex()] * (int)Settings.current().rates().rateDropAdena();
 				switch (cmdChoice)
 				{
 					case 1:
@@ -2306,7 +2306,7 @@ public class L2Npc extends L2Creature
 		//String word = "npc-"+npcId+(val>0 ? "-"+val : "" )+"-dialog-append";
 		
 		if (this instanceof L2MerchantInstance)
-			if (Config.LIST_PET_RENT_NPC.contains(npcId))
+			if (Settings.current().other().listPetRentNpc().contains(npcId))
 				html.replace("_Quest", "_RentPet\">Rent Pet</a><br><a action=\"bypass -h npc_%objectId%_Quest");
 		
 		html.replace("%objectId%", String.valueOf(getObjectId()));
@@ -2347,7 +2347,7 @@ public class L2Npc extends L2Creature
 	public int getExpReward()
 	{
 		double rateXp = getStat().calcStat(Stats.MAX_HP, 1, this, null);
-		return (int)(getTemplate().getRewardExp() * rateXp * Config.RATE_XP);
+		return (int)(getTemplate().getRewardExp() * rateXp * Settings.current().rates().rateXp());
 	}
 	
 	/**
@@ -2356,7 +2356,7 @@ public class L2Npc extends L2Creature
 	public int getSpReward()
 	{
 		double rateSp = getStat().calcStat(Stats.MAX_HP, 1, this, null);
-		return (int)(getTemplate().getRewardSp() * rateSp * Config.RATE_SP);
+		return (int)(getTemplate().getRewardSp() * rateSp * Settings.current().rates().rateSp());
 	}
 	
 	/**

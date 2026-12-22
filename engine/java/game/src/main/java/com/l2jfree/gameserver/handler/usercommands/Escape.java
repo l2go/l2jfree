@@ -22,6 +22,7 @@ import com.l2jfree.gameserver.handler.IUserCommandHandler;
 import com.l2jfree.gameserver.model.mapregion.TeleportWhereType;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class Escape implements IUserCommandHandler
 {
@@ -39,7 +40,7 @@ public class Escape implements IUserCommandHandler
 			return false;
 		}
 		
-		int unstuckTimer = (activeChar.getAccessLevel() >= Config.GM_ESCAPE ? 1000 : Config.UNSTUCK_INTERVAL * 1000);
+		int unstuckTimer = (activeChar.getAccessLevel() >= Config.GM_ESCAPE ? 1000 : Settings.current().other().unstuckInterval() * 1000);
 		
 		L2Skill GM_escape = SkillTable.getInstance().getInfo(2100, 1); // 1 second escape
 		L2Skill escape = SkillTable.getInstance().getInfo(2099, 1); // 5 minutes escape
@@ -52,14 +53,14 @@ public class Escape implements IUserCommandHandler
 				return true;
 			}
 		}
-		else if (Config.UNSTUCK_INTERVAL == 300 && escape != null)
+		else if (Settings.current().other().unstuckInterval() == 300 && escape != null)
 		{
 			activeChar.useMagic(escape, false, false);
 			return true;
 		}
 		else
 		{
-			if (Config.UNSTUCK_INTERVAL > 100)
+			if (Settings.current().other().unstuckInterval() > 100)
 			{
 				activeChar.sendMessage("You use Escape: " + unstuckTimer / 60000 + " minutes.");
 			}

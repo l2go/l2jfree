@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.L2ItemInstance.ItemLocation;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.util.ArrayBunch;
 
 public class PlayerFreight extends ItemContainer
@@ -137,7 +137,7 @@ public class PlayerFreight extends ItemContainer
 	@Override
 	public boolean validateCapacity(int slots)
 	{
-		int cap = ((_owner == null) ? Config.FREIGHT_SLOTS : _owner.getFreightLimit());
+		int cap = ((_owner == null) ? Settings.current().other().maximumFreightSlots() : _owner.getFreightLimit());
 		return ((getSize() + slots) <= cap);
 	}
 	

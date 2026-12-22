@@ -3516,7 +3516,7 @@ public final class L2Player extends L2Playable
 	 */
 	public void setProtection(boolean protect)
 	{
-		int proTime = Config.PLAYER_SPAWN_PROTECTION;
+		int proTime = Settings.current().other().playerSpawnProtection();
 		if (protect && (proTime == 0 || isInOlympiadMode()))
 			return;
 		
@@ -3542,7 +3542,7 @@ public final class L2Player extends L2Playable
 	public void setRecentFakeDeath(boolean protect)
 	{
 		_recentFakeDeathEndTime =
-				protect ? GameTimeManager.getGameTicks() + Config.PLAYER_FAKEDEATH_UP_PROTECTION
+				protect ? GameTimeManager.getGameTicks() + Settings.current().other().playerFakeDeathUpProtection()
 						* GameTimeManager.TICKS_PER_SECOND : 0;
 	}
 	
@@ -4756,19 +4756,19 @@ public final class L2Player extends L2Playable
 			if (getKarma() > 0 && getPkKills() >= pkLimit)
 			{
 				isKarmaDrop = true;
-				dropPercent = Config.KARMA_RATE_DROP;
-				dropEquip = Config.KARMA_RATE_DROP_EQUIP;
-				dropEquipWeapon = Config.KARMA_RATE_DROP_EQUIP_WEAPON;
-				dropItem = Config.KARMA_RATE_DROP_ITEM;
-				dropLimit = Config.KARMA_DROP_LIMIT;
+				dropPercent = Settings.current().rates().karmaRateDrop();
+				dropEquip = Settings.current().rates().karmaRateDropEquip();
+				dropEquipWeapon = Settings.current().rates().karmaRateDropEquipWeapon();
+				dropItem = Settings.current().rates().karmaRateDropItem();
+				dropLimit = Settings.current().rates().karmaDropLimit();
 			}
 			else if (isKillerNpc && getLevel() > 4 && !isFestivalParticipant())
 			{
-				dropPercent = Config.PLAYER_RATE_DROP;
-				dropEquip = Config.PLAYER_RATE_DROP_EQUIP;
-				dropEquipWeapon = Config.PLAYER_RATE_DROP_EQUIP_WEAPON;
-				dropItem = Config.PLAYER_RATE_DROP_ITEM;
-				dropLimit = Config.PLAYER_DROP_LIMIT;
+				dropPercent = Settings.current().rates().playerRateDrop();
+				dropEquip = Settings.current().rates().playerRateDropEquip();
+				dropEquipWeapon = Settings.current().rates().playerRateDropEquipWeapon();
+				dropItem = Settings.current().rates().playerRateDropItem();
+				dropLimit = Settings.current().rates().playerDropLimit();
 			}
 			
 			if (dropPercent > 0 && WorldRandom.current().get(100) < dropPercent)
@@ -5251,7 +5251,7 @@ public final class L2Player extends L2Playable
 		}
 		
 		// The death steal you some Exp
-		double percentLost = Config.PLAYER_XP_PERCENT_LOST[getLevel()] * clan_luck_modificator;
+		double percentLost = Settings.current().rates().playerXPPercentLost().percentAt(getLevel()) * clan_luck_modificator;
 		
 		switch (level)
 		{
@@ -5273,7 +5273,7 @@ public final class L2Player extends L2Playable
 		}
 		
 		if (getKarma() > 0)
-			percentLost *= Config.RATE_KARMA_EXP_LOST;
+			percentLost *= Settings.current().rates().rateKarmaExpLost();
 		
 		if (isFestivalParticipant() || atwar)
 			percentLost /= 4.0;
@@ -6030,9 +6030,9 @@ public final class L2Player extends L2Playable
 	{
 		if (pet != null && pet.isMountable() && !isMounted() && !isBetrayed() && !pet.isOutOfControl())
 		{
-			if (pet.getNpcId() == 16030 && pet.getLevel() < Config.GREAT_WOLF_MOUNT_LEVEL)
+			if (pet.getNpcId() == 16030 && pet.getLevel() < Settings.current().other().greatWolfMountLevel())
 			{
-				sendMessage("Your Wolf needs minimum level " + Config.GREAT_WOLF_MOUNT_LEVEL);
+				sendMessage("Your Wolf needs minimum level " + Settings.current().other().greatWolfMountLevel());
 				return false;
 			}
 			else if (isParalyzed())
@@ -9221,7 +9221,7 @@ public final class L2Player extends L2Playable
 			
 			if (s.getSkillType() == L2SkillType.NOTDONE)
 			{
-				switch (Config.SEND_NOTDONE_SKILLS)
+				switch (Settings.current().other().sendNOTDONESkills())
 				{
 					case 1:
 					{
@@ -9765,7 +9765,7 @@ public final class L2Player extends L2Playable
 			 * 2. Register the correct _classId against applied 'classIndex'.
 			 */
 			
-			store(Config.STORE_EFFECTS_ON_SUBCLASS_CHANGE);
+			store(Settings.current().other().subclassStoreSkillCooltime());
 			
 			// clear charges
 			clearCharges();
@@ -9792,11 +9792,11 @@ public final class L2Player extends L2Playable
 			
 			if (isInParty())
 			{
-				if (Config.MAX_PARTY_LEVEL_DIFFERENCE > 0)
+				if (Settings.current().other().partyMaxLevelDifference() > 0)
 				{
 					for (L2Player p : getParty().getPartyMembers())
 					{
-						if (Math.abs(p.getLevel() - getLevel()) > Config.MAX_PARTY_LEVEL_DIFFERENCE)
+						if (Math.abs(p.getLevel() - getLevel()) > Settings.current().other().partyMaxLevelDifference())
 						{
 							getParty().removePartyMember(this);
 							sendMessage("You have been removed from your party, because the level difference is too big.");
@@ -10449,10 +10449,10 @@ public final class L2Player extends L2Playable
 		super.setIsTeleporting(teleport);
 		if (teleport)
 		{
-			if (Config.TELEPORT_WATCHDOG_TIMEOUT > 0 && _teleportWatchdog == null)
+			if (Settings.current().other().teleportWatchdogTimeout() > 0 && _teleportWatchdog == null)
 				_teleportWatchdog =
 						ThreadPoolManager.getInstance().schedule(new TeleportWatchdog(),
-								Config.TELEPORT_WATCHDOG_TIMEOUT * 1000);
+								Settings.current().other().teleportWatchdogTimeout() * 1000);
 		}
 		else if (_teleportWatchdog != null)
 		{
@@ -11548,15 +11548,15 @@ public final class L2Player extends L2Playable
 		int ivlim;
 		if (isGM())
 		{
-			ivlim = Config.INVENTORY_MAXIMUM_GM;
+			ivlim = Settings.current().other().maximumSlotsForGMPlayer();
 		}
 		else if (getRace() == Race.Dwarf)
 		{
-			ivlim = Config.INVENTORY_MAXIMUM_DWARF;
+			ivlim = Settings.current().other().maximumSlotsForDwarf();
 		}
 		else
 		{
-			ivlim = Config.INVENTORY_MAXIMUM_NO_DWARF;
+			ivlim = Settings.current().other().maximumSlotsForNoDwarf();
 		}
 		ivlim += (int)getStat().calcStat(Stats.INV_LIM, 0, null, null);
 		
@@ -11568,11 +11568,11 @@ public final class L2Player extends L2Playable
 		int whlim;
 		if (getRace() == Race.Dwarf)
 		{
-			whlim = Config.WAREHOUSE_SLOTS_DWARF;
+			whlim = Settings.current().other().maximumWarehouseSlotsForDwarf();
 		}
 		else
 		{
-			whlim = Config.WAREHOUSE_SLOTS_NO_DWARF;
+			whlim = Settings.current().other().maximumWarehouseSlotsForNoDwarf();
 		}
 		whlim += (int)getStat().calcStat(Stats.WH_LIM, 0, null, null);
 		
@@ -11584,11 +11584,11 @@ public final class L2Player extends L2Playable
 		int pslim;
 		if (getRace() == Race.Dwarf)
 		{
-			pslim = Config.MAX_PVTSTORESELL_SLOTS_DWARF;
+			pslim = Settings.current().other().maxPvtStoreSellSlotsDwarf();
 		}
 		else
 		{
-			pslim = Config.MAX_PVTSTORESELL_SLOTS_OTHER;
+			pslim = Settings.current().other().maxPvtStoreSellSlotsOther();
 		}
 		pslim += (int)getStat().calcStat(Stats.P_SELL_LIM, 0, null, null);
 		
@@ -11600,11 +11600,11 @@ public final class L2Player extends L2Playable
 		int pblim;
 		if (getRace() == Race.Dwarf)
 		{
-			pblim = Config.MAX_PVTSTOREBUY_SLOTS_DWARF;
+			pblim = Settings.current().other().maxPvtStoreBuySlotsDwarf();
 		}
 		else
 		{
-			pblim = Config.MAX_PVTSTOREBUY_SLOTS_OTHER;
+			pblim = Settings.current().other().maxPvtStoreBuySlotsOther();
 		}
 		pblim += (int)getStat().calcStat(Stats.P_BUY_LIM, 0, null, null);
 		
@@ -11613,7 +11613,7 @@ public final class L2Player extends L2Playable
 	
 	public int getFreightLimit()
 	{
-		return Config.FREIGHT_SLOTS + (int)getStat().calcStat(Stats.FREIGHT_LIM, 0, null, null);
+		return Settings.current().other().maximumFreightSlots() + (int)getStat().calcStat(Stats.FREIGHT_LIM, 0, null, null);
 	}
 	
 	public int getDwarfRecipeLimit()
@@ -12232,11 +12232,11 @@ public final class L2Player extends L2Playable
 	
 	public void calculateDeathPenaltyBuffLevel(L2Creature killer)
 	{
-		if (Config.DEATH_PENALTY_CHANCE < 1)
+		if (Settings.current().other().deathPenaltyChance() < 1)
 			return;
 		
 		if (!(killer instanceof L2Playable) && !isGM() && !(getCharmOfLuck() && killer.isRaid()) && !isPhoenixBlessed()
-				&& (getKarma() > 0 || WorldRandom.current().get(100) < Config.DEATH_PENALTY_CHANCE))
+				&& (getKarma() > 0 || WorldRandom.current().get(100) < Settings.current().other().deathPenaltyChance()))
 			increaseDeathPenaltyBuffLevel();
 	}
 	

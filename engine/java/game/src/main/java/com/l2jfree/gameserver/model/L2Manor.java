@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -321,12 +322,12 @@ public class L2Manor
 		
 		public int getSeedLimit()
 		{
-			return _limitSeeds * Config.RATE_DROP_MANOR;
+			return _limitSeeds * Settings.current().rates().rateDropManor();
 		}
 		
 		public int getCropLimit()
 		{
-			return _limitCrops * Config.RATE_DROP_MANOR;
+			return _limitCrops * Settings.current().rates().rateDropManor();
 		}
 	}
 	
