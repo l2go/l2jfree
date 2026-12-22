@@ -339,7 +339,7 @@ final class ClientPacketTable
 		inGame.on(0xad, RequestJoinSiege.class, RequestJoinSiege::read, RequestJoinSiege::handle);
 		inGame.on(0xae, RequestConfirmSiegeWaitingList.class, RequestConfirmSiegeWaitingList::read, RequestConfirmSiegeWaitingList::handle);
 		inGame.skip(0xaf, "RequestSetCastleSiegeTime");
-		inGame.on(0xb0, MultiSellChoose::new);
+		inGame.on(0xb0, MultiSellChoose.class, MultiSellChoose::read, MultiSellChoose::handle);
 		inGame.skip(0xb1, "NetPing");
 		inGame.on(0xb2, RequestRemainTime.class, RequestRemainTime::read, RequestRemainTime::handle);
 		inGame.on(0xb3, BypassUserCmd.class, BypassUserCmd::read, BypassUserCmd::handle);

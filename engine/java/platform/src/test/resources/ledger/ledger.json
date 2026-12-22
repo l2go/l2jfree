@@ -253,8 +253,7 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 7, "classes": {
-      "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 1,
+    "clientPacketsWithLogic": { "total": 6, "classes": {
       "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1,
       "com.l2jfree.loginserver.network.packets.client.AuthGameGuard": 1,
       "com.l2jfree.loginserver.network.packets.client.RequestAuthLogin": 1,
