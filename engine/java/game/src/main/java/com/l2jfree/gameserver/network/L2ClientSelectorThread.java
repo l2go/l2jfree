@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -41,7 +42,8 @@ public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2Clie
 		static
 		{
 			final NetworkConfig sc = new NetworkConfig().setAcceptLimits(Settings.current().server().acceptWarn(), Settings.current().server().acceptReject(),
-					Settings.current().server().acceptSeconds(), Settings.current().server().acceptWarnLong(), Settings.current().server().acceptRejectLong(), Settings.current().server().acceptSecondsLong());
+					Settings.current().server().acceptSeconds(), Settings.current().server().acceptWarnLong(), Settings.current().server().acceptRejectLong(), Settings.current().server().acceptSecondsLong())
+					.setIoTasks(WorldServices.carrier());
 			
 			try
 			{

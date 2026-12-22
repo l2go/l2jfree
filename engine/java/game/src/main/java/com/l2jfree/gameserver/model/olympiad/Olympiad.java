@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.olympiad;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.FileWriter;
@@ -802,7 +803,7 @@ public final class Olympiad
 				Announcements.getInstance().announceToAll(SystemMessageId.THE_OLYMPIAD_GAME_HAS_STARTED);
 				_log.info("Olympiad System: Olympiad Game Started");
 				
-				Thread olyCycle = new Thread(OlympiadManager.getInstance());
+				Thread olyCycle = new Thread(WorldServices.carrier().apply(OlympiadManager.getInstance()));
 				olyCycle.start();
 				
 				long regEnd = getMillisToCompEnd() - 600000;

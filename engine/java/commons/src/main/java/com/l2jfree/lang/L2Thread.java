@@ -29,6 +29,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 
 
 import org.apache.commons.io.IOUtils;
@@ -44,14 +45,14 @@ public abstract class L2Thread extends Thread
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2Thread.class);
 	
-	protected L2Thread()
-	{
-		super();
-	}
+	private final UnaryOperator<Runnable> _carrier;
 	
-	protected L2Thread(String name)
+	/** @param carrier what the thread does with the loop it runs */
+	protected L2Thread(String name, UnaryOperator<Runnable> carrier)
 	{
 		super(name);
+		
+		_carrier = carrier;
 	}
 	
 	private volatile boolean _isAlive = true;
@@ -71,6 +72,11 @@ public abstract class L2Thread extends Thread
 	
 	@Override
 	public final void run()
+	{
+		_carrier.apply(this::loop).run();
+	}
+	
+	private void loop()
 	{
 		try
 		{

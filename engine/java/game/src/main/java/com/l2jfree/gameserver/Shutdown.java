@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver;
 
+import java.util.function.UnaryOperator;
+
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,12 +90,20 @@ public final class Shutdown extends Thread
 		return _hookInstance;
 	}
 	
+	// the countdown thread and the JVM hook work for the world that asked for them
+	private final UnaryOperator<Runnable> _carrier = WorldServices.carrier();
+	
 	private Shutdown()
 	{
 	}
 	
 	@Override
 	public void run()
+	{
+		_carrier.apply(this::perform).run();
+	}
+	
+	private void perform()
 	{
 		if (this == _counterInstance)
 			countdown();

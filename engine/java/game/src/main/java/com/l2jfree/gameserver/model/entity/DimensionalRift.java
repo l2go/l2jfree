@@ -103,12 +103,14 @@ public class DimensionalRift
 			teleporterTimer = null;
 		}
 		
+		// the timer thread is outside the world: it takes the scheduler with it
+		final ThreadPoolManager pool = ThreadPoolManager.getInstance();
 		teleporterTimer = new Timer();
 		teleporterTimerTask = new TimerTask() {
 			@Override
 			public void run()
 			{
-				ThreadPoolManager.getInstance().runOnWorld(() -> teleporterTick(reasonTP));
+				pool.runOnWorld(() -> teleporterTick(reasonTP));
 			}
 		};
 		
@@ -163,12 +165,13 @@ public class DimensionalRift
 		final DimensionalRiftRoom riftRoom = DimensionalRiftManager.getInstance().getRoom(_roomType, room);
 		riftRoom.setUsed();
 		
+		final ThreadPoolManager pool = ThreadPoolManager.getInstance();
 		spawnTimer = new Timer();
 		spawnTimerTask = new TimerTask() {
 			@Override
 			public void run()
 			{
-				ThreadPoolManager.getInstance().runOnWorld(riftRoom::spawn);
+				pool.runOnWorld(riftRoom::spawn);
 			}
 		};
 		

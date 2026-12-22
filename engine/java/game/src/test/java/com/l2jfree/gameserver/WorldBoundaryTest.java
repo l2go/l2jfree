@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 
+import java.util.function.UnaryOperator;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.RejectedExecutionException;
@@ -334,7 +335,7 @@ class WorldBoundaryTest
 	void aClosedWorldDoesNotLeaveTheCallerWaiting()
 	{
 		ScheduledThreadPoolExecutor world = new ScheduledThreadPoolExecutor(1);
-		world.setRejectedExecutionHandler(new L2RejectedExecutionHandler());
+		world.setRejectedExecutionHandler(new L2RejectedExecutionHandler(UnaryOperator.identity()));
 		world.shutdown();
 		assertThatThrownBy(() -> ThreadPoolManager.applyOn(false, world, () -> {
 		})).isInstanceOf(RejectedExecutionException.class);
@@ -344,7 +345,7 @@ class WorldBoundaryTest
 	void interruptingTheCallerDoesNotLeaveTheApplyOrTheCallerHanging() throws Exception
 	{
 		ScheduledThreadPoolExecutor world = new ScheduledThreadPoolExecutor(1);
-		world.setRejectedExecutionHandler(new L2RejectedExecutionHandler());
+		world.setRejectedExecutionHandler(new L2RejectedExecutionHandler(UnaryOperator.identity()));
 		CountDownLatch started = new CountDownLatch(1);
 		CountDownLatch release = new CountDownLatch(1);
 		AtomicBoolean finished = new AtomicBoolean();
