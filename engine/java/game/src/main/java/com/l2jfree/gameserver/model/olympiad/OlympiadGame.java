@@ -1145,8 +1145,8 @@ class OlympiadGameTask implements Runnable
 		
 		synchronized (this)
 		{
-			if (!worldState()._battleStarted)
-				worldState()._battleStarted = true;
+			if (!OlympiadGame.worldState()._battleStarted)
+				OlympiadGame.worldState()._battleStarted = true;
 		}
 		
 		byte step = 10;
