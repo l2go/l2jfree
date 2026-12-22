@@ -41,6 +41,7 @@ class ScriptLoadingTest
 		final List<String> failures = new ArrayList<>();
 		final int[] loaded = new int[1];
 		WorldHarness.play(1, harness -> {
+			GameServer.loadWorld();
 			final File folder = L2ScriptEngineManager.scriptFolder();
 			final File list = new File(folder.getParentFile(), "scripts.cfg");
 			for (String line : Files.readAllLines(list.toPath(), StandardCharsets.UTF_8))
