@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeShowMemberListDelete;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
@@ -26,35 +27,32 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class ...
  *
  */
-public class RequestWithdrawalPledge extends L2ClientPacket
+public record RequestWithdrawalPledge()
 {
-	private static final String _C__26_REQUESTWITHDRAWALPLEDGE = "[C] 26 RequestWithdrawalPledge";
-	
-	@Override
-	protected void readImpl()
+	public static RequestWithdrawalPledge read(PacketReader in)
 	{
 		// trigger
+		return new RequestWithdrawalPledge();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		if (activeChar.getClan() == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		else if (activeChar.isClanLeader())
 		{
-			requestFailed(SystemMessageId.CLAN_LEADER_CANNOT_WITHDRAW);
+			session.fail(SystemMessageId.CLAN_LEADER_CANNOT_WITHDRAW);
 			return;
 		}
 		else if (activeChar.isInCombat())
 		{
-			requestFailed(SystemMessageId.YOU_CANNOT_LEAVE_DURING_COMBAT);
+			session.fail(SystemMessageId.YOU_CANNOT_LEAVE_DURING_COMBAT);
 			return;
 		}
 		
@@ -70,15 +68,9 @@ public class RequestWithdrawalPledge extends L2ClientPacket
 		// Remove the Player From the Member list
 		clan.broadcastToOnlineMembers(new PledgeShowMemberListDelete(activeChar.getName()));
 		
-		sendPacket(SystemMessageId.YOU_HAVE_WITHDRAWN_FROM_CLAN);
-		sendPacket(SystemMessageId.YOU_MUST_WAIT_BEFORE_JOINING_ANOTHER_CLAN);
+		session.send(SystemMessageId.YOU_HAVE_WITHDRAWN_FROM_CLAN);
+		session.send(SystemMessageId.YOU_MUST_WAIT_BEFORE_JOINING_ANOTHER_CLAN);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__26_REQUESTWITHDRAWALPLEDGE;
+		session.actionFailed();
 	}
 }

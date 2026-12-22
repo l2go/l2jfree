@@ -14,42 +14,39 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) S
  * @author  -Wooden-
  * TODO: GodKratos: This packet is wrong in Gracia Final!!
  */
-public class RequestPCCafeCouponUse extends L2ClientPacket
+public record RequestPCCafeCouponUse(String str)
 {
-	private static final String _C__D0_20_REQUESTPCCAFECOUPONUSE = "[C] D0:?? RequestPCCafeCouponUse";
-	
-	private String _str;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * @param buf
 	 * @param client
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestPCCafeCouponUse read(PacketReader in)
 	{
-		_str = readS();
+		String str = in.readS();
+		return new RequestPCCafeCouponUse(str);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		//TODO: implementation missing
-		_log.debug("C5: RequestPCCafeCouponUse: S: " + _str);
+		_log.debug("C5: RequestPCCafeCouponUse: S: " + str);
 	}
 	
 	/**
 	 * @see com.l2jfree.gameserver.network.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__D0_20_REQUESTPCCAFECOUPONUSE;
-	}
 }

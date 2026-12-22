@@ -14,36 +14,39 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.QuestManager;
 import com.l2jfree.gameserver.model.quest.Quest;
 import com.l2jfree.gameserver.model.quest.QuestState;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.QuestList;
 
-public class RequestQuestAbort extends L2ClientPacket
+/** [C] 64 RequestQuestAbort */
+public record RequestQuestAbort(int questId)
 {
-	private static final String _C__64_REQUESTQUESTABORT = "[C] 64 RequestQuestAbort";
-	
-	private int _questId;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x64<p>
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestQuestAbort read(PacketReader in)
 	{
-		_questId = readD();
+		int questId = in.readD();
+		return new RequestQuestAbort(questId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		Quest qe = QuestManager.getInstance().getQuest(_questId);
+		Quest qe = QuestManager.getInstance().getQuest(questId);
 		if (qe != null)
 		{
 			QuestState qs = activeChar.getQuestState(qe.getName());
@@ -53,7 +56,7 @@ public class RequestQuestAbort extends L2ClientPacket
 				// Is it still necessary?
 				if (qe.getName() == "605_AllianceWithKetraOrcs" || qe.getName() == "611_AllianceWithVarkaSilenos")
 					activeChar.setAllianceWithVarkaKetra(0);
-				sendPacket(new QuestList(activeChar));
+				session.send(new QuestList(activeChar));
 			}
 			else
 			{
@@ -65,15 +68,9 @@ public class RequestQuestAbort extends L2ClientPacket
 		else
 		{
 			if (_log.isDebugEnabled())
-				_log.warn("Quest (id='" + _questId + "') not found.");
+				_log.warn("Quest (id='" + questId + "') not found.");
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__64_REQUESTQUESTABORT;
+		session.actionFailed();
 	}
 }

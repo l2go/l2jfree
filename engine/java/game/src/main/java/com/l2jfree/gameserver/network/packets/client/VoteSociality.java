@@ -19,45 +19,36 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.RecommendationManager;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class VoteSociality extends L2ClientPacket
+/** [C] C2 VoteSociality c[d] */
+public record VoteSociality(int targetId)
 {
-	private static final String _C__VOTESOCIALITY = "[C] C2 VoteSociality c[d]";
-	
-	private int _targetId;
-	
-	@Override
-	protected void readImpl()
+	public static VoteSociality read(PacketReader in)
 	{
-		_targetId = readD();
+		int targetId = in.readD();
+		return new VoteSociality(targetId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Object target = null;
 		// Get object from target
-		if (activeChar.getTargetId() == _targetId)
+		if (activeChar.getTargetId() == targetId)
 			target = activeChar.getTarget();
 		if (target == null)
-			target = L2World.getInstance().findObject(_targetId);
+			target = L2World.getInstance().findObject(targetId);
 		
 		if (target instanceof L2Player)
 			RecommendationManager.getInstance().recommend(activeChar, target.getActingPlayer());
 		else
-			sendPacket(SystemMessageId.TARGET_IS_INCORRECT);
+			session.send(SystemMessageId.TARGET_IS_INCORRECT);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__VOTESOCIALITY;
+		session.actionFailed();
 	}
 }

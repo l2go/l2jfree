@@ -14,31 +14,33 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * @author mrTJO
  * Format: chdd
  * d: team
  */
-public final class RequestExCubeGameChangeTeam extends L2ClientPacket
+public record RequestExCubeGameChangeTeam(int team)
 {
-	private static final String _C__D0_5A_00_REQUESTEXCUBEGAMECHANGETEAM = "[C] D0:5A:00 RequestExCubeGameChangeTeam";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _team;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExCubeGameChangeTeam read(PacketReader in)
 	{
-		_team = readD();
+		int team = in.readD();
+		return new RequestExCubeGameChangeTeam(team);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		//L2Player activeChar = getClient().getActiveChar();
+		//L2Player activeChar = session.client().getActiveChar();
 		
-		switch (_team)
+		switch (team)
 		{
 			case 0:
 			case 1:
@@ -48,14 +50,8 @@ public final class RequestExCubeGameChangeTeam extends L2ClientPacket
 				// Remove Player (me)
 				break;
 			default:
-				_log.warn("Wrong Team ID: " + _team);
+				_log.warn("Wrong Team ID: " + team);
 				break;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_5A_00_REQUESTEXCUBEGAMECHANGETEAM;
 	}
 }

@@ -17,59 +17,55 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.DuelManager;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
  * Format:(ch) ddd
  * @author  -Wooden-
  */
-public final class RequestDuelAnswerStart extends L2ClientPacket
+public record RequestDuelAnswerStart(int partyDuel, int response)
 {
-	private static final String _C__D0_28_REQUESTDUELANSWERSTART = "[C] D0:28 RequestDuelAnswerStart";
-	
-	private int _partyDuel;
 	//private int _unk1;
-	private int _response;
 	
-	@Override
-	protected void readImpl()
+	public static RequestDuelAnswerStart read(PacketReader in)
 	{
-		_partyDuel = readD();
-		/*_unk1 = */readD();
-		_response = readD();
+		int partyDuel = in.readD();
+		/*_unk1 = */in.readD();
+		int response = in.readD();
+		return new RequestDuelAnswerStart(partyDuel, response);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		L2Player requestor = player.getActiveRequester();
 		if (requestor == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (_response == 1)
+		if (response == 1)
 		{
 			SystemMessage msg1 = null, msg2 = null;
 			if (requestor.isInDuel())
 			{
 				msg1 = new SystemMessage(SystemMessageId.C1_CANNOT_DUEL_BECAUSE_C1_IS_ALREADY_ENGAGED_IN_A_DUEL);
 				msg1.addString(requestor.getName());
-				requestFailed(msg1);
+				session.fail(msg1);
 				return;
 			}
 			else if (player.isInDuel())
 			{
-				requestFailed(SystemMessageId.YOU_ARE_UNABLE_TO_REQUEST_A_DUEL_AT_THIS_TIME);
+				session.fail(SystemMessageId.YOU_ARE_UNABLE_TO_REQUEST_A_DUEL_AT_THIS_TIME);
 				return;
 			}
 			
-			if (_partyDuel == 1)
+			if (partyDuel == 1)
 			{
 				msg1 = new SystemMessage(SystemMessageId.YOU_ACCEPTED_C1_CHALLENGE_TO_PARTY_DUEL);
 				msg1.addString(requestor.getName());
@@ -90,15 +86,15 @@ public final class RequestDuelAnswerStart extends L2ClientPacket
 				msg2.addString(player.getName());
 			}
 			
-			sendPacket(msg1);
+			session.send(msg1);
 			requestor.sendPacket(msg2);
 			
-			DuelManager.getInstance().addDuel(requestor, player, _partyDuel);
+			DuelManager.getInstance().addDuel(requestor, player, partyDuel);
 		}
 		else
 		{
 			SystemMessage msg;
-			if (_partyDuel == 1)
+			if (partyDuel == 1)
 				msg = SystemMessageId.THE_OPPOSING_PARTY_HAS_DECLINED_YOUR_CHALLENGE_TO_A_DUEL.getSystemMessage();
 			else
 			{
@@ -108,15 +104,9 @@ public final class RequestDuelAnswerStart extends L2ClientPacket
 			requestor.sendPacket(msg);
 		}
 		
-		sendAF();
+		session.actionFailed();
 		
 		player.setActiveRequester(null);
 		requestor.onTransactionResponse();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_28_REQUESTDUELANSWERSTART;
 	}
 }

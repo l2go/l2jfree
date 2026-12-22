@@ -15,38 +15,28 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.instancemanager.FortManager;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExShowFortressMapInfo;
 
 /**
  * @author KenM
  */
-public class RequestFortressMapInfo extends L2ClientPacket
+public record RequestFortressMapInfo(int fortressId)
 {
-	private static final String _C__D0_4B_REQUESTFORTRESSMAPINFO = "[C] D0:4B RequestFortressMapInfo";
-	
-	private int _fortressId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestFortressMapInfo read(PacketReader in)
 	{
-		_fortressId = readD();
+		int fortressId = in.readD();
+		return new RequestFortressMapInfo(fortressId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() == null)
+		if (session.player() == null)
 			return;
 		
-		sendPacket(new ExShowFortressMapInfo(FortManager.getInstance().getFortById(_fortressId)));
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_4B_REQUESTFORTRESSMAPINFO;
+		session.send(new ExShowFortressMapInfo(FortManager.getInstance().getFortById(fortressId)));
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

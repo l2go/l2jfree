@@ -14,60 +14,63 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public class RequestSurrenderPledgeWar extends L2ClientPacket
+/** [C] 51 RequestSurrenderPledgeWar */
+public record RequestSurrenderPledgeWar(String pledgeName)
 {
-	private static final String _C__51_REQUESTSURRENDERPLEDGEWAR = "[C] 51 RequestSurrenderPledgeWar";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private String _pledgeName;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSurrenderPledgeWar read(PacketReader in)
 	{
-		_pledgeName = readS();
+		String pledgeName = in.readS();
+		return new RequestSurrenderPledgeWar(pledgeName);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		L2Clan clan = activeChar.getClan();
 		if (clan == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		
-		L2Clan warClan = ClanTable.getInstance().getClanByName(_pledgeName);
+		L2Clan warClan = ClanTable.getInstance().getClanByName(pledgeName);
 		if (warClan == null)
 		{
-			requestFailed(SystemMessageId.CLAN_DOESNT_EXISTS);
+			session.fail(SystemMessageId.CLAN_DOESNT_EXISTS);
 			return;
 		}
 		
-		_log.info("RequestSurrenderPledgeWar by " + clan.getName() + " with " + _pledgeName);
+		_log.info("RequestSurrenderPledgeWar by " + clan.getName() + " with " + pledgeName);
 		
 		if (!clan.isAtWarWith(warClan.getClanId()))
 		{
-			requestFailed(new SystemMessage(SystemMessageId.NO_CLAN_WAR_AGAINST_CLAN_S1).addString(warClan.getName()));
+			session.fail(new SystemMessage(SystemMessageId.NO_CLAN_WAR_AGAINST_CLAN_S1).addString(warClan.getName()));
 			return;
 		}
 		
 		SystemMessage msg = new SystemMessage(SystemMessageId.YOU_HAVE_SURRENDERED_TO_THE_S1_CLAN);
-		msg.addString(_pledgeName);
-		sendPacket(msg);
+		msg.addString(pledgeName);
+		session.send(msg);
 		activeChar.deathPenalty(false, false, false);
 		ClanTable.getInstance().deleteclanswars(clan.getClanId(), warClan.getClanId());
 		
-		sendAF();
+		session.actionFailed();
 		
 		/*L2Player leader = L2World.getInstance().getPlayer(clan.getLeaderName());
 		if(leader != null && leader.isOnline() == 0)
@@ -88,11 +91,5 @@ public class RequestSurrenderPledgeWar extends L2ClientPacket
 		leader.setTransactionRequester(player);
 		_activeChar.setTransactionRequester(leader);
 		leader.sendPacket(new SurrenderPledgeWar(_clan.getName(),_activeChar.getName()));*/
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__51_REQUESTSURRENDERPLEDGEWAR;
 	}
 }

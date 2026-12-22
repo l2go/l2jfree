@@ -18,50 +18,47 @@ import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestStartPledgeWar extends L2ClientPacket
+/** [C] 03 RequestStartPledgewar c[s] */
+public record RequestStartPledgeWar(String pledgeName)
 {
-	private static final String _C__REQUESTSTARTPLEDGEWAR = "[C] 03 RequestStartPledgewar c[s]";
-	
-	private String _pledgeName;
-	
-	@Override
-	protected void readImpl()
+	public static RequestStartPledgeWar read(PacketReader in)
 	{
-		_pledgeName = readS();
+		String pledgeName = in.readS();
+		return new RequestStartPledgeWar(pledgeName);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		L2Clan clan = player.getClan();
 		if (!L2Clan.checkPrivileges(player, L2Clan.CP_CL_PLEDGE_WAR))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		else if (clan.getLevel() < 3 || clan.getMembersCount() < Settings.current().clans().altClanMembersForWar())
 		{
-			requestFailed(SystemMessageId.CLAN_WAR_DECLARED_IF_CLAN_LVL3_OR_15_MEMBER);
+			session.fail(SystemMessageId.CLAN_WAR_DECLARED_IF_CLAN_LVL3_OR_15_MEMBER);
 			return;
 		}
 		
-		L2Clan warClan = ClanTable.getInstance().getClanByName(_pledgeName);
+		L2Clan warClan = ClanTable.getInstance().getClanByName(pledgeName);
 		if (warClan == null)
 		{
-			requestFailed(SystemMessageId.CLAN_WAR_CANNOT_DECLARED_CLAN_NOT_EXIST);
+			session.fail(SystemMessageId.CLAN_WAR_CANNOT_DECLARED_CLAN_NOT_EXIST);
 			return;
 		}
 		else if (clan.getAllyId() != 0 && clan.getAllyId() == warClan.getAllyId())
 		{
-			requestFailed(SystemMessageId.CLAN_WAR_AGAINST_A_ALLIED_CLAN_NOT_WORK);
+			session.fail(SystemMessageId.CLAN_WAR_AGAINST_A_ALLIED_CLAN_NOT_WORK);
 			return;
 		}
 		else if (warClan.getLevel() < 3 || warClan.getMembersCount() < Settings.current().clans().altClanMembersForWar())
@@ -69,17 +66,17 @@ public class RequestStartPledgeWar extends L2ClientPacket
 			SystemMessage sm =
 					new SystemMessage(SystemMessageId.S1_CANNOT_DECLARE_WAR_TOO_LOW_LEVEL_OR_NOT_ENOUGH_MEMBERS);
 			sm.addString(warClan.getName());
-			requestFailed(sm);
+			session.fail(sm);
 			return;
 		}
 		else if (warClan.getDissolvingExpiryTime() > 0)
 		{
-			requestFailed(SystemMessageId.NO_CLAN_WAR_AGAINST_DISSOLVING_CLAN);
+			session.fail(SystemMessageId.NO_CLAN_WAR_AGAINST_DISSOLVING_CLAN);
 			return;
 		}
 		else if (clan.isAtWarWith(warClan.getClanId()))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -94,12 +91,6 @@ public class RequestStartPledgeWar extends L2ClientPacket
 		
 		ClanTable.getInstance().storeclanswars(clan.getClanId(), warClan.getClanId());
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTSTARTPLEDGEWAR;
+		session.actionFailed();
 	}
 }

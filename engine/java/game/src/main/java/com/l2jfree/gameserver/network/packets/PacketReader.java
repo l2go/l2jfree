@@ -68,6 +68,11 @@ public final class PacketReader
 		_buffer.get(destination);
 	}
 	
+	public void readB(byte[] destination, int offset, int length)
+	{
+		_buffer.get(destination, offset, length);
+	}
+	
 	public int getAvaliableBytes()
 	{
 		return _buffer.remaining();

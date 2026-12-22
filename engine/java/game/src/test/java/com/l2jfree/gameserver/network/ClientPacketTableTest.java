@@ -86,9 +86,9 @@ class ClientPacketTableTest
 	{
 		assertThat(create(GameClientState.CONNECTED, 0x0e)).extracting(packet -> ((L2ClientPacket)packet).requestType()).isEqualTo(ProtocolVersion.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x51, 0x00, 0x00, 0x00, 0x00, 0x00))
-				.isInstanceOf(RequestBookMarkSlotInfo.class);
+				.extracting(packet -> ((L2ClientPacket)packet).requestType()).isEqualTo(RequestBookMarkSlotInfo.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x5a, 0x00))
-				.as("a third opcode that was not sent counts as zero").isInstanceOf(RequestExCubeGameChangeTeam.class);
+				.as("a third opcode that was not sent counts as zero").extracting(packet -> ((L2ClientPacket)packet).requestType()).isEqualTo(RequestExCubeGameChangeTeam.class);
 		assertThat(_unknown).isEmpty();
 	}
 	

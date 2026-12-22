@@ -15,43 +15,34 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeReceiveWarList;
 
 /**
  * Format: (ch) dd
  * @author  -Wooden-
  */
-public class RequestPledgeWarList extends L2ClientPacket
+public record RequestPledgeWarList(int tab)
 {
-	private static final String _C__D0_1E_REQUESTPLEDGEWARLIST = "[C] D0:1E RequestPledgeWarList";
-	
 	//private int _unk1;
-	private int _tab;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeWarList read(PacketReader in)
 	{
-		/*_unk1 = */readD();
-		_tab = readD();
+		/*_unk1 = */in.readD();
+		int tab = in.readD();
+		return new RequestPledgeWarList(tab);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.getClan() != null)
-			sendPacket(new PledgeReceiveWarList(activeChar.getClan(), _tab));
+			session.send(new PledgeReceiveWarList(activeChar.getClan(), tab));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_1E_REQUESTPLEDGEWARLIST;
+		session.actionFailed();
 	}
 }

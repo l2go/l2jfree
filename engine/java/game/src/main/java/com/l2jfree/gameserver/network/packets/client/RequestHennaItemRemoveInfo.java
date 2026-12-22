@@ -18,47 +18,37 @@ import com.l2jfree.gameserver.datatables.HennaTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.templates.L2Henna;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.HennaItemRemoveInfo;
 
 /**
  * RequestHennaItemRemoveInfo
  * Format cd
  */
-public final class RequestHennaItemRemoveInfo extends L2ClientPacket
+public record RequestHennaItemRemoveInfo(int symbolId)
 {
-	private static final String _C__BB_RequestHennaItemRemoveInfo = "[C] 71 RequestHennaItemRemoveInfo";
-	
-	private int _symbolId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestHennaItemRemoveInfo read(PacketReader in)
 	{
-		_symbolId = readD();
+		int symbolId = in.readD();
+		return new RequestHennaItemRemoveInfo(symbolId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
-		if (activeChar == null || _symbolId == 0) // 0 = player closed window
+		L2Player activeChar = session.client().getActiveChar();
+		if (activeChar == null || symbolId == 0) // 0 = player closed window
 			return;
 		
-		L2Henna template = HennaTable.getInstance().getTemplate(_symbolId);
+		L2Henna template = HennaTable.getInstance().getTemplate(symbolId);
 		if (template == null)
 		{
-			requestFailed(SystemMessageId.SYMBOL_NOT_FOUND);
+			session.fail(SystemMessageId.SYMBOL_NOT_FOUND);
 			return;
 		}
 		
-		sendPacket(new HennaItemRemoveInfo(template, activeChar));
+		session.send(new HennaItemRemoveInfo(template, activeChar));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BB_RequestHennaItemRemoveInfo;
+		session.actionFailed();
 	}
 }

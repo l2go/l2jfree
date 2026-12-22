@@ -20,50 +20,46 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Henna;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
  * This class represents a packet sent by the client when a player confirms henna dye
  * selection.
  */
-public class RequestHennaEquip extends L2ClientPacket
+public record RequestHennaEquip(int symbolId)
 {
-	private static final String _C__BC_RequestHennaEquip = "[C] bc RequestHennaEquip";
-	
-	private int _symbolId;
-	
 	/**
 	 * packet type id 0xbb
 	 * format: cd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestHennaEquip read(PacketReader in)
 	{
-		_symbolId = readD();
+		int symbolId = in.readD();
+		return new RequestHennaEquip(symbolId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2Henna henna = HennaTable.getInstance().getTemplate(_symbolId);
+		L2Henna henna = HennaTable.getInstance().getTemplate(symbolId);
 		if (henna == null)
 		{
-			requestFailed(SystemMessageId.SYMBOL_NOT_FOUND);
+			session.fail(SystemMessageId.SYMBOL_NOT_FOUND);
 			return;
 		}
 		if (activeChar.getHennaEmptySlots() < 1)
 		{
-			requestFailed(SystemMessageId.SYMBOLS_FULL);
+			session.fail(SystemMessageId.SYMBOLS_FULL);
 			return;
 		}
-		if (!HennaTreeTable.getInstance().isDrawable(activeChar, _symbolId))
+		if (!HennaTreeTable.getInstance().isDrawable(activeChar, symbolId))
 		{
-			requestFailed(SystemMessageId.CANT_DRAW_SYMBOL);
+			session.fail(SystemMessageId.CANT_DRAW_SYMBOL);
 			return;
 		}
 		
@@ -79,20 +75,14 @@ public class RequestHennaEquip extends L2ClientPacket
 			SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 			sm.addItemName(henna.getItemId());
 			sm.addItemNumber(henna.getAmount());
-			sendPacket(sm);
+			session.send(sm);
 			// Send inventory update packet
 			activeChar.getInventory().updateInventory(dye);
-			sendPacket(SystemMessageId.SYMBOL_ADDED);
+			session.send(SystemMessageId.SYMBOL_ADDED);
 		}
 		else
-			sendPacket(SystemMessageId.NUMBER_INCORRECT);
+			session.send(SystemMessageId.NUMBER_INCORRECT);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BC_RequestHennaEquip;
+		session.actionFailed();
 	}
 }

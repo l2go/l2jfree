@@ -14,46 +14,49 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
  * This class ...
  * 
  */
-public class RequestUnEquipItem extends L2ClientPacket
+public record RequestUnEquipItem(int slot)
 {
-	private static final String _C__11_REQUESTUNEQUIPITEM = "[C] 11 RequestUnequipItem";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	// cd
-	private int _slot;
 	
 	/**
 	 * packet type id 0x11
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestUnEquipItem read(PacketReader in)
 	{
-		_slot = readD();
+		int slot = in.readD();
+		return new RequestUnEquipItem(slot);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (_log.isDebugEnabled())
-			_log.debug("request unequip slot " + _slot);
+			_log.debug("request unequip slot " + slot);
 		
-		L2ItemInstance item = activeChar.getInventory().getPaperdollItemByL2ItemId(_slot);
+		L2ItemInstance item = activeChar.getInventory().getPaperdollItemByL2ItemId(slot);
 		if (item == null
 				|| item.isWear()
 				|| // Wear-items are not to be unequipped
@@ -63,24 +66,24 @@ public class RequestUnEquipItem extends L2ClientPacket
 				activeChar.isStunned() || activeChar.isSleeping() || activeChar.isParalyzed()
 				|| activeChar.isAlikeDead())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// Prevent of unequiping a cursed weapon
-		else if (_slot == L2Item.SLOT_LR_HAND && activeChar.isCursedWeaponEquipped())
+		else if (slot == L2Item.SLOT_LR_HAND && activeChar.isCursedWeaponEquipped())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		else if (activeChar.isCastingNow() || activeChar.isCastingSimultaneouslyNow())
 		{
-			requestFailed(SystemMessageId.CANNOT_USE_ITEM_WHILE_USING_MAGIC);
+			session.fail(SystemMessageId.CANNOT_USE_ITEM_WHILE_USING_MAGIC);
 			return;
 		}
 		
-		L2ItemInstance[] unequiped = activeChar.getInventory().unEquipItemInBodySlotAndRecord(_slot);
+		L2ItemInstance[] unequiped = activeChar.getInventory().unEquipItemInBodySlotAndRecord(slot);
 		
 		for (L2ItemInstance element : unequiped)
 			activeChar.getInventory().updateInventory(element);
@@ -101,15 +104,9 @@ public class RequestUnEquipItem extends L2ClientPacket
 				sm = new SystemMessage(SystemMessageId.S1_DISARMED);
 				sm.addItemName(unequiped[0]);
 			}
-			sendPacket(sm);
+			session.send(sm);
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__11_REQUESTUNEQUIPITEM;
+		session.actionFailed();
 	}
 }

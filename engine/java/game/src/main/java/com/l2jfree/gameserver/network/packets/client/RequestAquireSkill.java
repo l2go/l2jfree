@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.SkillSpellbookTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -34,6 +37,8 @@ import com.l2jfree.gameserver.model.skills.learn.L2SkillLearn;
 import com.l2jfree.gameserver.model.skills.learn.L2TransformSkillLearn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExStorageMaxCount;
 import com.l2jfree.gameserver.network.packets.server.PledgeSkillList;
@@ -49,35 +54,30 @@ import com.l2jfree.gameserver.util.Util;
 * to be learnt.
 * 
 */
-public class RequestAquireSkill extends L2ClientPacket
+public record RequestAquireSkill(int id, int level, int skillType)
 {
-	private static final String _C__6C_REQUESTAQUIRESKILL = "[C] 6C RequestAquireSkill";
-	
-	private int _id;
-	private int _level;
-	private int _skillType;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x6c
 	 * format rev650:	   cddd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestAquireSkill read(PacketReader in)
 	{
-		_id = readD();
-		_level = readD();
-		_skillType = readD();
+		int id = in.readD();
+		int level = in.readD();
+		int skillType = in.readD();
+		return new RequestAquireSkill(id, level, skillType);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		final L2Player player = getClient().getActiveChar();
+		final L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
-		if (_level < 1 || _level > 1000 || _id < 1 || _id > 32000)
+		if (level < 1 || level > 1000 || id < 1 || id > 32000)
 		{
-			_log.warn("Recived Wrong Packet Data in Aquired Skill - id:" + _id + " level:" + _level);
+			_log.warn("Recived Wrong Packet Data in Aquired Skill - id:" + id + " level:" + level);
 			return;
 		}
 		
@@ -86,7 +86,7 @@ public class RequestAquireSkill extends L2ClientPacket
 		{
 			if (player.isGM())
 				player.sendMessage("Request for skill terminated, wrong Npc");
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -94,7 +94,7 @@ public class RequestAquireSkill extends L2ClientPacket
 		
 		if (!trainer.canInteract(player) && !player.isGM())
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
@@ -102,22 +102,22 @@ public class RequestAquireSkill extends L2ClientPacket
 			player.setSkillLearningClassId(player.getClassId());
 		
 		// already knows the skill with this level
-		if (player.getSkillLevel(_id) >= _level)
+		if (player.getSkillLevel(id) >= level)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
-		final L2Skill skill = SkillTable.getInstance().getInfo(_id, _level);
+		final L2Skill skill = SkillTable.getInstance().getInfo(id, level);
 		
 		int counts = 0;
 		int _requiredSp = 10000000;
 		
-		switch (_skillType)
+		switch (skillType)
 		{
 			case 0:
 			{
-				if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(_id)) // Transformation skills
+				if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(id)) // Transformation skills
 				{
 					int costid = 0;
 					// Skill Learn bug Fix
@@ -137,7 +137,7 @@ public class RequestAquireSkill extends L2ClientPacket
 					
 					if (counts == 0)
 					{
-						sendPacket(ActionFailed.STATIC_PACKET);
+						session.send(ActionFailed.STATIC_PACKET);
 						Util.handleIllegalPlayerAction(player, "Player " + player.getName()
 								+ " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 						return;
@@ -148,24 +148,24 @@ public class RequestAquireSkill extends L2ClientPacket
 						if (!player.destroyItemByItemId("Consume", costid, 1, trainer, false))
 						{
 							// Haven't spellbook
-							requestFailed(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
+							session.fail(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
 							return;
 						}
 						
 						SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 						sm.addItemNumber(1);
 						sm.addItemName(costid);
-						sendPacket(sm);
+						session.send(sm);
 					}
 					else
 					{
-						requestFailed(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
+						session.fail(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
 						return;
 					}
 					break;
 				}
 				else if (trainer instanceof L2TransformManagerInstance
-						&& L2CertificationSkillsLearn.isCertificationSkill(_id)) // Certification skills
+						&& L2CertificationSkillsLearn.isCertificationSkill(id)) // Certification skills
 				{
 					int costid = 0;
 					L2CertificationSkillsLearn[] skillss =
@@ -185,7 +185,7 @@ public class RequestAquireSkill extends L2ClientPacket
 					
 					if (counts == 0)
 					{
-						sendPacket(ActionFailed.STATIC_PACKET);
+						session.send(ActionFailed.STATIC_PACKET);
 						Util.handleIllegalPlayerAction(player, "Player " + player.getName()
 								+ " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 						return;
@@ -194,14 +194,14 @@ public class RequestAquireSkill extends L2ClientPacket
 					if (!player.destroyItemByItemId("Consume", costid, 1, trainer, false))
 					{
 						// Does not have either Emergent Ability or Master Ability or Class specific Ability certificate
-						requestFailed(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
+						session.fail(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
 						return;
 					}
 					
 					SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 					sm.addItemNumber(1);
 					sm.addItemName(costid);
-					sendPacket(sm);
+					session.send(sm);
 					
 					break;
 				}
@@ -221,7 +221,7 @@ public class RequestAquireSkill extends L2ClientPacket
 				
 				if (counts == 0 && !Settings.current().alt().gameSkillLearn())
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					Util.handleIllegalPlayerAction(player, "Player " + player.getName()
 							+ " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 					return;
@@ -232,7 +232,7 @@ public class RequestAquireSkill extends L2ClientPacket
 					int spbId = -1;
 					// divine inspiration require book for each level
 					if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Settings.current().alt().divineInspirationSpBookNeeded())
-						spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, _level);
+						spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, level);
 					else if (Settings.current().alt().spBookNeeded())
 						spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill);
 					
@@ -243,7 +243,7 @@ public class RequestAquireSkill extends L2ClientPacket
 						if (spb == null)
 						{
 							// Haven't spellbook
-							requestFailed(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
+							session.fail(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
 							return;
 						}
 						
@@ -253,7 +253,7 @@ public class RequestAquireSkill extends L2ClientPacket
 				}
 				else
 				{
-					requestFailed(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
+					session.fail(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
 					return;
 				}
 				break;
@@ -280,7 +280,7 @@ public class RequestAquireSkill extends L2ClientPacket
 				
 				if (counts == 0)
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					Util.handleIllegalPlayerAction(player, "Player " + player.getName()
 							+ " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 					return;
@@ -291,18 +291,18 @@ public class RequestAquireSkill extends L2ClientPacket
 					if (!player.destroyItemByItemId("Consume", costid, costcount, trainer, false))
 					{
 						// Haven't spellbook
-						requestFailed(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
+						session.fail(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
 						return;
 					}
 					
 					SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 					sm.addItemNumber(costcount);
 					sm.addItemName(costid);
-					sendPacket(sm);
+					session.send(sm);
 				}
 				else
 				{
-					requestFailed(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
+					session.fail(SystemMessageId.NOT_ENOUGH_SP_TO_LEARN_SKILL);
 					return;
 				}
 				break;
@@ -311,7 +311,7 @@ public class RequestAquireSkill extends L2ClientPacket
 			{
 				if (!player.isClanLeader())
 				{
-					requestFailed(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
+					session.fail(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
 					return;
 				}
 				
@@ -336,7 +336,7 @@ public class RequestAquireSkill extends L2ClientPacket
 				
 				if (counts == 0)
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					Util.handleIllegalPlayerAction(player, "Player " + player.getName()
 							+ " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 					return;
@@ -349,38 +349,38 @@ public class RequestAquireSkill extends L2ClientPacket
 						if (!player.destroyItemByItemId("Consume", itemId, itemCount, trainer, false))
 						{
 							// Haven't spellbook
-							requestFailed(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
+							session.fail(SystemMessageId.ITEM_MISSING_TO_LEARN_SKILL);
 							return;
 						}
 						
 						SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 						sm.addItemName(itemId);
 						sm.addItemNumber(itemCount);
-						sendPacket(sm);
+						session.send(sm);
 					}
 				}
 				else
 				{
-					requestFailed(SystemMessageId.ACQUIRE_SKILL_FAILED_BAD_CLAN_REP_SCORE);
+					session.fail(SystemMessageId.ACQUIRE_SKILL_FAILED_BAD_CLAN_REP_SCORE);
 					return;
 				}
 				player.getClan().setReputationScore(player.getClan().getReputationScore() - repCost, true);
 				player.getClan().addNewSkill(skill);
 				
 				if (_log.isDebugEnabled())
-					_log.info("Learned pledge skill " + _id + " for " + _requiredSp + " SP.");
+					_log.info("Learned pledge skill " + id + " for " + _requiredSp + " SP.");
 				
 				SystemMessage sm = new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP);
 				sm.addNumber(repCost);
-				sendPacket(sm);
+				session.send(sm);
 				sm = new SystemMessage(SystemMessageId.CLAN_SKILL_S1_ADDED);
-				sm.addSkillName(_id);
-				sendPacket(sm);
+				sm.addSkillName(id);
+				session.send(sm);
 				
 				player.getClan().broadcastToOnlineMembers(new PledgeSkillList(player.getClan()));
 				
 				L2VillageMasterInstance.showPledgeSkillList(player, true); //Maybe we should add a check here...
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 			case 4:
@@ -442,7 +442,7 @@ public class RequestAquireSkill extends L2ClientPacket
 					SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 					sm.addItemName(costid);
 					sm.addItemNumber(costcount);
-					sendPacket(sm);
+					session.send(sm);
 				}
 				else
 				{
@@ -453,8 +453,8 @@ public class RequestAquireSkill extends L2ClientPacket
 			}
 			default:
 			{
-				_log.warn("Recived Wrong Packet Data in Aquired Skill - unk1:" + _skillType);
-				sendAF();
+				_log.warn("Recived Wrong Packet Data in Aquired Skill - unk1:" + skillType);
+				session.actionFailed();
 				return;
 			}
 		}
@@ -462,59 +462,53 @@ public class RequestAquireSkill extends L2ClientPacket
 		player.addSkill(skill, true);
 		
 		if (_log.isDebugEnabled())
-			_log.debug("Learned skill " + _id + " for " + _requiredSp + " SP.");
+			_log.debug("Learned skill " + id + " for " + _requiredSp + " SP.");
 		
 		player.setSp(player.getSp() - _requiredSp);
 		
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.SP, player.getSp());
-		sendPacket(su);
+		session.send(su);
 		
 		SystemMessage sm = new SystemMessage(SystemMessageId.LEARNED_SKILL_S1);
-		sm.addSkillName(_id);
-		sendPacket(sm);
+		sm.addSkillName(id);
+		session.send(sm);
 		
 		// update all the shortcuts to this skill
-		if (_level > 1)
+		if (level > 1)
 		{
 			L2ShortCut[] allShortCuts = player.getAllShortCuts();
 			
 			for (L2ShortCut sc : allShortCuts)
 			{
-				if (sc.getId() == _id && sc.getType() == L2ShortCut.TYPE_SKILL)
+				if (sc.getId() == id && sc.getType() == L2ShortCut.TYPE_SKILL)
 				{
-					L2ShortCut newsc = new L2ShortCut(sc.getSlot(), sc.getPage(), sc.getType(), sc.getId(), _level, 1);
-					sendPacket(new ShortCutRegister(newsc));
+					L2ShortCut newsc = new L2ShortCut(sc.getSlot(), sc.getPage(), sc.getType(), sc.getId(), level, 1);
+					session.send(new ShortCutRegister(newsc));
 					player.registerShortCut(newsc);
 				}
 			}
 		}
 		
-		if (_skillType == 4)
+		if (skillType == 4)
 		{
 			Quest[] qlst = trainer.getTemplate().getEventQuests(Quest.QuestEventType.ON_SKILL_LEARN);
 			qlst[0].notifyAcquireSkillList(trainer, player);
 		}
 		else if (trainer instanceof L2FishermanInstance)
 			((L2FishermanInstance)trainer).showSkillList(player, true);
-		else if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(_id))
+		else if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(id))
 			((L2TransformManagerInstance)trainer).showTransformSkillList(player, true);
-		else if (trainer instanceof L2TransformManagerInstance && L2CertificationSkillsLearn.isCertificationSkill(_id))
+		else if (trainer instanceof L2TransformManagerInstance && L2CertificationSkillsLearn.isCertificationSkill(id))
 			((L2TransformManagerInstance)trainer).showCertificationSkillsList(player, true);
 		else if (trainer instanceof L2StarCollectorInstance)
 			((L2StarCollectorInstance)trainer).showCollectionSkillList(player, true);
 		else
 			((L2NpcInstance)trainer).showSkillList(player, player.getSkillLearningClassId(), true);
 		
-		if (_id >= 1368 && _id <= 1372) //if skill is expand - send packet :)
-			sendPacket(new ExStorageMaxCount(player));
+		if (id >= 1368 && id <= 1372) //if skill is expand - send packet :)
+			session.send(new ExStorageMaxCount(player));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__6C_REQUESTAQUIRESKILL;
+		session.actionFailed();
 	}
 }

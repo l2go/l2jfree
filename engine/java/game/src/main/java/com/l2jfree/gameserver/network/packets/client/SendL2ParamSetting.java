@@ -14,33 +14,31 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class SendL2ParamSetting extends L2ClientPacket
+/** [C] 4A:03 SendL2ParamSetting cc[dd] */
+public record SendL2ParamSetting(int unk1, int unk2)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	// currently server acts as opcode is ch?!
-	private static final String _C__SENDL2PARAMSETTING = "[C] 4A:03 SendL2ParamSetting cc[dd]";
 	
-	private int _unk1, _unk2;
-	
-	@Override
-	protected void readImpl()
+	public static SendL2ParamSetting read(PacketReader in)
 	{
-		_unk1 = readD();
-		_unk2 = readD();
+		int unk1 = in.readD();
+		int unk2 = in.readD();
+		return new SendL2ParamSetting(unk1, unk2);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("SendL2ParamSetting, unk=" + _unk1 + ", unk=" + _unk2 + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SENDL2PARAMSETTING;
+		_log.info("SendL2ParamSetting, unk=" + unk1 + ", unk=" + unk2 + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

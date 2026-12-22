@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
 import com.l2jfree.gameserver.network.packets.server.JoinPledge;
 import com.l2jfree.gameserver.network.packets.server.PledgeShowInfoUpdate;
@@ -30,36 +31,31 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * clan invitation.
  *
  */
-public class RequestAnswerJoinPledge extends L2ClientPacket
+public record RequestAnswerJoinPledge(int answer)
 {
-	private static final String _C__25_REQUESTANSWERJOINPLEDGE = "[C] 25 RequestAnswerJoinPledge";
-	
-	private int _answer;
-	
-	@Override
-	protected void readImpl()
+	public static RequestAnswerJoinPledge read(PacketReader in)
 	{
-		_answer = readD();
+		int answer = in.readD();
+		return new RequestAnswerJoinPledge(answer);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		L2Player requestor = activeChar.getRequest().getPartner();
 		if (requestor == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (_answer == 0)
+		if (answer == 0)
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.YOU_DID_NOT_RESPOND_TO_S1_CLAN_INVITATION);
 			sm.addString(requestor.getName());
-			sendPacket(sm);
+			session.send(sm);
 			sm = new SystemMessage(SystemMessageId.S1_DID_NOT_RESPOND_TO_CLAN_INVITATION);
 			sm.addString(activeChar.getName());
 			requestor.sendPacket(sm);
@@ -69,7 +65,7 @@ public class RequestAnswerJoinPledge extends L2ClientPacket
 		{
 			if (!(requestor.getRequest().getRequestPacket() instanceof RequestJoinPledge))
 			{
-				sendAF();
+				session.actionFailed();
 				return; // hax
 			}
 			
@@ -78,7 +74,7 @@ public class RequestAnswerJoinPledge extends L2ClientPacket
 			// we must double check this cause during response time conditions can be changed, i.e. another player could join clan
 			if (clan.checkClanJoinCondition(requestor, activeChar, requestPacket.getSubPledgeType()))
 			{
-				sendPacket(new JoinPledge(requestor.getClanId()));
+				session.send(new JoinPledge(requestor.getClanId()));
 				
 				activeChar.setSubPledgeType(requestPacket.getSubPledgeType());
 				if (requestPacket.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
@@ -91,7 +87,7 @@ public class RequestAnswerJoinPledge extends L2ClientPacket
 					
 				clan.addClanMember(activeChar);
 				activeChar.setClanPrivileges(activeChar.getClan().getRankPrivs(activeChar.getPledgeRank()));
-				sendPacket(SystemMessageId.ENTERED_THE_CLAN);
+				session.send(SystemMessageId.ENTERED_THE_CLAN);
 				
 				SystemMessage sm = new SystemMessage(SystemMessageId.S1_HAS_JOINED_CLAN);
 				sm.addString(activeChar.getName());
@@ -103,7 +99,7 @@ public class RequestAnswerJoinPledge extends L2ClientPacket
 				clan.broadcastToOnlineMembers(pledge);
 				
 				// this activates the clan tab on the new member
-				sendPacket(new PledgeShowMemberListAll(clan));
+				session.send(new PledgeShowMemberListAll(clan));
 				activeChar.setClanJoinExpiryTime(0);
 				activeChar.broadcastUserInfo();
 				
@@ -112,12 +108,6 @@ public class RequestAnswerJoinPledge extends L2ClientPacket
 		}
 		
 		activeChar.getRequest().onRequestResponse();
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__25_REQUESTANSWERJOINPLEDGE;
+		session.actionFailed();
 	}
 }

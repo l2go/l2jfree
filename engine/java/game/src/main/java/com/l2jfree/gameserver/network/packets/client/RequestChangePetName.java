@@ -20,7 +20,8 @@ import com.l2jfree.gameserver.gameobjects.L2Summon;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.settings.Settings;
@@ -29,59 +30,56 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class represents a packet sent by the client when a pet's name is set.
  * 
  */
-public class RequestChangePetName extends L2ClientPacket
+public record RequestChangePetName(String name)
 {
 	private static final String REQUESTCHANGEPETNAME__C__89 = "[C] 89 RequestChangePetName";
 	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestChangePetName read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestChangePetName(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Creature activeChar = getClient().getActiveChar();
+		L2Creature activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		final L2Summon pet = activeChar.getPet();
 		if (pet == null)
 		{
-			requestFailed(SystemMessageId.PETS_ARE_NOT_AVAILABLE_AT_THIS_TIME);
+			session.fail(SystemMessageId.PETS_ARE_NOT_AVAILABLE_AT_THIS_TIME);
 			return;
 		}
 		else if (pet.getName() != null && pet.getName().trim().length() != 0)
 		{
-			requestFailed(SystemMessageId.NAMING_YOU_CANNOT_SET_NAME_OF_THE_PET);
+			session.fail(SystemMessageId.NAMING_YOU_CANNOT_SET_NAME_OF_THE_PET);
 			return;
 		}
-		else if (PetNameTable.doesPetNameExist(_name, pet.getTemplate().getNpcId()))
+		else if (PetNameTable.doesPetNameExist(name, pet.getTemplate().getNpcId()))
 		{
-			requestFailed(SystemMessageId.NAMING_ALREADY_IN_USE_BY_ANOTHER_PET);
+			session.fail(SystemMessageId.NAMING_ALREADY_IN_USE_BY_ANOTHER_PET);
 			return;
 		}
-		else if (_name.length() < 3 || _name.length() > 8)
+		else if (name.length() < 3 || name.length() > 8)
 		{
-			requestFailed(SystemMessageId.NAMING_PETNAME_UP_TO_8CHARS);
+			session.fail(SystemMessageId.NAMING_PETNAME_UP_TO_8CHARS);
 			return;
 		}
-		else if (!Settings.current().server().petNameTemplate().matcher(_name).matches())
+		else if (!Settings.current().server().petNameTemplate().matcher(name).matches())
 		{
-			requestFailed(SystemMessageId.NAMING_PETNAME_CONTAINS_INVALID_CHARS);
+			session.fail(SystemMessageId.NAMING_PETNAME_CONTAINS_INVALID_CHARS);
 			return;
 		}
 		// the pattern might have been changed by the admin
-		else if (_name.contains(" "))
+		else if (name.contains(" "))
 		{
-			requestFailed(SystemMessageId.NAMING_THERE_IS_A_SPACE);
+			session.fail(SystemMessageId.NAMING_THERE_IS_A_SPACE);
 			return;
 		}
 		
-		pet.setName(_name);
+		pet.setName(name);
 		pet.broadcastFullInfo();
 		
 		// set the flag on the control item to say that the pet has a name
@@ -94,17 +92,11 @@ public class RequestChangePetName extends L2ClientPacket
 				controlItem.updateDatabase();
 				InventoryUpdate iu = new InventoryUpdate();
 				iu.addModifiedItem(controlItem);
-				sendPacket(iu);
+				session.send(iu);
 				iu = null;
 			}
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return REQUESTCHANGEPETNAME__C__89;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

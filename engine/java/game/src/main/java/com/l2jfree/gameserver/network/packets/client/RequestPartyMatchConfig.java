@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ListPartyWaiting;
 
 /**
@@ -26,48 +27,35 @@ import com.l2jfree.gameserver.network.packets.server.ListPartyWaiting;
  * Format:(ch) ddd
  * @author Crion/kombat
  */
-public class RequestPartyMatchConfig extends L2ClientPacket
+public record RequestPartyMatchConfig(int page, int region, boolean allLevels)
 {
-	private static final String _C__7F_REQUESTPARTYMATCHCONFIG = "[C] 7F RequestPartyMatchConfig";
-	
-	private int _page;
-	private int _region;
-	private boolean _allLevels;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPartyMatchConfig read(PacketReader in)
 	{
-		_page = readD();
-		_region = readD(); // 0 to 15, or -1
-		_allLevels = readD() == 1;
+		int page = in.readD();
+		int region = in.readD(); // 0 to 15, or -1
+		boolean allLevels = in.readD() == 1;
+		return new RequestPartyMatchConfig(page, region, allLevels);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		L2Party party = player.getParty();
 		if (party != null && !party.isLeader(player))
 		{
-			requestFailed(SystemMessageId.CANT_VIEW_PARTY_ROOMS);
+			session.fail(SystemMessageId.CANT_VIEW_PARTY_ROOMS);
 			return;
 		}
 		
-		player.setPartyMatchingLevelRestriction(_allLevels);
-		player.setPartyMatchingRegion(_region);
+		player.setPartyMatchingLevelRestriction(allLevels);
+		player.setPartyMatchingRegion(region);
 		
 		PartyRoomManager.getInstance().addToWaitingList(player);
-		sendPacket(new ListPartyWaiting(player, _page));
+		session.send(new ListPartyWaiting(player, page));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__7F_REQUESTPARTYMATCHCONFIG;
+		session.actionFailed();
 	}
 }

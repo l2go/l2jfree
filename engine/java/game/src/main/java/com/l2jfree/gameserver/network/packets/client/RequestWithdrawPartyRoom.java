@@ -19,27 +19,24 @@ import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestWithdrawPartyRoom extends L2ClientPacket
+/** [C] D0:0B RequestWithdrawPartyRoom ch[dd] */
+public record RequestWithdrawPartyRoom(int roomId)
 {
-	private static final String _C__REQUESTWITHDRAWPARTYROOM = "[C] D0:0B RequestWithdrawPartyRoom ch[dd]";
-	
-	private int _roomId;
-	
 	//private int					_unk;
 	
-	@Override
-	protected void readImpl()
+	public static RequestWithdrawPartyRoom read(PacketReader in)
 	{
-		_roomId = readD();
-		/*_unk = */readD();
+		int roomId = in.readD();
+		/*_unk = */in.readD();
+		return new RequestWithdrawPartyRoom(roomId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
@@ -47,25 +44,19 @@ public class RequestWithdrawPartyRoom extends L2ClientPacket
 		if (party != null && party.isInDimensionalRift()
 				&& !party.getDimensionalRift().getRevivedAtWaitingRoom().contains(activeChar))
 		{
-			requestFailed(SystemMessageId.COULD_NOT_LEAVE_PARTY);
+			session.fail(SystemMessageId.COULD_NOT_LEAVE_PARTY);
 			return;
 		}
 		
 		L2PartyRoom room = activeChar.getPartyRoom();
-		if (room != null && room.getId() == _roomId)
+		if (room != null && room.getId() == roomId)
 		{
 			if (room.getLeader() == activeChar)
-				PartyRoomManager.getInstance().removeRoom(_roomId);
+				PartyRoomManager.getInstance().removeRoom(roomId);
 			else if (party != null)
 				party.removePartyMember(activeChar, false);
 			else
 				room.removeMember(activeChar, false);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTWITHDRAWPARTYROOM;
 	}
 }

@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 
@@ -27,6 +30,8 @@ import com.l2jfree.gameserver.model.skills.learn.L2EnchantSkillLearn;
 import com.l2jfree.gameserver.model.skills.learn.L2EnchantSkillLearn.EnchantSkillDetail;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillInfo;
 import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillList.EnchantSkillType;
@@ -40,31 +45,26 @@ import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillList.EnchantS
  * @author -Wooden-
  *
  */
-public final class RequestExEnchantSkillInfo extends L2ClientPacket
+public record RequestExEnchantSkillInfo(int type, int skillId, int skillLvl)
 {
-	private static final String _C__D0_06_REQUESTEXENCHANTSKILLINFO = "[C] D0:06 RequestExEnchantSkillInfo";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	private static final int TYPE_NORMAL_ENCHANT = 0;
 	private static final int TYPE_SAFE_ENCHANT = 1;
 	private static final int TYPE_UNTRAIN_ENCHANT = 2;
 	private static final int TYPE_CHANGE_ENCHANT = 3;
 	
-	private int _type;
-	private int _skillId;
-	private int _skillLvl;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExEnchantSkillInfo read(PacketReader in)
 	{
-		_type = readD();
-		_skillId = readD();
-		_skillLvl = readD();
+		int type = in.readD();
+		int skillId = in.readD();
+		int skillLvl = in.readD();
+		return new RequestExEnchantSkillInfo(type, skillId, skillLvl);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -74,25 +74,25 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 		
 		if (!trainer.canInteract(activeChar) && !activeChar.isGM())
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
 		if (activeChar.getLevel() < 76)
 		{
-			requestFailed(SystemMessageId.YOU_DONT_MEET_SKILL_LEVEL_REQUIREMENTS);
+			session.fail(SystemMessageId.YOU_DONT_MEET_SKILL_LEVEL_REQUIREMENTS);
 			return;
 		}
 		if (activeChar.getClassId().level() < 3)
 		{
-			requestFailed(SystemMessageId.NOT_COMPLETED_QUEST_FOR_SKILL_ACQUISITION);
+			session.fail(SystemMessageId.NOT_COMPLETED_QUEST_FOR_SKILL_ACQUISITION);
 			return;
 		}
 		
-		L2Skill skill = SkillTable.getInstance().getInfo(_skillId, _skillLvl);
-		if (skill == null || skill.getId() != _skillId)
+		L2Skill skill = SkillTable.getInstance().getInfo(skillId, skillLvl);
+		if (skill == null || skill.getId() != skillId)
 		{
-			requestFailed(SystemMessageId.THERE_IS_NO_SKILL_THAT_ENABLES_ENCHANT);
+			session.fail(SystemMessageId.THERE_IS_NO_SKILL_THAT_ENABLES_ENCHANT);
 			return;
 		}
 		
@@ -101,14 +101,14 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 		{
 			if (!Settings.current().alt().gameSkillLearn())
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
-				Util.handleIllegalPlayerAction(activeChar, "Client " + getClient() + " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
+				session.send(ActionFailed.STATIC_PACKET);
+				Util.handleIllegalPlayerAction(activeChar, "Client " + session.client() + " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
 				return;
 			}
 		}
 		*/
 		
-		switch (_type)
+		switch (type)
 		{
 			case TYPE_NORMAL_ENCHANT:
 				showEnchantInfo(activeChar, false);
@@ -117,33 +117,33 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 				showEnchantInfo(activeChar, true);
 				break;
 			case TYPE_UNTRAIN_ENCHANT:
-				showUntrainEnchantInfo(activeChar);
+				showUntrainEnchantInfo(session, activeChar);
 				break;
 			case TYPE_CHANGE_ENCHANT:
-				showChangeEnchantInfo(activeChar);
+				showChangeEnchantInfo(session, activeChar);
 				break;
 			default:
-				_log.error("Unknown skill enchant type: " + _type);
+				_log.error("Unknown skill enchant type: " + type);
 				break;
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
 	public void showEnchantInfo(L2Player activeChar, boolean isSafeEnchant)
 	{
 		ExEnchantSkillInfo asi =
-				new ExEnchantSkillInfo(isSafeEnchant ? EnchantSkillType.SAFE : EnchantSkillType.NORMAL, _skillId);
+				new ExEnchantSkillInfo(isSafeEnchant ? EnchantSkillType.SAFE : EnchantSkillType.NORMAL, skillId);
 		
-		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(_skillId);
+		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(skillId);
 		// do we have this skill?
 		if (enchantLearn != null)
 		{
 			// skill already enchanted?
-			if (_skillLvl > 100)
+			if (skillLvl > 100)
 			{
 				// get detail for next level
-				EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(_skillLvl + 1);
+				EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(skillLvl + 1);
 				
 				if (esd != null)
 					asi.addEnchantSkillDetail(activeChar, esd);
@@ -160,19 +160,19 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 		}
 	}
 	
-	public void showChangeEnchantInfo(L2Player activeChar)
+	public void showChangeEnchantInfo(Session session, L2Player activeChar)
 	{
-		ExEnchantSkillInfo asi = new ExEnchantSkillInfo(EnchantSkillType.CHANGE_ROUTE, _skillId);
+		ExEnchantSkillInfo asi = new ExEnchantSkillInfo(EnchantSkillType.CHANGE_ROUTE, skillId);
 		
-		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(_skillId);
+		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(skillId);
 		// do we have this skill?
 		if (enchantLearn != null)
 		{
 			// skill already enchanted?
-			if (_skillLvl > 100)
+			if (skillLvl > 100)
 			{
 				// get current enchant type
-				int currentType = L2EnchantSkillLearn.getEnchantType(_skillLvl);
+				int currentType = L2EnchantSkillLearn.getEnchantType(skillLvl);
 				
 				List<EnchantSkillDetail>[] routes = enchantLearn.getEnchantRoutes();
 				List<EnchantSkillDetail> route;
@@ -184,7 +184,7 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 						route = routes[i];
 						if (route != null)
 						{
-							EnchantSkillDetail esd = route.get(L2EnchantSkillLearn.getEnchantIndex(_skillLvl));
+							EnchantSkillDetail esd = route.get(L2EnchantSkillLearn.getEnchantIndex(skillLvl));
 							if (esd != null)
 								asi.addEnchantSkillDetail(activeChar, esd);
 						}
@@ -194,32 +194,32 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 				activeChar.sendPacket(asi);
 			}
 			else
-				_log.warn("Client: " + getClient() + " requested change route information for unenchanted skill");
+				_log.warn("Client: " + session.client() + " requested change route information for unenchanted skill");
 		}
 	}
 	
-	public void showUntrainEnchantInfo(L2Player activeChar)
+	public void showUntrainEnchantInfo(Session session, L2Player activeChar)
 	{
-		ExEnchantSkillInfo asi = new ExEnchantSkillInfo(EnchantSkillType.UNTRAIN, _skillId);
+		ExEnchantSkillInfo asi = new ExEnchantSkillInfo(EnchantSkillType.UNTRAIN, skillId);
 		
-		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(_skillId);
+		L2EnchantSkillLearn enchantLearn = SkillTreeTable.getInstance().getSkillEnchantmentBySkillId(skillId);
 		// do we have this skill?
 		if (enchantLearn != null)
 		{
 			// skill already enchanted?
-			if (_skillLvl > 100)
+			if (skillLvl > 100)
 			{
-				EnchantSkillDetail currentLevelDetail = enchantLearn.getEnchantSkillDetail(_skillLvl);
+				EnchantSkillDetail currentLevelDetail = enchantLearn.getEnchantSkillDetail(skillLvl);
 				if (currentLevelDetail != null)
 				{
 					// no previous enchant level, return to original
-					if (_skillLvl % 100 == 1)
+					if (skillLvl % 100 == 1)
 						asi.addEnchantSkillDetail(enchantLearn.getBaseLevel(), 100,
 								(currentLevelDetail.getSpCost() * 8) / 10, currentLevelDetail.getExp());
 					else
 					{
 						// get detail for previous level
-						EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(_skillLvl - 1);
+						EnchantSkillDetail esd = enchantLearn.getEnchantSkillDetail(skillLvl - 1);
 						
 						if (esd != null)
 							asi.addEnchantSkillDetail(esd.getLevel(), 100, (currentLevelDetail.getSpCost() * 8) / 10,
@@ -228,19 +228,13 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 				}
 				else
 					_log.warn("Client: "
-							+ getClient()
+							+ session.client()
 							+ " tried to untrain enchanted skill, but server doesn't have data for his current skill enchantment level");
 				
 				activeChar.sendPacket(asi);
 			}
 			else
-				_log.warn("Client: " + getClient() + " requested untrain information for unenchanted skill");
+				_log.warn("Client: " + session.client() + " requested untrain information for unenchanted skill");
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_06_REQUESTEXENCHANTSKILLINFO;
 	}
 }

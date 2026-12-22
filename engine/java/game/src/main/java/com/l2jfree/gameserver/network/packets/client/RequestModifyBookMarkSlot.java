@@ -15,37 +15,27 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestModifyBookMarkSlot extends L2ClientPacket
+/** [C] D0:51:02 RequestModifyBookMarkSlot chd[dsds] */
+public record RequestModifyBookMarkSlot(int id, int icon, String name, String tag)
 {
-	private static final String _C__REQUESTMODIFYBOOKMARKSLOT = "[C] D0:51:02 RequestModifyBookMarkSlot chd[dsds]";
-	
-	private int _id, _icon;
-	private String _name, _tag;
-	
-	@Override
-	protected void readImpl()
+	public static RequestModifyBookMarkSlot read(PacketReader in)
 	{
-		_id = readD();
-		_name = readS();
-		_icon = readD();
-		_tag = readS();
+		int id = in.readD();
+		String name = in.readS();
+		int icon = in.readD();
+		String tag = in.readS();
+		return new RequestModifyBookMarkSlot(id, icon, name, tag);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		activeChar.teleportBookmarkModify(_id, _icon, _tag, _name);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTMODIFYBOOKMARKSLOT;
+		activeChar.teleportBookmarkModify(id, icon, tag, name);
 	}
 }

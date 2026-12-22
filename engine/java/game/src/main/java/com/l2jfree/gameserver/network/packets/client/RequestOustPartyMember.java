@@ -16,24 +16,21 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestOustPartyMember extends L2ClientPacket
+/** [C] 2C RequestOustPartyMember */
+public record RequestOustPartyMember(String name)
 {
-	private static final String _C__2C_REQUESTOUSTPARTYMEMBER = "[C] 2C RequestOustPartyMember";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestOustPartyMember read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestOustPartyMember(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -41,17 +38,11 @@ public class RequestOustPartyMember extends L2ClientPacket
 		{
 			if (activeChar.getParty().isInDimensionalRift()
 					&& !activeChar.getParty().getDimensionalRift().getRevivedAtWaitingRoom().contains(activeChar))
-				sendPacket(SystemMessageId.COULD_NOT_OUST_FROM_PARTY);
+				session.send(SystemMessageId.COULD_NOT_OUST_FROM_PARTY);
 			else
-				activeChar.getParty().removePartyMember(_name, true);
+				activeChar.getParty().removePartyMember(name, true);
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__2C_REQUESTOUSTPARTYMEMBER;
+		session.actionFailed();
 	}
 }

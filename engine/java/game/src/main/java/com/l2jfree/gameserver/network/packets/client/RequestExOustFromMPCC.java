@@ -17,46 +17,42 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
  * @author -Wooden-
  */
-public class RequestExOustFromMPCC extends L2ClientPacket
+public record RequestExOustFromMPCC(String name)
 {
-	private static final String _C__D0_0F_REQUESTEXOUSTFROMMPCC = "[C] D0:0F RequestExOustFromMPCC";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExOustFromMPCC read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestExOustFromMPCC(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (!activeChar.isInParty() || !activeChar.getParty().isInCommandChannel())
 		{
-			requestFailed(SystemMessageId.NO_USER_INVITED_TO_COMMAND_CHANNEL);
+			session.fail(SystemMessageId.NO_USER_INVITED_TO_COMMAND_CHANNEL);
 			return;
 		}
 		else if (!activeChar.getParty().getCommandChannel().getChannelLeader().equals(activeChar))
 		{
-			requestFailed(SystemMessageId.CANT_USE_COMMAND_CHANNEL);
+			session.fail(SystemMessageId.CANT_USE_COMMAND_CHANNEL);
 			return;
 		}
 		
-		L2Player target = L2World.getInstance().getPlayer(_name);
+		L2Player target = L2World.getInstance().getPlayer(name);
 		if (target == null || !target.isInParty() || !target.getParty().isInCommandChannel())
 		{
-			requestFailed(SystemMessageId.INCORRECT_TARGET);
+			session.fail(SystemMessageId.INCORRECT_TARGET);
 			return;
 		}
 		
@@ -67,14 +63,8 @@ public class RequestExOustFromMPCC extends L2ClientPacket
 		
 		sm = new SystemMessage(SystemMessageId.C1_PARTY_DISMISSED_FROM_COMMAND_CHANNEL);
 		sm.addString(target.getParty().getPartyMembers().get(0).getName());
-		sendPacket(sm);
+		session.send(sm);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_0F_REQUESTEXOUSTFROMMPCC;
+		session.actionFailed();
 	}
 }

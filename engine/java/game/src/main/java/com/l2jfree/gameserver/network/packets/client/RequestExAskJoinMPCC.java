@@ -19,38 +19,35 @@ import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExAskJoinMPCC;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public class RequestExAskJoinMPCC extends L2ClientPacket
+/** [C] D0:06 RequestExAskJoinMPCC ch[s] */
+public record RequestExAskJoinMPCC(String name)
 {
-	private static final String _C__REQUESTEXASKJOINMPCC = "[C] D0:06 RequestExAskJoinMPCC ch[s]";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExAskJoinMPCC read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestExAskJoinMPCC(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		L2Player player = L2World.getInstance().getPlayer(_name);
+		L2Player player = L2World.getInstance().getPlayer(name);
 		if (player == null)
 		{
-			requestFailed(SystemMessageId.NO_USER_INVITED_TO_COMMAND_CHANNEL);
+			session.fail(SystemMessageId.NO_USER_INVITED_TO_COMMAND_CHANNEL);
 			return;
 		}
 		else if (!player.isInParty())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -58,23 +55,23 @@ public class RequestExAskJoinMPCC extends L2ClientPacket
 		L2Party invitedParty = player.getParty();
 		if (!activeChar.isInParty())
 		{
-			requestFailed(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
+			session.fail(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
 			return;
 		}
 		else if (activeParty.getLeader() != activeChar)
 		{
-			requestFailed(SystemMessageId.COMMAND_CHANNEL_ONLY_FOR_PARTY_LEADER);
+			session.fail(SystemMessageId.COMMAND_CHANNEL_ONLY_FOR_PARTY_LEADER);
 			return;
 		}
 		// invite yourself? ;)
 		else if (activeParty.equals(player.getParty()))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (invitedParty.isInCommandChannel())
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_ALREADY_MEMBER_OF_COMMAND_CHANNEL).addString(player
+			session.fail(new SystemMessage(SystemMessageId.C1_ALREADY_MEMBER_OF_COMMAND_CHANNEL).addString(player
 					.getName()));
 			return;
 		}
@@ -83,26 +80,26 @@ public class RequestExAskJoinMPCC extends L2ClientPacket
 		{
 			if (!activeParty.getCommandChannel().getChannelLeader().equals(activeChar))
 			{
-				requestFailed(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
+				session.fail(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
 				return;
 			}
 			else
-				tryInvite(invitedParty, false);
+				tryInvite(session, invitedParty, false);
 		}
 		else
-			tryInvite(invitedParty, true);
+			tryInvite(session, invitedParty, true);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private final void tryInvite(L2Party invited, boolean newCC)
+	private final void tryInvite(Session session, L2Party invited, boolean newCC)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (newCC)
 		{
 			if (!canCreateCC(activeChar))
 			{
-				sendPacket(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
+				session.send(SystemMessageId.CANNOT_INVITE_TO_COMMAND_CHANNEL);
 				return;
 			}
 		}
@@ -117,7 +114,7 @@ public class RequestExAskJoinMPCC extends L2ClientPacket
 			contact.sendPacket(new ExAskJoinMPCC(activeChar.getName()));
 		}
 		else
-			sendPacket(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(contact.getName()));
+			session.send(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(contact.getName()));
 	}
 	
 	private final boolean canCreateCC(L2Player creator)
@@ -131,11 +128,5 @@ public class RequestExAskJoinMPCC extends L2ClientPacket
 		
 		// TODO: revise! 8871 Strategy Guide. Should be destroyed after successful invite?
 		return creator.destroyItemByItemId("MPCC Creation", 8871, 1, creator, true);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTEXASKJOINMPCC;
 	}
 }

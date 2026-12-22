@@ -16,42 +16,34 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestWithDrawalParty extends L2ClientPacket
+public record RequestWithDrawalParty()
 {
-	private static final String _C__2B_REQUESTWITHDRAWALPARTY = "[C] 2B RequestWithDrawalParty";
-	
-	@Override
-	public String getType()
-	{
-		return _C__2B_REQUESTWITHDRAWALPARTY;
-	}
-	
-	@Override
-	protected void readImpl()
+	public static RequestWithDrawalParty read(PacketReader in)
 	{
 		// trigger
+		return new RequestWithDrawalParty();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		if (player.isInParty())
 			if (player.getParty().isInDimensionalRift()
 					&& !player.getParty().getDimensionalRift().getRevivedAtWaitingRoom().contains(player))
-				sendPacket(SystemMessageId.COULD_NOT_LEAVE_PARTY);
+				session.send(SystemMessageId.COULD_NOT_LEAVE_PARTY);
 			else
 				player.getParty().removePartyMember(player, false);
 		
-		sendAF();
+		session.actionFailed();
 	}
 }

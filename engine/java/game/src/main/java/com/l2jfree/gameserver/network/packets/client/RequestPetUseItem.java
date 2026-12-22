@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
@@ -23,50 +26,50 @@ import com.l2jfree.gameserver.model.items.templates.L2ArmorType;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PetItemList;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public class RequestPetUseItem extends L2ClientPacket
+/** [C] 8a RequestPetUseItem */
+public record RequestPetUseItem(int objectId)
 {
-	private static final String _C__8A_REQUESTPETUSEITEM = "[C] 8a RequestPetUseItem";
-	
-	private int _objectId;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x8a
 	 * format:      cd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestPetUseItem read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
 		// todo implement me properly
+		return new RequestPetUseItem(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2PetInstance pet = (L2PetInstance)activeChar.getPet();
 		if (pet == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		L2ItemInstance item = pet.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance item = pet.getInventory().getItemByObjectId(objectId);
 		if (item == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (item.isWear())
 		{
-			requestFailed(SystemMessageId.PET_CANNOT_USE_ITEM);
+			session.fail(SystemMessageId.PET_CANNOT_USE_ITEM);
 			return;
 		}
 		
@@ -79,7 +82,7 @@ public class RequestPetUseItem extends L2ClientPacket
 		}
 		
 		if (_log.isDebugEnabled())
-			_log.debug(activeChar.getObjectId() + ": pet use item " + _objectId);
+			_log.debug(activeChar.getObjectId() + ": pet use item " + objectId);
 		
 		if (!item.isEquipped())
 		{
@@ -172,9 +175,4 @@ public class RequestPetUseItem extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__8A_REQUESTPETUSEITEM;
-	}
 }

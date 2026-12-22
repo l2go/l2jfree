@@ -14,27 +14,20 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class BrGamePoint extends L2ClientPacket
+/** [C] D0:65 BR_GamePoint ch */
+public record BrGamePoint()
 {
-	private static final String _C__BRGAMEPOINT = "[C] D0:65 BR_GamePoint ch";
-	
-	@Override
-	protected void readImpl()
+	public static BrGamePoint read(PacketReader in)
 	{
 		// trigger packet
+		return new BrGamePoint();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// normally server doesn't respond to this packet
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BRGAMEPOINT;
 	}
 }

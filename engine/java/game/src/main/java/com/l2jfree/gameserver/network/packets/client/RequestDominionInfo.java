@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExReplyDominionInfo;
 
 /**
@@ -22,30 +23,21 @@ import com.l2jfree.gameserver.network.packets.server.ExReplyDominionInfo;
  * opened (or territory war tab under World Info is clicked).
  * @author savormix
  */
-public final class RequestDominionInfo extends L2ClientPacket
+public record RequestDominionInfo()
 {
-	private static final String _C__D0_58_REQUESTDOMINIONINFO = "[C] D0:58 RequestDominionInfo";
-	
-	@Override
-	protected void readImpl()
+	public static RequestDominionInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestDominionInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() == null)
+		if (session.player() == null)
 			return;
 		
-		sendPacket(new ExReplyDominionInfo());
+		session.send(new ExReplyDominionInfo());
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_58_REQUESTDOMINIONINFO;
+		session.actionFailed();
 	}
 }

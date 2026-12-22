@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
@@ -26,41 +27,34 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * @author  -Wooden-
  * 
  */
-public class RequestPledgeSetAcademyMaster extends L2ClientPacket
+public record RequestPledgeSetAcademyMaster(String currPlayerName, int set, String targetPlayerName)
 {
-	private static final String _C__D0_19_REQUESTSETPLEADGEACADEMYMASTER = "[C] D0:19 RequestPledgeSetAcademyMaster";
-	
-	private String _currPlayerName;
-	private int _set; // 1 set, 0 delete
-	private String _targetPlayerName;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeSetAcademyMaster read(PacketReader in)
 	{
-		_set = readD();
-		_currPlayerName = readS();
-		_targetPlayerName = readS();
+		int set = in.readD();
+		String currPlayerName = in.readS();
+		String targetPlayerName = in.readS();
+		return new RequestPledgeSetAcademyMaster(currPlayerName, set, targetPlayerName);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		if (!L2Clan.checkPrivileges(activeChar, L2Clan.CP_CL_APPRENTICE))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
-		L2ClanMember currentMember = clan.getClanMember(_currPlayerName);
-		L2ClanMember targetMember = clan.getClanMember(_targetPlayerName);
+		L2ClanMember currentMember = clan.getClanMember(currPlayerName);
+		L2ClanMember targetMember = clan.getClanMember(targetPlayerName);
 		if (currentMember == null || targetMember == null)
 		{
-			requestFailed(SystemMessageId.TARGET_MUST_BE_IN_CLAN);
+			session.fail(SystemMessageId.TARGET_MUST_BE_IN_CLAN);
 			return;
 		}
 		
@@ -80,7 +74,7 @@ public class RequestPledgeSetAcademyMaster extends L2ClientPacket
 		L2Player sponsor = sponsorMember.getPlayerInstance();
 		
 		SystemMessage sm = null;
-		if (_set == 0)
+		if (set == 0)
 		{
 			// test: do we get the current sponsor & apprentice from this packet or no?
 			if (apprentice != null)
@@ -134,11 +128,5 @@ public class RequestPledgeSetAcademyMaster extends L2ClientPacket
 			sponsor.sendPacket(sm);
 		if (apprentice != null)
 			apprentice.sendPacket(sm);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_19_REQUESTSETPLEADGEACADEMYMASTER;
 	}
 }

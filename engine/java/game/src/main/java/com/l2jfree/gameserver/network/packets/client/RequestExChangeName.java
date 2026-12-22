@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This packet is sent by the client once the player confirms
@@ -23,22 +24,19 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author savormix
  */
 @SuppressWarnings("unused")
-public final class RequestExChangeName extends L2ClientPacket
+/** RequestExChangeName */
+public record RequestExChangeName(int unk1, int unk2, String name)
 {
-	private int _unk1, _unk2;
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExChangeName read(PacketReader in)
 	{
-		_unk1 = readD(); // always 1?
-		_name = readS(); // new name
-		_unk2 = readD(); // always 0?
+		int unk1 = in.readD(); // always 1?
+		String name = in.readS(); // new name
+		int unk2 = in.readD(); // always 0?
+		return new RequestExChangeName(unk1, unk2, name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

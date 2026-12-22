@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.sevensigns.SevenSigns;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SSQStatus;
 
 /**
@@ -27,39 +28,28 @@ import com.l2jfree.gameserver.network.packets.server.SSQStatus;
  * 
  * @author Tempy
  */
-public class RequestSSQStatus extends L2ClientPacket
+public record RequestSSQStatus(int page)
 {
-	private static final String _C__C7_RequestSSQStatus = "[C] C7 RequestSSQStatus";
-	
-	private int _page;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSSQStatus read(PacketReader in)
 	{
-		_page = readC();
+		int page = in.readC();
+		return new RequestSSQStatus(page);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if ((SevenSigns.getInstance().isSealValidationPeriod() || SevenSigns.getInstance().isCompResultsPeriod())
-				&& _page == 4)
+				&& page == 4)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		sendPacket(new SSQStatus(activeChar, _page));
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__C7_RequestSSQStatus;
+		session.send(new SSQStatus(activeChar, page));
+		session.actionFailed();
 	}
 }

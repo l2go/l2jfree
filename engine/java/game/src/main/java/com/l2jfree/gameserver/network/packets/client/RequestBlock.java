@@ -15,47 +15,44 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestBlock extends L2ClientPacket
+/** [C] A0 RequestBlock */
+public record RequestBlock(int type, String name)
 {
-	private static final String _C__A0_REQUESTBLOCK = "[C] A0 RequestBlock";
-	
 	private final static int BLOCK = 0;
 	private final static int UNBLOCK = 1;
 	private final static int BLOCKLIST = 2;
 	private final static int ALLBLOCK = 3;
 	private final static int ALLUNBLOCK = 4;
 	
-	private int _type;
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestBlock read(PacketReader in)
 	{
-		_type = readD();
+		int type = in.readD();
 		
-		if (_type == BLOCK || _type == UNBLOCK)
-			_name = readS();
+		String name = null;
+		if (type == BLOCK || type == UNBLOCK)
+			name = in.readS();
+		return new RequestBlock(type, name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		switch (_type)
+		switch (type)
 		{
 			case BLOCK:
 			{
-				activeChar.getBlockList().add(_name);
+				activeChar.getBlockList().add(name);
 				break;
 			}
 			case UNBLOCK:
 			{
-				activeChar.getBlockList().remove(_name);
+				activeChar.getBlockList().remove(name);
 				break;
 			}
 			case BLOCKLIST:
@@ -75,12 +72,6 @@ public final class RequestBlock extends L2ClientPacket
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__A0_REQUESTBLOCK;
+		session.actionFailed();
 	}
 }

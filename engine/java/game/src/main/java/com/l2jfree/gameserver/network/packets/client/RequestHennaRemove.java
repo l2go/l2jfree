@@ -17,48 +17,39 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.templates.L2Henna;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * packet type id 0xbb
  * format:		cd
  */
-public final class RequestHennaRemove extends L2ClientPacket
+public record RequestHennaRemove(int symbolId)
 {
-	private static final String _C__BC_RequestHennaRemove = "[C] bc RequestHennaRemove";
-	private int _symbolId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestHennaRemove read(PacketReader in)
 	{
-		_symbolId = readD();
+		int symbolId = in.readD();
+		return new RequestHennaRemove(symbolId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		for (int i = 1; i <= 3; i++)
 		{
 			L2Henna henna = activeChar.getHenna(i);
-			if (henna != null && henna.getSymbolId() == _symbolId)
+			if (henna != null && henna.getSymbolId() == symbolId)
 			{
 				if (activeChar.getAdena() >= (henna.getPrice() / 5))
 					activeChar.removeHenna(i);
 				else
-					sendPacket(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+					session.send(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BC_RequestHennaRemove;
+		session.actionFailed();
 	}
 }

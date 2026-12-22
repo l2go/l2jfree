@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -21,35 +24,32 @@ import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.persistence.clan.ClanRepository;
 
 /**
  * This class ...
  * 
  */
-public class RequestSetAllyCrest extends L2ClientPacket
+public record RequestSetAllyCrest(int length, byte[] data)
 {
-	private static final String _C__87_REQUESTSETALLYCREST = "[C] 87 RequestSetAllyCrest";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _length;
-	
-	private byte[] _data;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSetAllyCrest read(PacketReader in)
 	{
-		_length = readD();
-		if (_length < 0 || _length > 192)
-			return;
+		int length = in.readD();
+		if (length < 0 || length > 192)
+			return new RequestSetAllyCrest(length, null);
 		
-		_data = new byte[_length];
-		readB(_data);
+		byte[] data = new byte[length];
+		in.readB(data);
+		return new RequestSetAllyCrest(length, data);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -57,13 +57,13 @@ public class RequestSetAllyCrest extends L2ClientPacket
 		
 		if (clan == null || !activeChar.isClanLeader() || activeChar.getClanId() != clan.getClanId())
 		{
-			requestFailed(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
+			session.fail(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
 			return;
 		}
 		
-		if (_length < 0 || _length > 192)
+		if (length < 0 || length > 192)
 		{
-			requestFailed(SystemMessageId.INVALID_INSIGNIA_FORMAT);
+			session.fail(SystemMessageId.INVALID_INSIGNIA_FORMAT);
 			return;
 		}
 		
@@ -71,10 +71,10 @@ public class RequestSetAllyCrest extends L2ClientPacket
 		
 		int newId = IdFactory.getInstance().getNextId();
 		
-		if (!crestCache.saveAllyCrest(newId, _data))
+		if (!crestCache.saveAllyCrest(newId, data))
 		{
 			//all lies, the problem is server-side :D
-			requestFailed(SystemMessageId.INVALID_INSIGNIA_COLOR);
+			session.fail(SystemMessageId.INVALID_INSIGNIA_COLOR);
 			_log.info("Error saving alliance crest: " + clan.getAllyName());
 			return;
 		}
@@ -103,12 +103,6 @@ public class RequestSetAllyCrest extends L2ClientPacket
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__87_REQUESTSETALLYCREST;
+		session.actionFailed();
 	}
 }

@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (c) S
@@ -22,28 +23,18 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author  -Wooden-
  * 
  */
-public class RequestPledgeExtendedInfo extends L2ClientPacket
+public record RequestPledgeExtendedInfo(String name)
 {
-	
 	@SuppressWarnings("unused")
-	private String _name;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeExtendedInfo read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestPledgeExtendedInfo(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// TODO this
 	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] 0x67 RequestPledgeExtendedInfo";
-	}
-	
 }

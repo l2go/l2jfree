@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.CoreInfo;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -51,6 +54,8 @@ import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.Die;
 import com.l2jfree.gameserver.network.packets.server.ExBasicActionList;
 import com.l2jfree.gameserver.network.packets.server.ExGetBookMarkInfoPacket;
@@ -73,34 +78,34 @@ import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class EnterWorld extends L2ClientPacket
+/** [C] 11 EnterWorld c[bddddbdcccccccccccccccccccc] (unk) */
+public record EnterWorld()
 {
-	private static final String _C__ENTERWORLD = "[C] 11 EnterWorld c[bddddbdcccccccccccccccccccc] (unk)";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	public static EnterWorld read(PacketReader in)
 	{
 		/* 16 leading and trailing null bytes and a block of bytes inside.
 		 * The block seems not to change (same IP, diff chars/accounts)
 		byte[] b = new byte[104];
-		readB(b);
+		in.readB(b);
 		_log.info("EW: " + HexUtil.printData(b));
 		*/
-		skip(104);
+		in.skip(104);
+		return new EnterWorld();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 		{
 			_log.warn("EnterWorld failed! activeChar is null...");
-			getClient().closeNow();
+			session.client().closeNow();
 			return;
 		}
 		
-		getClient().initServerPacketQueue();
+		session.client().initServerPacketQueue();
 		
 		if (Settings.current().gm().everybodyHasAdminRights() && !(activeChar.isGM()))
 			activeChar.setAccessLevel(200);
@@ -131,20 +136,20 @@ public class EnterWorld extends L2ClientPacket
 		
 		activeChar.getKnownList().updateKnownObjects();
 		
-		sendPacket(new SSQInfo());
-		sendPacket(new UserInfo(activeChar));
-		sendPacket(new ItemList(activeChar, false));
+		session.send(new SSQInfo());
+		session.send(new UserInfo(activeChar));
+		session.send(new ItemList(activeChar, false));
 		activeChar.getMacroses().sendUpdate();
-		sendPacket(new ShortCutInit(activeChar));
+		session.send(new ShortCutInit(activeChar));
 		activeChar.sendSkillList();
-		sendPacket(SystemMessageId.WELCOME_TO_LINEAGE);
+		session.send(SystemMessageId.WELCOME_TO_LINEAGE);
 		if (Settings.current().options().serverAgeLimitation() >= 18 || Settings.current().options().serverPvPEnabled())
-			sendPacket(SystemMessageId.ENTERED_ADULTS_ONLY_SERVER);
+			session.send(SystemMessageId.ENTERED_ADULTS_ONLY_SERVER);
 		else if (Settings.current().options().serverAgeLimitation() >= 15)
-			sendPacket(SystemMessageId.ENTERED_COMMON_SERVER);
+			session.send(SystemMessageId.ENTERED_COMMON_SERVER);
 		else
-			sendPacket(SystemMessageId.ENTERED_JUVENILES_SERVER);
-		sendPacket(new HennaInfo(activeChar));
+			session.send(SystemMessageId.ENTERED_JUVENILES_SERVER);
+		session.send(new HennaInfo(activeChar));
 		
 		Announcements.getInstance().showAnnouncements(activeChar);
 		SevenSigns.getInstance().sendCurrentPeriodMsg(activeChar);
@@ -180,12 +185,12 @@ public class EnterWorld extends L2ClientPacket
 		}
 		
 		// send user info again .. just like the real client
-		sendPacket(new UserInfo(activeChar));
+		session.send(new UserInfo(activeChar));
 		
 		if (activeChar.getClanId() != 0 && activeChar.getClan() != null)
 		{
-			sendPacket(new PledgeShowMemberListAll(activeChar.getClan()));
-			sendPacket(new PledgeStatusChanged(activeChar.getClan()));
+			session.send(new PledgeShowMemberListAll(activeChar.getClan()));
+			session.send(new PledgeStatusChanged(activeChar.getClan()));
 			
 			// Residential skills support
 			activeChar.enableResidentialSkills(true);
@@ -195,7 +200,7 @@ public class EnterWorld extends L2ClientPacket
 			activeChar.setIsDead(true);
 		if (activeChar.isAlikeDead()) // dead or fake dead
 			// no broadcast needed since the player will already spawn dead to others
-			sendPacket(new Die(activeChar));
+			session.send(new Die(activeChar));
 		
 		L2ItemInstance weapon = activeChar.getInventory().getPaperdollItem(Inventory.PAPERDOLL_LRHAND);
 		if (weapon == null)
@@ -224,10 +229,10 @@ public class EnterWorld extends L2ClientPacket
 		
 		L2Clan clan = activeChar.getClan();
 		if (clan != null)
-			sendPacket(new PledgeSkillList(clan));
+			session.send(new PledgeSkillList(clan));
 		
-		sendPacket(new ExStorageMaxCount(activeChar));
-		sendPacket(new QuestList(activeChar));
+		session.send(new ExStorageMaxCount(activeChar));
+		session.send(new QuestList(activeChar));
 		
 		activeChar.broadcastUserInfo();
 		
@@ -247,7 +252,7 @@ public class EnterWorld extends L2ClientPacket
 			DimensionalRiftManager.getInstance().teleportToWaitingRoom(activeChar);
 		
 		// Wherever these should be?
-		sendPacket(new ShortCutInit(activeChar));
+		session.send(new ShortCutInit(activeChar));
 		
 		if (Hero.getInstance().getHeroes() != null
 				&& Hero.getInstance().getHeroes().containsKey(activeChar.getObjectId()))
@@ -297,7 +302,7 @@ public class EnterWorld extends L2ClientPacket
 		
 		activeChar.queryGameGuard();
 		
-		sendPacket(new FriendList(activeChar));
+		session.send(new FriendList(activeChar));
 		
 		if (Settings.current().options().showLicense())
 			CoreInfo.versionInfo(activeChar);
@@ -310,7 +315,7 @@ public class EnterWorld extends L2ClientPacket
 				NpcHtmlMessage html = new NpcHtmlMessage(1);
 				html.setFile(Newbie_Path);
 				html.replace("%name%", activeChar.getName()); // replaces %name%, so you can say like "welcome to the server %name%"
-				sendPacket(html);
+				session.send(html);
 			}
 		}
 		else if (Settings.current().options().showHTMLGm() && activeChar.isGM())
@@ -321,7 +326,7 @@ public class EnterWorld extends L2ClientPacket
 				NpcHtmlMessage html = new NpcHtmlMessage(1);
 				html.setFile(Gm_Path);
 				html.replace("%name%", activeChar.getName()); // replaces %name%, so you can say like "welcome to the server %name%"
-				sendPacket(html);
+				session.send(html);
 			}
 		}
 		else if (Settings.current().options().showHTMLWelcome())
@@ -332,7 +337,7 @@ public class EnterWorld extends L2ClientPacket
 				NpcHtmlMessage html = new NpcHtmlMessage(1);
 				html.setFile(Welcome_Path);
 				html.replace("%name%", activeChar.getName()); // replaces %name%, so you can say like "welcome to the server %name%"
-				sendPacket(html);
+				session.send(html);
 			}
 		}
 		
@@ -355,7 +360,7 @@ public class EnterWorld extends L2ClientPacket
 				sm.addString("Player online: " + L2World.getInstance().getAllPlayers().size());
 			else
 				sm.addString("Players online: " + L2World.getInstance().getAllPlayers().size());
-			sendPacket(sm);
+			session.send(sm);
 		}
 		
 		PetitionManager.getInstance().checkPetitionMessages(activeChar);
@@ -363,7 +368,7 @@ public class EnterWorld extends L2ClientPacket
 		activeChar.onPlayerEnter();
 		
 		if (activeChar.getClanJoinExpiryTime() > System.currentTimeMillis())
-			sendPacket(SystemMessageId.CLAN_MEMBERSHIP_TERMINATED);
+			session.send(SystemMessageId.CLAN_MEMBERSHIP_TERMINATED);
 		/*
 				if (activeChar.getClan() != null)
 				{
@@ -373,7 +378,7 @@ public class EnterWorld extends L2ClientPacket
 					{
 						SystemMessage sm = new SystemMessage(SystemMessageId.MAKE_CLAN_HALL_PAYMENT_BY_S1_TOMORROW);
 						sm.addNumber(???);
-						sendPacket(sm);
+						session.send(sm);
 					}
 				}
 		*/
@@ -382,7 +387,7 @@ public class EnterWorld extends L2ClientPacket
 		
 		L2ShortCut[] allShortCuts = activeChar.getAllShortCuts();
 		for (L2ShortCut sc : allShortCuts)
-			sendPacket(new ShortCutRegister(sc));
+			session.send(new ShortCutRegister(sc));
 		
 		// remove combat flag before teleporting
 		L2ItemInstance flag = activeChar.getInventory().getItemByItemId(9819);
@@ -415,7 +420,7 @@ public class EnterWorld extends L2ClientPacket
 			activeChar.regiveTemporarySkills();
 		
 		// Send Teleport Bookmark List
-		sendPacket(new ExGetBookMarkInfoPacket(activeChar));
+		session.send(new ExGetBookMarkInfoPacket(activeChar));
 		
 		ExBasicActionList.sendTo(activeChar);
 		
@@ -423,15 +428,15 @@ public class EnterWorld extends L2ClientPacket
 		if (daysLeft < 8 && daysLeft != -1)
 		{
 			if (daysLeft == 0)
-				sendPacket(ExNotifyBirthDay.PACKET);
+				session.send(ExNotifyBirthDay.PACKET);
 			else
-				sendPacket(new SystemMessage(SystemMessageId.S1_DAYS_UNTIL_BIRTHDAY).addNumber(daysLeft));
+				session.send(new SystemMessage(SystemMessageId.S1_DAYS_UNTIL_BIRTHDAY).addNumber(daysLeft));
 		}
 		
 		L2ClassMasterInstance.showQuestionMark(activeChar);
 		
 		if (activeChar.getLevel() == 28)
-			sendPacket(new TutorialShowQuestionMark(1002));
+			session.send(new TutorialShowQuestionMark(1002));
 		
 		GlobalRestrictions.playerLoggedIn(activeChar);
 	}
@@ -518,11 +523,5 @@ public class EnterWorld extends L2ClientPacket
 		QuestState qs = player.getQuestState("255_Tutorial");
 		if (qs != null)
 			qs.getQuest().notifyEvent("UC", null, player);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ENTERWORLD;
 	}
 }

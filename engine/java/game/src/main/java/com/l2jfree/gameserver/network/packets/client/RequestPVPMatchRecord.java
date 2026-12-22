@@ -15,29 +15,23 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  *
  * @author  KenM
  */
-public class RequestPVPMatchRecord extends L2ClientPacket
+public record RequestPVPMatchRecord()
 {
-	@Override
-	protected void readImpl()
+	public static RequestPVPMatchRecord read(PacketReader in)
 	{
 		// trigger, no data
+		return new RequestPVPMatchRecord();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] D0:4C RequestPVPMatchRecord";
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

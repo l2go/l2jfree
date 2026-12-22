@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This packet is sent by the client once the player confirms his bid
@@ -23,21 +24,18 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author savormix
  */
 @SuppressWarnings("unused")
-public final class RequestBidItemAuction extends L2ClientPacket
+/** RequestBidItemAuction */
+public record RequestBidItemAuction(int auctionId, long bid)
 {
-	private int _auctionId;
-	private long _bid;
-	
-	@Override
-	protected void readImpl()
+	public static RequestBidItemAuction read(PacketReader in)
 	{
-		_auctionId = readD();
-		_bid = readCompQ();
+		int auctionId = in.readD();
+		long bid = in.readQ();
+		return new RequestBidItemAuction(auctionId, bid);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

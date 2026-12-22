@@ -17,40 +17,36 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestReplyStopPledgeWar extends L2ClientPacket
+public record RequestReplyStopPledgeWar(int answer)
 {
-	private static final String _C__50_REQUESTREPLYSTOPPLEDGEWAR = "[C] 50 RequestReplyStopPledgeWar";
-	
-	private int _answer;
-	
-	@Override
-	protected void readImpl()
+	public static RequestReplyStopPledgeWar read(PacketReader in)
 	{
-		readS();
-		_answer = readD();
+		in.readS();
+		int answer = in.readD();
+		return new RequestReplyStopPledgeWar(answer);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Player requestor = activeChar.getActiveRequester();
 		if (requestor == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (_answer == 1)
+		if (answer == 1)
 		{
 			ClanTable.getInstance().deleteclanswars(requestor.getClanId(), activeChar.getClanId());
 		}
@@ -62,12 +58,6 @@ public class RequestReplyStopPledgeWar extends L2ClientPacket
 		activeChar.setActiveRequester(null);
 		requestor.onTransactionResponse();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__50_REQUESTREPLYSTOPPLEDGEWAR;
+		session.actionFailed();
 	}
 }

@@ -16,38 +16,34 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeReceivePowerInfo;
 
 /**
  * This class ...
  * 
  */
-public class RequestPledgeMemberPowerInfo extends L2ClientPacket
+public record RequestPledgeMemberPowerInfo(int unk1, String target)
 {
-	private static final String _C__24_REQUESTJOINPLEDGE = "[C] 24 RequestPledgeMemberPowerInfo";
-	
 	@SuppressWarnings("unused")
-	private int _unk1;
-	private String _target;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeMemberPowerInfo read(PacketReader in)
 	{
-		_unk1 = readD();
-		_target = readS();
+		int unk1 = in.readD();
+		String target = in.readS();
+		return new RequestPledgeMemberPowerInfo(unk1, target);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Clan clan = getClient().getActiveChar().getClan();
+		L2Clan clan = session.client().getActiveChar().getClan();
 		if (clan != null)
 		{
-			L2ClanMember cm = clan.getClanMember(_target);
+			L2ClanMember cm = clan.getClanMember(target);
 			if (cm != null && cm.isOnline())
 			{
-				getClient().getActiveChar().sendPacket(new PledgeReceivePowerInfo(cm));
+				session.client().getActiveChar().sendPacket(new PledgeReceivePowerInfo(cm));
 			}
 		}
 	}
@@ -55,9 +51,4 @@ public class RequestPledgeMemberPowerInfo extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__24_REQUESTJOINPLEDGE;
-	}
 }

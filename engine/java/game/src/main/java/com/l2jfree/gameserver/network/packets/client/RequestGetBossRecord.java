@@ -16,39 +16,32 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.RaidPointsManager;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExGetBossRecord;
 
-public class RequestGetBossRecord extends L2ClientPacket
+/** [C] D0:40 RequestGetBossRecord ch[d] */
+public record RequestGetBossRecord()
 {
-	private static final String _C__REQUESTGETBOSSRECORD = "[C] D0:40 RequestGetBossRecord ch[d]";
-	
 	//private int				_unk;
 	
-	@Override
-	protected void readImpl()
+	public static RequestGetBossRecord read(PacketReader in)
 	{
-		/*_unk = */readD();
+		/*_unk = */in.readD();
+		return new RequestGetBossRecord();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		int points = RaidPointsManager.getPointsByOwnerId(activeChar.getObjectId());
 		int ranking = RaidPointsManager.calculateRanking(activeChar.getObjectId());
 		
-		sendPacket(new ExGetBossRecord(ranking, points, RaidPointsManager.getList(activeChar)));
+		session.send(new ExGetBossRecord(ranking, points, RaidPointsManager.getList(activeChar)));
 		
 		// no AF here
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTGETBOSSRECORD;
 	}
 }

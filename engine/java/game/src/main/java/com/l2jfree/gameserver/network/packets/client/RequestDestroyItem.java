@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
@@ -22,6 +25,8 @@ import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.persistence.item.ItemRepository;
 import com.l2jfree.gameserver.settings.Settings;
@@ -34,46 +39,42 @@ import com.l2jfree.gameserver.util.Util;
  * recycle bin
  * 
  */
-public class RequestDestroyItem extends L2ClientPacket
+public record RequestDestroyItem(int objectId, long count)
 {
-	private static final String _C__REQUESTDESTROYITEM = "[C] 60 RequestDestroyItem c[dq]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _objectId;
-	private long _count;
-	
-	@Override
-	protected void readImpl()
+	public static RequestDestroyItem read(PacketReader in)
 	{
-		_objectId = readD();
-		_count = readCompQ();
+		int objectId = in.readD();
+		long count = in.readQ();
+		return new RequestDestroyItem(objectId, count);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		else if (!FloodProtector.tryPerformAction(activeChar, Protected.TRANSACTION))
 			return;
 		
-		if (_count < 1)
+		if (count < 1)
 		{
-			requestFailed(SystemMessageId.CANNOT_DESTROY_NUMBER_INCORRECT);
+			session.fail(SystemMessageId.CANNOT_DESTROY_NUMBER_INCORRECT);
 			return;
 		}
 		
 		if (activeChar.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
+			session.fail(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
 			return;
 		}
 		
-		L2ItemInstance itemToRemove = activeChar.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance itemToRemove = activeChar.getInventory().getItemByObjectId(objectId);
 		
 		if (itemToRemove == null)
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return;
 		}
 		
@@ -81,7 +82,7 @@ public class RequestDestroyItem extends L2ClientPacket
 		else if (activeChar.isCastingNow() && activeChar.getCurrentSkill() != null
 				&& activeChar.getCurrentSkill().getSkill().getItemConsumeId() == itemToRemove.getItemId())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return;
 		}
 		
@@ -89,7 +90,7 @@ public class RequestDestroyItem extends L2ClientPacket
 		else if (activeChar.isCastingSimultaneouslyNow() && activeChar.getLastSimultaneousSkillCast() != null
 				&& activeChar.getLastSimultaneousSkillCast().getItemConsumeId() == itemToRemove.getItemId())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return;
 		}
 		
@@ -97,35 +98,35 @@ public class RequestDestroyItem extends L2ClientPacket
 		
 		if (Settings.current().alt().strictHeroSystem() && itemToRemove.isHeroItem() && !activeChar.isGM())
 		{
-			requestFailed(SystemMessageId.HERO_WEAPONS_CANT_DESTROYED);
+			session.fail(SystemMessageId.HERO_WEAPONS_CANT_DESTROYED);
 			return;
 		}
 		else if (itemToRemove.isWear()
 				|| ((!itemToRemove.isDestroyable() || CursedWeaponsManager.getInstance().isCursed(itemId)) && !activeChar
 						.isGM()))
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return;
 		}
 		
-		if (!itemToRemove.isStackable() && _count > 1)
+		if (!itemToRemove.isStackable() && count > 1)
 		{
-			sendAF();
+			session.actionFailed();
 			Util.handleIllegalPlayerAction(activeChar,
-					"[RequestDestroyItem] count > 1 but item is not stackable! oid: " + _objectId + " owner: "
+					"[RequestDestroyItem] count > 1 but item is not stackable! oid: " + objectId + " owner: "
 							+ activeChar.getName(), Settings.current().options().defaultPunish());
 			return;
 		}
 		
-		if (_count > itemToRemove.getCount())
+		if (count > itemToRemove.getCount())
 		{
-			requestFailed(SystemMessageId.CANNOT_DESTROY_NUMBER_INCORRECT);
+			session.fail(SystemMessageId.CANNOT_DESTROY_NUMBER_INCORRECT);
 			return;
 		}
 		
 		if (!GlobalRestrictions.canDestroyItem(activeChar, itemId, itemToRemove))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -136,7 +137,7 @@ public class RequestDestroyItem extends L2ClientPacket
 			InventoryUpdate iu = new InventoryUpdate();
 			for (L2ItemInstance element : unequiped)
 				iu.addModifiedItem(element);
-			sendPacket(iu);
+			session.send(iu);
 			activeChar.broadcastUserInfo();
 		}
 		
@@ -144,13 +145,13 @@ public class RequestDestroyItem extends L2ClientPacket
 		{
 			try
 			{
-				if (activeChar.getPet() != null && activeChar.getPet().getControlItemId() == _objectId)
+				if (activeChar.getPet() != null && activeChar.getPet().getControlItemId() == objectId)
 				{
-					requestFailed(SystemMessageId.PET_SUMMONED_MAY_NOT_DESTROYED);
+					session.fail(SystemMessageId.PET_SUMMONED_MAY_NOT_DESTROYED);
 					return;
 				}
 				
-				ItemRepository.getInstance().deletePet(_objectId);
+				ItemRepository.getInstance().deletePet(objectId);
 			}
 			catch (Exception e)
 			{
@@ -161,21 +162,15 @@ public class RequestDestroyItem extends L2ClientPacket
 		if (itemToRemove.isTimeLimitedItem())
 			itemToRemove.endOfLife();
 		L2ItemInstance removedItem =
-				activeChar.getInventory().destroyItem("Destroy", _objectId, _count, activeChar, null);
+				activeChar.getInventory().destroyItem("Destroy", objectId, count, activeChar, null);
 		if (removedItem == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		activeChar.getInventory().updateInventory(removedItem);
 		L2World.getInstance().removeObject(removedItem);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTDESTROYITEM;
+		session.actionFailed();
 	}
 }

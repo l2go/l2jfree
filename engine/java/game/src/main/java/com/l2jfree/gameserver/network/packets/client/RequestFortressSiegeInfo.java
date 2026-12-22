@@ -16,38 +16,30 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.instancemanager.FortManager;
 import com.l2jfree.gameserver.model.entity.Fort;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExShowFortressSiegeInfo;
 
 /**
  * @author KenM
  */
-public class RequestFortressSiegeInfo extends L2ClientPacket
+public record RequestFortressSiegeInfo()
 {
-	private static final String _C__D0_42_REQUESTFORTRESSSIEGEINFO = "[C] D0:42 RequestFortressSiegeInfo";
-	
-	@Override
-	protected void readImpl()
+	public static RequestFortressSiegeInfo read(PacketReader in)
 	{
+		return new RequestFortressSiegeInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() == null)
+		if (session.player() == null)
 			return;
 		
 		for (Fort fort : FortManager.getInstance().getForts())
 			if (fort != null && fort.getSiege().getIsInProgress())
-				sendPacket(new ExShowFortressSiegeInfo(fort));
+				session.send(new ExShowFortressSiegeInfo(fort));
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_42_REQUESTFORTRESSSIEGEINFO;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

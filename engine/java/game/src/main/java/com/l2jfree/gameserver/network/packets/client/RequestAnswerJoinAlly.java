@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
@@ -29,41 +30,36 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  *
  *
  */
-public class RequestAnswerJoinAlly extends L2ClientPacket
+public record RequestAnswerJoinAlly(int response)
 {
-	private static final String _C__83_REQUESTANSWERJOINALLY = "[C] 83 RequestAnswerJoinAlly";
-	
-	private int _response;
-	
-	@Override
-	protected void readImpl()
+	public static RequestAnswerJoinAlly read(PacketReader in)
 	{
-		_response = readD();
+		int response = in.readD();
+		return new RequestAnswerJoinAlly(response);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		L2Player requestor = activeChar.getRequest().getPartner();
 		if (requestor == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
-		if (_response == 0)
+		if (response == 0)
 		{
-			sendPacket(SystemMessageId.YOU_DID_NOT_RESPOND_TO_ALLY_INVITATION);
+			session.send(SystemMessageId.YOU_DID_NOT_RESPOND_TO_ALLY_INVITATION);
 			requestor.sendPacket(SystemMessageId.NO_RESPONSE_TO_ALLY_INVITATION);
 		}
 		else
 		{
 			if (!(requestor.getRequest().getRequestPacket() instanceof RequestJoinAlly))
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return; // hax
 			}
 			
@@ -72,7 +68,7 @@ public class RequestAnswerJoinAlly extends L2ClientPacket
 			if (L2Clan.checkAllyJoinCondition(requestor, activeChar))
 			{
 				requestor.sendPacket(SystemMessageId.YOU_INVITED_FOR_ALLIANCE);
-				sendPacket(SystemMessageId.YOU_ACCEPTED_ALLIANCE);
+				session.send(SystemMessageId.YOU_ACCEPTED_ALLIANCE);
 				
 				activeChar.getClan().setAllyId(clan.getAllyId());
 				activeChar.getClan().setAllyName(clan.getAllyName());
@@ -88,12 +84,6 @@ public class RequestAnswerJoinAlly extends L2ClientPacket
 		}
 		
 		activeChar.getRequest().onRequestResponse();
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__83_REQUESTANSWERJOINALLY;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

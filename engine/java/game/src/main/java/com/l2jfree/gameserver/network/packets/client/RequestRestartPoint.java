@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.CCHManager;
@@ -37,33 +40,39 @@ import com.l2jfree.gameserver.model.zone.L2JailZone;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.Die;
 
-public class RequestRestartPoint extends L2ClientPacket
+/**
+ * [C] 6d RequestRestartPoint
+ * 
+ * The client does not send a continuation, so it is always false.
+ */
+public record RequestRestartPoint(int requestedPointType, boolean continuation)
 {
-	private static final String _C__6d_REQUESTRESTARTPOINT = "[C] 6d RequestRestartPoint";
-	
-	protected int _requestedPointType;
-	protected boolean _continuation;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x6d
 	 * format: c
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRestartPoint read(PacketReader in)
 	{
-		_requestedPointType = readD();
+		return new RequestRestartPoint(in.readD(), false);
 	}
 	
-	private class DeathTask implements Runnable
+	private static class DeathTask implements Runnable
 	{
 		private final L2Player activeChar;
 		
-		public DeathTask(L2Player _activeChar)
+		private int requestedPointType;
+		
+		public DeathTask(L2Player _activeChar, int pointType)
 		{
 			activeChar = _activeChar;
+			requestedPointType = pointType;
 		}
 		
 		@Override
@@ -76,11 +85,11 @@ public class RequestRestartPoint extends L2ClientPacket
 			CCHSiege csiege = null;
 			
 			if (activeChar.isInJail())
-				_requestedPointType = 27;
+				requestedPointType = 27;
 			else if (activeChar.isFestivalParticipant())
-				_requestedPointType = 5;
+				requestedPointType = 5;
 			
-			switch (_requestedPointType)
+			switch (requestedPointType)
 			{
 				case 1: // to clanhall
 					if (activeChar.getClan() == null || activeChar.getClan().getHasHideout() == 0)
@@ -236,27 +245,26 @@ public class RequestRestartPoint extends L2ClientPacket
 		}
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.isFakeDeath())
 		{
 			activeChar.stopFakeDeath(true);
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (!activeChar.isDead())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (!GlobalRestrictions.canRequestRevive(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -266,25 +274,19 @@ public class RequestRestartPoint extends L2ClientPacket
 			if (activeChar.getClan() != null && castle.getSiege().checkIsAttacker(activeChar.getClan()))
 			{
 				// Schedule respawn delay for attacker
-				ThreadPoolManager.getInstance().schedule(new DeathTask(activeChar),
+				ThreadPoolManager.getInstance().schedule(new DeathTask(activeChar, requestedPointType),
 						castle.getSiege().getAttackerRespawnDelay());
 				if (castle.getSiege().getAttackerRespawnDelay() > 0)
 					activeChar.sendMessage("You will be re-spawned in " + castle.getSiege().getAttackerRespawnDelay()
 							/ 1000 + " seconds");
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
 		
 		// run immediately (no need to schedule)
-		new DeathTask(activeChar).run();
+		new DeathTask(activeChar, requestedPointType).run();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__6d_REQUESTRESTARTPOINT;
+		session.actionFailed();
 	}
 }
