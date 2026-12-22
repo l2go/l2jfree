@@ -140,6 +140,13 @@ final class ConnectionHandler<T extends Connection<T, RP, SP>, RP extends Receiv
 	@Override
 	public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause)
 	{
+		// what a client sends after the end of its connection is discarded, broken or not
+		if (_client.isTerminated())
+		{
+			ctx.close();
+			return;
+		}
+		
 		if (cause instanceof InvalidFrameException)
 		{
 			_server.report(ErrorMode.INVALID_FRAME, _client, null, cause);
