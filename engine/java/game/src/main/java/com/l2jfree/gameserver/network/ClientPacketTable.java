@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
-import com.l2jfree.gameserver.network.packets.ClientRequest;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.PacketReader;
 import com.l2jfree.gameserver.network.packets.RequestHandler;
@@ -71,7 +70,7 @@ final class ClientPacketTable
 		
 		<R> void on(int opcode, Class<R> type, Function<PacketReader, R> reader, RequestHandler<R> handler)
 		{
-			on(opcode, () -> new ClientRequest<>(type, reader, handler));
+			on(opcode, () -> L2ClientPacket.of(type, reader, handler));
 		}
 		
 		void skip(int opcode, String reason)

@@ -39,7 +39,6 @@ import org.junit.jupiter.api.Test;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
-import com.l2jfree.gameserver.network.packets.ClientRequest;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.client.ProtocolVersion;
 import com.l2jfree.gameserver.network.packets.client.RequestBookMarkSlotInfo;
@@ -75,7 +74,7 @@ class ClientPacketTableTest
 		Set<Class<?>> registered = _table.factories().stream().map(factory -> {
 			L2ClientPacket packet = factory.get();
 			assertThat(packet).isNotNull();
-			return packet instanceof ClientRequest<?> request ? request.requestType() : packet.getClass();
+			return packet.requestType();
 		}).collect(Collectors.toSet());
 		
 		assertThat(registered).containsExactlyInAnyOrderElementsOf(packetClasses());
@@ -85,7 +84,7 @@ class ClientPacketTableTest
 	@DisplayName("an opcode makes the packet of its state")
 	void anOpcodeMakesItsPacket()
 	{
-		assertThat(create(GameClientState.CONNECTED, 0x0e)).extracting(packet -> ((ClientRequest<?>)packet).requestType()).isEqualTo(ProtocolVersion.class);
+		assertThat(create(GameClientState.CONNECTED, 0x0e)).extracting(packet -> ((L2ClientPacket)packet).requestType()).isEqualTo(ProtocolVersion.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x51, 0x00, 0x00, 0x00, 0x00, 0x00))
 				.isInstanceOf(RequestBookMarkSlotInfo.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x5a, 0x00))

@@ -15,6 +15,10 @@
 package com.l2jfree.gameserver.network.packets;
 
 import java.nio.BufferUnderflowException;
+import java.util.Objects;
+import java.util.function.Function;
+
+import org.jspecify.annotations.Nullable;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,12 +35,39 @@ import com.l2jfree.network.ReceivablePacket;
  * 
  * @author KenM
  */
-public abstract class L2ClientPacket extends ReceivablePacket<L2Client, L2ClientPacket, L2ServerPacket>
+public class L2ClientPacket extends ReceivablePacket<L2Client, L2ClientPacket, L2ServerPacket>
 {
 	protected static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
+	/** The request this packet carries; a subclass that reads and runs itself has none. */
+	private final @Nullable Exchange<?> _exchange;
+	
 	protected L2ClientPacket()
 	{
+		_exchange = null;
+	}
+	
+	private L2ClientPacket(Exchange<?> exchange)
+	{
+		_exchange = exchange;
+	}
+	
+	/** A packet that reads a request and later hands it to the handler. */
+	public static <R> L2ClientPacket of(Class<R> type, Function<PacketReader, R> reader, RequestHandler<R> handler)
+	{
+		return new L2ClientPacket(new Exchange<>(type, reader, handler));
+	}
+	
+	/** The type of the request this packet carries, or the class of a packet that has none. */
+	public final Class<?> requestType()
+	{
+		return _exchange == null ? getClass() : _exchange._type;
+	}
+	
+	@Override
+	public String getType()
+	{
+		return requestType().getSimpleName();
 	}
 	
 	@Override
@@ -46,7 +77,10 @@ public abstract class L2ClientPacket extends ReceivablePacket<L2Client, L2Client
 		return true;
 	}
 	
-	protected abstract void readImpl() throws BufferUnderflowException, RuntimeException;
+	protected void readImpl() throws BufferUnderflowException, RuntimeException
+	{
+		Objects.requireNonNull(_exchange).read(new PacketReader(getByteBuffer()));
+	}
 	
 	/**
 	 * Spawn protect removal moved to subclasses, take care of it.<br>
@@ -60,7 +94,10 @@ public abstract class L2ClientPacket extends ReceivablePacket<L2Client, L2Client
 	 * It could include pickup and talk too, but less is better.
 	 */
 	@Override
-	protected abstract void runImpl() throws InvalidPacketException, RuntimeException;
+	protected void runImpl() throws InvalidPacketException, RuntimeException
+	{
+		Objects.requireNonNull(_exchange).answer(new Session(getClient()));
+	}
 	
 	protected final void sendPacket(SystemMessageId sm)
 	{
@@ -91,5 +128,31 @@ public abstract class L2ClientPacket extends ReceivablePacket<L2Client, L2Client
 	protected final long readCompQ()
 	{
 		return readQ();
+	}
+	
+	private static final class Exchange<R>
+	{
+		private final Class<R> _type;
+		private final Function<PacketReader, R> _reader;
+		private final RequestHandler<R> _handler;
+		
+		private @Nullable R _request;
+		
+		Exchange(Class<R> type, Function<PacketReader, R> reader, RequestHandler<R> handler)
+		{
+			_type = type;
+			_reader = reader;
+			_handler = handler;
+		}
+		
+		void read(PacketReader in)
+		{
+			_request = _reader.apply(in);
+		}
+		
+		void answer(Session session) throws InvalidPacketException
+		{
+			_handler.handle(Objects.requireNonNull(_request), session);
+		}
 	}
 }
