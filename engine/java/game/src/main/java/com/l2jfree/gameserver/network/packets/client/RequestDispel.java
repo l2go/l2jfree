@@ -15,41 +15,30 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
  * @author evill33t/crion
  */
-public final class RequestDispel extends L2ClientPacket
+public record RequestDispel(int skillId, int skillLevel)
 {
-	private static final String _C__D0_78_REQUESTDISPEL = "[C] D0 4E RequestDispel";
-	
-	private int _skillId;
-	private int _skillLevel;
-	
-	@Override
-	protected void readImpl()
+	public static RequestDispel read(PacketReader in)
 	{
-		_skillId = readD();
-		_skillLevel = readD();
+		int skillId = in.readD();
+		int skillLevel = in.readD();
+		return new RequestDispel(skillId, skillLevel);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player cha = getClient().getActiveChar();
+		L2Player cha = session.client().getActiveChar();
 		if (cha == null)
 			return;
 		
-		cha.getEffects().dispelBuff(_skillId, _skillLevel);
+		cha.getEffects().dispelBuff(skillId, skillLevel);
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_78_REQUESTDISPEL;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

@@ -16,39 +16,29 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.AdminCommandHandler;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Client send this packet if it's in builder mode and //text
  * was written in the chat window.
  */
-public final class SendBypassBuildCmd extends L2ClientPacket
+public record SendBypassBuildCmd(String command)
 {
-	private static final String _C__SENDBYPASSBUILDCMD = "[C] 74 SendBypassBuildCmd c[s]";
-	
-	private String _command;
-	
-	@Override
-	protected void readImpl()
+	public static SendBypassBuildCmd read(PacketReader in)
 	{
-		_command = readS();
+		String command = in.readS();
+		return new SendBypassBuildCmd(command);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		AdminCommandHandler.getInstance().useAdminCommand(activeChar, "admin_" + _command);
+		AdminCommandHandler.getInstance().useAdminCommand(activeChar, "admin_" + command);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SENDBYPASSBUILDCMD;
+		session.actionFailed();
 	}
 }

@@ -16,35 +16,28 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.quest.QuestState;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestTutorialPassCmdToServer extends L2ClientPacket
+/** RequestTutorialPassCmdToServer */
+public record RequestTutorialPassCmdToServer(String bypass)
 {
-	private String _bypass = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestTutorialPassCmdToServer read(PacketReader in)
 	{
-		_bypass = readS();
+		String bypass = in.readS();
+		return new RequestTutorialPassCmdToServer(bypass);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		QuestState qs = player.getQuestState("255_Tutorial");
 		if (qs != null)
-			qs.getQuest().notifyEvent(_bypass, null, player);
+			qs.getQuest().notifyEvent(bypass, null, player);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] 86 RequestTutorialPassCmdToServer";
+		session.actionFailed();
 	}
 }

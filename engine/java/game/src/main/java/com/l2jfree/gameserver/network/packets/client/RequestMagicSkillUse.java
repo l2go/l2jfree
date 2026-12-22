@@ -20,28 +20,23 @@ import com.l2jfree.gameserver.model.restriction.AvailableRestriction;
 import com.l2jfree.gameserver.model.restriction.ObjectRestrictions;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.SkillUsageRequest;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestMagicSkillUse extends L2ClientPacket
+/** [C] 39 RequestMagicSkillUse c[ddc] */
+public record RequestMagicSkillUse(int skillId, boolean ctrl, boolean shift)
 {
-	private static final String _C__REQUESTMAGICSKILLUSE = "[C] 39 RequestMagicSkillUse c[ddc]";
-	
-	private int _skillId;
-	private boolean _ctrl;
-	private boolean _shift;
-	
-	@Override
-	protected void readImpl()
+	public static RequestMagicSkillUse read(PacketReader in)
 	{
-		_skillId = readD(); // display ID
-		_ctrl = readD() != 0;
-		_shift = readC() != 0;
+		int skillId = in.readD(); // display ID
+		boolean ctrl = in.readD() != 0;
+		boolean shift = in.readC() != 0;
+		return new RequestMagicSkillUse(skillId, ctrl, shift);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
@@ -55,15 +50,15 @@ public class RequestMagicSkillUse extends L2ClientPacket
 		}
 		
 		// Get the level of the used skill
-		int level = activeChar.getSkillLevel(_skillId);
+		int level = activeChar.getSkillLevel(skillId);
 		if (level <= 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// Get the L2Skill template corresponding to the skillID received from the client
-		L2Skill skill = SkillTable.getInstance().getInfo(_skillId, level);
+		L2Skill skill = SkillTable.getInstance().getInfo(skillId, level);
 		
 		// Check the validity of the skill
 		if (activeChar.canUseMagic(skill))
@@ -71,17 +66,11 @@ public class RequestMagicSkillUse extends L2ClientPacket
 			if (skill.isToggle())
 				activeChar.doSimultaneousCast(skill);
 			else
-				activeChar.useMagic(new SkillUsageRequest(skill, _ctrl, _shift));
+				activeChar.useMagic(new SkillUsageRequest(skill, ctrl, shift));
 		}
 		else
 		{
-			sendAF();
+			session.actionFailed();
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTMAGICSKILLUSE;
 	}
 }

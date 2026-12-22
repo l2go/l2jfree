@@ -20,38 +20,29 @@ import com.l2jfree.gameserver.model.restriction.AvailableRestriction;
 import com.l2jfree.gameserver.model.restriction.ObjectRestrictions;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.SkillUsageRequest;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.tools.geometry.Point3D;
 
 /**
  * @author -Wooden-
  */
-public final class RequestExMagicSkillUseGround extends L2ClientPacket
+public record RequestExMagicSkillUseGround(int x, int y, int z, int skillId, boolean ctrlPressed, boolean shiftPressed)
 {
-	private static final String _C__D0_2F_REQUESTEXMAGICSKILLUSEGROUND = "[C] D0:2F RequestExMagicSkillUseGround";
-	
-	private int _x;
-	private int _y;
-	private int _z;
-	private int _skillId;
-	private boolean _ctrlPressed;
-	private boolean _shiftPressed;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExMagicSkillUseGround read(PacketReader in)
 	{
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_skillId = readD();
-		_ctrlPressed = readD() != 0;
-		_shiftPressed = readC() != 0;
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		int skillId = in.readD();
+		boolean ctrlPressed = in.readD() != 0;
+		boolean shiftPressed = in.readC() != 0;
+		return new RequestExMagicSkillUseGround(x, y, z, skillId, ctrlPressed, shiftPressed);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -65,30 +56,24 @@ public final class RequestExMagicSkillUseGround extends L2ClientPacket
 		}
 		
 		// Get the level of the used skill
-		int level = activeChar.getSkillLevel(_skillId);
+		int level = activeChar.getSkillLevel(skillId);
 		if (level <= 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// Get the L2Skill template corresponding to the skillID received from the client
-		L2Skill skill = SkillTable.getInstance().getInfo(_skillId, level);
+		L2Skill skill = SkillTable.getInstance().getInfo(skillId, level);
 		
 		// Check the validity of the skill
 		if (activeChar.canUseMagic(skill))
 		{
-			activeChar.useMagic(new SkillUsageRequest(skill, _ctrlPressed, _shiftPressed, new Point3D(_x, _y, _z)));
+			activeChar.useMagic(new SkillUsageRequest(skill, ctrlPressed, shiftPressed, new Point3D(x, y, z)));
 		}
 		else
 		{
-			sendAF();
+			session.actionFailed();
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2F_REQUESTEXMAGICSKILLUSEGROUND;
 	}
 }

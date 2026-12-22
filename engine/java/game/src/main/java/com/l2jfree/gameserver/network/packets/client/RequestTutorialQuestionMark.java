@@ -16,43 +16,34 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.quest.QuestState;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (c) d
  * 
  * @author DaDummy
  */
-public class RequestTutorialQuestionMark extends L2ClientPacket
+public record RequestTutorialQuestionMark(int id)
 {
-	private static final String _C__7D_REQUESTTUTORIALQUESTIONMARK = "[C] 7D RequestTutorialQuestionMark";
-	private int _id;
-	
-	@Override
-	protected void readImpl()
+	public static RequestTutorialQuestionMark read(PacketReader in)
 	{
-		_id = readD(); // id
+		int id = in.readD(); // id
+		return new RequestTutorialQuestionMark(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		player.onTutorialQuestionMark(_id);
+		player.onTutorialQuestionMark(id);
 		
 		QuestState qs = player.getQuestState("255_Tutorial");
 		if (qs != null)
-			qs.getQuest().notifyEvent("QM" + _id + "", null, player);
+			qs.getQuest().notifyEvent("QM" + id + "", null, player);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__7D_REQUESTTUTORIALQUESTIONMARK;
+		session.actionFailed();
 	}
 }

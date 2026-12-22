@@ -29,7 +29,8 @@ import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.olympiad.Olympiad;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.network.Bypass;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExHeroList;
 import com.l2jfree.gameserver.network.packets.server.GMViewPledgeInfo;
@@ -41,27 +42,23 @@ import com.l2jfree.network.InvalidPacketException;
  * In HTML files it is <a action="bypass -h command"/>
  * 
  */
-public class RequestBypassToServer extends L2ClientPacket
+public record RequestBypassToServer(String command)
 {
-	private static final String _C__21_REQUESTBYPASSTOSERVER = "[C] 21 RequestBypassToServer";
-	
 	// S
-	private String _command;
 	
-	@Override
-	protected void readImpl()
+	public static RequestBypassToServer read(PacketReader in)
 	{
-		_command = readS();
+		String command = in.readS();
+		return new RequestBypassToServer(command);
 	}
 	
-	@Override
-	protected void runImpl() throws InvalidPacketException
+	public void handle(Session session) throws InvalidPacketException
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		switch (Bypass.parse(_command))
+		switch (Bypass.parse(command))
 		{
 			case Bypass.Admin admin -> AdminCommandHandler.getInstance().useAdminCommand(activeChar, admin.command());
 			case Bypass.ComeHere call ->
@@ -95,7 +92,7 @@ public class RequestBypassToServer extends L2ClientPacket
 						npc.onBypassFeedback(activeChar, link.action());
 				}
 				
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 			}
 			case Bypass.SummonLink link ->
 			{
@@ -133,7 +130,7 @@ public class RequestBypassToServer extends L2ClientPacket
 			}
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
 	/** A GM, or a member of the same alliance. Two clans with no alliance do not match. */
@@ -185,11 +182,5 @@ public class RequestBypassToServer extends L2ClientPacket
 			html.disableValidation();
 			activeChar.sendPacket(html);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__21_REQUESTBYPASSTOSERVER;
 	}
 }
