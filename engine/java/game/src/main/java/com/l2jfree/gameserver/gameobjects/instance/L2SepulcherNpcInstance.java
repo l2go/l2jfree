@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -44,7 +45,16 @@ import com.l2jfree.gameserver.util.Util;
  */
 public class L2SepulcherNpcInstance extends L2Npc
 {
-	protected static Map<Integer, Integer> _hallGateKeepers = new LinkedHashMap<Integer, Integer>();
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		Map<Integer, Integer> _hallGateKeepers = new LinkedHashMap<Integer, Integer>();
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	protected Future<?> _closeTask = null;
 	protected Future<?> _spawnNextMysteriousBoxTask = null;

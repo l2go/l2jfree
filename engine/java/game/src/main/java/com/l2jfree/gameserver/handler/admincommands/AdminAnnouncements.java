@@ -45,7 +45,16 @@ public class AdminAnnouncements implements IAdminCommandHandler
 			"admin_announce_announcements", "admin_add_announcement", "admin_del_announcement", "admin_announce",
 			"admin_announce_menu", "admin_reload_autoannounce", "admin_disable_chat", "admin_enable_chat", "admin_ca",
 			"admin_anno" };
-	private static ScheduledFuture<?> _chatReEnable = null;
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		ScheduledFuture<?> _chatReEnable = null;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
@@ -141,8 +150,8 @@ public class AdminAnnouncements implements IAdminCommandHandler
 				Announcements.getInstance().announceToAll(SystemMessageId.CHAT_DISABLED);
 			}
 			else
-				_chatReEnable.cancel(true);
-			_chatReEnable = ThreadPoolManager.getInstance().schedule(new Runnable() {
+				worldState()._chatReEnable.cancel(true);
+			worldState()._chatReEnable = ThreadPoolManager.getInstance().schedule(new Runnable() {
 				@Override
 				public void run()
 				{
@@ -157,8 +166,8 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		{
 			if (Settings.current().runtime().disableAllChat())
 			{
-				_chatReEnable.cancel(true);
-				_chatReEnable = null;
+				worldState()._chatReEnable.cancel(true);
+				worldState()._chatReEnable = null;
 				enableChat();
 			}
 		}

@@ -43,7 +43,16 @@ public class ClanHallManager
 	private final Map<Integer, ClanHall> _allClanHalls;
 	private final Map<Integer, ClanHall[]> _townClanHalls;
 	private final Town[] _towns;
-	private static boolean _loaded = false;
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		boolean _loaded = false;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	public static ClanHallManager getInstance()
 	{
@@ -52,7 +61,7 @@ public class ClanHallManager
 	
 	public static boolean loaded()
 	{
-		return _loaded;
+		return worldState()._loaded;
 	}
 	
 	private ClanHallManager()
@@ -78,7 +87,7 @@ public class ClanHallManager
 	/** Reload All Clan Hall */
 	public final void reload()
 	{
-		_loaded = false;
+		worldState()._loaded = false;
 		_clanHall.clear();
 		_freeClanHall.clear();
 		_allClanHalls.clear();
@@ -158,7 +167,7 @@ public class ClanHallManager
 				townHalls.clear();
 			}
 			
-			_loaded = true;
+			worldState()._loaded = true;
 		}
 		catch (SQLException e)
 		{

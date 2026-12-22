@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Test;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.gameserver.gameobjects.L2Object;
+import com.l2jfree.gameserver.idfactory.IdFactory;
+import com.l2jfree.gameserver.model.quest.Quest;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.persistence.WorldDatabase;
 import com.l2jfree.gameserver.persistence.WorldSchemas;
@@ -81,6 +83,15 @@ class TwoWorldsTest
 			final Thread firstThread = worldThread(first);
 			final Thread secondThread = worldThread(second);
 			assertThat(firstThread).isNotSameAs(secondThread);
+			
+			// each world hands out object ids of its own, from its own database
+			assertThat(first.call(IdFactory::getInstance)).isNotSameAs(second.call(IdFactory::getInstance));
+			
+			// a quest and its timer are known to the world that made them alone
+			final Quest quest = first.call(() -> new Quest(-1, "two_worlds", "Two worlds"));
+			first.run(() -> quest.startQuestTimer("tick", 60_000, null, null));
+			assertThat(first.call(() -> quest.getQuestTimer("tick", null, null))).isNotNull();
+			assertThat(second.call(() -> quest.getQuestTimer("tick", null, null))).isNull();
 			
 			// stopping one world leaves the other at work, with its database
 			stop(first);

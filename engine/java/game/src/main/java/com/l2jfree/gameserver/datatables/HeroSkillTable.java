@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.ArrayList;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -31,19 +32,34 @@ public final class HeroSkillTable
 	
 	private static final int[] HERO_SKILL_IDS = { 395, 396, 1374, 1375, 1376 };
 	
-	private static final ArrayList<L2Skill> _heroSkills = new ArrayList<L2Skill>();
-	
-	static
+	/** What one world holds of this class. */
+	private static final class State
 	{
-		for (int skillId : HERO_SKILL_IDS)
-			_heroSkills.add(SkillTable.getInstance().getInfo(skillId, 1));
+		final ArrayList<L2Skill> _heroSkills = new ArrayList<L2Skill>();
 		
-		_log.info("HeroSkillTable: Initialized.");
+		State()
+		{
+			for (int skillId : HERO_SKILL_IDS)
+				_heroSkills.add(SkillTable.getInstance().getInfo(skillId, 1));
+			
+			_log.info("HeroSkillTable: Initialized.");
+		}
+	}
+	
+	/** Fills the table of this world. */
+	public static void load()
+	{
+		worldState();
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
 	}
 	
 	public static Iterable<L2Skill> getHeroSkills()
 	{
-		return _heroSkills;
+		return worldState()._heroSkills;
 	}
 	
 	public static boolean isHeroSkill(int skillId)

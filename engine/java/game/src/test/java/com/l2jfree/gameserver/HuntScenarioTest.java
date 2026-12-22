@@ -16,6 +16,7 @@ package com.l2jfree.gameserver;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,10 +25,12 @@ import java.util.List;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
+import com.l2jfree.gameserver.geodata.SyntheticWall;
 import com.l2jfree.gameserver.testing.WorldHarness;
 
 /**
@@ -37,8 +40,6 @@ import com.l2jfree.gameserver.testing.WorldHarness;
 @Tag("integration")
 class HuntScenarioTest
 {
-	private static final Path SEQUENCE = Path.of("src/test/resources/golden/sequences/hunt.txt");
-	
 	/** Gremlin. */
 	private static final int MONSTER = 20001;
 	
@@ -60,7 +61,33 @@ class HuntScenarioTest
 			assertThat(hunter.getExp()).as("experience").isPositive();
 		});
 		
-		assertThat(seen).as("golden/sequences/hunt.txt, one packet a line")
-				.isEqualTo(Files.exists(SEQUENCE) ? Files.readAllLines(SEQUENCE, StandardCharsets.UTF_8) : List.of());
+		assertSequence("hunt", seen);
+	}
+	
+	@Test
+	void aWallStopsTheChase(@TempDir Path geodata) throws Exception
+	{
+		final List<String> seen = WorldHarness.log();
+		WorldHarness.play(42, harness -> {
+			SyntheticWall.install(geodata);
+			final L2Player hunter = harness.player("Hunter", seen);
+			hunter.spawnMe(SyntheticWall.WEST_SIDE - 100, 1000, SyntheticWall.GROUND);
+			final L2MonsterInstance monster = harness.monster(MONSTER);
+			monster.spawnMe(SyntheticWall.WEST_SIDE + 100, 1000, SyntheticWall.GROUND);
+			
+			hunter.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, monster);
+			harness.advance(Duration.ofSeconds(30));
+			
+			assertThat(monster.isDead()).as("the monster is dead").isFalse();
+			assertThat(hunter.getX()).as("where the hunter stopped").isLessThan(SyntheticWall.WEST_SIDE + 16);
+		});
+		assertSequence("wall", seen);
+	}
+	
+	private static void assertSequence(String name, List<String> seen) throws IOException
+	{
+		final Path file = Path.of("src/test/resources/golden/sequences", name + ".txt");
+		assertThat(seen).as("golden/sequences/%s.txt, one packet a line", name)
+				.isEqualTo(Files.exists(file) ? Files.readAllLines(file, StandardCharsets.UTF_8) : List.of());
 	}
 }

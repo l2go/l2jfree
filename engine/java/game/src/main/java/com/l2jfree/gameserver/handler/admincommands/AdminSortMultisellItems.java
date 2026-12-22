@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -59,23 +60,35 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 	
 	private static final Logger _log = LoggerFactory.getLogger(AdminSortMultisellItems.class);
 	
-	private static boolean MULTISELL_GENERATE_OUTPUT_TEXT = true;
-	private static boolean MULTISELL_GENERATE_UNKNOWN = true;
-	private static boolean MULTISELL_BREAK_PROCESS = false;
-	private static boolean MULTISELL_ID_SORT = false;
-	private static boolean PROCESS_IS_RUNNING = false;
-	private static boolean MULTISELL_GENERATE_SPECIAL_GEAR_LIST = false;
-	private static boolean MULTISELL_GENERATE_JUNKLIST = false;
-	private static boolean MULTISELL_GENERATE_SEEDLIST = false;
-	private static boolean MULTISELL_GENERATE_MERCENARYLIST = false;
-	private static boolean MULTISELL_GENERATE_HERBLIST = false;
-	private static boolean MULTISELL_GENERATE_MONSTERONLY = false;
-	private static boolean MULTISELL_GENERATE_FISHLIST = false;
-	private static boolean MULTISELL_GENERATE_CLEAN_DIRECTORY = false;
-	private static int DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
-	private static int DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		boolean MULTISELL_GENERATE_OUTPUT_TEXT = true;
+		boolean MULTISELL_BREAK_PROCESS = false;
+		boolean PROCESS_IS_RUNNING = false;
+		boolean MULTISELL_GENERATE_JUNKLIST = false;
+		boolean MULTISELL_GENERATE_MERCENARYLIST = false;
+		boolean MULTISELL_GENERATE_MONSTERONLY = false;
+		boolean MULTISELL_GENERATE_CLEAN_DIRECTORY = false;
+		int DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
+		boolean MULTISELL_GENERATE_UNKNOWN = true;
+		boolean MULTISELL_ID_SORT = false;
+		boolean MULTISELL_GENERATE_SPECIAL_GEAR_LIST = false;
+		boolean MULTISELL_GENERATE_SEEDLIST = false;
+		boolean MULTISELL_GENERATE_HERBLIST = false;
+		boolean MULTISELL_GENERATE_FISHLIST = false;
+		int DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
+	}
 	
-	private static final String path = Settings.current().server().datapackRoot().getAbsolutePath() + "/data/multisell/items/";
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
+	
+	private static String dataPath()
+	{
+		return Settings.current().server().datapackRoot().getAbsolutePath() + "/data/multisell/items/";
+	}
 	
 	String
 	
@@ -127,12 +140,12 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			}
 			
 			String addString =
-					(MULTISELL_ID_SORT) ? (itemId + splitting + itemName + splitting + price) : (itemName + splitting
+					(worldState().MULTISELL_ID_SORT) ? (itemId + splitting + itemName + splitting + price) : (itemName + splitting
 							+ itemId + splitting + price);
 			
 			itemNames.add(addString);
 			
-			if (MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
 				_log.info(itemId + "(" + itemName + ") added to " + type);
 			}
@@ -157,13 +170,13 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 					continue;
 				}
 				
-				String itemName = (MULTISELL_ID_SORT) ? param[1] : param[0];
+				String itemName = (worldState().MULTISELL_ID_SORT) ? param[1] : param[0];
 				int price = 0;
 				int itemId = 0;
 				
 				try
 				{
-					itemId = (param.length > 1) ? Integer.valueOf((MULTISELL_ID_SORT) ? param[0] : param[1]) : 0;
+					itemId = (param.length > 1) ? Integer.valueOf((worldState().MULTISELL_ID_SORT) ? param[0] : param[1]) : 0;
 				}
 				catch (Exception e)
 				{
@@ -184,9 +197,9 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				xml +=
 						(price > 0) ? "  <!-- (" + itemName + ":Id " + itemId + ") for (" + price + " adena) --> \n"
 								: "  <!-- (" + itemName + ":Id " + itemId + ") --> \n";
-				// *DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS in order to leave spaces between the items...
+				// *worldState().DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS in order to leave spaces between the items...
 				// Easier to modify later...
-				xml += "  <item id=\"" + count * DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS + "\">\n";
+				xml += "  <item id=\"" + count * worldState().DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS + "\">\n";
 				
 				xml +=
 						(price > 0) ? "    <ingredient id=\"57\" count=\"" + price + "\"/>\n"
@@ -230,7 +243,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				return false;
 			}
 			
-			MULTISELL_BREAK_PROCESS = false;
+			worldState().MULTISELL_BREAK_PROCESS = false;
 			
 			initSwitch();
 			for (String opCommand : param)
@@ -239,21 +252,21 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				turnSwitch(opCommand);
 			}
 			
-			if (PROCESS_IS_RUNNING)
+			if (worldState().PROCESS_IS_RUNNING)
 			{
 				activeChar.sendMessage("Process is already running.");
 				activeChar.sendMessage("type: //sortmulti -b to break from this procedure.");
 				return false;
 			}
 			
-			PROCESS_IS_RUNNING = true;
+			worldState().PROCESS_IS_RUNNING = true;
 			activeChar.sendMessage("Started to generate multisell lists:");
-			activeChar.sendMessage(path);
+			activeChar.sendMessage(dataPath());
 			
-			if (MULTISELL_BREAK_PROCESS)
+			if (worldState().MULTISELL_BREAK_PROCESS)
 			{
 				activeChar.sendMessage("SortMultisell Process Terminated.");
-				PROCESS_IS_RUNNING = false;
+				worldState().PROCESS_IS_RUNNING = false;
 				return false;
 			}
 			
@@ -304,21 +317,21 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			
 			for (String selectQuery : SQL_ITEM_SELECTS)
 			{
-				if (MULTISELL_BREAK_PROCESS)
+				if (worldState().MULTISELL_BREAK_PROCESS)
 				{
 					break;
 				}
 				PreparedStatement statement = con.prepareStatement(selectQuery);
 				ResultSet rset = statement.executeQuery();
 				
-				if (MULTISELL_GENERATE_OUTPUT_TEXT)
+				if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 				{
 					_log.info("!!!!!!!!!!!!" + selectQuery + "!!!!!!!!!!!!");
 				}
 				
 				while (rset.next())
 				{
-					if (MULTISELL_BREAK_PROCESS)
+					if (worldState().MULTISELL_BREAK_PROCESS)
 					{
 						break;
 					}
@@ -367,11 +380,11 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			L2DatabaseFactory.close(con);
 		}
 		
-		if (MULTISELL_BREAK_PROCESS)
+		if (worldState().MULTISELL_BREAK_PROCESS)
 		{
-			PROCESS_IS_RUNNING = false;
+			worldState().PROCESS_IS_RUNNING = false;
 			actor.sendMessage("SortMultisell Process Terminated.");
-			if (MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
 				_log.info("SortMultisell Process was Terminated by an Administrator... HALT was initiated!");
 			}
@@ -420,7 +433,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				L2DatabaseFactory.close(con);
 			}
 		}
-		return ((priceGm == price) ? (price * DEFAULT_GM_SHOP_PRICE_MULTIPLIER) : priceGm);
+		return ((priceGm == price) ? (price * worldState().DEFAULT_GM_SHOP_PRICE_MULTIPLIER) : priceGm);
 	}
 	
 	private GMObj getXML(Vector<GMObj> vector, String name)
@@ -455,7 +468,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		{
 			if (itemName.toLowerCase().contains(s))
 			{
-				if (MULTISELL_GENERATE_JUNKLIST)
+				if (worldState().MULTISELL_GENERATE_JUNKLIST)
 					etc.addItem(item.getItemId(), price);
 				return;
 			}
@@ -466,7 +479,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			case L2Item.CRYSTAL_S:
 				if (!itemName.toLowerCase().contains("seal") && !item.isStackable())
 				{
-					if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+					if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 					{
 						if (itemName.toLowerCase().contains("dynasty"))
 						{
@@ -478,7 +491,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 						return;
 					}
 					
-					else if (MULTISELL_GENERATE_JUNKLIST)
+					else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 						etc.addItem(item.getItemId(), price);
 					
 					return;
@@ -495,13 +508,13 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			case L2Item.CRYSTAL_A:
 				if (!itemName.toLowerCase().contains("seal") && !item.isStackable())
 				{
-					if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+					if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 					{
 						unsealed_A_armor.addItem(item.getItemId(), price);
 						return;
 					}
 					
-					else if (MULTISELL_GENERATE_JUNKLIST)
+					else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 						etc.addItem(item.getItemId(), price);
 					
 					return;
@@ -526,13 +539,13 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				{
 					if (!itemName.toLowerCase().contains("seal") && !item.isStackable())
 					{
-						if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+						if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 						{
 							unsealed_S80_armor.addItem(item.getItemId(), price);
 							return;
 						}
 						
-						else if (MULTISELL_GENERATE_JUNKLIST)
+						else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 							etc.addItem(item.getItemId(), price);
 						return;
 					}
@@ -546,7 +559,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				return;
 		}
 		
-		if (MULTISELL_GENERATE_JUNKLIST)
+		if (worldState().MULTISELL_GENERATE_JUNKLIST)
 			etc.addItem(item.getItemId(), price);
 	}
 	
@@ -613,7 +626,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			case L2Item.CRYSTAL_S:
 				if (!item.getName().toLowerCase().contains("seal") && !item.isStackable())
 				{
-					if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+					if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 					{
 						if (item.getName().toLowerCase().contains("dynasty"))
 						{
@@ -625,7 +638,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 						return;
 					}
 					
-					else if (MULTISELL_GENERATE_JUNKLIST)
+					else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 						etc.addItem(item.getItemId(), price);
 					return;
 				}
@@ -641,13 +654,13 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			case L2Item.CRYSTAL_A:
 				if (!item.getName().toLowerCase().contains("seal") && !item.isStackable())
 				{
-					if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+					if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 					{
 						unsealed_A_armor.addItem(item.getItemId(), price);
 						return;
 					}
 					
-					else if (MULTISELL_GENERATE_JUNKLIST)
+					else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 						etc.addItem(item.getItemId(), price);
 					return;
 				}
@@ -671,13 +684,13 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				{
 					if (!item.getName().toLowerCase().contains("seal") && !item.isStackable())
 					{
-						if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+						if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 						{
 							unsealed_S80_armor.addItem(item.getItemId(), price);
 							return;
 						}
 						
-						if (MULTISELL_GENERATE_JUNKLIST)
+						if (worldState().MULTISELL_GENERATE_JUNKLIST)
 							etc.addItem(item.getItemId(), price);
 						return;
 					}
@@ -690,7 +703,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				addXML(category, itemId, price);
 				return;
 		}
-		if (MULTISELL_GENERATE_JUNKLIST)
+		if (worldState().MULTISELL_GENERATE_JUNKLIST)
 			etc.addItem(item.getItemId(), price);
 	}
 	
@@ -717,7 +730,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		else if (item.getName().toLowerCase().contains("monster only"))
 		{
 			//May add a monster-only list
-			if (MULTISELL_GENERATE_MONSTERONLY)
+			if (worldState().MULTISELL_GENERATE_MONSTERONLY)
 				etcMonster.addItem(itemId, price);
 			return;
 		}
@@ -744,7 +757,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		{
 			if (item.getName().toLowerCase().contains(" - "))
 			{
-				if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+				if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 				{
 					if (item.getName().toLowerCase().contains("dynasty"))
 					{
@@ -762,7 +775,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 							return;
 					}
 				}
-				else if (MULTISELL_GENERATE_JUNKLIST)
+				else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 					etc.addItem(item.getItemId(), price);
 				
 				return;
@@ -774,7 +787,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		
 		if (item.getName().toLowerCase().contains(" - "))
 		{
-			if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+			if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 			{
 				if (item.getName().toLowerCase().contains("dynasty"))
 				{
@@ -792,7 +805,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				}
 			}
 			
-			else if (MULTISELL_GENERATE_JUNKLIST)
+			else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 				etc.addItem(item.getItemId(), price);
 			return;
 		}
@@ -802,11 +815,11 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			case L2Item.CRYSTAL_S:
 				if (item.getName().toLowerCase().contains("infinity"))
 				{
-					if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+					if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 					{
 						infinity.addItem(item.getItemId(), price);
 					}
-					else if (MULTISELL_GENERATE_JUNKLIST)
+					else if (worldState().MULTISELL_GENERATE_JUNKLIST)
 						etc.addItem(item.getItemId(), price);
 					return;
 				}
@@ -847,7 +860,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				addXML(category, itemId, price);
 				return;
 		}
-		if (MULTISELL_GENERATE_JUNKLIST)
+		if (worldState().MULTISELL_GENERATE_JUNKLIST)
 			etc.addItem(item.getItemId(), price);
 	}
 	
@@ -901,10 +914,10 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		{
 			if (item.getName().toLowerCase().contains("bless") || item.getName().toLowerCase().contains("mercenary"))
 			{
-				if (MULTISELL_GENERATE_MERCENARYLIST && item.getName().toLowerCase().contains("mercenary"))
+				if (worldState().MULTISELL_GENERATE_MERCENARYLIST && item.getName().toLowerCase().contains("mercenary"))
 					etcMerc.addItem(itemId, price);
 				
-				if (MULTISELL_GENERATE_JUNKLIST && item.getName().toLowerCase().contains("bless"))
+				if (worldState().MULTISELL_GENERATE_JUNKLIST && item.getName().toLowerCase().contains("bless"))
 					etc.addItem(itemId, price);
 				return;
 			}
@@ -958,14 +971,14 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		//Hair taken care of in addArmor.
 		else
 		{
-			if (MULTISELL_GENERATE_JUNKLIST)
+			if (worldState().MULTISELL_GENERATE_JUNKLIST)
 				etc.addItem(itemId, price);
 		}
 	}
 	
 	static private boolean deleteDirectory(File directoryPath)
 	{
-		if (MULTISELL_GENERATE_OUTPUT_TEXT)
+		if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 		{
 			_log.info("Deleting directory " + directoryPath.getName());
 		}
@@ -981,7 +994,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				}
 				else
 				{
-					if (MULTISELL_GENERATE_OUTPUT_TEXT)
+					if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 					{
 						_log.info("Deleting File: " + file.getName());
 					}
@@ -1005,16 +1018,16 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 						+ "GM Shop. Maybe they will change, maybe you decide\n"
 						+ "to modify them... For these reason they are saved.\n";
 		
-		if (MULTISELL_GENERATE_CLEAN_DIRECTORY)
+		if (worldState().MULTISELL_GENERATE_CLEAN_DIRECTORY)
 		{
-			if (deleteDirectory(new File(path)) && MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (deleteDirectory(new File(dataPath())) && worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
-				_log.info("Cleaned destination directory " + path);
+				_log.info("Cleaned destination directory " + dataPath());
 			}
 			
-			if ((new File(path)).mkdir() && MULTISELL_GENERATE_OUTPUT_TEXT)
+			if ((new File(dataPath())).mkdir() && worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
-				_log.info("Directory: " + path + " created");
+				_log.info("Directory: " + dataPath() + " created");
 			}
 			
 		}
@@ -1043,7 +1056,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		if (!writeFile(spellItems, "Casting_", ""))
 			successValue = false;
 		
-		if (MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
+		if (worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST)
 		{
 			if (!writeFile(infinity, "Special_", ""))
 				successValue = false;
@@ -1061,7 +1074,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				successValue = false;
 		}
 		
-		if (MULTISELL_GENERATE_UNKNOWN)
+		if (worldState().MULTISELL_GENERATE_UNKNOWN)
 		{
 			if (!writeFile(etc, "UNKNOWN_", explanation))
 				successValue = false;
@@ -1070,29 +1083,29 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			if (!writeFile(etcEvent, "UNKNOWN_", explanation))
 				successValue = false;
 			
-			if (MULTISELL_GENERATE_MONSTERONLY)
+			if (worldState().MULTISELL_GENERATE_MONSTERONLY)
 				if (!writeFile(etcMonster, "UNKNOWN_", explanation))
 					successValue = false;
-			if (MULTISELL_GENERATE_SEEDLIST)
+			if (worldState().MULTISELL_GENERATE_SEEDLIST)
 				if (!writeFile(etcSeed, "UNKNOWN_", explanation))
 					successValue = false;
-			if (MULTISELL_GENERATE_FISHLIST)
+			if (worldState().MULTISELL_GENERATE_FISHLIST)
 				if (!writeFile(etcFish, "UNKNOWN_", explanation))
 					successValue = false;
-			if (MULTISELL_GENERATE_MERCENARYLIST)
+			if (worldState().MULTISELL_GENERATE_MERCENARYLIST)
 				if (!writeFile(etcMerc, "UNKNOWN_", explanation))
 					successValue = false;
-			if (MULTISELL_GENERATE_HERBLIST)
+			if (worldState().MULTISELL_GENERATE_HERBLIST)
 				if (!writeFile(etcHerb, "UNKNOWN_", explanation))
 					successValue = false;
 		}
 		
-		if (MULTISELL_GENERATE_OUTPUT_TEXT)
+		if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 		{
 			if (successValue)
 			{
 				_log.info("Finished Multisell Processing Files. Operation was Successful.");
-				_log.info("Check: " + path + " for your new XML files.");
+				_log.info("Check: " + dataPath() + " for your new XML files.");
 				_log.info("sortmulti: SUCCESS!");
 			}
 			else
@@ -1103,12 +1116,12 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			}
 		}
 		
-		PROCESS_IS_RUNNING = false;
+		worldState().PROCESS_IS_RUNNING = false;
 	}
 	
 	private boolean writeFile(GMObj xml, String parent, String explanation)
 	{
-		String fileName = path + parent + xml.getType() + ".xml";
+		String fileName = dataPath() + parent + xml.getType() + ".xml";
 		File file;
 		file = new File(fileName);
 		if (!file.exists())
@@ -1116,14 +1129,14 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			try
 			{
 				file.createNewFile();
-				if (MULTISELL_GENERATE_OUTPUT_TEXT)
+				if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 				{
 					_log.info(fileName + " is being created...");
 				}
 			}
 			catch (Exception e)
 			{
-				if (MULTISELL_GENERATE_OUTPUT_TEXT)
+				if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 				{
 					_log.info(fileName + "!");
 					_log.info("Error creating file! ");
@@ -1133,7 +1146,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		}
 		else
 		{
-			if (MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
 				_log.info(fileName);
 				_log.info("Already exist, will not replace it!");
@@ -1155,7 +1168,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		}
 		catch (Exception e)
 		{
-			if (MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
 				_log.info("Error writing to file: " + fileName + "!");
 			}
@@ -1166,7 +1179,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 	
 	private void addEtc(int itemId, int price)
 	{
-		if (!MULTISELL_GENERATE_UNKNOWN)
+		if (!worldState().MULTISELL_GENERATE_UNKNOWN)
 		{
 			return;
 		}
@@ -1189,31 +1202,31 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			else if (item.getName().toLowerCase().contains("mercenary")
 					|| item.getName().toLowerCase().contains("posting ticket"))
 			{
-				if (MULTISELL_GENERATE_MERCENARYLIST)
+				if (worldState().MULTISELL_GENERATE_MERCENARYLIST)
 					etcMerc.addItem(itemId, price);
 			}
 			else if (item.getItemType() == L2EtcItemType.HERB)
 			{
 				//May add a Herb list
-				if (MULTISELL_GENERATE_HERBLIST)
+				if (worldState().MULTISELL_GENERATE_HERBLIST)
 					etcHerb.addItem(itemId, price);
 			}
 			else if (item.getName().toLowerCase().contains("fish"))
 			{
 				//May add a fish list
-				if (MULTISELL_GENERATE_FISHLIST)
+				if (worldState().MULTISELL_GENERATE_FISHLIST)
 					etcFish.addItem(itemId, price);
 			}
 			else if (item.getName().toLowerCase().contains("seed"))
 			{
 				//May add a seed list
-				if (MULTISELL_GENERATE_SEEDLIST)
+				if (worldState().MULTISELL_GENERATE_SEEDLIST)
 					etcSeed.addItem(itemId, price);
 			}
 			else if (item.getName().toLowerCase().contains("monster only"))
 			{
 				//May add a monster-only list
-				if (MULTISELL_GENERATE_MONSTERONLY)
+				if (worldState().MULTISELL_GENERATE_MONSTERONLY)
 					etcMonster.addItem(itemId, price);
 			}
 			else
@@ -1265,19 +1278,19 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 	
 	private void initSwitch()
 	{
-		MULTISELL_GENERATE_OUTPUT_TEXT = true;
-		MULTISELL_GENERATE_UNKNOWN = true;
-		MULTISELL_GENERATE_JUNKLIST = false;
-		MULTISELL_GENERATE_SEEDLIST = false;
-		MULTISELL_GENERATE_MERCENARYLIST = false;
-		MULTISELL_GENERATE_HERBLIST = false;
-		MULTISELL_GENERATE_MONSTERONLY = false;
-		MULTISELL_GENERATE_FISHLIST = false;
-		MULTISELL_ID_SORT = false;
-		MULTISELL_GENERATE_CLEAN_DIRECTORY = false;
-		MULTISELL_GENERATE_SPECIAL_GEAR_LIST = false;
-		DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
-		DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
+		worldState().MULTISELL_GENERATE_OUTPUT_TEXT = true;
+		worldState().MULTISELL_GENERATE_UNKNOWN = true;
+		worldState().MULTISELL_GENERATE_JUNKLIST = false;
+		worldState().MULTISELL_GENERATE_SEEDLIST = false;
+		worldState().MULTISELL_GENERATE_MERCENARYLIST = false;
+		worldState().MULTISELL_GENERATE_HERBLIST = false;
+		worldState().MULTISELL_GENERATE_MONSTERONLY = false;
+		worldState().MULTISELL_GENERATE_FISHLIST = false;
+		worldState().MULTISELL_ID_SORT = false;
+		worldState().MULTISELL_GENERATE_CLEAN_DIRECTORY = false;
+		worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST = false;
+		worldState().DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
+		worldState().DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
 	}
 	
 	private void turnSwitch(String cmd)
@@ -1285,17 +1298,17 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		
 		if (cmd.equals("-OUT"))
 		{
-			MULTISELL_GENERATE_OUTPUT_TEXT = false;
+			worldState().MULTISELL_GENERATE_OUTPUT_TEXT = false;
 		}
 		
 		else if (cmd.equals("-IDSORT"))
 		{
-			MULTISELL_ID_SORT = true;
+			worldState().MULTISELL_ID_SORT = true;
 		}
 		
 		else if (cmd.equals("-CLEAN"))
 		{
-			MULTISELL_GENERATE_CLEAN_DIRECTORY = true;
+			worldState().MULTISELL_GENERATE_CLEAN_DIRECTORY = true;
 		}
 		
 		else if (cmd.equals("-RUN") || cmd.equals("-R"))
@@ -1305,58 +1318,58 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		
 		else if (cmd.equals("-GEAR"))
 		{
-			MULTISELL_GENERATE_SPECIAL_GEAR_LIST = true;
+			worldState().MULTISELL_GENERATE_SPECIAL_GEAR_LIST = true;
 		}
 		
 		else if (cmd.equals("-JUNK"))
 		{
-			MULTISELL_GENERATE_JUNKLIST = true;
+			worldState().MULTISELL_GENERATE_JUNKLIST = true;
 		}
 		
 		else if (cmd.equals("-UNK"))
 		{
-			MULTISELL_GENERATE_UNKNOWN = false;
+			worldState().MULTISELL_GENERATE_UNKNOWN = false;
 		}
 		
 		else if (cmd.equals("-B") || cmd.equals("-BREAK"))
 		{
-			MULTISELL_BREAK_PROCESS = true;
+			worldState().MULTISELL_BREAK_PROCESS = true;
 		}
 		
 		else if (cmd.equals("-SEED"))
 		{
-			MULTISELL_GENERATE_SEEDLIST = true;
+			worldState().MULTISELL_GENERATE_SEEDLIST = true;
 		}
 		
 		else if (cmd.equals("-HERB"))
 		{
-			MULTISELL_GENERATE_HERBLIST = true;
+			worldState().MULTISELL_GENERATE_HERBLIST = true;
 		}
 		
 		else if (cmd.equals("-MERC"))
 		{
-			MULTISELL_GENERATE_MERCENARYLIST = true;
+			worldState().MULTISELL_GENERATE_MERCENARYLIST = true;
 		}
 		
 		else if (cmd.equals("-MON"))
 		{
-			MULTISELL_GENERATE_MONSTERONLY = true;
+			worldState().MULTISELL_GENERATE_MONSTERONLY = true;
 		}
 		
 		else if (cmd.equals("-FISH"))
 		{
-			MULTISELL_GENERATE_FISHLIST = true;
+			worldState().MULTISELL_GENERATE_FISHLIST = true;
 		}
 		
 		else if (cmd.startsWith("-PRICE:"))
 		{
 			try
 			{
-				DEFAULT_GM_SHOP_PRICE_MULTIPLIER = Integer.valueOf(cmd.substring(7));
+				worldState().DEFAULT_GM_SHOP_PRICE_MULTIPLIER = Integer.valueOf(cmd.substring(7));
 			}
 			catch (Exception e)
 			{
-				DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
+				worldState().DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
 			}
 		}
 		
@@ -1364,11 +1377,11 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		{
 			try
 			{
-				DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = Integer.valueOf(cmd.substring(6));
+				worldState().DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = Integer.valueOf(cmd.substring(6));
 			}
 			catch (Exception e)
 			{
-				DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
+				worldState().DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
 			}
 		}
 	}
@@ -1399,7 +1412,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 		unsealed_S_armor = new GMObj("S_Grade_Unsealed_Armors", "S Grade Armors");
 		unsealed_S80_armor = new GMObj("S80_Grade_Unsealed_Armors", "S80 Grade Armors");
 		
-		MULTISELL_BREAK_PROCESS = false;
+		worldState().MULTISELL_BREAK_PROCESS = false;
 	}
 	
 	private boolean isSpellItem(int itemId)
@@ -1440,7 +1453,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 					continue;
 				}
 			}
-			if (MULTISELL_GENERATE_OUTPUT_TEXT)
+			if (worldState().MULTISELL_GENERATE_OUTPUT_TEXT)
 			{
 				for (Integer item : spellItemList)
 				{
@@ -1472,7 +1485,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 				if (param.length != 3)
 					continue;
 				
-				String temp = (MULTISELL_ID_SORT) ? param[0] : param[1];
+				String temp = (worldState().MULTISELL_ID_SORT) ? param[0] : param[1];
 				int id = Integer.valueOf(temp);
 				
 				if (itemId == id)
@@ -1496,7 +1509,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			if (param.length != 3)
 				continue;
 			
-			String itemID = (MULTISELL_ID_SORT) ? param[0] : param[1];
+			String itemID = (worldState().MULTISELL_ID_SORT) ? param[0] : param[1];
 			
 			try
 			{
@@ -1528,7 +1541,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 			if (param.length != 3)
 				continue;
 			
-			String itemID = (MULTISELL_ID_SORT) ? param[0] : param[1];
+			String itemID = (worldState().MULTISELL_ID_SORT) ? param[0] : param[1];
 			
 			try
 			{

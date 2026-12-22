@@ -235,8 +235,8 @@ public final class GameServer extends L2AutoInitialization
 		SkillTreeTable.getInstance();
 		SkillTable.getInstance();
 		PetSkillsTable.getInstance();
-		Class.forName(NobleSkillTable.class.getName());
-		Class.forName(HeroSkillTable.class.getName());
+		NobleSkillTable.load();
+		HeroSkillTable.load();
 		ResidentialSkillTable.getInstance();
 		Util.printSection("Items");
 		Class.forName(ShotTable.class.getName());

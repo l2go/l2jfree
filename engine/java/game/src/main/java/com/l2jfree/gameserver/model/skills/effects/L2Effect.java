@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.skills.effects;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -225,11 +226,20 @@ public abstract class L2Effect implements FuncOwner, Runnable
 			_inUse = inUse;
 			
 			// Asynchronous FIFO execution to avoid deadlocks and concurrency
-			EFFECT_QUEUE.execute(_inUse ? ON_START : ON_EXIT);
-		}
+			worldState().EFFECT_QUEUE.execute(_inUse ? ON_START : ON_EXI	/** What one world holds of this class. */
+	private static final class State
+	{
+		final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};
 	}
 	
-	private static final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
+	
+T);
+		}
+	}
 	
 	private final Runnable ON_START = new Runnable() {
 		@Override
@@ -529,7 +539,7 @@ public abstract class L2Effect implements FuncOwner, Runnable
 			{
 				if (_count-- > 0)
 				{
-					EFFECT_QUEUE.execute(ON_ACTION_TIME);
+					worldState().EFFECT_QUEUE.execute(ON_ACTION_TIME);
 					return;
 				}
 			}

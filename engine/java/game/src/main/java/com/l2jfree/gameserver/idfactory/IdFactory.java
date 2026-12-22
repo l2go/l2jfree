@@ -13,8 +13,8 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 package com.l2jfree.gameserver.idfactory;
-
-
+	
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -118,7 +118,16 @@ public abstract class IdFactory
 	public static final int LAST_OID = 0x7FFFFFFF;
 	public static final int FREE_OBJECT_ID_SIZE = LAST_OID - FIRST_OID;
 	
-	protected static IdFactory _instance = null;
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		IdFactory _instance = null;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	protected IdFactory()
 	{
@@ -214,15 +223,15 @@ public abstract class IdFactory
 	
 	public static IdFactory getInstance()
 	{
-		if (_instance == null)
+		if (worldState()._instance == null)
 		{
 			synchronized (IdFactory.class)
 			{
-				if (_instance == null)
-					_instance = createInstance();
+				if (worldState()._instance == null)
+					worldState()._instance = createInstance();
 			}
 		}
-		return _instance;
+		return worldState()._instance;
 	}
 	
 	public abstract int getNextId();

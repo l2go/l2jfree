@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,16 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 public final class GmListTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(GmListTable.class);
-	private static final Map<L2Player, Boolean> _allGms = new ConcurrentHashMap<L2Player, Boolean>();
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		final Map<L2Player, Boolean> _allGms = new ConcurrentHashMap<L2Player, Boolean>();
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	/** Shouldn't be instantiated */
 	private GmListTable()
@@ -48,7 +58,7 @@ public final class GmListTable
 	/** @return Map containing all GM characters with their hiding status */
 	private static final Map<L2Player, Boolean> getAllGms()
 	{
-		return _allGms;
+		return worldState()._allGms;
 	}
 	
 	/**

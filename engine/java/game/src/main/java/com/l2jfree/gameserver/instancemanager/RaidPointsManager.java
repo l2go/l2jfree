@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -37,11 +38,20 @@ public final class RaidPointsManager
 {
 	private static final Logger _log = LoggerFactory.getLogger(RaidPointsManager.class);
 	
-	private static final Map<Integer, Map<Integer, Integer>> _list = new ConcurrentHashMap<Integer, Map<Integer, Integer>>();
+	/** What one world holds of this class. */
+	private static final class State
+	{
+		final Map<Integer, Map<Integer, Integer>> _list = new ConcurrentHashMap<Integer, Map<Integer, Integer>>();
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	public static void init()
 	{
-		_list.clear();
+		worldState()._list.clear();
 		
 		Connection con = null;
 		try
@@ -68,10 +78,10 @@ public final class RaidPointsManager
 	
 	private static Map<Integer, Integer> getList(int objectId)
 	{
-		Map<Integer, Integer> pointsByBossId = _list.get(objectId);
+		Map<Integer, Integer> pointsByBossId = worldState()._list.get(objectId);
 		
 		if (pointsByBossId == null)
-			_list.put(objectId, pointsByBossId = new HashMap<Integer, Integer>());
+			worldState()._list.put(objectId, pointsByBossId = new HashMap<Integer, Integer>());
 		
 		return pointsByBossId;
 	}
@@ -110,7 +120,7 @@ public final class RaidPointsManager
 	
 	public static int getPointsByOwnerId(int ownerId)
 	{
-		Map<Integer, Integer> tmpPoint = _list.get(ownerId);
+		Map<Integer, Integer> tmpPoint = worldState()._list.get(ownerId);
 		
 		if (tmpPoint == null || tmpPoint.isEmpty())
 			return 0;
@@ -125,7 +135,7 @@ public final class RaidPointsManager
 	
 	public static Map<Integer, Integer> getList(L2Player player)
 	{
-		return _list.get(player.getObjectId());
+		return worldState()._list.get(player.getObjectId());
 	}
 	
 	public static void cleanUp()
@@ -138,7 +148,7 @@ public final class RaidPointsManager
 			statement = con.prepareStatement("DELETE FROM player_raid_score");
 			statement.executeUpdate();
 			statement.close();
-			_list.clear();
+			worldState()._list.clear();
 		}
 		catch (Exception e)
 		{
@@ -162,7 +172,7 @@ public final class RaidPointsManager
 	{
 		final Map<Integer, Integer> pointsByOwnerId = new HashMap<Integer, Integer>();
 		
-		for (int ownerId : _list.keySet())
+		for (int ownerId : worldState()._list.keySet())
 		{
 			int totalPoints = getPointsByOwnerId(ownerId);
 			if (totalPoints != 0)
