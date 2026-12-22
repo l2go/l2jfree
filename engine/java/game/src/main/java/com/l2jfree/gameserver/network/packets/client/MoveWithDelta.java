@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
@@ -24,30 +25,23 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  * d: dz
  * @author -Wooden-
  */
-public class MoveWithDelta extends L2ClientPacket
+public record MoveWithDelta()
 {
 	//	private int _dx;
 	//	private int _dy;
 	//	private int _dz;
 	
-	@Override
-	protected void readImpl()
+	public static MoveWithDelta read(PacketReader in)
 	{
-		/*_dx =*/readD();
-		/*_dy =*/readD();
-		/*_dz =*/readD();
+		/*_dx =*/in.readD();
+		/*_dy =*/in.readD();
+		/*_dz =*/in.readD();
+		return new MoveWithDelta();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// TODO: implement (no message since this packet is sent while moving?)
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] 0x41 MoveWithDelta";
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

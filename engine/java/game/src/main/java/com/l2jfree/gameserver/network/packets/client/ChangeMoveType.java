@@ -15,34 +15,26 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.util.Util;
 
 /**
  * This packet is never sent since by the official client since Gracia P2.
  * @see RequestActionUse#RequestActionUse()
  */
-public class ChangeMoveType extends L2ClientPacket
+public record ChangeMoveType()
 {
-	private static final String _C__CHANGEMOVETYPE = "[C] 35 ChangeMoveType c[d]";
-	
-	@Override
-	protected void readImpl()
+	public static ChangeMoveType read(PacketReader in)
 	{
-		readD();
+		in.readD();
+		return new ChangeMoveType();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player != null)
 			Util.handleIllegalPlayerAction(player, player + " sent a deprecated packet!");
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CHANGEMOVETYPE;
 	}
 }

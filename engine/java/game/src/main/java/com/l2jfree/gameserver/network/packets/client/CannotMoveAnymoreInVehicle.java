@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.StopMoveInVehicle;
 import com.l2jfree.gameserver.util.Broadcast;
 import com.l2jfree.tools.geometry.Point3D;
@@ -25,48 +26,33 @@ import com.l2jfree.tools.geometry.Point3D;
  * 
  * @author Maktakien
  */
-public class CannotMoveAnymoreInVehicle extends L2ClientPacket
+public record CannotMoveAnymoreInVehicle(int x, int y, int z, int heading, int boatId)
 {
-	private static final String _C__CANNOTMOVEANYMOREINVEHICLE = "[C] 76 CannotMoveAnymoreInVehicle c[ddddd]";
-	
-	private int _x;
-	private int _y;
-	private int _z;
-	private int _heading;
-	private int _boatId;
-	
-	@Override
-	protected void readImpl()
+	public static CannotMoveAnymoreInVehicle read(PacketReader in)
 	{
-		_boatId = readD();
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_heading = readD();
+		int boatId = in.readD();
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		int heading = in.readD();
+		return new CannotMoveAnymoreInVehicle(x, y, z, heading, boatId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
-		if (player.isInBoat() && player.getBoat().getObjectId() == _boatId)
+		if (player.isInBoat() && player.getBoat().getObjectId() == boatId)
 		{
-			player.setInBoatPosition(new Point3D(_x, _y, _z));
-			player.getPosition().setHeading(_heading);
-			StopMoveInVehicle stop = new StopMoveInVehicle(player, _boatId);
+			player.setInBoatPosition(new Point3D(x, y, z));
+			player.getPosition().setHeading(heading);
+			StopMoveInVehicle stop = new StopMoveInVehicle(player, boatId);
 			Broadcast.toSelfAndKnownPlayers(player, stop);
 			//XXX: is PartyMemberPosition necessary here or it's auto when on boat?
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CANNOTMOVEANYMOREINVEHICLE;
+		session.actionFailed();
 	}
 }

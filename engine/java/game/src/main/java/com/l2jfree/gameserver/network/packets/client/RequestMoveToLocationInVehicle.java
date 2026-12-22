@@ -20,40 +20,35 @@ import com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance;
 import com.l2jfree.gameserver.instancemanager.BoatManager;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.tools.geometry.Point3D;
 
-public class RequestMoveToLocationInVehicle extends L2ClientPacket
+/** [C] 75 RequestMoveToLocationInVehicle */
+public record RequestMoveToLocationInVehicle(Point3D pos, Point3D origin_pos, int boatId)
 {
-	private static final String _C__75_MOVETOLOCATIONINVEHICLE = "[C] 75 RequestMoveToLocationInVehicle";
-	
-	private final Point3D _pos = new Point3D(0, 0, 0);
-	private final Point3D _origin_pos = new Point3D(0, 0, 0);
-	private int _boatId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestMoveToLocationInVehicle read(PacketReader in)
 	{
-		int _x, _y, _z;
-		_boatId = readD(); //objectId of boat
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_pos.setXYZ(_x, _y, _z);
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_origin_pos.setXYZ(_x, _y, _z);
+		int x, y, z;
+		int boatId = in.readD(); //objectId of boat
+		x = in.readD();
+		y = in.readD();
+		z = in.readD();
+		Point3D pos = new Point3D(x, y, z);
+		x = in.readD();
+		y = in.readD();
+		z = in.readD();
+		Point3D origin_pos = new Point3D(x, y, z);
+		return new RequestMoveToLocationInVehicle(pos, origin_pos, boatId);
 	}
 	
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#runImpl()
 	 */
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -64,14 +59,14 @@ public class RequestMoveToLocationInVehicle extends L2ClientPacket
 		}
 		else
 		{
-			L2BoatInstance boat = BoatManager.getInstance().getBoat(_boatId);
+			L2BoatInstance boat = BoatManager.getInstance().getBoat(boatId);
 			if (boat == null)
 				return;
 			activeChar.setBoat(boat);
-			activeChar.setInBoatPosition(_pos);
+			activeChar.setInBoatPosition(pos);
 			activeChar.getAI().setIntention(CtrlIntention.AI_INTENTION_MOVE_TO_IN_A_BOAT,
-					new L2CharPosition(_pos.getX(), _pos.getY(), _pos.getZ(), 0),
-					new L2CharPosition(_origin_pos.getX(), _origin_pos.getY(), _origin_pos.getZ(), 0));
+					new L2CharPosition(pos.getX(), pos.getY(), pos.getZ(), 0),
+					new L2CharPosition(origin_pos.getX(), origin_pos.getY(), origin_pos.getZ(), 0));
 		}
 		
 	}
@@ -79,9 +74,4 @@ public class RequestMoveToLocationInVehicle extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__75_MOVETOLOCATIONINVEHICLE;
-	}
 }

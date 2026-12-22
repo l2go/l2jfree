@@ -15,35 +15,28 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExJumpToLocation;
 
-public final class RequestJump extends L2ClientPacket
+/** [C] D0:53 RequestJump ch */
+public record RequestJump()
 {
-	private static final String _C__REQUESTJUMP = "[C] D0:53 RequestJump ch";
-	
-	@Override
-	protected void readImpl()
+	public static RequestJump read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestJump();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		if (player.tryJump())
-			sendPacket(new ExJumpToLocation(player));
+			session.send(new ExJumpToLocation(player));
 		else
-			sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTJUMP;
+			session.actionFailed();
 	}
 }

@@ -20,7 +20,8 @@ import com.l2jfree.gameserver.gameobjects.instance.L2AirShipInstance;
 import com.l2jfree.gameserver.instancemanager.AirShipManager;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.tools.geometry.Point3D;
 
@@ -29,33 +30,26 @@ import com.l2jfree.tools.geometry.Point3D;
  * X:%d Y:%d Z:%d OriginX:%d OriginY:%d OriginZ:%d
  * @author  GodKratos
  */
-public class MoveToLocationInAirShip extends L2ClientPacket
+public record MoveToLocationInAirShip(int shipId, Point3D pos, Point3D origin_pos)
 {
-	private static final String _C__D0_20_MOVETOLOCATIONINAIRSHIP = "[C] D0:20 MoveToLocationInAirShip";
-	
-	private int _shipId;
-	private final Point3D _pos = new Point3D(0, 0, 0);
-	private final Point3D _origin_pos = new Point3D(0, 0, 0);
-	
-	@Override
-	protected void readImpl()
+	public static MoveToLocationInAirShip read(PacketReader in)
 	{
-		_shipId = readD();
-		int _x, _y, _z;
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_pos.setXYZ(_x, _y, _z);
-		_x = readD();
-		_y = readD();
-		_z = readD();
-		_origin_pos.setXYZ(_x, _y, _z);
+		int shipId = in.readD();
+		int x, y, z;
+		x = in.readD();
+		y = in.readD();
+		z = in.readD();
+		Point3D pos = new Point3D(x, y, z);
+		x = in.readD();
+		y = in.readD();
+		z = in.readD();
+		Point3D origin_pos = new Point3D(x, y, z);
+		return new MoveToLocationInAirShip(shipId, pos, origin_pos);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		else if (activeChar.isAttackingNow() && activeChar.getActiveWeaponItem() != null
@@ -66,22 +60,17 @@ public class MoveToLocationInAirShip extends L2ClientPacket
 		else
 		{
 			L2AirShipInstance airShip = AirShipManager.getInstance().getAirShip();
-			if (airShip == null || airShip.getObjectId() != _shipId)
+			if (airShip == null || airShip.getObjectId() != shipId)
 				return;
 			activeChar.setAirShip(airShip);
-			activeChar.setInAirShipPosition(_pos);
+			activeChar.setInAirShipPosition(pos);
 			activeChar.getAI().setIntention(CtrlIntention.AI_INTENTION_MOVE_TO_IN_AIR_SHIP,
-					new L2CharPosition(_pos.getX(), _pos.getY(), _pos.getZ(), 0),
-					new L2CharPosition(_origin_pos.getX(), _origin_pos.getY(), _origin_pos.getZ(), 0));
+					new L2CharPosition(pos.getX(), pos.getY(), pos.getZ(), 0),
+					new L2CharPosition(origin_pos.getX(), origin_pos.getY(), origin_pos.getZ(), 0));
 		}
 	}
 	
 	/* (non-Javadoc)
 	 * @see net.sf.l2j.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__D0_20_MOVETOLOCATIONINAIRSHIP;
-	}
 }

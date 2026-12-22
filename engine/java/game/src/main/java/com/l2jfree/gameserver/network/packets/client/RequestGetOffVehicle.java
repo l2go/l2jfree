@@ -17,48 +17,38 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance;
 import com.l2jfree.gameserver.instancemanager.BoatManager;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.GetOffVehicle;
 
 /**
  * @author Maktakien
  */
-public class RequestGetOffVehicle extends L2ClientPacket
+public record RequestGetOffVehicle(int id, int x, int y, int z)
 {
-	private static final String _C__5D_GETOFFVEHICLE = "[C] 5d GetOffVehicle";
-	
-	private int _id, _x, _y, _z;
-	
-	@Override
-	protected void readImpl()
+	public static RequestGetOffVehicle read(PacketReader in)
 	{
-		_id = readD();
-		_x = readD();
-		_y = readD();
-		_z = readD();
+		int id = in.readD();
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		return new RequestGetOffVehicle(id, x, y, z);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2BoatInstance boat = BoatManager.getInstance().getBoat(_id);
+		L2BoatInstance boat = BoatManager.getInstance().getBoat(id);
 		if (boat != null)
 		{
-			GetOffVehicle gov = new GetOffVehicle(activeChar, boat, _x, _y, _z);
+			GetOffVehicle gov = new GetOffVehicle(activeChar, boat, x, y, z);
 			activeChar.broadcastPacket(gov);
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__5D_GETOFFVEHICLE;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }
