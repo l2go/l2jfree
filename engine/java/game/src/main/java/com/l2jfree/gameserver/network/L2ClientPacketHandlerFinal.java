@@ -18,7 +18,7 @@ import java.nio.ByteBuffer;
 
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
-import com.l2jfree.network.mmocore.PacketHandler;
+import com.l2jfree.network.PacketHandler;
 
 /** Turns the opcodes of a client into packets, by {@link ClientPacketTable}. */
 public final class L2ClientPacketHandlerFinal implements PacketHandler<L2Client, L2ClientPacket, L2ServerPacket>
