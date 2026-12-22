@@ -36,6 +36,8 @@ public record SiegeTimes(Set<String> choices, Set<Integer> morning, Set<Integer>
 		Set<String> choices = new LinkedHashSet<>();
 		for (String part : parts.split(","))
 		{
+			if (part.isEmpty())
+				continue;
 			if (part.equalsIgnoreCase("day") || part.equalsIgnoreCase("hour") || part.equalsIgnoreCase("minute"))
 				choices.add(part.toLowerCase(Locale.ROOT));
 			else
