@@ -120,6 +120,8 @@ flowchart LR
 
 Login owns the `login` schema; world owns `world`, `catalog`, and `report`. At start, the world updates `catalog` from the game content of the image.
 
+Every setting of the world server, with its default, is listed in [docs/configuration.md](docs/configuration.md).
+
 ## Releases
 
 | Channel | Image | Published |
