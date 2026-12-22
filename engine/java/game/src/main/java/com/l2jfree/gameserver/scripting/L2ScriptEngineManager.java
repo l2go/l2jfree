@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.scripting;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -51,7 +52,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.sun.script.jython.JythonScriptEngineFactory;
 
 /**
@@ -67,7 +67,7 @@ public final class L2ScriptEngineManager
 	
 	static
 	{
-		SCRIPT_FOLDER = new File(Config.DATAPACK_ROOT.getAbsolutePath(), "data/scripts");
+		SCRIPT_FOLDER = new File(Settings.current().server().datapackRoot().getAbsolutePath(), "data/scripts");
 	}
 	
 	public static L2ScriptEngineManager getInstance()

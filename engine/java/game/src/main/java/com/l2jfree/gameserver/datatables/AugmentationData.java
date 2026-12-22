@@ -31,7 +31,6 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.L2Augmentation;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -284,7 +283,7 @@ public class AugmentationData
 			factory.setValidating(true);
 			factory.setIgnoringComments(true);
 			
-			File file = new File(Config.DATAPACK_ROOT + "/data/stats/augmentation/augmentation_skillmap.xml");
+			File file = new File(Settings.current().server().datapackRoot() + "/data/stats/augmentation/augmentation_skillmap.xml");
 			if (!file.exists())
 			{
 				_log.info("World has no augmentation data");
@@ -370,7 +369,7 @@ public class AugmentationData
 				factory.setValidating(false);
 				factory.setIgnoringComments(true);
 				
-				File file = new File(Config.DATAPACK_ROOT + "/data/stats/augmentation/augmentation_stats" + i + ".xml");
+				File file = new File(Settings.current().server().datapackRoot() + "/data/stats/augmentation/augmentation_stats" + i + ".xml");
 				if (!file.exists())
 				{
 					_log.warn("The augmentation stat data file " + i + " is missing.");
@@ -440,7 +439,7 @@ public class AugmentationData
 				factory.setIgnoringComments(true);
 				
 				File file =
-						new File(Config.DATAPACK_ROOT + "/data/stats/augmentation/augmentation_jewel_stats" + i
+						new File(Settings.current().server().datapackRoot() + "/data/stats/augmentation/augmentation_jewel_stats" + i
 								+ ".xml");
 				
 				if (!file.exists())

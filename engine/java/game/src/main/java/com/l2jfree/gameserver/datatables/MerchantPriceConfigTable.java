@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -28,7 +29,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.instance.L2MerchantInstance;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.InstanceListManager;
@@ -83,7 +83,7 @@ public class MerchantPriceConfigTable implements InstanceListManager
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		factory.setValidating(true);
 		factory.setIgnoringComments(true);
-		File file = new File(Config.DATAPACK_ROOT, "data/" + MPCS_FILE);
+		File file = new File(Settings.current().server().datapackRoot(), "data/" + MPCS_FILE);
 		if (file.exists())
 		{
 			int defaultPriceConfigId;

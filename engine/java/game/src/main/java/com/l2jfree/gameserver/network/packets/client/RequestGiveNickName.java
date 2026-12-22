@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet sent by the client when a player/clan leader requests a
@@ -64,7 +64,7 @@ public class RequestGiveNickName extends L2ClientPacket
 			requestFailed(SystemMessageId.CLAN_LVL_3_NEEDED_TO_ENDOWE_TITLE);
 			return;
 		}
-		else if (!Config.TITLE_PATTERN.matcher(_title).matches() || _title.length() > 128)
+		else if (!Settings.current().server().titleTemplate().matcher(_title).matches() || _title.length() > 128)
 		{
 			requestFailed(SystemMessageId.PLEASE_INPUT_TITLE_LESS_128_CHARACTERS);
 			return;

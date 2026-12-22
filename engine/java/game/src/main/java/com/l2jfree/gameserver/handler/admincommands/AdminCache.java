@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -50,7 +50,7 @@ public class AdminCache implements IAdminCommandHandler
 		{
 			try
 			{
-				HtmCache.getInstance().reloadPath(new File(Config.DATAPACK_ROOT, command.split(" ")[1]));
+				HtmCache.getInstance().reloadPath(new File(Settings.current().server().datapackRoot(), command.split(" ")[1]));
 				activeChar.sendMessage(HtmCache.getInstance().toString());
 			}
 			catch (Exception e)
@@ -63,7 +63,7 @@ public class AdminCache implements IAdminCommandHandler
 			try
 			{
 				String path = command.split(" ")[1];
-				if (HtmCache.getInstance().loadFile(new File(Config.DATAPACK_ROOT, path)) != null)
+				if (HtmCache.getInstance().loadFile(new File(Settings.current().server().datapackRoot(), path)) != null)
 				{
 					activeChar.sendMessage("Cache[HTML]: file was loaded");
 				}

@@ -21,47 +21,39 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.DatabaseSettings;
+import com.l2jfree.gameserver.settings.Settings;
 import com.zaxxer.hikari.HikariConfig;
 
 class GamePoolBoundsTest
 {
-	private String driver;
-	private String url;
-	private String login;
-	private String password;
-	private int maximum;
-	private int idle;
+	private Settings settings;
 	
 	@BeforeEach
-	void rememberPoolSettings()
+	void rememberSettings()
 	{
-		driver = Config.DATABASE_DRIVER;
-		url = Config.DATABASE_URL;
-		login = Config.DATABASE_LOGIN;
-		password = Config.DATABASE_PASSWORD;
-		maximum = Config.DATABASE_MAX_CONNECTIONS;
-		idle = Config.DATABASE_MIN_IDLE_CONNECTIONS;
-		Config.DATABASE_DRIVER = "org.postgresql.Driver";
-		Config.DATABASE_URL = "jdbc:postgresql://127.0.0.1/l2jfree_test";
-		Config.DATABASE_LOGIN = "test";
-		Config.DATABASE_PASSWORD = "test";
+		settings = Settings.current();
 	}
 	
 	@AfterEach
-	void restorePoolSettings()
+	void restoreSettings()
 	{
-		Config.DATABASE_DRIVER = driver;
-		Config.DATABASE_URL = url;
-		Config.DATABASE_LOGIN = login;
-		Config.DATABASE_PASSWORD = password;
-		Config.DATABASE_MAX_CONNECTIONS = maximum;
-		Config.DATABASE_MIN_IDLE_CONNECTIONS = idle;
+		WorldServices.publish(current -> settings);
+	}
+	
+	private static void configurePool(int maximum, int idle)
+	{
+		WorldServices.publish(current -> current.withDatabase(new DatabaseSettings("org.postgresql.Driver",
+				"jdbc:postgresql://127.0.0.1/l2jfree_test", "test", "test", "catalog", maximum, idle)));
 	}
 	
 	@Test
 	@DisplayName("the pool has a name and registers its state in JMX")
 	void theStateOfThePoolCanBeRead()
 	{
+		configurePool(10, 1);
+		
 		HikariConfig pool = L2DatabaseFactory.createPoolConfig();
 		
 		assertThat(pool.getPoolName()).isEqualTo("l2jfree-gameserver");
@@ -73,8 +65,7 @@ class GamePoolBoundsTest
 	@DisplayName("idle connections cannot exceed the configured maximum")
 	void idleIsCappedAtTheMaximum()
 	{
-		Config.DATABASE_MAX_CONNECTIONS = 50;
-		Config.DATABASE_MIN_IDLE_CONNECTIONS = 80;
+		configurePool(50, 80);
 		
 		HikariConfig pool = L2DatabaseFactory.createPoolConfig();
 		
@@ -86,12 +77,10 @@ class GamePoolBoundsTest
 	@DisplayName("a maximum below ten is raised, and a smaller idle floor stays")
 	void maximumHasAFloorOfTen()
 	{
-		Config.DATABASE_MAX_CONNECTIONS = 4;
-		Config.DATABASE_MIN_IDLE_CONNECTIONS = 2;
+		configurePool(4, 2);
 		
 		HikariConfig pool = L2DatabaseFactory.createPoolConfig();
 		
-		assertThat(Config.DATABASE_MAX_CONNECTIONS).isEqualTo(10);
 		assertThat(pool.getMaximumPoolSize()).isEqualTo(10);
 		assertThat(pool.getMinimumIdle()).isEqualTo(2);
 	}
@@ -100,8 +89,7 @@ class GamePoolBoundsTest
 	@DisplayName("a negative idle floor becomes zero")
 	void negativeIdleBecomesZero()
 	{
-		Config.DATABASE_MAX_CONNECTIONS = 20;
-		Config.DATABASE_MIN_IDLE_CONNECTIONS = -3;
+		configurePool(20, -3);
 		
 		HikariConfig pool = L2DatabaseFactory.createPoolConfig();
 		

@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.LoginLink;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.LoginFail;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents the packet that is sent by the client when the server
@@ -46,7 +46,7 @@ public class AuthLogin extends L2ClientPacket
 		_playKey1 = readD();
 		_loginKey1 = readD();
 		_loginKey2 = readD();
-		if (Config.STRICT_FINAL)
+		if (Settings.current().server().strictFinal())
 			skip(16);
 		else
 			skipAll();

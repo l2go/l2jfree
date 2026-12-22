@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.StringTokenizer;
 
@@ -25,7 +26,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Armor;
@@ -56,7 +56,7 @@ public final class EnchantHPBonusData
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		factory.setValidating(true);
 		factory.setIgnoringComments(true);
-		File file = new File(Config.DATAPACK_ROOT, "data/enchantHPBonus.xml");
+		File file = new File(Settings.current().server().datapackRoot(), "data/enchantHPBonus.xml");
 		if (WorldFiles.skip(_log, "enchant HP bonus", file))
 			return;
 		Document doc = null;

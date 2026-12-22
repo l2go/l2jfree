@@ -33,7 +33,6 @@ import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -100,7 +99,7 @@ public class DimensionalRiftManager
 	
 	public void load()
 	{
-		File riftFile = new File(Config.DATAPACK_ROOT, "data/dimensionalRift.xml");
+		File riftFile = new File(Settings.current().server().datapackRoot(), "data/dimensionalRift.xml");
 		if (WorldFiles.skip(_log, "dimensional rifts", riftFile))
 			return;
 		
@@ -111,7 +110,7 @@ public class DimensionalRiftManager
 			factory.setValidating(true);
 			factory.setIgnoringComments(true);
 			
-			File file = new File(Config.DATAPACK_ROOT, "data/dimensionalRift.xml");
+			File file = new File(Settings.current().server().datapackRoot(), "data/dimensionalRift.xml");
 			if (!file.exists())
 				throw new IOException();
 			

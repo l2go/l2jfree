@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -25,7 +26,6 @@ import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.model.items.extractable.L2ExtractableItem;
 import com.l2jfree.gameserver.model.items.extractable.L2ExtractableProductItem;
@@ -49,7 +49,7 @@ public class ExtractableItemsData
 	{
 		_items.clear();
 		
-		File file = new File(Config.DATAPACK_ROOT, "data/extractable_items.csv");
+		File file = new File(Settings.current().server().datapackRoot(), "data/extractable_items.csv");
 		if (WorldFiles.skip(_log, "extractable items", file))
 			return;
 		

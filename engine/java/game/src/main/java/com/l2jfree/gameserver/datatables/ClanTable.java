@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
 
@@ -21,7 +22,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.idfactory.IdFactory;
@@ -146,7 +146,7 @@ public class ClanTable
 			player.sendPacket(SystemMessageId.CLAN_NAME_TOO_LONG);
 			return null;
 		}
-		if (!Config.CLAN_ALLY_NAME_PATTERN.matcher(clanName).matches())
+		if (!Settings.current().server().clanAllyNameTemplate().matcher(clanName).matches())
 		{
 			player.sendPacket(SystemMessageId.CLAN_NAME_INCORRECT);
 			return null;

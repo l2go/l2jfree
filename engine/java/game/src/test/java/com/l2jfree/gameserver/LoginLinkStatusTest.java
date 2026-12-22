@@ -21,7 +21,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.contract.AdmissionResult;
 import com.l2jfree.contract.LoginPort;
@@ -30,6 +29,7 @@ import com.l2jfree.contract.ServerStatusAttributes;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldStatus;
 import com.l2jfree.gameserver.settings.OptionsSettings;
+import com.l2jfree.gameserver.settings.ServerSettings;
 import com.l2jfree.gameserver.settings.Settings;
 
 /** What the world tells the login about itself: the status that the server list shows. */
@@ -53,40 +53,29 @@ class LoginLinkStatusTest
 		}
 	};
 	
-	private int _serverId;
-	private int _port;
-	private int _maxPlayers;
 	private Settings _settings;
-	private String _external;
-	private String _internal;
 	
 	@BeforeEach
 	void configure()
 	{
-		_serverId = Config.SERVER_ID;
-		_port = Config.PORT_GAME;
-		_maxPlayers = Config.MAXIMUM_ONLINE_USERS;
-		_external = Config.EXTERNAL_HOSTNAME;
-		_internal = Config.INTERNAL_HOSTNAME;
 		
-		Config.SERVER_ID = 7;
-		Config.PORT_GAME = 7778;
-		Config.MAXIMUM_ONLINE_USERS = 250;
-		_settings = Settings.current();
-		publishOptions("false");
-		Config.EXTERNAL_HOSTNAME = "203.0.113.7";
-		Config.INTERNAL_HOSTNAME = "";
 	}
 	
 	@AfterEach
 	void restore()
 	{
-		Config.SERVER_ID = _serverId;
-		Config.PORT_GAME = _port;
-		Config.MAXIMUM_ONLINE_USERS = _maxPlayers;
-		Config.EXTERNAL_HOSTNAME = _external;
-		Config.INTERNAL_HOSTNAME = _internal;
 		WorldServices.publish(settings -> _settings);
+	}
+	
+	private static void publishServer()
+	{
+		L2Properties operator = new L2Properties().setLog(false);
+		operator.setProperty("ServerId", "7");
+		operator.setProperty("GameserverPort", "7778");
+		operator.setProperty("MaximumOnlineUsers", "250");
+		operator.setProperty("ExternalHostname", "203.0.113.7");
+		operator.setProperty("InternalHostname", "");
+		WorldServices.publish(settings -> settings.withServer(ServerSettings.from(operator)));
 	}
 	
 	private static void publishOptions(String gmOnly)

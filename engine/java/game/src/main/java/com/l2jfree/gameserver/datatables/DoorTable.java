@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -25,7 +26,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.gameobjects.instance.L2DoorInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2CreatureTemplate;
@@ -59,7 +59,7 @@ public final class DoorTable
 		_doorArray = null;
 		_doors.clear();
 		
-		File doorFile = new File(Config.DATAPACK_ROOT, "data/door.csv");
+		File doorFile = new File(Settings.current().server().datapackRoot(), "data/door.csv");
 		if (WorldFiles.skip(_log, "doors", doorFile))
 			return;
 		

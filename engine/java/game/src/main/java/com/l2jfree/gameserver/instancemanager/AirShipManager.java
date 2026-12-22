@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -24,7 +25,6 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.gameobjects.instance.L2AirShipControllerInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2AirShipInstance;
@@ -55,7 +55,7 @@ public class AirShipManager
 		BufferedReader lnr = null;
 		try
 		{
-			File doorData = new File(Config.DATAPACK_ROOT, "data/airship.csv");
+			File doorData = new File(Settings.current().server().datapackRoot(), "data/airship.csv");
 			if (WorldFiles.skip(_log, "airships", doorData))
 				return;
 			lnr = new BufferedReader(new FileReader(doorData));
@@ -74,7 +74,7 @@ public class AirShipManager
 		}
 		catch (FileNotFoundException e)
 		{
-			WorldFiles.unreadable(_log, "airships", new File(Config.DATAPACK_ROOT, "data/airship.csv"), e);
+			WorldFiles.unreadable(_log, "airships", new File(Settings.current().server().datapackRoot(), "data/airship.csv"), e);
 		}
 		catch (Exception e)
 		{

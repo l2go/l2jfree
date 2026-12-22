@@ -30,7 +30,6 @@ import java.util.Map.Entry;
 import java.util.StringTokenizer;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2SiegeGuard;
@@ -105,7 +104,7 @@ final class GeoEngine extends GeoData
 	
 	private GeoEngine()
 	{
-		this(Config.DATAPACK_ROOT, true);
+		this(Settings.current().server().datapackRoot(), true);
 	}
 	
 	/** Loads {@code datapackRoot/data/geodata} and does not open the bug log. Tests point this at a directory they wrote. */

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.util;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -46,7 +47,8 @@ public final class ModuleTester extends L2AutoInitialization
 	public static void main(String[] args) throws Exception
 	{
 		Config.load();
-		Config.DATAPACK_ROOT = new File("../../../l2jfree-datapack");
+		WorldServices.publish(settings -> settings
+				.withServer(settings.server().withDatapackRoot(new File("../../../l2jfree-datapack"))));
 		
 		// here comes what you want to test
 		

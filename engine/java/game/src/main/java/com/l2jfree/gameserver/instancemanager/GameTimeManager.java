@@ -25,7 +25,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -71,14 +70,14 @@ public final class GameTimeManager
 			saveData();
 		}
 		
-		ThreadPoolManager.getInstance().scheduleAtFixedRate(new MinuteCounter(), 0, 60000 / Config.DATETIME_MULTI);
+		ThreadPoolManager.getInstance().scheduleAtFixedRate(new MinuteCounter(), 0, 60000 / Settings.current().dateTime().timeMulti());
 		
 		_log.info("GameTimeController: Initialized.");
 	}
 	
 	private OptionalLong loadData()
 	{
-		if (!Config.DATETIME_SAVECAL)
+		if (!Settings.current().dateTime().saveDate())
 			return OptionalLong.empty();
 		
 		return GameClockStore.load();
@@ -88,7 +87,7 @@ public final class GameTimeManager
 	
 	private void saveData()
 	{
-		if (!Config.DATETIME_SAVECAL)
+		if (!Settings.current().dateTime().saveDate())
 			return;
 		
 		long millis = _calendar.getTimeInMillis();
@@ -103,7 +102,7 @@ public final class GameTimeManager
 	
 	public String getFormattedGameTime()
 	{
-		return (Config.DATETIME_SAVECAL ? FORMAT1 : FORMAT2).format(_calendar.getTime());
+		return (Settings.current().dateTime().saveDate() ? FORMAT1 : FORMAT2).format(_calendar.getTime());
 	}
 	
 	public int getGameTime()
@@ -115,7 +114,7 @@ public final class GameTimeManager
 	{
 		final int hour = _calendar.get(Calendar.HOUR_OF_DAY);
 		
-		return hour < Config.DATETIME_SUNRISE || Config.DATETIME_SUNSET <= hour;
+		return hour < Settings.current().dateTime().sunRise() || Settings.current().dateTime().sunSet() <= hour;
 	}
 	
 	private final class MinuteCounter implements Runnable
@@ -154,7 +153,7 @@ public final class GameTimeManager
 				}
 				
 				// Blacksmith Shadai
-				if (newHour == 0 || newHour == Config.DATETIME_SUNRISE)
+				if (newHour == 0 || newHour == Settings.current().dateTime().sunRise())
 				{
 					HellboundManager.getInstance().recalculateShadaiSpawn();
 				}

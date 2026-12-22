@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * Sent when a player confirms Change Name Color dialog.
@@ -72,7 +72,7 @@ public class RequestChangeNicknameColor extends L2ClientPacket
 			return;
 		}
 		
-		if (Config.TITLE_PATTERN.matcher(_title).matches())
+		if (Settings.current().server().titleTemplate().matcher(_title).matches())
 			player.setTitle(_title);
 		else
 			player.setTitle(""); // as in description

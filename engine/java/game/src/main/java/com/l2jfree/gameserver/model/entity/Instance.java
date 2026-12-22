@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -31,7 +32,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -365,7 +365,7 @@ public class Instance
 	public void loadInstanceTemplate(String filename)
 	{
 		Document doc = null;
-		File xml = new File(Config.DATAPACK_ROOT, "data/instances/" + filename);
+		File xml = new File(Settings.current().server().datapackRoot(), "data/instances/" + filename);
 		
 		try
 		{

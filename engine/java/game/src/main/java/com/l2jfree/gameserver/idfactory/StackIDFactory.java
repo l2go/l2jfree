@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.idfactory;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,7 +24,6 @@ import java.util.Stack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 
 /**
@@ -86,7 +86,7 @@ public class StackIDFactory extends IdFactory
 			return N;
 		}
 		// Check these IDs not present in DB
-		if (Config.BAD_ID_CHECKING)
+		if (Settings.current().idFactory().badIdChecking())
 		{
 			for (String check : ID_CHECKS)
 			{

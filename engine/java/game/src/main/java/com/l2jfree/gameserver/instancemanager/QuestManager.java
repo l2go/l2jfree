@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
@@ -22,7 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.quest.Quest;
 import com.l2jfree.gameserver.scripting.L2ScriptEngineManager;
 import com.l2jfree.gameserver.scripting.ScriptManager;
@@ -90,7 +90,7 @@ public class QuestManager extends ScriptManager<Quest>
 			}
 			
 			// now load all scripts
-			File scripts = new File(Config.DATAPACK_ROOT, "data/scripts.cfg");
+			File scripts = new File(Settings.current().server().datapackRoot(), "data/scripts.cfg");
 			L2ScriptEngineManager.getInstance().executeScriptList(scripts);
 			QuestManager.getInstance().report();
 		}

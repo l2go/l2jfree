@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -27,7 +28,6 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -854,7 +854,7 @@ public class AdminEditChar implements IAdminCommandHandler
 	private void findCharactersPerAccount(L2Player activeChar, String characterName)
 			throws IllegalArgumentException
 	{
-		if (Config.CNAME_PATTERN.matcher(characterName).matches())
+		if (Settings.current().server().cnameTemplate().matcher(characterName).matches())
 		{
 			String account = null;
 			Map<Integer, String> chars;

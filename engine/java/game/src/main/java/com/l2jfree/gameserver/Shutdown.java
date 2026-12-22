@@ -18,7 +18,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.TradeListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -345,8 +344,8 @@ public final class Shutdown extends Thread
 	
 	public static boolean isActionDisabled(DisableType type)
 	{
-		return type.isDisabled() && Config.SAFE_REBOOT && _counterInstance != null
-				&& _counter <= Config.SAFE_REBOOT_TIME;
+		return type.isDisabled() && Settings.current().server().safeReboot() && _counterInstance != null
+				&& _counter <= Settings.current().server().safeRebootTime();
 	}
 	
 	public static enum DisableType
@@ -363,17 +362,17 @@ public final class Shutdown extends Thread
 			switch (this)
 			{
 				case ENCHANT:
-					return Config.SAFE_REBOOT_DISABLE_ENCHANT;
+					return Settings.current().server().safeRebootDisableEnchant();
 				case TELEPORT:
-					return Config.SAFE_REBOOT_DISABLE_TELEPORT;
+					return Settings.current().server().safeRebootDisableTeleport();
 				case CREATEITEM:
-					return Config.SAFE_REBOOT_DISABLE_CREATEITEM;
+					return Settings.current().server().safeRebootDisableCreateItem();
 				case TRANSACTION:
-					return Config.SAFE_REBOOT_DISABLE_TRANSACTION;
+					return Settings.current().server().safeRebootDisableTransaction();
 				case PC_ITERACTION:
-					return Config.SAFE_REBOOT_DISABLE_PC_ITERACTION;
+					return Settings.current().server().safeRebootDisablePcIteraction();
 				case NPC_ITERACTION:
-					return Config.SAFE_REBOOT_DISABLE_NPC_ITERACTION;
+					return Settings.current().server().safeRebootDisableNpcIteraction();
 				default:
 					throw new InternalError();
 			}
