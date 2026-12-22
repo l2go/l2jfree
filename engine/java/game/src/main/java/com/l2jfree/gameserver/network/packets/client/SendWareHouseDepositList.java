@@ -129,7 +129,7 @@ public class SendWareHouseDepositList extends L2ClientPacket
 			return;
 
 		// Alt game - Karma punishment
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanUseWareHouse() && player.getKarma() > 0)
 		{
 			sendAF();
 			return;
@@ -174,7 +174,7 @@ public class SendWareHouseDepositList extends L2ClientPacket
 		}
 		
 		// Proceed to the transfer
-		InventoryUpdate playerIU = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+		InventoryUpdate playerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 		for (WarehouseItem i : _items)
 		{
 			// Check validity of requested item

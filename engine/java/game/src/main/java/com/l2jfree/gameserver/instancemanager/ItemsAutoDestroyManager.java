@@ -15,10 +15,10 @@
 package com.l2jfree.gameserver.instancemanager;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
 import com.l2jfree.gameserver.model.world.L2World;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.taskmanager.AbstractIterativePeriodicTaskManager;
 
 public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTaskManager<L2ItemInstance>
@@ -59,26 +59,26 @@ public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTask
 			L2World.getInstance().removeVisibleObject(item, item.getWorldRegion());
 			L2World.getInstance().removeObject(item);
 			stopTask(item);
-			if (Config.SAVE_DROPPED_ITEM)
+			if (Settings.current().options().saveDroppedItem())
 				ItemsOnGroundManager.getInstance().removeObject(item);
 		}
 	}
 	
 	private static int getDestroyTime(L2ItemInstance item)
 	{
-		return item.getItemType() == L2EtcItemType.HERB ? Config.HERB_AUTO_DESTROY_TIME : Config.AUTODESTROY_ITEM_AFTER;
+		return item.getItemType() == L2EtcItemType.HERB ? Settings.current().options().autoDestroyHerbTime() : Settings.current().options().autoDestroyDroppedItemAfter();
 	}
 	
 	public static void tryAddItem(L2ItemInstance item)
 	{
-		if (Config.LIST_PROTECTED_ITEMS.contains(item.getItemId()))
+		if (Settings.current().options().listOfProtectedItems().contains(item.getItemId()))
 			return;
 		
 		if (getDestroyTime(item) > 0)
 		{
 			if (item.isEquipable())
 			{
-				if (Config.DESTROY_EQUIPABLE_PLAYER_ITEM)
+				if (Settings.current().options().destroyEquipableItem())
 					ItemsAutoDestroyManager.getInstance().startTask(item);
 			}
 			else

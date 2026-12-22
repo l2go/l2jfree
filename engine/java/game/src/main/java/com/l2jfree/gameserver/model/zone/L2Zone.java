@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.zone;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,6 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Node;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -509,7 +509,7 @@ public class L2Zone implements FuncOwner
 		}
 		else if (_pvp == PvpSettings.PEACE)
 		{
-			if (Config.ZONE_TOWN != 2)
+			if (Settings.current().options().zoneTown() != 2)
 				character.setInsideZone(FLAG_PEACE, true);
 		}
 		

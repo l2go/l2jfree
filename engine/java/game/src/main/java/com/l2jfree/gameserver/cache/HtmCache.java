@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.cache;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -68,7 +69,7 @@ public final class HtmCache
 	
 	private HtmCache()
 	{
-		if (!Config.ALT_DEV_NO_HTMLS)
+		if (!Settings.current().options().altDevNoHtmls())
 			reload(false);
 	}
 	
@@ -192,7 +193,7 @@ public final class HtmCache
 	
 	private File getCacheFile()
 	{
-		return new File(Config.HTML_CACHE_FILE);
+		return new File(Settings.current().options().htmlCacheFile());
 	}
 	
 	private void validate()

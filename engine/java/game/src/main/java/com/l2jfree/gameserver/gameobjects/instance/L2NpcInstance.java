@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -35,6 +34,7 @@ import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillList;
 import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillList.EnchantSkillType;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.StringUtil;
 
 public class L2NpcInstance extends L2Npc
@@ -330,7 +330,7 @@ public class L2NpcInstance extends L2Npc
 		
 		if (command.startsWith("SkillList"))
 		{
-			if (Config.ALT_GAME_SKILL_LEARN)
+			if (Settings.current().alt().gameSkillLearn())
 			{
 				String id = command.substring(9).trim();
 				

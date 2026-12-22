@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.world;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
@@ -113,7 +113,7 @@ public final class L2World
 		{
 			_log.warn("[" + oldObject + "] replaced with [" + object + "] - objId: " + objectId + "!",
 					new IllegalStateException());
-			if (Config.BAN_DUPLICATE_ITEM_OWNER)
+			if (Settings.current().options().banDuplicateItemOwner())
 			{
 				// this does generate a standalone duplicate item!
 				if (object instanceof L2ItemInstance)

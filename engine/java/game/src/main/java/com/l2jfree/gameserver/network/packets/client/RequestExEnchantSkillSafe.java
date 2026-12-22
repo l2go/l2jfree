@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -32,6 +31,7 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ShortCutRegister;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.tools.random.Rnd;
 
 /**
@@ -95,7 +95,7 @@ public final class RequestExEnchantSkillSafe extends L2ClientPacket
 
 		if (!skill.canTeachBy(npcid) || !skill.getCanLearn(player.getClassId()))
 		{
-		    if (!Config.ALT_GAME_SKILL_LEARN)
+		    if (!Settings.current().alt().gameSkillLearn())
 		    {
 		    	sendPacket(ActionFailed.STATIC_PACKET);
 		        Util.handleIllegalPlayerAction(player, "Client "+getClient()+" tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
@@ -138,7 +138,7 @@ public final class RequestExEnchantSkillSafe extends L2ClientPacket
 		
 		// No config option for safe enchant book consume
 		L2ItemInstance spb = player.getInventory().getItemByItemId(reqItemId);
-		if (Config.ALT_ES_SP_BOOK_NEEDED && spb == null)// Haven't spellbook
+		if (Settings.current().alt().enchantSkillSpBookNeeded() && spb == null)// Haven't spellbook
 		{
 			requestFailed(SystemMessageId.YOU_DONT_HAVE_ALL_OF_THE_ITEMS_NEEDED_TO_ENCHANT_THAT_SKILL);
 			return;
@@ -146,7 +146,7 @@ public final class RequestExEnchantSkillSafe extends L2ClientPacket
 		
 		boolean check;
 		check = player.getStat().removeExpAndSp(requiredExp, requiredSp, false);
-		if (Config.ALT_ES_SP_BOOK_NEEDED)
+		if (Settings.current().alt().enchantSkillSpBookNeeded())
 			check &= player.destroyItem("Consume", spb.getObjectId(), 1, trainer, true);
 		
 		if (!check)

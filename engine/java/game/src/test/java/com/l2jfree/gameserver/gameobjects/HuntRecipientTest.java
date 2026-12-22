@@ -17,13 +17,13 @@ package com.l2jfree.gameserver.gameobjects;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
@@ -91,8 +91,8 @@ class HuntRecipientTest
 		}).when(mob).doItemDrop(eq(template), eq(present), anyList());
 		try (MockedStatic<Util> range = mockStatic(Util.class); MockedStatic<ItemTable> tables = mockStatic(ItemTable.class))
 		{
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, absent, true)).thenReturn(nearby);
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, present, true)).thenReturn(true);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, absent, true)).thenReturn(nearby);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, present, true)).thenReturn(true);
 			ItemTable table = mock(ItemTable.class);
 			L2Item item = mock(L2Item.class);
 			when(item.isStackable()).thenReturn(true);
@@ -168,9 +168,9 @@ class HuntRecipientTest
 		}).when(mob).doItemDrop(eq(template), eq(stayer), anyList());
 		try (MockedStatic<Util> range = mockStatic(Util.class); MockedStatic<ItemTable> tables = mockStatic(ItemTable.class))
 		{
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, stayer, true)).thenReturn(true);
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, leaver, true)).thenReturn(true);
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, invited, true)).thenReturn(false);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, stayer, true)).thenReturn(true);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, leaver, true)).thenReturn(true);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, invited, true)).thenReturn(false);
 			ItemTable table = mock(ItemTable.class);
 			L2Item templateItem = mock(L2Item.class);
 			L2ItemInstance dropped = mock(L2ItemInstance.class);
@@ -218,7 +218,7 @@ class HuntRecipientTest
 		}).when(mob).doItemDrop(eq(template), eq(player), anyList());
 		try (MockedStatic<Util> range = mockStatic(Util.class); MockedStatic<ItemTable> tables = mockStatic(ItemTable.class))
 		{
-			range.when(() -> Util.checkIfInRange(Config.ALT_PARTY_RANGE, mob, player, true)).thenReturn(true);
+			range.when(() -> Util.checkIfInRange(Settings.current().alt().partyRange(), mob, player, true)).thenReturn(true);
 			ItemTable table = mock(ItemTable.class);
 			L2Item item = mock(L2Item.class);
 			when(item.isStackable()).thenReturn(true);

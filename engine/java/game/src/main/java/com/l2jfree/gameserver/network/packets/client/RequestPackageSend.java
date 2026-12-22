@@ -68,7 +68,7 @@ public final class RequestPackageSend extends L2ClientPacket
 	@Override
 	protected void runImpl()
 	{
-		if (_items == null || !Config.ALLOW_FREIGHT)
+		if (_items == null || !Settings.current().options().allowFreight())
 			return;
 		
 		L2Player player = getClient().getActiveChar();
@@ -78,7 +78,7 @@ public final class RequestPackageSend extends L2ClientPacket
 			return;
 		
 		// Alt game - Karma punishment
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanUseWareHouse() && player.getKarma() > 0)
 			return;
 		
 		// player attempts to send freight to the different account
@@ -110,7 +110,7 @@ public final class RequestPackageSend extends L2ClientPacket
 			return;
 		
 		// Freight price from config or normal price per item slot (30)
-		long fee = _items.length * Config.ALT_GAME_FREIGHT_PRICE;
+		long fee = _items.length * Settings.current().alt().gameFreightPrice();
 		long currentAdena = player.getAdena();
 		int slots = 0;
 		
@@ -148,7 +148,7 @@ public final class RequestPackageSend extends L2ClientPacket
 		}
 		
 		// Proceed to the transfer
-		InventoryUpdate playerIU = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+		InventoryUpdate playerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 		for (Item i : _items)
 		{
 			L2ItemInstance oldItem = player.getInventory().getItemByObjectId(i.getObjectId());

@@ -24,7 +24,6 @@ import java.util.IdentityHashMap;
 import java.util.Comparator;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.EventDroplist;
 import com.l2jfree.gameserver.datatables.EventDroplist.DateDrop;
@@ -510,7 +509,7 @@ public class L2Attackable extends L2Npc
 						continue;
 					if (boundSide != null)
 						level = Math.max(level, player.getLevel());
-					if (player.isDead() || !Util.checkIfInRange(Config.ALT_PARTY_RANGE, this, player, true))
+					if (player.isDead() || !Util.checkIfInRange(Settings.current().alt().partyRange(), this, player, true))
 						continue;
 					level = Math.max(level, player.getLevel());
 					players.put((long)player.getObjectId(), player);
@@ -546,7 +545,7 @@ public class L2Attackable extends L2Npc
 						side.members(), party == null ? 0 : party.getCoinCursor()));
 			}
 			HuntRewards.Snapshot snapshot = new HuntRewards.Snapshot(WorldPassport.worldId(), huntContributions().lifeId(),
-					getLevel(), xp, sp, Config.ALT_GAME_EXPONENT_XP, Config.ALT_GAME_EXPONENT_SP, lockedSides);
+					getLevel(), xp, sp, Settings.current().alt().gameExponentXp(), Settings.current().alt().gameExponentSp(), lockedSides);
 			List<RewardItem> table = new ArrayList<>();
 			if (!isMagicBottled())
 			{
@@ -788,7 +787,7 @@ public class L2Attackable extends L2Npc
 							ddealer = entry.getKey();
 						
 						// Check if ddealer isn't too far from this (killed monster)
-						if (!Util.checkIfInRange(Config.ALT_PARTY_RANGE, this, ddealer, true))
+						if (!Util.checkIfInRange(Settings.current().alt().partyRange(), this, ddealer, true))
 							continue;
 						
 						// Calculate real damages (Summoners should get own damage plus summon's damage)
@@ -944,7 +943,7 @@ public class L2Attackable extends L2Npc
 							// If the L2Player is in the L2Attackable rewards add its damages to party damages
 							if (reward2 != null)
 							{
-								if (Util.checkIfInRange(Config.ALT_PARTY_RANGE, this, pl, true))
+								if (Util.checkIfInRange(Settings.current().alt().partyRange(), this, pl, true))
 								{
 									partyDmg += reward2._dmg; // Add L2Player damages to party damages
 									rewardedMembers.add(pl);
@@ -962,7 +961,7 @@ public class L2Attackable extends L2Npc
 							{
 								// Add L2Player of the party (that have attacked or not) to members that can be rewarded
 								// and in range of the monster.
-								if (Util.checkIfInRange(Config.ALT_PARTY_RANGE, this, pl, true))
+								if (Util.checkIfInRange(Settings.current().alt().partyRange(), this, pl, true))
 								{
 									rewardedMembers.add(pl);
 									if (pl.getLevel() > partyLvl)
@@ -980,7 +979,7 @@ public class L2Attackable extends L2Npc
 								reward2 = rewards.get(summon);
 								if (reward2 != null) // Pets are only added if they have done damage
 								{
-									if (Util.checkIfInRange(Config.ALT_PARTY_RANGE, this, summon, true))
+									if (Util.checkIfInRange(Settings.current().alt().partyRange(), this, summon, true))
 									{
 										partyDmg += reward2._dmg; // Add summon damages to party damages
 										rewardedMembers.add(summon);
@@ -1438,7 +1437,7 @@ public class L2Attackable extends L2Npc
 		else
 			itemCount = multiplier;
 		
-		if (itemCount > 1 && !Config.MULTIPLE_ITEM_DROP
+		if (itemCount > 1 && !Settings.current().options().multipleItemDrop()
 				&& !ItemTable.getInstance().getTemplate(drop.getItemId()).isStackable())
 			itemCount = 1;
 		
@@ -1910,7 +1909,7 @@ public class L2Attackable extends L2Npc
 				
 				ditem.setProtected(false);
 				// If stackable, end loop as entire count is included in 1 instance of item
-				if (ditem.isStackable() || !Config.MULTIPLE_ITEM_DROP)
+				if (ditem.isStackable() || !Settings.current().options().multipleItemDrop())
 					break;
 			}
 			else
@@ -2427,14 +2426,14 @@ public class L2Attackable extends L2Npc
 		if (diff < -5)
 			diff = -5; // makes possible to use ALT_GAME_EXPONENT configuration
 		xp = (double)getExpReward() * damage / getMaxHp();
-		if (Config.ALT_GAME_EXPONENT_XP != 0)
-			xp *= Math.pow(2., -diff / Config.ALT_GAME_EXPONENT_XP);
+		if (Settings.current().alt().gameExponentXp() != 0)
+			xp *= Math.pow(2., -diff / Settings.current().alt().gameExponentXp());
 		
 		sp = (double)getSpReward() * damage / getMaxHp();
-		if (Config.ALT_GAME_EXPONENT_SP != 0)
-			sp *= Math.pow(2., -diff / Config.ALT_GAME_EXPONENT_SP);
+		if (Settings.current().alt().gameExponentSp() != 0)
+			sp *= Math.pow(2., -diff / Settings.current().alt().gameExponentSp());
 		
-		if (Config.ALT_GAME_EXPONENT_XP == 0 && Config.ALT_GAME_EXPONENT_SP == 0)
+		if (Settings.current().alt().gameExponentXp() == 0 && Settings.current().alt().gameExponentSp() == 0)
 		{
 			if (diff > 5) // formula revised May 07
 			{
@@ -2628,7 +2627,7 @@ public class L2Attackable extends L2Npc
 	@Override
 	public boolean hasRandomAnimation()
 	{
-		return (Config.MAX_MONSTER_ANIMATION > 0);
+		return (Settings.current().options().maxMonsterAnimation() > 0);
 	}
 	
 	@Override

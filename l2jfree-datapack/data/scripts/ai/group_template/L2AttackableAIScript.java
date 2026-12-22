@@ -16,9 +16,9 @@ package ai.group_template;
 
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_ATTACK;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -111,7 +111,7 @@ public class L2AttackableAIScript extends QuestJython
 		}
 		if (skillAggroPoints > 0)
 		{
-			skillAggroPoints /= Config.ALT_BUFFER_HATE;
+			skillAggroPoints /= Settings.current().alt().bufferHate();
 			
 			if (attackable.hasAI() && (attackable.getAI().getIntention() == AI_INTENTION_ATTACK))
 			{

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.skills;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,7 +24,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.skills.L2Skill;
@@ -164,7 +164,7 @@ public final class PlayerSkills
 	
 	private void checkStoredSkill(L2Skill skill, int classIndex)
 	{
-		if (getOwner().isGM() || Config.ALT_GAME_SKILL_LEARN || getOwner().getClassIndex() != classIndex)
+		if (getOwner().isGM() || Settings.current().alt().gameSkillLearn() || getOwner().getClassIndex() != classIndex)
 			return;
 		
 		if (getOwner().isTemporarySkill(skill))

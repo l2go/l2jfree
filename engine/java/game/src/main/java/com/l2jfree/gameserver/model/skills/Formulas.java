@@ -1418,7 +1418,7 @@ public final class Formulas
 		switch (shld)
 		{
 			case SHIELD_DEFENSE_SUCCEED:
-				if (!Config.ALT_GAME_SHIELD_BLOCKS)
+				if (!Settings.current().alt().shieldBlocks())
 					defence += target.getShldDef();
 				break;
 			case SHIELD_DEFENSE_PERFECT_BLOCK: // perfect block
@@ -1471,7 +1471,7 @@ public final class Formulas
 		// +/- 5..20%
 		damage *= 1 + (2 * WorldRandom.current().nextDouble() - 1) * randomDamageMulti;
 		
-		if (shld > 0 && Config.ALT_GAME_SHIELD_BLOCKS)
+		if (shld > 0 && Settings.current().alt().shieldBlocks())
 		{
 			damage -= target.getShldDef();
 			if (damage < 0)
@@ -1506,14 +1506,14 @@ public final class Formulas
 		if (attacker instanceof L2Player)
 		{
 			if (((L2Player)attacker).getClassId().isMage())
-				damage *= Config.ALT_MAGES_PHYSICAL_DAMAGE_MULTI;
+				damage *= Settings.current().alt().pDamageMages();
 			else
-				damage *= Config.ALT_FIGHTERS_PHYSICAL_DAMAGE_MULTI;
+				damage *= Settings.current().alt().pDamageFighters();
 		}
 		else if (attacker instanceof L2Summon)
-			damage *= Config.ALT_PETS_PHYSICAL_DAMAGE_MULTI;
+			damage *= Settings.current().alt().pDamagePets();
 		else if (attacker instanceof L2Npc)
-			damage *= Config.ALT_NPC_PHYSICAL_DAMAGE_MULTI;
+			damage *= Settings.current().alt().pDamageNpc();
 		
 		return GlobalRestrictions.calcDamage(attacker, target, damage, skill);
 	}
@@ -1536,7 +1536,7 @@ public final class Formulas
 		double damage = 91 * Math.sqrt(mAtk) / mDef * skill.getPower();
 		L2Player owner = attacker.getOwner();
 		// Failure calculation
-		if (Config.ALT_GAME_MAGICFAILURES && !calcMagicSuccess(owner, target, skill))
+		if (Settings.current().alt().magicFailures() && !calcMagicSuccess(owner, target, skill))
 		{
 			if (calcMagicSuccess(owner, target, skill)
 					&& getMagicLevelDifference(attacker.getOwner(), target, skill) >= -9)
@@ -1557,14 +1557,14 @@ public final class Formulas
 		if (mcrit)
 		{
 			if (target instanceof L2Playable)
-				damage *= Config.ALT_MCRIT_PVP_RATE;
+				damage *= Settings.current().alt().mCritPvpRate();
 			else
-				damage *= Config.ALT_MCRIT_RATE;
+				damage *= Settings.current().alt().mCritRate();
 		}
 		
 		// CT2.3 general magic vuln
 		damage *= target.calcStat(Stats.MAGIC_DAMAGE_VULN, 1, null, null);
-		damage *= Config.ALT_PETS_MAGICAL_DAMAGE_MULTI;
+		damage *= Settings.current().alt().mDamagePets();
 		
 		return GlobalRestrictions.calcDamage(owner, target, damage, skill);
 	}
@@ -1596,7 +1596,7 @@ public final class Formulas
 			damage *= 0.9;
 		
 		// Failure calculation
-		if (Config.ALT_GAME_MAGICFAILURES && !calcMagicSuccess(attacker, target, skill))
+		if (Settings.current().alt().magicFailures() && !calcMagicSuccess(attacker, target, skill))
 		{
 			if (attacker instanceof L2Playable)
 			{
@@ -1623,9 +1623,9 @@ public final class Formulas
 		if (mcrit)
 		{
 			if (attacker instanceof L2Playable && target instanceof L2Playable)
-				damage *= Config.ALT_MCRIT_PVP_RATE;
+				damage *= Settings.current().alt().mCritPvpRate();
 			else
-				damage *= Config.ALT_MCRIT_RATE;
+				damage *= Settings.current().alt().mCritRate();
 		}
 		
 		//random magic damage
@@ -1637,14 +1637,14 @@ public final class Formulas
 		if (attacker instanceof L2Player)
 		{
 			if (((L2Player)attacker).getClassId().isMage())
-				damage *= Config.ALT_MAGES_MAGICAL_DAMAGE_MULTI;
+				damage *= Settings.current().alt().mDamageMages();
 			else
-				damage *= Config.ALT_FIGHTERS_MAGICAL_DAMAGE_MULTI;
+				damage *= Settings.current().alt().mDamageFighters();
 		}
 		else if (attacker instanceof L2Summon)
-			damage *= Config.ALT_PETS_MAGICAL_DAMAGE_MULTI;
+			damage *= Settings.current().alt().mDamagePets();
 		else if (attacker instanceof L2Npc)
-			damage *= Config.ALT_NPC_MAGICAL_DAMAGE_MULTI;
+			damage *= Settings.current().alt().mDamageNpc();
 		
 		return GlobalRestrictions.calcDamage(attacker, target, damage, skill);
 	}
@@ -1858,9 +1858,9 @@ public final class Formulas
 			
 		double init;
 		
-		if (Config.ALT_GAME_CANCEL_CAST && target.isCastingNow() && target.canAbortCast())
+		if (Settings.current().alt().gameCancelByHit().cast() && target.isCastingNow() && target.canAbortCast())
 			init = 15;
-		else if (Config.ALT_GAME_CANCEL_BOW && target.isAttackingNow() && target.getActiveWeaponItem() != null
+		else if (Settings.current().alt().gameCancelByHit().bow() && target.isAttackingNow() && target.getActiveWeaponItem() != null
 				&& target.getActiveWeaponItem().getItemType() == L2WeaponType.BOW)
 		{
 			init = 15;
@@ -1887,7 +1887,7 @@ public final class Formulas
 	public static final int calcPAtkSpd(L2Creature attacker, L2Creature target, double atkSpd, double base)
 	{
 		if (attacker instanceof L2Player)
-			base *= Config.ALT_ATTACK_DELAY;
+			base *= Settings.current().alt().attackDelay();
 		
 		if (atkSpd < 10)
 			atkSpd = 10;
@@ -2053,7 +2053,7 @@ public final class Formulas
 			return SHIELD_DEFENSE_FAILED;
 		
 		byte shldSuccess =
-				WorldRandom.current().calcChance(Config.ALT_PERFECT_SHLD_BLOCK, 100) ? SHIELD_DEFENSE_PERFECT_BLOCK
+				WorldRandom.current().calcChance(Settings.current().alt().perfectShieldBlockRate(), 100) ? SHIELD_DEFENSE_PERFECT_BLOCK
 						: SHIELD_DEFENSE_SUCCEED;
 		
 		if (sendSysMsg && target instanceof L2Player)

@@ -224,7 +224,7 @@ public final class Shutdown extends Thread
 		CursedWeaponsManager.getInstance().saveData();
 		_log.info("CursedWeaponsManager: Data saved.");
 		// Save items on ground before closing
-		if (Config.SAVE_DROPPED_ITEM)
+		if (Settings.current().options().saveDroppedItem())
 		{
 			ItemsOnGroundManager.getInstance().saveInDb();
 			ItemsOnGroundManager.getInstance().cleanUp();

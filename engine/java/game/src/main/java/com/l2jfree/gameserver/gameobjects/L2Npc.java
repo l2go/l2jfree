@@ -233,8 +233,8 @@ public class L2Npc extends L2Creature
 						sa = new SocialAction(getObjectId(), WorldRandom.current().get(2, 3));
 					broadcastPacket(sa);
 					
-					int minWait = isMob() ? Config.MIN_MONSTER_ANIMATION : Config.MIN_NPC_ANIMATION;
-					int maxWait = isMob() ? Config.MAX_MONSTER_ANIMATION : Config.MAX_NPC_ANIMATION;
+					int minWait = isMob() ? Settings.current().options().minMonsterAnimation() : Settings.current().options().minNPCAnimation();
+					int maxWait = isMob() ? Settings.current().options().maxMonsterAnimation() : Settings.current().options().maxNPCAnimation();
 					
 					_lastRandomAnimation = WorldClock.current().millis();
 					_randomAnimationDelay = WorldRandom.current().get(minWait, maxWait) * 1000;
@@ -257,7 +257,7 @@ public class L2Npc extends L2Creature
 	 */
 	public boolean hasRandomAnimation()
 	{
-		return (Config.MAX_NPC_ANIMATION > 0 && getTemplate().getAI() != AIType.CORPSE);
+		return (Settings.current().options().maxNPCAnimation() > 0 && getTemplate().getAI() != AIType.CORPSE);
 	}
 	
 	public class DestroyTemporalNPC implements Runnable
@@ -412,7 +412,7 @@ public class L2Npc extends L2Creature
 	@Override
 	public boolean isAttackable()
 	{
-		return Config.ALT_ATTACKABLE_NPCS;
+		return Settings.current().alt().attackableNpcs();
 	}
 	
 	/**
@@ -847,7 +847,7 @@ public class L2Npc extends L2Creature
 			player.sendPacket(html);
 		}
 		// Allow to see the stats of npc if option is activated and if not a box
-		else if (Config.ALT_GAME_VIEWNPC && !(this instanceof L2ChestInstance))
+		else if (Settings.current().alt().gameViewNpc() && !(this instanceof L2ChestInstance))
 		{
 			// Set the target of the L2Player player
 			player.setTarget(this);
@@ -1095,7 +1095,7 @@ public class L2Npc extends L2Creature
 						player.sendPacket(adminReply);
 					}
 				}
-				else if (Config.ALT_CLASS_MASTER_STRIDER_UPDATE && type.equalsIgnoreCase("strider"))
+				else if (Settings.current().alt().classMasterUpdateStrider() && type.equalsIgnoreCase("strider"))
 				{
 					L2NpcTemplate wind = NpcTable.getInstance().getTemplate(PetDataTable.HATCHLING_WIND_ID);
 					L2NpcTemplate star = NpcTable.getInstance().getTemplate(PetDataTable.HATCHLING_STAR_ID);
@@ -2051,22 +2051,22 @@ public class L2Npc extends L2Creature
 		}
 		if (player.getKarma() > 0)
 		{
-			if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && this instanceof L2MerchantInstance)
+			if (!Settings.current().alt().karmaPlayerCanShop() && this instanceof L2MerchantInstance)
 			{
 				if (showPkDenyChatWindow(player, "merchant"))
 					return;
 			}
-			else if (!Config.ALT_GAME_KARMA_PLAYER_CAN_USE_GK && this instanceof L2TeleporterInstance)
+			else if (!Settings.current().alt().karmaPlayerCanUseGK() && this instanceof L2TeleporterInstance)
 			{
 				if (showPkDenyChatWindow(player, "teleporter"))
 					return;
 			}
-			else if (!Config.ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE && this instanceof L2WarehouseInstance)
+			else if (!Settings.current().alt().karmaPlayerCanUseWareHouse() && this instanceof L2WarehouseInstance)
 			{
 				if (showPkDenyChatWindow(player, "warehouse"))
 					return;
 			}
-			else if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && this instanceof L2FishermanInstance)
+			else if (!Settings.current().alt().karmaPlayerCanShop() && this instanceof L2FishermanInstance)
 			{
 				if (showPkDenyChatWindow(player, "fisherman"))
 					return;
@@ -2190,7 +2190,7 @@ public class L2Npc extends L2Creature
 				filename += "blkmrkt_1.htm";
 				break;
 			case 31113: // Merchant of Mammon
-				if (Config.ALT_STRICT_SEVENSIGNS)
+				if (Settings.current().alt().strictSevenSigns())
 				{
 					switch (compWinner)
 					{
@@ -2215,7 +2215,7 @@ public class L2Npc extends L2Creature
 				filename += "mammmerch_1.htm";
 				break;
 			case 31126: // Blacksmith of Mammon
-				if (Config.ALT_STRICT_SEVENSIGNS)
+				if (Settings.current().alt().strictSevenSigns())
 				{
 					switch (compWinner)
 					{

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -27,7 +28,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -60,11 +60,11 @@ public class CastleManorManager
 	private static final String CASTLE_MANOR_LOAD_PRODUCTION =
 			"SELECT seed_item_template_id, remaining_amount, start_amount, price, period FROM castle_manor_production WHERE castle_id=?";
 	
-	private static final int NEXT_PERIOD_APPROVE = Config.ALT_MANOR_APPROVE_TIME; // 6:00
-	private static final int NEXT_PERIOD_APPROVE_MIN = Config.ALT_MANOR_APPROVE_MIN;
-	private static final int MANOR_REFRESH = Config.ALT_MANOR_REFRESH_TIME; // 20:00
-	private static final int MANOR_REFRESH_MIN = Config.ALT_MANOR_REFRESH_MIN; //
-	protected static final long MAINTENANCE_PERIOD = Config.ALT_MANOR_MAINTENANCE_PERIOD; // 6
+	private static final int NEXT_PERIOD_APPROVE = Settings.current().alt().manorApproveTime(); // 6:00
+	private static final int NEXT_PERIOD_APPROVE_MIN = Settings.current().alt().manorApproveMin();
+	private static final int MANOR_REFRESH = Settings.current().alt().manorRefreshTime(); // 20:00
+	private static final int MANOR_REFRESH_MIN = Settings.current().alt().manorRefreshMin(); //
+	protected static final long MAINTENANCE_PERIOD = Settings.current().alt().manorMaintenancePeriod(); // 6
 	// mins
 	
 	private Calendar _manorRefresh;
@@ -193,7 +193,7 @@ public class CastleManorManager
 		load(); // Load data from database
 		init(); // Schedule all manor related events
 		_underMaintenance = false;
-		_disabled = !Config.ALLOW_MANOR;
+		_disabled = !Settings.current().options().allowManor();
 		
 		boolean isApproved;
 		if (_periodApprove.getTimeInMillis() > _manorRefresh.getTimeInMillis())
@@ -467,7 +467,7 @@ public class CastleManorManager
 				}
 				c.setCropProcure(procure, PERIOD_NEXT);
 			}
-			if (Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+			if (Settings.current().alt().manorSaveAllActions())
 			{
 				c.saveCropData();
 				c.saveSeedData();

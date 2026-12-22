@@ -1694,13 +1694,13 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 				{
 					_log.warn("Error while parsing castle trap setup bypass!", nfe);
 					Util.handleIllegalPlayerAction(player, "Messing with castle trap setup bypass!",
-							Config.DEFAULT_PUNISH);
+							Settings.current().options().defaultPunish());
 				}
 				catch (ArrayIndexOutOfBoundsException aob)
 				{
 					_log.warn("Missing castle trap setup bypass parameters (" + getCastle().getName() + ")!");
 					Util.handleIllegalPlayerAction(player, "Messing with castle trap setup bypass!",
-							Config.DEFAULT_PUNISH);
+							Settings.current().options().defaultPunish());
 				}
 			}
 			else if (actualCommand.equals("reinforce"))

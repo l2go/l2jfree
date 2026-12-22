@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.threadmanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -23,7 +24,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.ShutdownMode;
 import com.l2jfree.gameserver.util.Util;
@@ -95,7 +95,7 @@ public final class DeadlockDetector extends L2Thread
 	@Override
 	protected void sleepTurn() throws InterruptedException
 	{
-		Thread.sleep(Config.DEADLOCKCHECK_INTERVAL);
+		Thread.sleep(Settings.current().options().deadLockCheck());
 	}
 	
 	private long[] findDeadlockedThreadIds()

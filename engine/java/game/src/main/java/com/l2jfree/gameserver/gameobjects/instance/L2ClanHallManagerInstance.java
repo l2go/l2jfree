@@ -18,7 +18,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.TeleportLocationTable;
@@ -126,7 +125,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 						showVaultWindowDeposit(player);
 					else if (val.equalsIgnoreCase("withdraw"))
 					{
-						if (Config.ENABLE_WAREHOUSESORTING_CLAN)
+						if (Settings.current().options().enableWarehouseSortingClan())
 						{
 							String htmFile = "data/html/custom/WhSortedC.htm";
 							String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -160,7 +159,7 @@ public class L2ClanHallManagerInstance extends L2MerchantInstance
 				}
 				return;
 			}
-			else if (command.startsWith("WithdrawSortedC") && Config.ENABLE_WAREHOUSESORTING_CLAN)
+			else if (command.startsWith("WithdrawSortedC") && Settings.current().options().enableWarehouseSortingClan())
 			{
 				String param[] = command.split("_");
 				if (param.length > 2)

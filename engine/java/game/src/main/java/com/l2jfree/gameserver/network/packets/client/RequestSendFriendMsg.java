@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -64,7 +64,7 @@ public class RequestSendFriendMsg extends L2ClientPacket
 			return;
 		}
 		
-		if (Config.LOG_CHAT)
+		if (Settings.current().options().logChat())
 			_logChat.info("PRIV_MSG" + "[" + activeChar.getName() + " to " + _receiver + "]" + _message);
 		
 		targetPlayer.sendPacket(new L2FriendSay(activeChar.getName(), _receiver, _message));

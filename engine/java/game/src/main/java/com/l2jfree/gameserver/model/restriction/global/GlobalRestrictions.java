@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.restriction.global;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -357,13 +358,13 @@ public final class GlobalRestrictions
 					attacker_.sendPacket(SystemMessageId.OBSERVERS_CANNOT_PARTICIPATE);
 				return true;
 			}
-			else if (attacker_.getLevel() <= Config.ALT_PLAYER_PROTECTION_LEVEL)
+			else if (attacker_.getLevel() <= Settings.current().alt().playerProtectionLevel())
 			{
 				if (sendMessage)
 					attacker_.sendMessage("Your level is too low to participate in a PvP combat.");
 				return true;
 			}
-			else if (target_.getLevel() <= Config.ALT_PLAYER_PROTECTION_LEVEL)
+			else if (target_.getLevel() <= Settings.current().alt().playerProtectionLevel())
 			{
 				if (sendMessage)
 					attacker_.sendMessage("Target is under newbie protection.");
@@ -379,7 +380,7 @@ public final class GlobalRestrictions
 			return true;
 		}
 		
-		if (Config.ALLOW_OFFLINE_TRADE_PROTECTION && target_ != null && target_.isInOfflineMode())
+		if (Settings.current().options().allowOfflineTradeProtection() && target_ != null && target_.isInOfflineMode())
 			return true;
 		
 		for (GlobalRestriction restriction : _restrictions[RestrictionMode.isProtected.ordinal()])

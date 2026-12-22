@@ -738,7 +738,7 @@ public abstract class L2Creature extends L2Object
 	private int fallSafeHeight()
 	{
 		
-		int safeFallHeight = Config.ALT_MINIMUM_FALL_HEIGHT;
+		int safeFallHeight = Settings.current().alt().minimumFallHeight();
 		
 		try
 		{
@@ -1006,7 +1006,7 @@ public abstract class L2Creature extends L2Object
 		target.getKnownList().addKnownObject(this);
 		
 		// Reduce the current CP if TIREDNESS configuration is activated
-		if (Config.ALT_GAME_TIREDNESS)
+		if (Settings.current().alt().gameTiredness())
 			getStatus().setCurrentCp(getStatus().getCurrentCp() - 10);
 		
 		rechargeShot();
@@ -1390,7 +1390,7 @@ public abstract class L2Creature extends L2Object
 		double attackMulti = 1.0;
 		
 		hitTasks.add(doAttackHitSimple(attack, target, attackMulti));
-		attackMulti *= Config.ALT_POLEARM_DAMAGE_MULTI;
+		attackMulti *= Settings.current().alt().polearmDamageMulti();
 		
 		for (L2Object obj : getKnownList().getKnownObjects().values())
 		{
@@ -1431,7 +1431,7 @@ public abstract class L2Creature extends L2Object
 				continue;
 			
 			hitTasks.add(doAttackHitSimple(attack, cha, attackMulti));
-			attackMulti *= Config.ALT_POLEARM_DAMAGE_MULTI;
+			attackMulti *= Settings.current().alt().polearmDamageMulti();
 		}
 		
 		// Create a new hit task with Medium priority
@@ -2802,7 +2802,7 @@ public abstract class L2Creature extends L2Object
 				
 				hitTask.hitByPole(vampiricMulti);
 				
-				vampiricMulti *= Config.ALT_POLEARM_VAMPIRIC_MULTI;
+				vampiricMulti *= Settings.current().alt().polearmVampiricMulti();
 			}
 		}
 	}
@@ -4170,7 +4170,7 @@ public abstract class L2Creature extends L2Object
 		int zPrev = getZ(); // the z coordinate may be modified by coordinate synchronizations
 		
 		double dx, dy, dz, distFraction;
-		if (Config.COORD_SYNCHRONIZE == 1)
+		if (Settings.current().options().coordSynchronize() == 1)
 		// the only method that can modify x,y while moving (otherwise _move would/should be set null)
 		{
 			dx = m._xDestination - xPrev;
@@ -4183,7 +4183,7 @@ public abstract class L2Creature extends L2Object
 			dy = m._yDestination - m._yAccurate;
 		}
 		// Z coordinate will follow geodata or client values
-		if (Config.GEODATA > 0 && Config.COORD_SYNCHRONIZE == 2 && !isFlying() && !isInsideZone(L2Zone.FLAG_WATER)
+		if (Config.GEODATA > 0 && Settings.current().options().coordSynchronize() == 2 && !isFlying() && !isInsideZone(L2Zone.FLAG_WATER)
 				&& !m.disregardingGeodata && GameTimeManager.getGameTicks() % 10 == 0
 				&& !(this instanceof L2BoatInstance) // once a second to reduce possible cpu load
 				&& !(this instanceof L2AirShipInstance))
@@ -5137,7 +5137,7 @@ public abstract class L2Creature extends L2Object
 			// Check Raidboss attack
 			// Character will be petrified if attacking a raid that's more
 			// than 8 levels lower
-			if (target.isRaid() && !Config.ALT_DISABLE_RAIDBOSS_PETRIFICATION
+			if (target.isRaid() && !Settings.current().alt().disableRaidBossPetrification()
 					&& getSkillLevel(L2Boss.BOSS_PENALTY_RESISTANCE) == -1)
 			{
 				int level = 0;
@@ -5166,7 +5166,7 @@ public abstract class L2Creature extends L2Object
 				enemy.getAI().clientStartAutoAttack();
 				
 				// Check if shield is efficient
-				/*if (shld && 100 - Config.ALT_PERFECT_SHLD_BLOCK < WorldRandom.current().get(100))
+				/*if (shld && 100 - Settings.current().alt().perfectShieldBlockRate() < WorldRandom.current().get(100))
 					enemy.sendPacket(SystemMessageId.SHIELD_DEFENCE_SUCCESSFULL);
 				// enemy.sendMessage("You hit the target's armor.");*/
 			}
@@ -5433,7 +5433,7 @@ public abstract class L2Creature extends L2Object
 		if (InstanceManager.getInstance().getInstance(attacker.getInstanceId()).isPvPInstance())
 			return false;
 		
-		if (Config.ALT_GAME_KARMA_PLAYER_CAN_BE_KILLED_IN_PEACEZONE)
+		if (Settings.current().alt().karmaPlayerCanBeKilledInPeaceZone())
 		{
 			// allows red to be attacked and red to attack flagged players
 			if (targetPlayer.getKarma() > 0)
@@ -5634,7 +5634,7 @@ public abstract class L2Creature extends L2Object
 				if (e.getSkill().isChance())
 					continue; // don't remove triggered effects
 					
-				if (Config.ALT_KEEP_ITEM_BUFFS && e.getSkill().isItemSkill() && e.getSkill().isActive())
+				if (Settings.current().alt().keepItemBuffs() && e.getSkill().isItemSkill() && e.getSkill().isActive())
 					continue; // skip item/augmentation active/self buffs
 					
 				if (e.getSkill().getTargetType() == SkillTargetType.TARGET_SELF)
@@ -6262,7 +6262,7 @@ public abstract class L2Creature extends L2Object
 					targetsCastTarget = target.getAI().getCastTarget();
 				}
 				
-				if (!Config.ALT_DISABLE_RAIDBOSS_PETRIFICATION
+				if (!Settings.current().alt().disableRaidBossPetrification()
 						&& getSkillLevel(L2Boss.BOSS_PENALTY_RESISTANCE) == -1
 						&& ((target.isRaid() && getLevel() > target.getLevel() + 8)
 								|| (!skill.isOffensive() && targetsAttackTarget != null && targetsAttackTarget.isRaid()
@@ -6700,7 +6700,7 @@ public abstract class L2Creature extends L2Object
 	 */
 	public int getMaxBuffCount()
 	{
-		return Config.ALT_BUFFS_MAX_AMOUNT + Math.max(0, getSkillLevel(L2Skill.SKILL_DIVINE_INSPIRATION));
+		return Settings.current().alt().maxBuffAmount() + Math.max(0, getSkillLevel(L2Skill.SKILL_DIVINE_INSPIRATION));
 	}
 	
 	/**

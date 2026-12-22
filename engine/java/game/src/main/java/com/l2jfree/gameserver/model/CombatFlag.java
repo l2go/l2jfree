@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class CombatFlag
 {
@@ -85,7 +85,7 @@ public class CombatFlag
 		_player.sendPacket(sm);
 		
 		// Refresh inventory
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addItem(_item);

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -98,7 +99,7 @@ public final class RequestExEnchantSkillInfo extends L2ClientPacket
 		/*
 		if (!skill.canTeachBy(trainer.getNpcId()) || !skill.getCanLearn(activeChar.getClassId()))
 		{
-			if (!Config.ALT_GAME_SKILL_LEARN)
+			if (!Settings.current().alt().gameSkillLearn())
 			{
 				sendPacket(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(activeChar, "Client " + getClient() + " tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);

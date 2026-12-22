@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -30,7 +31,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.MultisellTable.MultiSellEntry;
@@ -334,7 +334,7 @@ final class MultiSellAtomicExchange
 					new ArrayList<MultiSellIngredientReservation.Requirement>();
 			for (MultiSellIngredient ingredient : _entry.getIngredients())
 			{
-				if (ingredient.getItemId() > 0 && !Config.ALT_BLACKSMITH_USE_RECIPES
+				if (ingredient.getItemId() > 0 && !Settings.current().alt().blacksmithUseRecipes()
 						&& ingredient.getMaintainIngredient())
 					retained.add(new MultiSellIngredientReservation.Requirement(ingredient.getItemId(),
 							_maintainEnchantment ? ingredient.getEnchantmentLevel() : -1,
@@ -354,7 +354,7 @@ final class MultiSellAtomicExchange
 					reputationDebit = Math.addExact(reputationDebit, quantity);
 				else if (ingredient.getItemId() == -300)
 					fameDelta = Math.subtractExact(fameDelta, quantity);
-				else if (ingredient.getItemId() > 0 && (Config.ALT_BLACKSMITH_USE_RECIPES
+				else if (ingredient.getItemId() > 0 && (Settings.current().alt().blacksmithUseRecipes()
 						|| !ingredient.getMaintainIngredient())
 						&& !reservation.reserve(ingredient.getItemId(),
 								_maintainEnchantment ? ingredient.getEnchantmentLevel() : -1, quantity))
@@ -458,7 +458,7 @@ final class MultiSellAtomicExchange
 			long newFame = Math.addExact(_actor.fame(), fameDelta);
 			if (newFame < 0 || newFame > Integer.MAX_VALUE)
 				return false;
-			newFame = Math.min(newFame, Config.MAX_PERSONAL_FAME_POINTS);
+			newFame = Math.min(newFame, Settings.current().alt().maxPersonalFamePoints());
 			List<TreasuryChange> treasury = treasuryChanges();
 
 			MultiSellPersistence persistence = new MultiSellPersistence();

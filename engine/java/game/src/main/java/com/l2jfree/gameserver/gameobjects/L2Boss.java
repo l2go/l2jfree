@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.gameobjects;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.instancemanager.RaidPointsManager;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public abstract class L2Boss extends L2MonsterInstance
 {
@@ -155,7 +155,7 @@ public abstract class L2Boss extends L2MonsterInstance
 		
 		if (!isInCombat() && !isMovementDisabled())
 		{
-			if (!isInsideRadius(spawnX, spawnY, spawnZ, Math.max(Config.MAX_DRIFT_RANGE, 200), true, false))
+			if (!isInsideRadius(spawnX, spawnY, spawnZ, Math.max(Settings.current().options().maxDriftRange(), 200), true, false))
 				teleToLocation(spawnX, spawnY, spawnZ, false);
 		}
 	}

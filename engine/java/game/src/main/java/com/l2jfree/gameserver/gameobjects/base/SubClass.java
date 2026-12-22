@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.base;
 
-import com.l2jfree.Config;
+import com.l2jfree.gameserver.settings.Settings;
+
 
 /**
  * Character Sub-Class Definition
@@ -25,8 +26,8 @@ import com.l2jfree.Config;
  */
 public final class SubClass
 {
-	private static final byte _maxLevel = Config.ALT_MAX_SUBCLASS_LEVEL < Experience.MAX_LEVEL
-			? Config.ALT_MAX_SUBCLASS_LEVEL : Experience.MAX_LEVEL - 1;
+	private static final byte _maxLevel = Settings.current().alt().maxSubclassLevel() < Experience.MAX_LEVEL
+			? Settings.current().alt().maxSubclassLevel() : Experience.MAX_LEVEL - 1;
 	
 	private ClassId _class;
 	private long _exp = Experience.LEVEL[40];

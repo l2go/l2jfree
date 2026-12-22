@@ -15,12 +15,12 @@
 package com.l2jfree.gameserver.instancemanager.hellbound;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.DoorTable;
 import com.l2jfree.gameserver.instancemanager.InstanceManager;
 import com.l2jfree.gameserver.model.Location;
@@ -68,7 +68,7 @@ public final class TowerOfNaiaManager
 	
 	public int startInstance()
 	{
-		if (_instanceCount > 0 && !Config.ALLOW_NAIA_MULTY_PARTY_INVASION)
+		if (_instanceCount > 0 && !Settings.current().alt().allowNaiaMultiPartyInvasion())
 			return Integer.MIN_VALUE;
 		
 		_instanceCount++;

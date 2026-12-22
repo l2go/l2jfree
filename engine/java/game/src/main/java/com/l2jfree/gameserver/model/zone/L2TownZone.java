@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.model.zone;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.ClanHallManager;
@@ -40,7 +40,7 @@ public class L2TownZone extends L2Zone
 	{
 		byte flag = FLAG_PEACE;
 		
-		switch (Config.ZONE_TOWN)
+		switch (Settings.current().options().zoneTown())
 		{
 			case 1: // PvP allowed for siege participants
 			{

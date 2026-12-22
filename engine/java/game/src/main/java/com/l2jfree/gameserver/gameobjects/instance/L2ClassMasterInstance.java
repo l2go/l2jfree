@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.ItemTable;
@@ -30,6 +29,7 @@ import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.TutorialCloseHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowHtml;
 import com.l2jfree.gameserver.network.packets.server.TutorialShowQuestionMark;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
@@ -62,7 +62,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 		if (!canTarget(player))
 			return;
 		
-		if (Config.ALT_L2J_CLASS_MASTER)
+		if (Settings.current().alt().l2JClassMaster())
 		{
 			super.onAction(player);
 			return;
@@ -94,11 +94,11 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 			
 			int newJobLevel = jobLevel + 1;
 			
-			if ((((level >= 20 && jobLevel == 0) || (level >= 40 && jobLevel == 1) || (level >= 76 && jobLevel == 2)) && Config.ALT_CLASS_MASTER_SETTINGS
-					.isAllowed(newJobLevel)) || Config.ALT_CLASS_MASTER_STRIDER_UPDATE)
+			if ((((level >= 20 && jobLevel == 0) || (level >= 40 && jobLevel == 1) || (level >= 76 && jobLevel == 2)) && Settings.current().alt().configClassMaster()
+					.isAllowed(newJobLevel)) || Settings.current().alt().classMasterUpdateStrider())
 			{
 				if (((level >= 20 && jobLevel == 0) || (level >= 40 && jobLevel == 1) || (level >= 76 && jobLevel == 2))
-						&& Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(newJobLevel))
+						&& Settings.current().alt().configClassMaster().isAllowed(newJobLevel))
 				{
 					sb.append("You can change your occupation to following:<br>");
 					
@@ -108,14 +108,14 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 									+ (child.getId()) + "\"> " + CharTemplateTable.getClassNameById(child.getId())
 									+ "</a>");
 					
-					if (Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel) != null
-							&& !Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).isEmpty())
+					if (Settings.current().alt().configClassMaster().getRequireItems(newJobLevel) != null
+							&& !Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).isEmpty())
 					{
 						sb.append("<br><br>Item(s) required for class change:");
 						sb.append("<table width=270>");
-						for (Integer _itemId : Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).keySet())
+						for (Integer _itemId : Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).keySet())
 						{
-							int _count = Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).get(_itemId);
+							int _count = Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).get(_itemId);
 							sb.append("<tr><td><font color=\"LEVEL\">" + _count + "</font></td><td>"
 									+ ItemTable.getInstance().getTemplate(_itemId).getName() + "</td></tr>");
 						}
@@ -123,7 +123,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 					}
 				}
 				
-				if (Config.ALT_CLASS_MASTER_STRIDER_UPDATE)
+				if (Settings.current().alt().classMasterUpdateStrider())
 				{
 					sb.append("<table width=270>");
 					sb.append("<tr><td><br></td></tr>");
@@ -138,25 +138,25 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 				switch (jobLevel)
 				{
 					case 0:
-						if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(1))
+						if (Settings.current().alt().configClassMaster().isAllowed(1))
 							sb.append("Come back here when you reached level 20 to change your class.<br>");
-						else if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(2))
+						else if (Settings.current().alt().configClassMaster().isAllowed(2))
 							sb.append("Come back after your first occupation change.<br>");
-						else if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(3))
+						else if (Settings.current().alt().configClassMaster().isAllowed(3))
 							sb.append("Come back after your second occupation change.<br>");
 						else
 							sb.append("I can't change your occupation.<br>");
 						break;
 					case 1:
-						if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(2))
+						if (Settings.current().alt().configClassMaster().isAllowed(2))
 							sb.append("Come back here when you reached level 40 to change your class.<br>");
-						else if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(3))
+						else if (Settings.current().alt().configClassMaster().isAllowed(3))
 							sb.append("Come back after your second occupation change.<br>");
 						else
 							sb.append("I can't change your occupation.<br>");
 						break;
 					case 2:
-						if (Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(3))
+						if (Settings.current().alt().configClassMaster().isAllowed(3))
 							sb.append("Come back here when you reached level 76 to change your class.<br>");
 						else
 							sb.append("I can't change your occupation.<br>");
@@ -166,7 +166,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 						break;
 				}
 				//If the player hasn't available class , he can change pet too...
-				if (Config.ALT_CLASS_MASTER_STRIDER_UPDATE)
+				if (Settings.current().alt().classMasterUpdateStrider())
 				{
 					sb.append("<table width=270>");
 					sb.append("<tr><td><br></td></tr>");
@@ -190,7 +190,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	@Override
 	public void onBypassFeedback(L2Player player, String command)
 	{
-		if (Config.ALT_L2J_CLASS_MASTER)
+		if (Settings.current().alt().l2JClassMaster())
 		{
 			if (command.startsWith("1stClass"))
 			{
@@ -236,7 +236,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 			
 			// -- Exploit prevention
 			// Prevents changing if config option disabled
-			if (!Config.ALT_CLASS_MASTER_SETTINGS.isAllowed(newJobLevel))
+			if (!Settings.current().alt().configClassMaster().isAllowed(newJobLevel))
 				return;
 			
 			// Prevents changing to class not in same class tree
@@ -286,7 +286,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 			// Update the expertise status of the L2Player
 			player.refreshExpertisePenalty();
 		}
-		else if (command.startsWith("upgrade_hatchling") && Config.ALT_CLASS_MASTER_STRIDER_UPDATE)
+		else if (command.startsWith("upgrade_hatchling") && Settings.current().alt().classMasterUpdateStrider())
 		{
 			boolean canUpgrade = false;
 			if (player.getPet() != null)
@@ -351,9 +351,9 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	private static boolean checkDestroyAndRewardItems(L2Player player, int newJobLevel)
 	{
 		// Check if player have all required items for class transfer
-		for (Integer _itemId : Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).keySet())
+		for (Integer _itemId : Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).keySet())
 		{
-			int _count = Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).get(_itemId);
+			int _count = Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).get(_itemId);
 			if (player.getInventory().getInventoryItemCount(_itemId, -1) < _count)
 			{
 				player.sendPacket(SystemMessageId.NOT_ENOUGH_ITEMS);
@@ -362,16 +362,16 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 		}
 		
 		// Get all required items for class transfer
-		for (Integer _itemId : Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).keySet())
+		for (Integer _itemId : Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).keySet())
 		{
-			int _count = Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).get(_itemId);
+			int _count = Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).get(_itemId);
 			player.destroyItemByItemId("ClassMaster", _itemId, _count, player, true);
 		}
 		
 		// Reward player with items
-		for (Integer _itemId : Config.ALT_CLASS_MASTER_SETTINGS.getRewardItems(newJobLevel).keySet())
+		for (Integer _itemId : Settings.current().alt().configClassMaster().getRewardItems(newJobLevel).keySet())
 		{
-			int _count = Config.ALT_CLASS_MASTER_SETTINGS.getRewardItems(newJobLevel).get(_itemId);
+			int _count = Settings.current().alt().configClassMaster().getRewardItems(newJobLevel).get(_itemId);
 			player.addItem("ClassMaster", _itemId, _count, player, true);
 		}
 		
@@ -382,7 +382,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	
 	public static final void onTutorialLink(L2Player player, String request)
 	{
-		if (!Config.ALT_CLASS_MASTER_TUTORIAL || request == null || !request.startsWith("CO"))
+		if (!Settings.current().alt().classMaster() || request == null || !request.startsWith("CO"))
 			return;
 		
 		if (!FloodProtector.tryPerformAction(player, Protected.SUBCLASS))
@@ -401,7 +401,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	
 	public static final void onTutorialQuestionMark(L2Player player, int number)
 	{
-		if (!Config.ALT_CLASS_MASTER_TUTORIAL || number != 1001)
+		if (!Settings.current().alt().classMaster() || number != 1001)
 			return;
 		
 		showTutorialHtml(player);
@@ -409,7 +409,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	
 	public static final void showQuestionMark(L2Player player)
 	{
-		if (!Config.ALT_CLASS_MASTER_TUTORIAL)
+		if (!Settings.current().alt().classMaster())
 			return;
 		
 		final ClassId classId = player.getClassId();
@@ -423,7 +423,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	{
 		NpcHtmlMessage html = new NpcHtmlMessage(objectId);
 		
-		if (!Config.ALT_L2J_CLASS_MASTER)
+		if (!Settings.current().alt().l2JClassMaster())
 		{
 			html.setFile("data/html/classmaster/disabled.htm");
 		}
@@ -437,7 +437,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 			else
 			{
 				final int minLevel = getMinLevel(currentClassId.level());
-				if (player.getLevel() >= minLevel || Config.ALT_CLASS_MASTER_ENTIRE_TREE)
+				if (player.getLevel() >= minLevel || Settings.current().alt().classMasterEntireTree())
 				{
 					final StringBuilder menu = new StringBuilder(100);
 					for (ClassId cid : ClassId.values())
@@ -485,7 +485,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	{
 		final ClassId currentClassId = player.getClassId();
 		int newJobLevel = currentClassId.level() + 1;
-		if (getMinLevel(currentClassId.level()) > player.getLevel() && !Config.ALT_CLASS_MASTER_ENTIRE_TREE)
+		if (getMinLevel(currentClassId.level()) > player.getLevel() && !Settings.current().alt().classMasterEntireTree())
 			return;
 		
 		String msg = HtmCache.getInstance().getHtm("data/html/classmaster/tutorialtemplate.htm");
@@ -505,14 +505,14 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 			}
 		}
 		
-		if (Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel) != null
-				&& !Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).isEmpty())
+		if (Settings.current().alt().configClassMaster().getRequireItems(newJobLevel) != null
+				&& !Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).isEmpty())
 		{
 			menu.append("<br><br>Item(s) required for class change:");
 			menu.append("<table width=270>");
-			for (Integer _itemId : Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).keySet())
+			for (Integer _itemId : Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).keySet())
 			{
-				int _count = Config.ALT_CLASS_MASTER_SETTINGS.getRequireItems(newJobLevel).get(_itemId);
+				int _count = Settings.current().alt().configClassMaster().getRequireItems(newJobLevel).get(_itemId);
 				menu.append("<tr><td><font color=\"LEVEL\">" + _count + "</font></td><td>"
 						+ ItemTable.getInstance().getTemplate(_itemId).getName() + "</td></tr>");
 			}
@@ -527,7 +527,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 	{
 		final ClassId currentClassId = player.getClassId();
 		int newJobLevel = currentClassId.level() + 1;
-		if (getMinLevel(currentClassId.level()) > player.getLevel() && !Config.ALT_CLASS_MASTER_ENTIRE_TREE)
+		if (getMinLevel(currentClassId.level()) > player.getLevel() && !Settings.current().alt().classMasterEntireTree())
 			return false;
 		
 		if (!validateClassId(currentClassId, val))
@@ -599,7 +599,7 @@ public final class L2ClassMasterInstance extends L2NpcInstance
 		if (oldCID.equals(newCID.getParent()))
 			return true;
 		
-		if (Config.ALT_CLASS_MASTER_ENTIRE_TREE && newCID.childOf(oldCID))
+		if (Settings.current().alt().classMasterEntireTree() && newCID.childOf(oldCID))
 			return true;
 		
 		return false;

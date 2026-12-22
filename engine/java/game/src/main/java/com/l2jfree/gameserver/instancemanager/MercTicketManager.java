@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -922,7 +923,7 @@ public class MercTicketManager
 		L2ItemInstance ticket = player.getInventory().getItemByObjectId(itemObjId);
 		if (ticket == null)
 			return;
-		if (!Config.ALT_SPAWN_SIEGE_GUARD)
+		if (!Settings.current().alt().spawnSiegeGuard())
 		{
 			player.sendPacket(SystemMessageId.TRY_AGAIN_LATER);
 			return;
@@ -1120,7 +1121,7 @@ public class MercTicketManager
 	 */
 	private final void save(boolean delete, int... ticket)
 	{
-		if (Config.MERCENARY_SAVING_DELAY == 0)
+		if (Settings.current().options().mercenaryPosUpdateDelay() == 0)
 		{
 			Connection con = null;
 			try
@@ -1156,7 +1157,7 @@ public class MercTicketManager
 			}
 		}
 		else if (_update == null)
-			ThreadPoolManager.getInstance().schedule(new PostSaver(), Config.MERCENARY_SAVING_DELAY);
+			ThreadPoolManager.getInstance().schedule(new PostSaver(), Settings.current().options().mercenaryPosUpdateDelay());
 	}
 	
 	/**

@@ -15,7 +15,7 @@
 package com.l2jfree.gameserver.handler.chat;
 
 import com.l2jfree.Config;
-import com.l2jfree.Config.ChatMode;
+import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.instancemanager.MapRegionManager;
@@ -24,6 +24,7 @@ import com.l2jfree.gameserver.model.mapregion.L2MapRegion;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
@@ -61,26 +62,26 @@ public class ChatShout implements IChatHandler
 						.getName();
 		CreatureSay cs = new CreatureSay(activeChar.getObjectId(), chatType, name, text);
 		
-		if (Config.DEFAULT_GLOBAL_CHAT == ChatMode.REGION)
+		if (Settings.current().options().globalChat() == ChatMode.REGION)
 		{
 			L2MapRegion region =
 					MapRegionManager.getInstance().getRegion(activeChar.getX(), activeChar.getY(), activeChar.getZ());
 			for (L2Player player : L2World.getInstance().getAllPlayers())
 			{
 				if (region == MapRegionManager.getInstance().getRegion(player.getX(), player.getY(), player.getZ())
-						&& !(Config.REGION_CHAT_ALSO_BLOCKED && BlockList.isBlocked(player, activeChar))
+						&& !(Settings.current().options().regionChatAlsoBlocked() && BlockList.isBlocked(player, activeChar))
 						&& player.isSameInstance(activeChar))
 				{
 					player.sendPacket(cs);
 				}
 			}
 		}
-		else if (Config.DEFAULT_GLOBAL_CHAT == ChatMode.GLOBAL || Config.DEFAULT_GLOBAL_CHAT == ChatMode.GM
+		else if (Settings.current().options().globalChat() == ChatMode.GLOBAL || Settings.current().options().globalChat() == ChatMode.GM
 				&& activeChar.isGM())
 		{
 			for (L2Player player : L2World.getInstance().getAllPlayers())
 			{
-				if (!(Config.REGION_CHAT_ALSO_BLOCKED && BlockList.isBlocked(player, activeChar))
+				if (!(Settings.current().options().regionChatAlsoBlocked() && BlockList.isBlocked(player, activeChar))
 						&& player.isSameInstance(activeChar))
 				{
 					player.sendPacket(cs);

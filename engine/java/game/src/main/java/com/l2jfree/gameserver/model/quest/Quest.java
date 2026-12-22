@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.quest;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.sql.Connection;
@@ -32,7 +33,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -859,7 +859,7 @@ public class Quest extends ManagedScript
 				{
 					if (_log.isDebugEnabled())
 						_log.info("Unknown quest " + questId + " for player " + player.getName());
-					if (Config.AUTODELETE_INVALID_QUEST_DATA)
+					if (Settings.current().options().autoDeleteInvalidQuestData())
 					{
 						invalidQuestData.setInt(1, player.getObjectId());
 						invalidQuestData.setString(2, questId);
@@ -891,7 +891,7 @@ public class Quest extends ManagedScript
 				{
 					if (_log.isDebugEnabled())
 						_log.info("Lost variable " + var + " in quest " + questId + " for player " + player.getName());
-					if (Config.AUTODELETE_INVALID_QUEST_DATA)
+					if (Settings.current().options().autoDeleteInvalidQuestData())
 					{
 						invalidQuestDataVar.setInt(1, player.getObjectId());
 						invalidQuestDataVar.setString(2, questId);

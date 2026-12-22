@@ -149,7 +149,7 @@ public class RequestPrivateStoreBuy extends L2ClientPacket
 				String msgErr =
 						"[RequestPrivateStoreBuy] player " + getClient().getActiveChar().getName()
 								+ " tried to buy less items then sold by package-sell, ban this player for bot-usage!";
-				Util.handleIllegalPlayerAction(getClient().getActiveChar(), msgErr, Config.DEFAULT_PUNISH);
+				Util.handleIllegalPlayerAction(getClient().getActiveChar(), msgErr, Settings.current().options().defaultPunish());
 				return;
 			}
 		}

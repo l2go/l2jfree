@@ -65,4 +65,13 @@ public enum SystemChatChannelId
 	{
 		return VALUES[channelId];
 	}
+	
+	/** Who hears a message of the global or the trade chat. */
+	public enum ChatMode
+	{
+		GLOBAL,
+		REGION,
+		GM,
+		OFF
+	}
 }

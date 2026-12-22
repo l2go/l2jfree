@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Player.TeleportMode;
@@ -28,6 +27,7 @@ import com.l2jfree.gameserver.model.skills.l2skills.L2SkillRecall;
 import com.l2jfree.gameserver.model.skills.l2skills.L2SkillTeleport;
 import com.l2jfree.gameserver.model.skills.templates.L2SkillType;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class Recall extends ISkillConditionChecker
 {
@@ -41,7 +41,7 @@ public class Recall extends ISkillConditionChecker
 			L2Player player = (L2Player)activeChar;
 			
 			// If Alternate rule Karma punishment is set to true, forbid skill Return to player with Karma
-			if (skill.getSkillType() == L2SkillType.RECALL && !Config.ALT_GAME_KARMA_PLAYER_CAN_TELEPORT
+			if (skill.getSkillType() == L2SkillType.RECALL && !Settings.current().alt().karmaPlayerCanTeleport()
 					&& player.getKarma() > 0)
 			{
 				player.sendMessage("You can't teleport with karma!");

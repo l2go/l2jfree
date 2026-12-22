@@ -18,7 +18,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2AirShipInstance;
 import com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance;
@@ -169,8 +168,8 @@ public class CreatureStat
 		int criticalHit = (int)calcStat(Stats.CRITICAL_RATE, _activeChar.getTemplate().getBaseCritRate(), target, null);
 		
 		// Set a cap of Critical Hit at ALT_PCRITICAL_CAP
-		if (criticalHit > Config.ALT_PCRITICAL_CAP)
-			criticalHit = Config.ALT_PCRITICAL_CAP;
+		if (criticalHit > Settings.current().alt().pCriticalCap())
+			criticalHit = Settings.current().alt().pCriticalCap();
 		
 		return criticalHit;
 	}
@@ -306,8 +305,8 @@ public class CreatureStat
 		double mrate = calcStat(Stats.MCRITICAL_RATE, _activeChar.getTemplate().getBaseMCritRate(), target, skill);
 		
 		// Set a cap of Critical Hit at ALT_MCRITICAL_CAP
-		if (mrate > Config.ALT_MCRITICAL_CAP)
-			mrate = Config.ALT_MCRITICAL_CAP;
+		if (mrate > Settings.current().alt().mCriticalCap())
+			mrate = Settings.current().alt().mCriticalCap();
 		
 		return (int)mrate;
 	}
@@ -491,7 +490,7 @@ public class CreatureStat
 		
 		int mpconsume = skill.getMpConsume();
 		
-		if (!Config.ALT_DANCE_MP_CONSUME && skill.isDanceOrSong())
+		if (!Settings.current().alt().danceMpConsume() && skill.isDanceOrSong())
 		{
 			int count = _activeChar.getDanceCount(skill.isDance(), skill.isSong());
 			if (count > 0)

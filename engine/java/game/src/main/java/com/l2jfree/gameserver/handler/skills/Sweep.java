@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -27,6 +26,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author _drunk_
@@ -75,7 +75,7 @@ public class Sweep extends ISkillConditionChecker
 		L2SkillSweep skill = (L2SkillSweep)tmpSkill;
 		
 		L2Player player = (L2Player)activeChar;
-		InventoryUpdate iu = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+		InventoryUpdate iu = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 		boolean send = false;
 		
 		for (L2Creature element : targets)

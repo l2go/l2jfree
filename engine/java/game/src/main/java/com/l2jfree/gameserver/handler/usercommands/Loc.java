@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.usercommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IUserCommandHandler;
 import com.l2jfree.gameserver.instancemanager.MapRegionManager;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.model.mapregion.L2MapRegion;
 import com.l2jfree.gameserver.model.mapregion.L2MapRegionRestart;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class Loc implements IUserCommandHandler
 {
@@ -36,7 +36,7 @@ public class Loc implements IUserCommandHandler
 		SystemMessageId msg = SystemMessageId.LOC_ADEN_S1_S2_S3;
 		
 		// Standard Town
-		Town town = TownManager.getInstance().getTown(Config.ALT_DEFAULT_RESTARTTOWN);
+		Town town = TownManager.getInstance().getTown(Settings.current().alt().defaultRestartTown());
 		if (town != null && town.getMapRegion() != null)
 		{
 			restart = MapRegionManager.getInstance().getRestartLocation(town.getMapRegion().getRestartId());
@@ -58,7 +58,7 @@ public class Loc implements IUserCommandHandler
 		sm.addNumber(activeChar.getZ());
 		activeChar.sendPacket(sm);
 		
-		if (Config.ALT_SHOW_RESTART_TOWN && restart != null)
+		if (Settings.current().alt().showRestartTown() && restart != null)
 		{
 			if (restart.getLocName() < 1222)
 			{

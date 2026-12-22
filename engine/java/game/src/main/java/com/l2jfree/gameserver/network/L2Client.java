@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.nio.ByteBuffer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -26,7 +27,6 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.channel.Channel;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.LoginLink;
 import com.l2jfree.contract.SessionKey;
@@ -214,14 +214,14 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 				// Setting delete time
 				if (answer == 0)
 				{
-					if (Config.DELETE_DAYS == 0)
+					if (Settings.current().options().deleteCharAfterDays() == 0)
 					{
 						deleteCharByObjId(objid);
 					}
 					else
 					{
 						statement = con.prepareStatement("UPDATE player SET delete_at=? WHERE id=?");
-						statement.setTimestamp(1, new Timestamp(System.currentTimeMillis() + Config.DELETE_DAYS * 86400000L)); // 24*60*60*1000 = 86400000
+						statement.setTimestamp(1, new Timestamp(System.currentTimeMillis() + Settings.current().options().deleteCharAfterDays() * 86400000L)); // 24*60*60*1000 = 86400000
 						statement.setInt(2, objid);
 						statement.execute();
 						statement.close();
@@ -493,7 +493,7 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 		
 		public ServerPacketQueue()
 		{
-			ThreadPoolManager.getInstance().schedule(this, Config.ENTERWORLD_TICK);
+			ThreadPoolManager.getInstance().schedule(this, Settings.current().options().starterPacketTick());
 		}
 		
 		@Override
@@ -511,8 +511,8 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 				}
 				
 				int pn = size();
-				if (pn > Config.ENTERWORLD_PPT)
-					pn = Config.ENTERWORLD_PPT;
+				if (pn > Settings.current().options().starterPacketsPerTick())
+					pn = Settings.current().options().starterPacketsPerTick();
 				
 				for (int i = 0; i < pn; i++)
 				{
@@ -526,7 +526,7 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 					}
 				}
 				
-				ThreadPoolManager.getInstance().schedule(this, Config.ENTERWORLD_TICK);
+				ThreadPoolManager.getInstance().schedule(this, Settings.current().options().starterPacketTick());
 			}
 		}
 	}
@@ -553,7 +553,7 @@ public final class L2Client extends com.l2jfree.network.Connection<L2Client, L2C
 	
 	public void initServerPacketQueue()
 	{
-		if (!Config.ENTERWORLD_QUEUING)
+		if (!Settings.current().options().discreteStarterPackets())
 			return;
 		
 		if (_serverPacketQueue == null)

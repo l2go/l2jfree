@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,7 +30,6 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -239,7 +239,7 @@ public final class MapRegionManager
 		
 		// Temporary fix for new hunting grounds
 		if (region == null)
-			return _mapRegionRestart.get(Config.ALT_DEFAULT_RESTARTTOWN);
+			return _mapRegionRestart.get(Settings.current().alt().defaultRestartTown());
 		else
 			return _mapRegionRestart.get(region.getRestartId(activeChar));
 	}
@@ -254,7 +254,7 @@ public final class MapRegionManager
 		L2MapRegionRestart restart = _mapRegionRestart.get(restartId);
 		
 		if (restart == null)
-			restart = _mapRegionRestart.get(Config.ALT_DEFAULT_RESTARTTOWN);
+			restart = _mapRegionRestart.get(Settings.current().alt().defaultRestartTown());
 		
 		return restart.getRandomRestartPoint(activeChar);
 	}
@@ -264,7 +264,7 @@ public final class MapRegionManager
 		L2MapRegionRestart restart = _mapRegionRestart.get(restartId);
 		
 		if (restart == null)
-			restart = _mapRegionRestart.get(Config.ALT_DEFAULT_RESTARTTOWN);
+			restart = _mapRegionRestart.get(Settings.current().alt().defaultRestartTown());
 		
 		return restart.getRandomChaoticRestartPoint(activeChar);
 	}
@@ -437,7 +437,7 @@ public final class MapRegionManager
 			return loc;
 		
 		// teleport to default town if nothing else will work
-		return getRestartPoint(Config.ALT_DEFAULT_RESTARTTOWN, player);
+		return getRestartPoint(Settings.current().alt().defaultRestartTown(), player);
 	}
 	
 	public int getAreaCastle(L2Creature activeChar)

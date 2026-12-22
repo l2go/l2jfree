@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -139,7 +140,7 @@ public final class GameTimeManager
 				Broadcast.toAllOnlinePlayers(ClientSetTime.STATIC_PACKET);
 				
 				// check for zaken door; a world without that door has nothing to open
-				if (newHour == Config.ALT_TIME_IN_A_DAY_OF_OPEN_A_DOOR)
+				if (newHour == Settings.current().alt().timeInADayOfOpenADoor())
 				{
 					DoorTable.getInstance().openDoor(21240006);
 					
@@ -149,7 +150,7 @@ public final class GameTimeManager
 						{
 							DoorTable.getInstance().closeDoor(21240006);
 						}
-					}, Config.ALT_TIME_OF_OPENING_A_DOOR * 60 * 1000);
+					}, Settings.current().alt().timeOfOpeningADoor() * 60 * 1000);
 				}
 				
 				// Blacksmith Shadai

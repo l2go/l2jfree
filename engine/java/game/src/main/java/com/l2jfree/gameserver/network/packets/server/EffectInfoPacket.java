@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
@@ -66,7 +66,7 @@ public abstract class EffectInfoPacket extends L2ServerPacket
 		
 		public EffectInfoPacketList(L2Playable playable)
 		{
-			super(Config.ALT_BUFFS_MAX_AMOUNT + 5);
+			super(Settings.current().alt().maxBuffAmount() + 5);
 			
 			_playable = playable;
 			_playable.getEffects().addPacket(EffectInfoPacketList.this);

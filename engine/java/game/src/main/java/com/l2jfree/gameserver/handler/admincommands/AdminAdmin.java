@@ -480,43 +480,43 @@ public class AdminAdmin implements IAdminCommandHandler
 				+ "</td><td></td><td><button value=\"" + !Config.SHOW_GM_LOGIN
 				+ "\" action=\"bypass -h admin_set ShowGMLogin " + !Config.SHOW_GM_LOGIN
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Spawn Siege Guard</font> = " + Config.ALT_SPAWN_SIEGE_GUARD
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_SPAWN_SIEGE_GUARD
-				+ "\" action=\"bypass -h admin_set SpawnSiegeGuard " + !Config.ALT_SPAWN_SIEGE_GUARD
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Spawn Siege Guard</font> = " + Settings.current().alt().spawnSiegeGuard()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().spawnSiegeGuard()
+				+ "\" action=\"bypass -h admin_set SpawnSiegeGuard " + !Settings.current().alt().spawnSiegeGuard()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Auto Loot</font> = " + Config.ALT_AUTO_LOOT
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_AUTO_LOOT
-				+ "\" action=\"bypass -h admin_set AutoLoot " + !Config.ALT_AUTO_LOOT
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Auto Loot</font> = " + Settings.current().alt().autoLoot()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().autoLoot()
+				+ "\" action=\"bypass -h admin_set AutoLoot " + !Settings.current().alt().autoLoot()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Magic Failures</font> = " + Config.ALT_GAME_MAGICFAILURES
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_GAME_MAGICFAILURES
-				+ "\" action=\"bypass -h admin_set MagicFailures " + !Config.ALT_GAME_MAGICFAILURES
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Magic Failures</font> = " + Settings.current().alt().magicFailures()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().magicFailures()
+				+ "\" action=\"bypass -h admin_set MagicFailures " + !Settings.current().alt().magicFailures()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Book Needed</font> = " + Config.ALT_SP_BOOK_NEEDED
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_SP_BOOK_NEEDED
-				+ "\" action=\"bypass -h admin_set SpBookNeeded " + !Config.ALT_SP_BOOK_NEEDED
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Book Needed</font> = " + Settings.current().alt().spBookNeeded()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().spBookNeeded()
+				+ "\" action=\"bypass -h admin_set SpBookNeeded " + !Settings.current().alt().spBookNeeded()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Learn Other Skill</font> = " + Config.ALT_GAME_SKILL_LEARN
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_GAME_SKILL_LEARN
-				+ "\" action=\"bypass -h admin_set AltGameSkillLearn " + !Config.ALT_GAME_SKILL_LEARN
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Learn Other Skill</font> = " + Settings.current().alt().gameSkillLearn()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().gameSkillLearn()
+				+ "\" action=\"bypass -h admin_set AltGameSkillLearn " + !Settings.current().alt().gameSkillLearn()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Shield Block From All</font> = " + Config.ALT_GAME_SHIELD_BLOCKS
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_GAME_SHIELD_BLOCKS
-				+ "\" action=\"bypass -h admin_set AltShieldBlocks " + !Config.ALT_GAME_SHIELD_BLOCKS
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Shield Block From All</font> = " + Settings.current().alt().shieldBlocks()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().shieldBlocks()
+				+ "\" action=\"bypass -h admin_set AltShieldBlocks " + !Settings.current().alt().shieldBlocks()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Free Teleport</font> = " + Config.ALT_GAME_FREE_TELEPORT
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_GAME_FREE_TELEPORT
-				+ "\" action=\"bypass -h admin_set AltFreeTeleporting " + !Config.ALT_GAME_FREE_TELEPORT
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Free Teleport</font> = " + Settings.current().alt().freeTeleporting()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().freeTeleporting()
+				+ "\" action=\"bypass -h admin_set AltFreeTeleporting " + !Settings.current().alt().freeTeleporting()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Can Discard Items</font> = " + Config.ALLOW_DISCARDITEM
-				+ "</td><td></td><td><button value=\"" + !Config.ALLOW_DISCARDITEM
-				+ "\" action=\"bypass -h admin_set AllowDiscardItem " + !Config.ALLOW_DISCARDITEM
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Can Discard Items</font> = " + Settings.current().options().allowDiscardItem()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().options().allowDiscardItem()
+				+ "\" action=\"bypass -h admin_set AllowDiscardItem " + !Settings.current().options().allowDiscardItem()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Global Chat</font> = "
-				+ Config.DEFAULT_GLOBAL_CHAT
+				+ Settings.current().options().globalChat()
 				+ "</td><td><edit var=\"menu_command1\" width=40 height=15></td><td><button value=\"Set\" action=\"bypass -h admin_set GlobalChat $menu_command1\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Coord Synchronize</font> = "
-				+ Config.COORD_SYNCHRONIZE
+				+ Settings.current().options().coordSynchronize()
 				+ "</td><td><edit var=\"menu_command2\" width=40 height=15></td><td><button value=\"Set\" action=\"bypass -h admin_set CoordSynchronize $menu_command2\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("</table></body></html>");
 		
@@ -531,20 +531,20 @@ public class AdminAdmin implements IAdminCommandHandler
 		StringBuilder replyMSG = new StringBuilder("<html><body>");
 		replyMSG.append("<center><table width=270><tr><td width=60><button value=\"Admin\" action=\"bypass -h admin_admin\" width=60 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td><td width=150><font color=\"LEVEL\">Config Server Panel</font></td><td width=60><button value=\"Panel2\" action=\"bypass -h admin_config_server2\" width=60 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr></table></center><br>");
 		replyMSG.append("<center><table width=260>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Auto loot</font> = " + Config.ALT_AUTO_LOOT
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_AUTO_LOOT
-				+ "\" action=\"bypass -h admin_set AutoLoot " + !Config.ALT_AUTO_LOOT
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Auto loot</font> = " + Settings.current().alt().autoLoot()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().autoLoot()
+				+ "\" action=\"bypass -h admin_set AutoLoot " + !Settings.current().alt().autoLoot()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Allow Discard Item</font> = " + Config.ALLOW_DISCARDITEM
-				+ "</td><td></td><td><button value=\"" + !Config.ALLOW_DISCARDITEM
-				+ "\" action=\"bypass -h admin_set AllowDiscardItem " + !Config.ALLOW_DISCARDITEM
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Allow Discard Item</font> = " + Settings.current().options().allowDiscardItem()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().options().allowDiscardItem()
+				+ "\" action=\"bypass -h admin_set AllowDiscardItem " + !Settings.current().options().allowDiscardItem()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Deep Blue Mobs Drop Rule</font> = " + Settings.current().other().useDeepBlueDropRules()
 				+ "</td><td></td><td><button value=\"" + !Settings.current().other().useDeepBlueDropRules()
 				+ "\" action=\"bypass -h admin_set UseDeepBlueDropRules " + !Settings.current().other().useDeepBlueDropRules()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Auto Destroy Item aft. sec.</font> = "
-				+ Config.AUTODESTROY_ITEM_AFTER
+				+ Settings.current().options().autoDestroyDroppedItemAfter()
 				+ "</td><td><edit var=\"menu_command\" width=40 height=15></td><td><button value=\"Set\" action=\"bypass -h admin_set AutoDestroyDroppedItemAfter $menu_command\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Rate EXP</font> = "
 				+ Settings.current().rates().rateXp()
@@ -583,11 +583,11 @@ public class AdminAdmin implements IAdminCommandHandler
 				+ Settings.current().other().raidMDefenceMultiplier()
 				+ "</td><td><edit var=\"menu_command10\" width=40 height=15></td><td><button value=\"Set\" action=\"bypass -h admin_set RaidMDefenceMultiplier $menu_command10\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("<tr><td><font color=\"LEVEL\">Alt Buff Time</font> = "
-				+ Config.ALT_BUFF_TIME
+				+ Settings.current().alt().buffTime()
 				+ "</td><td><edit var=\"menu_command11\" width=40 height=15></td><td><button value=\"Set\" action=\"bypass -h admin_set AltBuffTime $menu_command11\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
-		replyMSG.append("<tr><td><font color=\"LEVEL\">Alt game creation</font> = " + Config.ALT_GAME_CREATION
-				+ "</td><td></td><td><button value=\"" + !Config.ALT_GAME_CREATION
-				+ "\" action=\"bypass -h admin_set AltGameCreation " + !Config.ALT_GAME_CREATION
+		replyMSG.append("<tr><td><font color=\"LEVEL\">Alt game creation</font> = " + Settings.current().alt().gameCreation()
+				+ "</td><td></td><td><button value=\"" + !Settings.current().alt().gameCreation()
+				+ "\" action=\"bypass -h admin_set AltGameCreation " + !Settings.current().alt().gameCreation()
 				+ "\" width=40 height=15 back=\"L2UI_ct1.button_df\" fore=\"L2UI_ct1.button_df\"></td></tr>");
 		replyMSG.append("</table></body></html>");
 		

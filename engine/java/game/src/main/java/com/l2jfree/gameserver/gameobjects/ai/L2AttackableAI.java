@@ -19,6 +19,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_A
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_INTERACT;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Set;
 
 import com.l2jfree.gameserver.WorldRandom;
@@ -269,7 +270,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 			
 			// depending on config, do not allow mobs to attack _new_ players in peacezones,
 			// unless they are already following those players from outside the peacezone.
-			if (!Config.ALT_MOB_AGGRO_IN_PEACEZONE && target.isInsideZone(L2Zone.FLAG_PEACE))
+			if (!Settings.current().alt().mobAgroInPeaceZone() && target.isInsideZone(L2Zone.FLAG_PEACE))
 				return false;
 			
 			// Check if the actor is Aggressive
@@ -329,7 +330,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 				{
 					if (npc.getSpawn() != null)
 					{
-						final int range = Config.MAX_DRIFT_RANGE;
+						final int range = Settings.current().options().maxDriftRange();
 						if (!npc.isInsideRadius(npc.getSpawn().getLocx(), npc.getSpawn().getLocy(), npc.getSpawn()
 								.getLocz(), range + range, true, false))
 							intention = AI_INTENTION_ACTIVE;
@@ -641,7 +642,7 @@ public class L2AttackableAI extends L2CreatureAI implements Runnable
 					|| _actor instanceof L2GuardInstance)
 				return;
 			
-			final int range = Config.MAX_DRIFT_RANGE;
+			final int range = Settings.current().options().maxDriftRange();
 			
 			int x1;
 			int y1;

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.olympiad;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -38,7 +39,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -120,11 +120,11 @@ public final class Olympiad
 	private static final int[] HERO_IDS = { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
 			105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134 };
 	
-	private static final int COMP_START = Config.ALT_OLY_START_TIME; // 6PM
-	private static final int COMP_MIN = Config.ALT_OLY_MIN; // 00 mins
-	private static final long COMP_PERIOD = Config.ALT_OLY_CPERIOD; // 6 hours
-	protected static final long WEEKLY_PERIOD = Config.ALT_OLY_WPERIOD; // 1 week
-	protected static final long VALIDATION_PERIOD = Config.ALT_OLY_VPERIOD; // 24 hours
+	private static final int COMP_START = Settings.current().alt().olyStartTime(); // 6PM
+	private static final int COMP_MIN = Settings.current().alt().olyMin(); // 00 mins
+	private static final long COMP_PERIOD = Settings.current().alt().olyCPeriod(); // 6 hours
+	protected static final long WEEKLY_PERIOD = Settings.current().alt().olyWperiod(); // 1 week
+	protected static final long VALIDATION_PERIOD = Settings.current().alt().olyVperiod(); // 24 hours
 	
 	private static final int DEFAULT_POINTS = 18;
 	protected static final int WEEKLY_POINTS = 3;
@@ -640,7 +640,7 @@ public final class Olympiad
 		
 		for (Integer classList : getRegisteredClassBased().keySet())
 		{
-			if (getRegisteredClassBased().get(classList).size() >= Config.ALT_OLY_CLASSED)
+			if (getRegisteredClassBased().get(classList).size() >= Settings.current().alt().olyClassedParticipants())
 				result.add(classList);
 		}
 		
@@ -653,7 +653,7 @@ public final class Olympiad
 	
 	protected static boolean hasEnoughRegisteredNonClassed()
 	{
-		return Olympiad.getRegisteredNonClassBased().size() >= Config.ALT_OLY_NONCLASSED;
+		return Olympiad.getRegisteredNonClassBased().size() >= Settings.current().alt().olyNonClassedParticipants();
 	}
 	
 	protected static void clearRegistered()
@@ -1346,14 +1346,14 @@ public final class Olympiad
 			ResultSet rset;
 			if (classId == 132 || classId == 133)
 			{
-				if (Config.ALT_OLY_SHOW_MONTHLY_WINNERS)
+				if (Settings.current().alt().olyShowMonthlyWinners())
 					statement = con.prepareStatement(GET_EACH_CLASS_LEADER_SOULHOUND);
 				else
 					statement = con.prepareStatement(GET_EACH_CLASS_LEADER_SOULHOUND_CURRENT);
 			}
 			else
 			{
-				if (Config.ALT_OLY_SHOW_MONTHLY_WINNERS)
+				if (Settings.current().alt().olyShowMonthlyWinners())
 					statement = con.prepareStatement(GET_EACH_CLASS_LEADER);
 				else
 					statement = con.prepareStatement(GET_EACH_CLASS_LEADER_CURRENT);
@@ -1398,23 +1398,23 @@ public final class Olympiad
 			return 0;
 		
 		int rank = _noblesRank.get(objId);
-		int points = (player.isHero() ? Config.ALT_OLY_HERO_POINTS : 0);
+		int points = (player.isHero() ? Settings.current().alt().olyHeroPoints() : 0);
 		switch (rank)
 		{
 			case 1:
-				points += Config.ALT_OLY_RANK1_POINTS;
+				points += Settings.current().alt().olyRank1Points();
 				break;
 			case 2:
-				points += Config.ALT_OLY_RANK2_POINTS;
+				points += Settings.current().alt().olyRank2Points();
 				break;
 			case 3:
-				points += Config.ALT_OLY_RANK3_POINTS;
+				points += Settings.current().alt().olyRank3Points();
 				break;
 			case 4:
-				points += Config.ALT_OLY_RANK4_POINTS;
+				points += Settings.current().alt().olyRank4Points();
 				break;
 			default:
-				points += Config.ALT_OLY_RANK5_POINTS;
+				points += Settings.current().alt().olyRank5Points();
 		}
 		
 		if (clear)
@@ -1423,7 +1423,7 @@ public final class Olympiad
 			updateNobleStats(objId, noble);
 		}
 		
-		points *= Config.ALT_OLY_GP_PER_POINT;
+		points *= Settings.current().alt().olyGPPerPoint();
 		
 		return points;
 	}
@@ -1564,7 +1564,7 @@ public final class Olympiad
 	public static synchronized void logResult(String playerOne, String playerTwo, Double p1hp, Double p2hp, int p1dmg,
 			int p2dmg, String result, int points, String classed)
 	{
-		if (!Config.ALT_OLY_LOG_FIGHTS)
+		if (!Settings.current().alt().alyOlyLogFights())
 			return;
 		
 		SimpleDateFormat formatter;

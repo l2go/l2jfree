@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -27,7 +28,6 @@ import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -214,9 +214,9 @@ public class FourSepulchersManager extends BossLair
 			tmp.set(Calendar.HOUR, Calendar.getInstance().get(Calendar.HOUR) - 1);
 		tmp.set(Calendar.MINUTE, _newCycleMin);
 		_coolDownTimeEnd = tmp.getTimeInMillis();
-		_entryTimeEnd = _coolDownTimeEnd + Config.ALT_FS_TIME_ENTRY * 60000;
-		_warmUpTimeEnd = _entryTimeEnd + Config.ALT_FS_TIME_WARMUP * 60000;
-		_attackTimeEnd = _warmUpTimeEnd + Config.ALT_FS_TIME_ATTACK * 60000;
+		_entryTimeEnd = _coolDownTimeEnd + Settings.current().alt().timeOfEntry() * 60000;
+		_warmUpTimeEnd = _entryTimeEnd + Settings.current().alt().timeOfWarmUp() * 60000;
+		_attackTimeEnd = _warmUpTimeEnd + Settings.current().alt().timeOfAttack() * 60000;
 	}
 	
 	protected void cleanUp()
@@ -857,7 +857,7 @@ public class FourSepulchersManager extends BossLair
 					_log.warn("Player " + player.getName() + "(" + player.getObjectId()
 							+ ") tried to cheat in four sepulchers.");
 					Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName()
-							+ " tried to enter four sepulchers with invalid npc id.", Config.DEFAULT_PUNISH);
+							+ " tried to enter four sepulchers with invalid npc id.", Settings.current().options().defaultPunish());
 				}
 				return;
 		}
@@ -868,9 +868,9 @@ public class FourSepulchersManager extends BossLair
 			return;
 		}
 		
-		if (Config.ALT_FS_PARTY_MEMBER_COUNT > 1)
+		if (Settings.current().alt().numberOfNecessaryPartyMembers() > 1)
 		{
-			if (!player.isInParty() || player.getParty().getMemberCount() < Config.ALT_FS_PARTY_MEMBER_COUNT)
+			if (!player.isInParty() || player.getParty().getMemberCount() < Settings.current().alt().numberOfNecessaryPartyMembers())
 			{
 				showHtmlFile(player, npcId + "-SP.htm", npc, null);
 				return;
@@ -968,7 +968,7 @@ public class FourSepulchersManager extends BossLair
 		int driftx;
 		int drifty;
 		
-		if (Config.ALT_FS_PARTY_MEMBER_COUNT > 1)
+		if (Settings.current().alt().numberOfNecessaryPartyMembers() > 1)
 		{
 			List<L2Player> members = new ArrayList<L2Player>();
 			for (L2Player mem : player.getParty().getPartyMembers())
@@ -1505,13 +1505,13 @@ public class FourSepulchersManager extends BossLair
 			{
 				Calendar tmp = Calendar.getInstance();
 				tmp.setTimeInMillis(WorldClock.current().millis() - _warmUpTimeEnd);
-				if (tmp.get(Calendar.MINUTE) + 5 < Config.ALT_FS_TIME_ATTACK)
+				if (tmp.get(Calendar.MINUTE) + 5 < Settings.current().alt().timeOfAttack())
 				{
 					managerSay((byte)tmp.get(Calendar.MINUTE)); // Byte because minute cannot be more than 59
 					ThreadPoolManager.getInstance().schedule(new ManagerSay(), 5 * 60000);
 				}
 				// Attack time ending chat
-				else if (tmp.get(Calendar.MINUTE) + 5 >= Config.ALT_FS_TIME_ATTACK)
+				else if (tmp.get(Calendar.MINUTE) + 5 >= Settings.current().alt().timeOfAttack())
 				{
 					managerSay((byte)90); // Sending a unique Id :D
 				}
@@ -1538,7 +1538,7 @@ public class FourSepulchersManager extends BossLair
 			if (_firstTimeRun)
 				interval = _entryTimeEnd - WorldClock.current().millis();
 			else
-				interval = Config.ALT_FS_TIME_ENTRY * 60000; // else use stupid method
+				interval = Settings.current().alt().timeOfEntry() * 60000; // else use stupid method
 			// Launching saying process...
 			ThreadPoolManager.getInstance().execute(new ManagerSay());
 			_changeWarmUpTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeWarmUpTime(), interval);
@@ -1567,7 +1567,7 @@ public class FourSepulchersManager extends BossLair
 			if (_firstTimeRun)
 				interval = _warmUpTimeEnd - WorldClock.current().millis();
 			else
-				interval = Config.ALT_FS_TIME_WARMUP * 60000;
+				interval = Settings.current().alt().timeOfWarmUp() * 60000;
 			_changeAttackTimeTask = ThreadPoolManager.getInstance().schedule(new ChangeAttackTime(), interval);
 			
 			if (_changeWarmUpTimeTask != null)
@@ -1625,7 +1625,7 @@ public class FourSepulchersManager extends BossLair
 			if (_firstTimeRun)
 				interval = _attackTimeEnd - WorldClock.current().millis();
 			else
-				interval = Config.ALT_FS_TIME_ATTACK * 60000;
+				interval = Settings.current().alt().timeOfAttack() * 60000;
 			_changeCoolDownTimeTask =
 					ThreadPoolManager.getInstance().schedule(new ChangeCoolDownTime(), interval);
 			

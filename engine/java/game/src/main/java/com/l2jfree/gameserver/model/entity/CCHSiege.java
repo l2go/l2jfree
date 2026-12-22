@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -109,7 +110,7 @@ public final class CCHSiege extends AbstractSiege
 	private int calculateRepChange(L2Clan winner, L2Clan loser)
 	{
 		int result = 300;
-		if (!Config.ALT_CCH_REPUTATION || winner == null || loser == null)
+		if (!Settings.current().alt().clanHallSiegeReputation() || winner == null || loser == null)
 			return result;
 		// absolutely custom
 		if (winner.getReputationScore() < loser.getReputationScore())

@@ -31,6 +31,7 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ShortCutRegister;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * Format (ch) dd
@@ -94,7 +95,7 @@ public final class RequestExEnchantSkillUntrain extends L2ClientPacket
 
 		if (!skill.canTeachBy(npcid) || !skill.getCanLearn(player.getClassId()))
 		{
-			if (!Config.ALT_GAME_SKILL_LEARN)
+			if (!Settings.current().alt().gameSkillLearn())
 			{
 				sendPacket(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Client "+getClient()+" tried to learn skill that he can't!!!", IllegalPlayerAction.PUNISH_KICK);
@@ -125,14 +126,14 @@ public final class RequestExEnchantSkillUntrain extends L2ClientPacket
 		//int rate = esd.getRate(player);
 		
 		L2ItemInstance spb = player.getInventory().getItemByItemId(reqItemId);
-		if (Config.ALT_ES_SP_BOOK_NEEDED && spb == null) //if (Config.ES_SP_BOOK_NEEDED && usesBook)  dissabled till official info - will request book for each untrain
+		if (Settings.current().alt().enchantSkillSpBookNeeded() && spb == null) //if (Config.ES_SP_BOOK_NEEDED && usesBook)  dissabled till official info - will request book for each untrain
 		{
 			requestFailed(SystemMessageId.YOU_DONT_HAVE_ALL_ITENS_NEEDED_TO_UNTRAIN_SKILL_ENCHANT);
 			return;
 		}
 		
 		boolean check = true;
-		if (Config.ALT_ES_SP_BOOK_NEEDED) //if (Config.ES_SP_BOOK_NEEDED && usesBook)  dissabled till official info - will request book for each untrain
+		if (Settings.current().alt().enchantSkillSpBookNeeded()) //if (Config.ES_SP_BOOK_NEEDED && usesBook)  dissabled till official info - will request book for each untrain
 			check &= player.destroyItem("Consume", spb.getObjectId(), 1, trainer, true);
 		check &= player.getStat().addSp((requiredSp * 8) / 10);
 		

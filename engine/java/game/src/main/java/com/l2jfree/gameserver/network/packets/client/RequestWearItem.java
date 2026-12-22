@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 import java.util.concurrent.Future;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -114,7 +114,7 @@ public class RequestWearItem extends L2ClientPacket
 		}
 		
 		// If Alternate rule Karma punishment is set to true, forbid Wear to player with Karma
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && _activeChar.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanShop() && _activeChar.getKarma() > 0)
 		{
 			sendAF();
 			return;
@@ -192,7 +192,7 @@ public class RequestWearItem extends L2ClientPacket
 			weight += template.getWeight();
 			slots++;
 			
-			totalPrice += Config.WEAR_PRICE;
+			totalPrice += Settings.current().options().wearPrice();
 			if (totalPrice > PlayerInventory.MAX_ADENA)
 			{
 				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
@@ -230,7 +230,7 @@ public class RequestWearItem extends L2ClientPacket
 			/* Already done. Verify and remove?
 			if (!list.containsItemId(itemId))
 			{
-				Util.handleIllegalPlayerAction(_activeChar,"Warning!! Character "+_activeChar.getName()+" of account "+_activeChar.getAccountName()+" sent a false BuyList list_id.",Config.DEFAULT_PUNISH);
+				Util.handleIllegalPlayerAction(_activeChar,"Warning!! Character "+_activeChar.getName()+" of account "+_activeChar.getAccountName()+" sent a false BuyList list_id.",Settings.current().options().defaultPunish());
 				return;
 			}
 			*/
@@ -262,7 +262,7 @@ public class RequestWearItem extends L2ClientPacket
 		if (_removeWearItemsTask == null)
 			_removeWearItemsTask =
 					ThreadPoolManager.getInstance()
-							.schedule(new RemoveWearItemsTask(), Config.WEAR_DELAY * 1000);
+							.schedule(new RemoveWearItemsTask(), Settings.current().options().wearDelay() * 1000);
 		
 		sendAF();
 	}

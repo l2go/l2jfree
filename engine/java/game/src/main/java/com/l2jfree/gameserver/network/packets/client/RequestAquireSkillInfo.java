@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillSpellbookTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -32,6 +31,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.AcquireSkillInfo;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet that is sent by the client when a player selects a
@@ -173,9 +173,9 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredSp, 0);
 			int spbId = -1;
-			if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Config.DIVINE_SP_BOOK_NEEDED)
+			if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Settings.current().alt().divineInspirationSpBookNeeded())
 				spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, _level);
-			else if (Config.ALT_SP_BOOK_NEEDED && _level == 1)
+			else if (Settings.current().alt().spBookNeeded() && _level == 1)
 				spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill);
 			
 			if (spbId > -1)
@@ -209,7 +209,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			}
 			
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredRep, 2);
-			if (Config.ALT_LIFE_CRYSTAL_NEEDED)
+			if (Settings.current().alt().lifeCrystalNeeded())
 				asi.addRequirement(1, itemId, (int)itemCount, 0);
 			sendPacket(asi);
 			asi = null;

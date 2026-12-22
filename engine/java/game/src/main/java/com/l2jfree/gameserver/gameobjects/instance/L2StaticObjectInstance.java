@@ -36,6 +36,7 @@ import com.l2jfree.gameserver.network.packets.server.ChairSit;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
 import com.l2jfree.gameserver.network.packets.server.ShowTownMap;
 import com.l2jfree.gameserver.network.packets.server.StaticObject;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author godson
@@ -318,7 +319,7 @@ public class L2StaticObjectInstance extends L2Creature
 			return false;
 		if (c.getHasCastle() != throneCastle.getCastleId())
 			return false;
-		if (Config.ALT_ONLY_CLANLEADER_CAN_SIT_ON_THRONE && !player.isClanLeader())
+		if (Settings.current().alt().onlyClanleaderCanSitOnThrone() && !player.isClanLeader())
 			return false;
 		
 		setOccupier(player);

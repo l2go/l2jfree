@@ -218,7 +218,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 			switch (cmdChoice)
 			{
 				case 0: // Subclass change menu
-					if (Config.ALT_GAME_SUBCLASS_EVERYWHERE)
+					if (Settings.current().alt().subclassEverywhere())
 						html.setFile("data/html/villagemaster/SubClass.htm");
 					else if (getVillageMasterRace() == Race.Kamael)
 					{
@@ -237,7 +237,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 					break;
 				case 1: // Add Subclass - Initial
 					// Avoid giving player an option to add a new sub class, if they have three already.
-					if (player.getTotalSubClasses() >= Config.ALT_MAX_SUBCLASS)
+					if (player.getTotalSubClasses() >= Settings.current().alt().maxSubclass())
 					{
 						if (player.getRace() != Race.Kamael)
 							html.setFile("data/html/villagemaster/SubClass_Fail.htm");
@@ -371,7 +371,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 						allowAddition = false;
 					}
 					
-					if (player.getTotalSubClasses() >= Config.ALT_MAX_SUBCLASS)
+					if (player.getTotalSubClasses() >= Settings.current().alt().maxSubclass())
 					{
 						allowAddition = false;
 					}
@@ -399,7 +399,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 					 *
 					 * If they both exist, remove both unique items and continue with adding the sub-class.
 					 */
-					if (!Config.ALT_GAME_SUBCLASS_WITHOUT_QUESTS && allowAddition)
+					if (!Settings.current().alt().subClassWithoutQuests() && allowAddition)
 					{
 						QuestState qs = player.getQuestState("234_FatesWhisper");
 						if (qs == null || !qs.isCompleted())
@@ -487,7 +487,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 					return;
 				case 6: // Change/Cancel Subclass - Choice
 					// validity check
-					if (paramOne < 1 || paramOne > Config.ALT_MAX_SUBCLASS)
+					if (paramOne < 1 || paramOne > Settings.current().alt().maxSubclass())
 						return;
 					
 					subsAvailable = getAvailableSubClasses(player);
@@ -1216,7 +1216,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 	 */
 	private final boolean checkVillageMaster(ClassId pclass)
 	{
-		if (Config.ALT_GAME_SUBCLASS_EVERYWHERE)
+		if (Settings.current().alt().subclassEverywhere())
 			return true;
 		
 		final Race npcRace = getVillageMasterRace();

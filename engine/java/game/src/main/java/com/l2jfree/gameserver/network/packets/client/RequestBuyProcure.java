@@ -16,7 +16,6 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import static com.l2jfree.gameserver.gameobjects.L2Npc.INTERACTION_DISTANCE;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -90,7 +89,7 @@ public class RequestBuyProcure extends L2ClientPacket
 			return;
 		}
 		
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanShop() && player.getKarma() > 0)
 		{
 			sendPacket(ActionFailed.STATIC_PACKET);
 			return;

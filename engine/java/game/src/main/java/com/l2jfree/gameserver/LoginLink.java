@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -123,7 +124,7 @@ public final class LoginLink implements WorldPort
 			_address = new WorldAddress(WorldAddress.netConfig(Config.EXTERNAL_HOSTNAME, Config.INTERNAL_HOSTNAME,
 					Config.SUBNETWORKS),
 					Config.IP_UPDATE_TIME);
-			_status = Config.SERVER_GMONLY ? ServerStatus.STATUS_GM_ONLY : ServerStatus.STATUS_AUTO;
+			_status = Settings.current().options().serverGMOnly() ? ServerStatus.STATUS_GM_ONLY : ServerStatus.STATUS_AUTO;
 			_login = login;
 			_sessions = new PlaySessions<L2Client>(login, new GameClients());
 		}
@@ -190,8 +191,8 @@ public final class LoginLink implements WorldPort
 	public WorldStatus status()
 	{
 		return new WorldStatus(Config.SERVER_ID, _status, Config.PORT_GAME, sessions().inWorldCount(),
-				Config.MAXIMUM_ONLINE_USERS, Config.SERVER_AGE_LIM, Config.SERVER_PVP, Config.SERVER_LIST_CLOCK,
-				Config.SERVER_LIST_BRACKET, Config.SERVER_LIST_TESTSERVER, Config.SERVER_BIT_3, Config.SERVER_BIT_1);
+				Config.MAXIMUM_ONLINE_USERS, Settings.current().options().serverAgeLimitation(), Settings.current().options().serverPvPEnabled(), Settings.current().options().serverListClock(),
+				Settings.current().options().serverListBrackets(), Settings.current().options().testServer(), Settings.current().options().hideServerName(), Settings.current().options().serverB1UNK());
 	}
 
 	@Override
@@ -272,28 +273,35 @@ public final class LoginLink implements WorldPort
 				}
 				break;
 			case SERVER_LIST_UNK:
-				Config.SERVER_BIT_1 = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withServerB1UNK(value > 0)));
 				break;
 			case SERVER_LIST_CLOCK:
-				Config.SERVER_LIST_CLOCK = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withServerListClock(value > 0)));
 				break;
 			case SERVER_LIST_HIDE_NAME:
-				Config.SERVER_BIT_3 = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withHideServerName(value > 0)));
 				break;
 			case TEST_SERVER:
-				Config.SERVER_LIST_TESTSERVER = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withTestServer(value > 0)));
 				break;
 			case SERVER_LIST_BRACKETS:
-				Config.SERVER_LIST_BRACKET = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withServerListBrackets(value > 0)));
 				break;
 			case SERVER_LIST_MAX_PLAYERS:
 				Config.MAXIMUM_ONLINE_USERS = value;
 				break;
 			case SERVER_LIST_PVP:
-				Config.SERVER_PVP = (value > 0);
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withServerPvPEnabled(value > 0)));
 				break;
 			case SERVER_AGE_LIMITATION:
-				Config.SERVER_AGE_LIM = value;
+				WorldServices.publish(
+						settings -> settings.withOptions(settings.options().withServerAgeLimitation(value)));
 				break;
 			case NONE:
 			default:

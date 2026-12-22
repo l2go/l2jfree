@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -70,7 +71,7 @@ public class SiegeGuardManager
 	 */
 	public void spawnSiegeGuard()
 	{
-		if (!Config.ALT_SPAWN_SIEGE_GUARD)
+		if (!Settings.current().alt().spawnSiegeGuard())
 			return;
 		try
 		{

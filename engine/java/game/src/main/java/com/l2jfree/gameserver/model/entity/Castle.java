@@ -28,7 +28,6 @@ import java.util.Map;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -456,7 +455,7 @@ public class Castle extends Siegeable<Siege>
 		if (clan != null)
 		{
 			_formerOwner = clan;
-			if (Config.ALT_REMOVE_CASTLE_CIRCLETS)
+			if (Settings.current().alt().removeCastleCirclets())
 			{
 				CastleManager.getInstance().removeCirclet(_formerOwner, getCastleId());
 			}
@@ -496,7 +495,7 @@ public class Castle extends Siegeable<Siege>
 				if (_formerOwner == null)
 				{
 					_formerOwner = oldOwner;
-					if (Config.ALT_REMOVE_CASTLE_CIRCLETS)
+					if (Settings.current().alt().removeCastleCirclets())
 						CastleManager.getInstance().removeCirclet(_formerOwner, getCastleId());
 				}
 				
@@ -553,7 +552,7 @@ public class Castle extends Siegeable<Siege>
 		
 		stopUpdateTask();
 		if (delayed)
-			delayed = Config.ALT_TAX_CHANGE_DELAYED;
+			delayed = Settings.current().alt().castleTaxChangeDelayed();
 		Connection con = null;
 		try
 		{

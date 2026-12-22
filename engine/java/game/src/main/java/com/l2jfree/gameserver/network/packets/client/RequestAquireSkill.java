@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillSpellbookTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -41,6 +40,7 @@ import com.l2jfree.gameserver.network.packets.server.PledgeSkillList;
 import com.l2jfree.gameserver.network.packets.server.ShortCutRegister;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 
@@ -98,7 +98,7 @@ public class RequestAquireSkill extends L2ClientPacket
 			return;
 		}
 		
-		if (!Config.ALT_GAME_SKILL_LEARN)
+		if (!Settings.current().alt().gameSkillLearn())
 			player.setSkillLearningClassId(player.getClassId());
 		
 		// already knows the skill with this level
@@ -219,7 +219,7 @@ public class RequestAquireSkill extends L2ClientPacket
 					_requiredSp = SkillTreeTable.getInstance().getSkillCost(player, skill);
 				}
 				
-				if (counts == 0 && !Config.ALT_GAME_SKILL_LEARN)
+				if (counts == 0 && !Settings.current().alt().gameSkillLearn())
 				{
 					sendPacket(ActionFailed.STATIC_PACKET);
 					Util.handleIllegalPlayerAction(player, "Player " + player.getName()
@@ -231,9 +231,9 @@ public class RequestAquireSkill extends L2ClientPacket
 				{
 					int spbId = -1;
 					// divine inspiration require book for each level
-					if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Config.DIVINE_SP_BOOK_NEEDED)
+					if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Settings.current().alt().divineInspirationSpBookNeeded())
 						spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, _level);
-					else if (Config.ALT_SP_BOOK_NEEDED)
+					else if (Settings.current().alt().spBookNeeded())
 						spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill);
 					
 					if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION || skill.getLevel() == 1 && spbId > -1)
@@ -344,7 +344,7 @@ public class RequestAquireSkill extends L2ClientPacket
 				
 				if (player.getClan().getReputationScore() >= repCost)
 				{
-					if (Config.ALT_LIFE_CRYSTAL_NEEDED)
+					if (Settings.current().alt().lifeCrystalNeeded())
 					{
 						if (!player.destroyItemByItemId("Consume", itemId, itemCount, trainer, false))
 						{

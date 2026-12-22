@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -28,6 +27,7 @@ import com.l2jfree.gameserver.model.skills.templates.L2EffectType;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class Potions implements IItemHandler
 {
@@ -66,13 +66,13 @@ public class Potions implements IItemHandler
 		switch (itemId)
 		{
 			case 726: // Custom Mana Drug, xml: 9007
-				if (Config.ALT_MANA_POTIONS)
+				if (Settings.current().alt().allowManaPotions())
 					usePotion(activeChar, 9007, 1);
 				else
 					playable.sendPacket(SystemMessageId.NOTHING_HAPPENED);
 				break;
 			case 728: // Custom Mana Potion, xml: 9008
-				if (Config.ALT_MANA_POTIONS)
+				if (Settings.current().alt().allowManaPotions())
 					usePotion(activeChar, 9008, 1);
 				else
 					playable.sendPacket(SystemMessageId.NOTHING_HAPPENED);

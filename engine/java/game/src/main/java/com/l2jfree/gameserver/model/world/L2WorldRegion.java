@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.world;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Arrays;
 import java.util.concurrent.ScheduledFuture;
 
@@ -21,7 +22,6 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -59,7 +59,7 @@ public final class L2WorldRegion
 	private L2SpecialMapRegion[] _specialMapRegions = new L2SpecialMapRegion[0];
 	private L2MapArea[] _mapAreas = new L2MapArea[0];
 	
-	private volatile boolean _active = Config.GRIDS_ALWAYS_ON;
+	private volatile boolean _active = Settings.current().options().gridsAlwaysOn();
 	private ScheduledFuture<?> _neighborsTask;
 	
 	public L2WorldRegion(int pTileX, int pTileY)
@@ -320,7 +320,7 @@ public final class L2WorldRegion
 			// then, set a timer to activate the neighbors
 			_neighborsTask =
 					ThreadPoolManager.getInstance().schedule(new NeighborsTask(true),
-							1000 * Config.GRID_NEIGHBOR_TURNON_TIME);
+							1000 * Settings.current().options().gridNeighborTurnOnTime());
 		}
 	}
 	
@@ -343,7 +343,7 @@ public final class L2WorldRegion
 			// suggest means: first check if a neighbor has L2Players in it.  If not, deactivate.
 			_neighborsTask =
 					ThreadPoolManager.getInstance().schedule(new NeighborsTask(false),
-							1000 * Config.GRID_NEIGHBOR_TURNOFF_TIME);
+							1000 * Settings.current().options().gridNeighborTurnOffTime());
 		}
 	}
 	
@@ -355,7 +355,7 @@ public final class L2WorldRegion
 	 */
 	public void addVisibleObject(L2Object object, boolean addToKnownLists)
 	{
-		if (Config.ASSERT)
+		if (Settings.current().options().assertions())
 			assert object.getWorldRegion() == this;
 		
 		if (object == null)
@@ -365,7 +365,7 @@ public final class L2WorldRegion
 		{
 			_playables.add((L2Playable)object);
 			
-			if (shouldStartActivation(Config.GRIDS_ALWAYS_ON, !_playables.isEmpty(), isActive()))
+			if (shouldStartActivation(Settings.current().options().gridsAlwaysOn(), !_playables.isEmpty(), isActive()))
 				startActivation();
 		}
 		
@@ -393,7 +393,7 @@ public final class L2WorldRegion
 	 */
 	public void removeVisibleObject(L2Object object, boolean removeFromKnownlist)
 	{
-		if (Config.ASSERT)
+		if (Settings.current().options().assertions())
 			assert object.getWorldRegion() == this || object.getWorldRegion() == null;
 		
 		if (object == null)
@@ -405,7 +405,7 @@ public final class L2WorldRegion
 		{
 			_playables.remove((L2Playable)object);
 			
-			if (!Config.GRIDS_ALWAYS_ON && _playables.isEmpty())
+			if (!Settings.current().options().gridsAlwaysOn() && _playables.isEmpty())
 				startDeactivation();
 		}
 		

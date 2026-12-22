@@ -117,13 +117,13 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		}
 		
 		// Alt game - Karma punishment
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanUseWareHouse() && player.getKarma() > 0)
 		{
 			sendAF();
 			return;
 		}
 		
-		if (Config.ALT_MEMBERS_CAN_WITHDRAW_FROM_CLANWH)
+		if (Settings.current().alt().membersCanWithdrawFromClanWH())
 		{
 			if (warehouse instanceof ClanWarehouse && !L2Clan.checkPrivileges(player, L2Clan.CP_CL_VIEW_WAREHOUSE))
 			{
@@ -149,7 +149,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 				Util.handleIllegalPlayerAction(player, "Warning!! Character "
 						+ player.getName() + " of account "
 						+ player.getAccountName() + " tried to withdraw non-existent item from warehouse.",
-						Config.DEFAULT_PUNISH);
+						Settings.current().options().defaultPunish());
 				*/
 				requestFailed(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
 				return;
@@ -182,7 +182,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		}
 		
 		// Proceed to the transfer
-		InventoryUpdate playerIU = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+		InventoryUpdate playerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 		for (WarehouseItem i : _items)
 		{
 			L2ItemInstance oldItem = warehouse.getItemByObjectId(i.getObjectId());

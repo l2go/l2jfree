@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -26,7 +27,6 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -113,7 +113,7 @@ public class CursedWeapon
 				
 				// Destroy
 				L2ItemInstance removedItem = _player.getInventory().destroyItemByItemId("", _itemId, 1, _player, null);
-				if (!Config.FORCE_INVENTORY_UPDATE)
+				if (!Settings.current().options().forceInventoryUpdate())
 				{
 					InventoryUpdate iu = new InventoryUpdate();
 					if (removedItem.getCount() == 0)
@@ -180,7 +180,7 @@ public class CursedWeapon
 			{
 				// Destroy
 				L2ItemInstance removedItem = _player.getInventory().destroyItemByItemId("", _itemId, 1, _player, null);
-				if (!Config.FORCE_INVENTORY_UPDATE)
+				if (!Settings.current().options().forceInventoryUpdate())
 				{
 					InventoryUpdate iu = new InventoryUpdate();
 					if (removedItem.getCount() == 0)
@@ -440,7 +440,7 @@ public class CursedWeapon
 		_player.getStatus().setCurrentCp(_player.getMaxCp());
 		
 		// Refresh inventory
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addItem(_item);

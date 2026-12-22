@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.handler.voicedcommands;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IVoicedCommandHandler;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class Offline implements IVoicedCommandHandler
 {
@@ -27,14 +27,14 @@ public class Offline implements IVoicedCommandHandler
 	@Override
 	public boolean useVoicedCommand(String command, L2Player activeChar, String target)
 	{
-		if (!Config.ALLOW_OFFLINE_TRADE)
+		if (!Settings.current().options().allowOfflineTrade())
 			return false;
 		
 		switch (activeChar.getPrivateStoreType())
 		{
 			case L2Player.STORE_PRIVATE_MANUFACTURE:
 			{
-				if (!Config.ALLOW_OFFLINE_TRADE_CRAFT)
+				if (!Settings.current().options().allowOfflineTradeCraft())
 					break;
 			}
 			//$FALL-THROUGH$
@@ -44,10 +44,10 @@ public class Offline implements IVoicedCommandHandler
 			{
 				if (activeChar.isInsideZone(L2Zone.FLAG_PEACE) || activeChar.isGM())
 				{
-					if (Config.OFFLINE_TRADE_PRICE > 0)
+					if (Settings.current().options().offlineTradePrice() > 0)
 					{
 						if (activeChar.getInventory().destroyItemByItemId("offlinetrade",
-								Config.OFFLINE_TRADE_PRICE_ITEM, Config.OFFLINE_TRADE_PRICE, null, null) != null)
+								Settings.current().options().offlineTradePriceItem(), Settings.current().options().offlineTradePrice(), null, null) != null)
 							activeChar.enterOfflineMode();
 						else
 							activeChar.sendPacket(SystemMessageId.NOT_ENOUGH_ITEMS);

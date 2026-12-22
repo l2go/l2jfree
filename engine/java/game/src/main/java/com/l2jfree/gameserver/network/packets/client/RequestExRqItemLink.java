@@ -14,13 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ExRpItemLink;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 
@@ -50,7 +50,7 @@ public class RequestExRqItemLink extends L2ClientPacket
 		L2Object object = L2World.getInstance().findObject(_objectId);
 		if (object instanceof L2ItemInstance)
 			sendPacket(new ExRpItemLink((L2ItemInstance)object));
-		else if (object != null && Config.BAN_CLIENT_EMULATORS)
+		else if (object != null && Settings.current().options().autoBanClientEmulators())
 			Util.handleIllegalPlayerAction(player, "Fake item link packet! " + player,
 					IllegalPlayerAction.PUNISH_KICKBAN);
 		

@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.knownlist;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
@@ -62,7 +62,7 @@ public class GuardKnownList extends AttackableKnownList
 					getActiveChar().getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE, null);
 			}
 		}
-		else if (Config.ALLOW_GUARDS && getActiveChar().isInActiveRegion() && object instanceof L2MonsterInstance)
+		else if (Settings.current().options().allowGuards() && getActiveChar().isInActiveRegion() && object instanceof L2MonsterInstance)
 		{
 			// Check if the object added is an aggressive L2MonsterInstance
 			L2MonsterInstance mob = (L2MonsterInstance)object;

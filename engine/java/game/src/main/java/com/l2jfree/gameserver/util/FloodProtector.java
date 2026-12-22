@@ -15,9 +15,9 @@
 package com.l2jfree.gameserver.util;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * Flood protector
@@ -31,11 +31,11 @@ public final class FloodProtector
 		USEITEM(100),
 		ROLLDICE(4200),
 		FIREWORK(4200),
-		GLOBAL_CHAT(Config.GLOBAL_CHAT_TIME * GameTimeManager.MILLIS_IN_TICK),
-		TRADE_CHAT(Config.TRADE_CHAT_TIME * GameTimeManager.MILLIS_IN_TICK),
+		GLOBAL_CHAT(Settings.current().options().globalChatTime() * GameTimeManager.MILLIS_IN_TICK),
+		TRADE_CHAT(Settings.current().options().tradeChatTime() * GameTimeManager.MILLIS_IN_TICK),
 		ITEMPETSUMMON(1600),
 		HEROVOICE(10000),
-		SOCIAL(Config.SOCIAL_TIME * GameTimeManager.MILLIS_IN_TICK),
+		SOCIAL(Settings.current().options().socialTime() * GameTimeManager.MILLIS_IN_TICK),
 		SUBCLASS(500),
 		DROPITEM(500),
 		MULTISELL(500),

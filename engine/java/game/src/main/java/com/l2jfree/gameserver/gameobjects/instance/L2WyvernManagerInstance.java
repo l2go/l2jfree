@@ -26,6 +26,7 @@ import com.l2jfree.gameserver.model.sevensigns.SevenSigns;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class L2WyvernManagerInstance extends L2Npc
 {
@@ -86,7 +87,7 @@ public class L2WyvernManagerInstance extends L2Npc
 			
 			// Wyvern requires Config.MANAGER_CRYSTAL_COUNT crystal for ride...
 			if (player.getInventory().getItemByItemId(1460) != null
-					&& player.getInventory().getItemByItemId(1460).getCount() >= Config.ALT_MANAGER_CRYSTAL_COUNT)
+					&& player.getInventory().getItemByItemId(1460).getCount() >= Settings.current().alt().managerCrystalCount())
 			{
 				if (!player.disarmWeapons(true))
 					return;
@@ -99,7 +100,7 @@ public class L2WyvernManagerInstance extends L2Npc
 				
 				if (player.mount(12621, 0, true))
 				{
-					player.getInventory().destroyItemByItemId("Wyvern", 1460, Config.ALT_MANAGER_CRYSTAL_COUNT, player,
+					player.getInventory().destroyItemByItemId("Wyvern", 1460, Settings.current().alt().managerCrystalCount(), player,
 							player.getTarget());
 					player.addSkill(SkillTable.getInstance().getInfo(4289, 1));
 					player.sendMessage("The Wyvern has been summoned successfully!");
@@ -110,7 +111,7 @@ public class L2WyvernManagerInstance extends L2Npc
 				if (!isCastleManager())
 					sendNotPossibleMessage(player);
 				
-				player.sendMessage("You need " + Config.ALT_MANAGER_CRYSTAL_COUNT + " Crystals: B Grade.");
+				player.sendMessage("You need " + Settings.current().alt().managerCrystalCount() + " Crystals: B Grade.");
 			}
 		}
 	}
@@ -161,7 +162,7 @@ public class L2WyvernManagerInstance extends L2Npc
 		html.setFile(filename);
 		html.replace("%objectId%", String.valueOf(getObjectId()));
 		html.replace("%npcname%", getName());
-		html.replace("%count%", String.valueOf(Config.ALT_MANAGER_CRYSTAL_COUNT));
+		html.replace("%count%", String.valueOf(Settings.current().alt().managerCrystalCount()));
 		player.sendPacket(html);
 	}
 	
@@ -184,7 +185,7 @@ public class L2WyvernManagerInstance extends L2Npc
 	{
 		NpcHtmlMessage html = new NpcHtmlMessage(1);
 		html.setFile("data/html/wyvernmanager/fortress-wyvernmanager-notpossible.htm");
-		html.replace("%count%", String.valueOf(Config.ALT_MANAGER_CRYSTAL_COUNT));
+		html.replace("%count%", String.valueOf(Settings.current().alt().managerCrystalCount()));
 		player.sendPacket(html);
 	}
 }

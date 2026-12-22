@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.StringTokenizer;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.MultisellTable;
 import com.l2jfree.gameserver.datatables.RecipeTable;
@@ -120,10 +119,10 @@ public class L2CraftManagerInstance extends L2NpcInstance
 						int _crystalId = 1457 + _item.getItem().getCrystalType();
 						
 						int _price =
-								(int)(Config.ALT_CRAFT_PRICE * _count * ItemTable.getInstance().getTemplate(_crystalId)
+								(int)(Settings.current().alt().craftManagerPriceMultiplier() * _count * ItemTable.getInstance().getTemplate(_crystalId)
 										.getReferencePrice());
 						if (_price == 0)
-							_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+							_price = Settings.current().alt().craftManagerDefaultPrice();
 						
 						_priceTotal += _price;
 					}
@@ -174,7 +173,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 			replyMSG.append("</tr></table>");
 			replyMSG.append("<br><br>");
 			replyMSG.append("<table width=270><tr>");
-			if (Config.ALT_CRAFT_ALLOW_CRYSTALLIZE)
+			if (Settings.current().alt().craftManagerCrystallize())
 			{
 				replyMSG.append("<td width=35><button value=\"\" action=\"bypass -h npc_" + getObjectId()
 						+ "_BreakItem" + _elementsSelected
@@ -210,10 +209,10 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				int _count = _item.getCrystalCount();
 				
 				int _price =
-						(int)(Config.ALT_CRAFT_PRICE * _count * ItemTable.getInstance().getTemplate(_crystalId)
+						(int)(Settings.current().alt().craftManagerPriceMultiplier() * _count * ItemTable.getInstance().getTemplate(_crystalId)
 								.getReferencePrice());
 				if (_price == 0)
-					_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+					_price = Settings.current().alt().craftManagerDefaultPrice();
 				
 				replyMSG.append("<br><table width=270><tr>");
 				replyMSG.append("<td width=35><img src=" + getCrystalIcon(_item.getItem().getCrystalType())
@@ -226,7 +225,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				replyMSG.append("<tr><td><font color=\"A2A0A2\">" + _crystal
 						+ " Crystals:</font> <font color=\"B09878\">" + _count + "</font></td></tr></table></td>");
 				
-				if (Config.ALT_CRAFT_ALLOW_CRYSTALLIZE)
+				if (Settings.current().alt().craftManagerCrystallize())
 				{
 					if (_itemsSelected.contains(_items.get(i)))
 						replyMSG.append("<td valign=center width=20><button value=\"\" action=\"bypass -h npc_"
@@ -253,7 +252,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 			
 			player.sendPacket(npcReply);
 		}
-		else if (command.startsWith("BreakItem") && Config.ALT_CRAFT_ALLOW_CRYSTALLIZE)
+		else if (command.startsWith("BreakItem") && Settings.current().alt().craftManagerCrystallize())
 		// Crystallize selected items
 		{
 			ArrayList<Integer> _itemsSelected = new ArrayList<Integer>();
@@ -309,10 +308,10 @@ public class L2CraftManagerInstance extends L2NpcInstance
 					int _crystalId = 1457 + _item.getItem().getCrystalType();
 					
 					int _price =
-							(int)(Config.ALT_CRAFT_PRICE * _count * ItemTable.getInstance().getTemplate(_crystalId)
+							(int)(Settings.current().alt().craftManagerPriceMultiplier() * _count * ItemTable.getInstance().getTemplate(_crystalId)
 									.getReferencePrice());
 					if (_price == 0)
-						_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+						_price = Settings.current().alt().craftManagerDefaultPrice();
 					
 					_priceTotal += _price;
 				}
@@ -453,10 +452,10 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				boolean _isConsumable = ItemTable.getInstance().getTemplate(_recipeList.getItemId()).isConsumable();
 				
 				int _price =
-						(int)(Config.ALT_CRAFT_PRICE * _recipeList.getSuccessRate() / 100 * ItemTable.getInstance()
+						(int)(Settings.current().alt().craftManagerPriceMultiplier() * _recipeList.getSuccessRate() / 100 * ItemTable.getInstance()
 								.getTemplate(_recipeList.getItemId()).getReferencePrice());
 				if (_price == 0)
-					_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+					_price = Settings.current().alt().craftManagerDefaultPrice();
 				
 				int _grade = ItemTable.getInstance().getTemplate(_recipeList.getItemId()).getCrystalType();
 				
@@ -522,11 +521,11 @@ public class L2CraftManagerInstance extends L2NpcInstance
 			if (_recipe.getOwnerId() == player.getObjectId() && _recipe.getItemType() == L2EtcItemType.RECEIPE)
 			{
 				int _price =
-						(int)(Config.ALT_CRAFT_PRICE * _recipeList.getSuccessRate() / 100 * _quantity
+						(int)(Settings.current().alt().craftManagerPriceMultiplier() * _recipeList.getSuccessRate() / 100 * _quantity
 								* (_isConsumable ? _recipeList.getCount() : 1) * ItemTable.getInstance()
 								.getTemplate(_recipeList.getItemId()).getReferencePrice());
 				if (_price == 0)
-					_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+					_price = Settings.current().alt().craftManagerDefaultPrice();
 				
 				NpcHtmlMessage npcReply = new NpcHtmlMessage(1);
 				
@@ -544,8 +543,8 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				replyMSG.append("<br>");
 				replyMSG.append("<table width=270><tr>");
 				
-				if ((_recipeList.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_CRAFT)
-						|| (!_recipeList.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_COMMON))
+				if ((_recipeList.isDwarvenRecipe() && Settings.current().alt().craftManagerDwarvenCraft())
+						|| (!_recipeList.isDwarvenRecipe() && Settings.current().alt().craftManagerCommonCraft()))
 					replyMSG.append("<td valign=top width=35><button value=\"\" action=\"bypass -h npc_"
 							+ getObjectId() + "_CraftItem " + _recipeObjId + " " + _quantity
 							+ "\" width=32 height=32 back=\"icon.skill0172\" fore=\"icon.skill0172\"></td>");
@@ -560,8 +559,8 @@ public class L2CraftManagerInstance extends L2NpcInstance
 						+ (_isConsumable ? _recipeList.getCount() * _quantity + " " : _quantity > 1 ? _quantity : "")
 						+ ItemTable.getInstance().getTemplate(_recipeList.getItemId()).getName() + "</font></td></tr>");
 				
-				if ((_recipeList.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_CRAFT)
-						|| (!_recipeList.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_COMMON))
+				if ((_recipeList.isDwarvenRecipe() && Settings.current().alt().craftManagerDwarvenCraft())
+						|| (!_recipeList.isDwarvenRecipe() && Settings.current().alt().craftManagerCommonCraft()))
 					replyMSG.append("<tr><td><font color=\"A2A0A2\">Price:</font> <font color=\"B09878\">" + _price
 							+ " Adena</font></td></tr></table></td>");
 				else
@@ -611,7 +610,7 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				player.sendPacket(npcReply);
 			}
 		}
-		else if (command.startsWith("CraftItem") && (Config.ALT_CRAFT_ALLOW_CRAFT || Config.ALT_CRAFT_ALLOW_COMMON))
+		else if (command.startsWith("CraftItem") && (Settings.current().alt().craftManagerDwarvenCraft() || Settings.current().alt().craftManagerCommonCraft()))
 		// Craft amount of items using selected recipe
 		{
 			int _recipeObjId = 0;
@@ -641,8 +640,8 @@ public class L2CraftManagerInstance extends L2NpcInstance
 			
 			if (_recipe.getOwnerId() == player.getObjectId()
 					&& _recipe.getItemType() == L2EtcItemType.RECEIPE
-					&& ((_recipeList.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_CRAFT) || (!_recipeList
-							.isDwarvenRecipe() && Config.ALT_CRAFT_ALLOW_COMMON)))
+					&& ((_recipeList.isDwarvenRecipe() && Settings.current().alt().craftManagerDwarvenCraft()) || (!_recipeList
+							.isDwarvenRecipe() && Settings.current().alt().craftManagerCommonCraft())))
 			{
 				L2RecipeInstance[] _recipeItems = _recipeList.getRecipes();
 				
@@ -657,11 +656,11 @@ public class L2CraftManagerInstance extends L2NpcInstance
 				}
 				
 				int _price =
-						(int)(Config.ALT_CRAFT_PRICE * _recipeList.getSuccessRate() / 100 * _quantity
+						(int)(Settings.current().alt().craftManagerPriceMultiplier() * _recipeList.getSuccessRate() / 100 * _quantity
 								* _recipeList.getCount() * ItemTable.getInstance().getTemplate(_recipeList.getItemId())
 								.getReferencePrice());
 				if (_price == 0)
-					_price = Config.ALT_CRAFT_DEFAULT_PRICE;
+					_price = Settings.current().alt().craftManagerDefaultPrice();
 				
 				if (_inventory.getInventoryItemCount(PlayerInventory.ADENA_ID, 0) < _price)
 				{

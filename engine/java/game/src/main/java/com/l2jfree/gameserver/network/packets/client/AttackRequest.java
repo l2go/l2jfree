@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet that is sent when an object is "selected"/targeted and
@@ -61,7 +61,7 @@ public class AttackRequest extends L2ClientPacket
 		
 		// prevent target jumping
 		if (activeChar.getLastTargetId() == _objectId
-				&& activeChar.getLastTargetTime() > (System.currentTimeMillis() - Config.RETARGET_BLOCKING_PERIOD))
+				&& activeChar.getLastTargetTime() > (System.currentTimeMillis() - Settings.current().options().cannotRetargetFor()))
 		{
 			sendAF();
 			return;

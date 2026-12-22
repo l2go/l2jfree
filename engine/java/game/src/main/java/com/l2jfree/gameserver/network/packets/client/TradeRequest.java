@@ -25,6 +25,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SendTradeRequest;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  *
@@ -109,7 +110,7 @@ public class TradeRequest extends L2ClientPacket
 		}
 		
 		// Alt game - Karma punishment
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_TRADE)
+		if (!Settings.current().alt().karmaPlayerCanTrade())
 		{
 			if (player.getKarma() > 0)
 			{

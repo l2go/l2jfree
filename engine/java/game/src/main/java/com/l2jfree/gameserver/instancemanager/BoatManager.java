@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -59,7 +60,7 @@ public class BoatManager
 	// Method - Private
 	private final void load()
 	{
-		if (!Config.ALLOW_BOAT)
+		if (!Settings.current().options().allowBoat())
 		{
 			return;
 		}

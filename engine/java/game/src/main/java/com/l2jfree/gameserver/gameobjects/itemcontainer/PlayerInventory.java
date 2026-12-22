@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -764,7 +764,7 @@ public class PlayerInventory extends Inventory
 		if (newItem == null)
 			return;
 		L2Player targetPlayer = getOwner();
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate playerIU = new InventoryUpdate();
 			playerIU.addItem(newItem);

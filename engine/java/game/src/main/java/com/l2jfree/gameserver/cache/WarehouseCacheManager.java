@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.cache;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,7 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 
@@ -63,7 +63,7 @@ public final class WarehouseCacheManager implements Runnable
 		for (Iterator<Map.Entry<L2Player, Long>> it = _cache.entrySet().iterator(); it.hasNext();)
 		{
 			final Map.Entry<L2Player, Long> entry = it.next();
-			if (WorldClock.current().millis() > entry.getValue() + Config.WAREHOUSE_CACHE_TIME * 60000L)
+			if (WorldClock.current().millis() > entry.getValue() + Settings.current().options().warehouseCacheTime() * 60000L)
 			{
 				final L2Player player = entry.getKey();
 				

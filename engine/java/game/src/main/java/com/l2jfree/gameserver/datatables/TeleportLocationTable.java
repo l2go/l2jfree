@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,7 +24,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.model.L2TeleportLocation;
 
@@ -68,7 +68,7 @@ public class TeleportLocationTable
 				teleport.setLocX(rset.getInt("x"));
 				teleport.setLocY(rset.getInt("y"));
 				teleport.setLocZ(rset.getInt("z"));
-				if (Config.ALT_GAME_FREE_TELEPORT)
+				if (Settings.current().alt().freeTeleporting())
 					teleport.setPrice(0);
 				else
 					teleport.setPrice(rset.getInt("price"));

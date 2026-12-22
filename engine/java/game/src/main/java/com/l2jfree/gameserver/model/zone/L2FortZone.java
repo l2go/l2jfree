@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.zone;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.FortSiege;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class L2FortZone extends SiegeableEntityZone
 {
@@ -50,8 +50,8 @@ public class L2FortZone extends SiegeableEntityZone
 				FortSiege s = getSiege();
 				if (s.getIsInProgress() && (s.checkIsAttacker(clan) || s.checkIsDefender(clan)))
 				{
-					player.startFameTask(Config.FORTRESS_ZONE_FAME_TASK_FREQUENCY * 1000,
-							Config.FORTRESS_ZONE_FAME_AQUIRE_POINTS);
+					player.startFameTask(Settings.current().alt().fortressZoneFameTaskFrequency() * 1000,
+							Settings.current().alt().fortressZoneFameAquirePoints());
 				}
 			}
 		}

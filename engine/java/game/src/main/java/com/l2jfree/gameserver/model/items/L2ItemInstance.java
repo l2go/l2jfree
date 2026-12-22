@@ -243,7 +243,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	{
 		setOwnerId(owner_id);
 		
-		if (Config.LOG_ITEMS)
+		if (Settings.current().options().logItems())
 		{
 			List<Object> param = new ArrayList<Object>();
 			param.add("CHANGE:" + process);
@@ -380,7 +380,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		_storedInDb = false;
 		_revision++;
 		
-		if (Config.LOG_ITEMS && process != null)
+		if (Settings.current().options().logItems() && process != null)
 		{
 			List<Object> param = new ArrayList<Object>();
 			param.add("CHANGE:" + process);
@@ -418,7 +418,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	 */
 	public int getLocationSlot()
 	{
-		if (Config.ASSERT)
+		if (Settings.current().options().assertions())
 			assert _loc == ItemLocation.PAPERDOLL || _loc == ItemLocation.PET_EQUIP || _loc == ItemLocation.FREIGHT
 					|| _loc == ItemLocation.INVENTORY;
 		
@@ -1437,7 +1437,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 			if (!shouldBeInDb)
 				return UpdateMode.REMOVE;
 			
-			else if (!Config.LAZY_ITEMS_UPDATE || force)
+			else if (!Settings.current().options().lazyItemsUpdate() || force)
 				return UpdateMode.UPDATE;
 		}
 		else
@@ -1555,7 +1555,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	 */
 	public final void dropMe(L2Creature dropper, int x, int y, int z)
 	{
-		if (Config.ASSERT)
+		if (Settings.current().options().assertions())
 			assert getPosition().getWorldRegion() == null;
 		
 		if (Config.GEODATA > 0 && dropper != null)
@@ -1585,7 +1585,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 		// synchronized, to avoid deadlocks
 		// Add the L2ItemInstance dropped in the world as a visible object
 		L2World.getInstance().addVisibleObject(this);
-		if (Config.SAVE_DROPPED_ITEM)
+		if (Settings.current().options().saveDroppedItem())
 			ItemsOnGroundManager.getInstance().save(this);
 		setDropperObjectId(0); //Set the dropper Id back to 0 so it no longer shows the drop packet
 	}
@@ -1793,7 +1793,7 @@ public final class L2ItemInstance extends L2Object implements FuncOwner, Element
 	
 	public boolean isOlyRestrictedItem()
 	{
-		return (Config.ALT_LIST_OLY_RESTRICTED_ITEMS.contains(getItemId()));
+		return (Settings.current().alt().olyRestrictedItems().contains(getItemId()));
 	}
 	
 	@Override

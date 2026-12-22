@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.network.packets.server.SortedWareHouseWithdrawalLi
 import com.l2jfree.gameserver.network.packets.server.SortedWareHouseWithdrawalList.WarehouseListType;
 import com.l2jfree.gameserver.network.packets.server.WareHouseDepositList;
 import com.l2jfree.gameserver.network.packets.server.WareHouseWithdrawalList;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 
@@ -137,7 +137,7 @@ public class L2CastleWarehouseInstance extends L2NpcInstance
 		
 		if (command.startsWith("WithdrawP"))
 		{
-			if (Config.ENABLE_WAREHOUSESORTING_PRIVATE)
+			if (Settings.current().options().enableWarehouseSortingPrivate())
 			{
 				String htmFile = "data/html/custom/WhSortedP.htm";
 				String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -156,7 +156,7 @@ public class L2CastleWarehouseInstance extends L2NpcInstance
 			else
 				showRetrieveWindow(player, null, (byte)0);
 		}
-		else if (command.startsWith("WithdrawSortedP") && Config.ENABLE_WAREHOUSESORTING_PRIVATE)
+		else if (command.startsWith("WithdrawSortedP") && Settings.current().options().enableWarehouseSortingPrivate())
 		{
 			if (param.length > 2)
 				showRetrieveWindow(player, WarehouseListType.valueOf(param[1]),
@@ -172,7 +172,7 @@ public class L2CastleWarehouseInstance extends L2NpcInstance
 		}
 		else if (command.equals("WithdrawC"))
 		{
-			if (Config.ENABLE_WAREHOUSESORTING_CLAN)
+			if (Settings.current().options().enableWarehouseSortingClan())
 			{
 				String htmFile = "data/html/custom/WhSortedC.htm";
 				String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -191,7 +191,7 @@ public class L2CastleWarehouseInstance extends L2NpcInstance
 			else
 				showWithdrawWindowClan(player, null, (byte)0);
 		}
-		else if (command.startsWith("WithdrawSortedC") && Config.ENABLE_WAREHOUSESORTING_CLAN)
+		else if (command.startsWith("WithdrawSortedC") && Settings.current().options().enableWarehouseSortingClan())
 		{
 			if (param.length > 2)
 				showWithdrawWindowClan(player, WarehouseListType.valueOf(param[1]),

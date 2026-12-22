@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -212,7 +211,7 @@ public class RequestSellItem extends L2ClientPacket
 		if (player.isGM())
 			return true;
 		
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanShop() && player.getKarma() > 0)
 			return false;
 		
 		if (target == null)

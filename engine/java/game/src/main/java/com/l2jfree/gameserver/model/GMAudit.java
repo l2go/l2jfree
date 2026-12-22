@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.model;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -28,7 +28,7 @@ public class GMAudit
 {
 	public static void auditGMAction(L2Player gm, String type, String action, String param)
 	{
-		if (Config.GM_AUDIT)
+		if (Settings.current().options().gMAudit())
 		{
 			String gm_name = gm.getAccountName() + " - " + gm.getName();
 			String target = "null";
@@ -43,7 +43,7 @@ public class GMAudit
 	
 	public static void auditGMAction(String gm_name, String target, String type, String action, String param)
 	{
-		if (Config.GM_AUDIT)
+		if (Settings.current().options().gMAudit())
 		{
 			// Losing the last audit rows in a crash is accepted: the transaction does not wait for the disk
 			WorldTransaction.run("GM audit of " + gm_name, () -> {

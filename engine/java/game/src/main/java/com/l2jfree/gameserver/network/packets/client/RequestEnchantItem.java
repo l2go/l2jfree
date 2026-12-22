@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -27,6 +26,7 @@ import com.l2jfree.gameserver.network.packets.server.EnchantResult;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.tools.random.Rnd;
 
@@ -132,7 +132,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 				|| System.currentTimeMillis() - activeChar.getActiveEnchantTimestamp() < 2000)
 		{
 			Util.handleIllegalPlayerAction(activeChar, "Player " + activeChar.getName() + " use autoenchant program ",
-					Config.DEFAULT_PUNISH);
+					Settings.current().options().defaultPunish());
 			activeChar.setActiveEnchantItem(null);
 			activeChar.sendPacket(new EnchantResult(2, 0, 0));
 			return;
@@ -157,7 +157,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 			{
 				requestFailed(SystemMessageId.NOT_ENOUGH_ITEMS);
 				Util.handleIllegalPlayerAction(activeChar, "Player " + activeChar.getName()
-						+ " tried to enchant with a support item he doesn't have", Config.DEFAULT_PUNISH);
+						+ " tried to enchant with a support item he doesn't have", Settings.current().options().defaultPunish());
 				activeChar.setActiveEnchantItem(null);
 				activeChar.sendPacket(new EnchantResult(2, 0, 0));
 				return;
@@ -270,7 +270,7 @@ public class RequestEnchantItem extends AbstractEnchantPacket
 							// unable to destroy item, cheater ?
 							Util.handleIllegalPlayerAction(activeChar,
 									"Unable to delete item on enchant failure from player " + activeChar.getName()
-											+ ", possible cheater !", Config.DEFAULT_PUNISH);
+											+ ", possible cheater !", Settings.current().options().defaultPunish());
 							if (item.getLocation() != null)
 								activeChar.getWarehouse().destroyItem("Enchant", item, activeChar, null);
 							

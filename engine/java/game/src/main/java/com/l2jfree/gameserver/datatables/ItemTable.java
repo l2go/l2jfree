@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,7 +27,6 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.document.DocumentEngine;
@@ -685,7 +685,7 @@ public final class ItemTable
 		
 		final boolean isAdena = isAdenaLikeItem(itemId);
 		
-		if (process.equalsIgnoreCase("loot") && (isAdena ? !Config.ALT_AUTO_LOOT_ADENA : !Config.ALT_AUTO_LOOT))
+		if (process.equalsIgnoreCase("loot") && (isAdena ? !Settings.current().alt().autoLootAdena() : !Settings.current().alt().autoLoot()))
 		{
 			long delay;
 			if (reference instanceof L2Boss)
@@ -722,7 +722,7 @@ public final class ItemTable
 		if (item.isStackable() && count > 1)
 			item.setCount(count);
 		
-		if (Config.LOG_ITEMS && actor != null)
+		if (Settings.current().options().logItems() && actor != null)
 		{
 			List<Object> param = new ArrayList<Object>();
 			param.add("CREATE:" + process);
@@ -787,7 +787,7 @@ public final class ItemTable
 			L2World.getInstance().removeObject(item);
 			IdFactory.getInstance().releaseId(item.getObjectId());
 			
-			if (Config.LOG_ITEMS && actor != null)
+			if (Settings.current().options().logItems() && actor != null)
 			{
 				List<Object> param = new ArrayList<Object>();
 				param.add("DELETE:" + process);

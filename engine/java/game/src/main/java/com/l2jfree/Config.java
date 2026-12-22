@@ -17,6 +17,11 @@ package com.l2jfree;
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
+import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
+import com.l2jfree.gameserver.settings.AltSettings;
+import com.l2jfree.gameserver.settings.OptionsSettings;
+import com.l2jfree.gameserver.settings.Settings;
+import com.l2jfree.gameserver.settings.CancelByHit;
 import com.l2jfree.gameserver.settings.RatesSettings;
 import com.l2jfree.gameserver.settings.OtherSettings;
 import com.l2jfree.gameserver.settings.DimensionalMerchantsSettings;
@@ -29,14 +34,12 @@ import java.io.LineNumberReader;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.StringTokenizer;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,13 +58,8 @@ import com.l2jfree.gameserver.settings.CastleSettings;
 import com.l2jfree.gameserver.settings.ClanHallSettings;
 import com.l2jfree.gameserver.settings.VitalitySettings;
 import com.l2jfree.gameserver.WorldServices;
-import com.l2jfree.gameserver.datatables.SkillTable;
-import com.l2jfree.gameserver.model.Location;
 import com.l2jfree.gameserver.network.PacketFinalKey;
-import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.lang.management.StartupManager;
-import com.l2jfree.lang.management.StartupManager.StartupHook;
 import com.l2jfree.util.L2FastSet;
 
 /**
@@ -348,9 +346,7 @@ public final class Config
 	// *******************************************************************************************
 	public static final String RATES_CONFIG_FILE = "./config/rates.properties";
 	// *******************************************************************************************
-	public static float ALT_GAME_EXPONENT_XP; // Alternative Xp/Sp rewards, if not 0, then calculated as
 	// 2^((mob.level-player.level) / coef
-	public static float ALT_GAME_EXPONENT_SP;
 	
 	
 	// *******************************************************************************************
@@ -480,39 +476,9 @@ public final class Config
 	// *******************************************************************************************
 	public static final String OPTIONS_FILE = "./config/options.properties";
 	// *******************************************************************************************
-	public static boolean ASSERT; // Enable/disable assertions
-	public static boolean DEVELOPER; // Enable/disable DEVELOPER TREATMENT
 	public static boolean TEST_KNOWNLIST = false; // Internal properties for developers tests only
-	public static boolean SERVER_PVP; // Is PvP combat enabled? [NO CORE SUPPORT]
-	public static int SERVER_AGE_LIM; // Server age limitation
-	public static boolean SERVER_GMONLY; // Set the server as GM only at startup?
-	public static boolean SERVER_BIT_1; // UNK
-	public static boolean SERVER_BIT_3; // UNK/HideName
-	public static boolean SERVER_LIST_BRACKET; // Display [] in front of server name
 	
-	public static boolean AUTODELETE_INVALID_QUEST_DATA; // Auto-delete invalid quest data ?
-	public static boolean FORCE_INVENTORY_UPDATE;
-	public static boolean SHOW_LICENSE; // Show License at login
-	public static boolean SHOW_HTML_WELCOME; // Show html window at login
-	public static boolean SHOW_HTML_NEWBIE;
-	public static boolean SHOW_HTML_GM;
-	public static int LEVEL_HTML_NEWBIE; // Show newbie html when player's level is < to define level
-	public static boolean USE_SAY_FILTER; // Config for use chat filter
 	public static Pattern[] FILTER_LIST = new Pattern[0];
-	public static int AUTODESTROY_ITEM_AFTER; // Time after which item will auto-destroy
-	public static int HERB_AUTO_DESTROY_TIME; // Auto destroy herb time
-	public static final Set<Integer> LIST_PROTECTED_ITEMS = new L2FastSet<Integer>(); // List of items that will not be destroyed
-	public static int CHAR_STORE_INTERVAL; // Interval that the gameserver will update and store character information
-	public static boolean UPDATE_ITEMS_ON_CHAR_STORE; // Update items owned by this char when storing the char on DB
-	public static boolean LAZY_ITEMS_UPDATE; // Update items only when strictly necessary
-	public static boolean DESTROY_DROPPED_PLAYER_ITEM; // Auto destroy nonequipable items dropped by players
-	public static boolean DESTROY_PLAYER_INVENTORY_DROP; // Auto destroy items dropped by players from inventory
-	public static boolean DESTROY_EQUIPABLE_PLAYER_ITEM; // Auto destroy equipable items dropped by players
-	public static boolean SAVE_DROPPED_ITEM; // Save items on ground for restoration on server restart
-	public static boolean EMPTY_DROPPED_ITEM_TABLE_AFTER_LOAD; // Empty table ItemsOnGround after load all items
-	public static int SAVE_DROPPED_ITEM_INTERVAL; // Time interval to save into db items on ground
-	public static boolean CLEAR_DROPPED_ITEM_TABLE; // Clear all items stored in ItemsOnGround table
-	public static boolean MULTIPLE_ITEM_DROP; // Accept multi-items drop ?
 	/**
 	 * This is setting of experimental Client <--> Server Player coordinates
 	 * synchronization<br>
@@ -522,110 +488,21 @@ public final class Config
 	 * synchronization Server --> Client only</li> <li>3 - full synchronization
 	 * Client <--> Server</li> <li>-1 - Old system: will synchronize Z only</li>
 	 */
-	public static int COORD_SYNCHRONIZE;
-	public static boolean RESTORE_PLAYER_INSTANCE;
-	public static boolean ALLOW_SUMMON_TO_INSTANCE;
-	public static int DELETE_DAYS;
-	public static int MAX_DRIFT_RANGE; // Maximum range mobs can randomly go from spawn point
-	public static boolean ALLOW_FISHING;
-	public static boolean ALLOW_MANOR; // Allow Manor system
-	public static boolean ALLOW_GUARDS; // Allow guards against aggressive monsters
 	
-	public static boolean ALLOW_DISCARDITEM;
-	public static boolean ALLOW_FREIGHT;
-	public static boolean ALLOW_WAREHOUSE;
-	public static boolean ENABLE_WAREHOUSESORTING_CLAN; // Warehouse Sorting Clan
-	public static boolean ENABLE_WAREHOUSESORTING_PRIVATE; // Warehouse Sorting Privat
-	public static boolean ENABLE_WAREHOUSESORTING_FREIGHT; // Warehouse Sorting freight
-	public static boolean WAREHOUSE_CACHE; // Allow warehouse cache?
-	public static int WAREHOUSE_CACHE_TIME; // How long store WH datas
-	public static boolean ALLOW_WEAR;
-	public static int WEAR_DELAY;
-	public static int WEAR_PRICE;
 	// public static boolean ALLOW_RACE;
-	public static boolean ALLOW_WATER;
-	public static boolean ALLOW_RENTPET;
-	public static boolean ALLOW_BOAT;
-	public static boolean ALLOW_CURSED_WEAPONS; // Allow cursed weapons ?
-	public static boolean ALLOW_NPC_WALKERS; // WALKER NPC
-	public static boolean ALLOW_PET_WALKERS;
 	
-	public static enum ChatMode
-	{
-		GLOBAL,
-		REGION,
-		GM,
-		OFF
-	}
 	
-	public static ChatMode DEFAULT_GLOBAL_CHAT; // Global chat state
-	public static int GLOBAL_CHAT_TIME;
-	public static ChatMode DEFAULT_TRADE_CHAT; // Trade chat state
-	public static int TRADE_CHAT_TIME;
-	public static boolean REGION_CHAT_ALSO_BLOCKED;
-	public static int SOCIAL_TIME; // Flood protector delay between socials
-	public static boolean LOG_CHAT; // Logging Chat Window
-	public static boolean LOG_ITEMS;
-	public static int DEFAULT_PUNISH; // Default punishment for illegal actions
-	public static int DEFAULT_PUNISH_PARAM; // Parameter for default punishment
-	public static boolean GM_AUDIT;
-	public static int ZONE_TOWN; // Zone Setting
-	public static int MIN_NPC_ANIMATION; // random animation interval
-	public static int MAX_NPC_ANIMATION;
-	public static int MIN_MONSTER_ANIMATION;
-	public static int MAX_MONSTER_ANIMATION;
-	public static boolean SHOW_NPC_LVL; // Show L2Monster level and aggro ?
-	public static boolean GAMEGUARD_ENFORCE;
-	public static boolean GAMEGUARD_PROHIBITACTION;
-	public static boolean ONLINE_PLAYERS_AT_STARTUP; // Show Online Players announce
-	public static int ONLINE_PLAYERS_ANNOUNCE_INTERVAL;
-	public static boolean GRIDS_ALWAYS_ON; // Grid Options
-	public static int GRID_NEIGHBOR_TURNON_TIME; // Grid Options
-	public static int GRID_NEIGHBOR_TURNOFF_TIME; // Grid Options
-	public static boolean CHECK_SKILLS_ON_ENTER; // Skill Tree check on EnterWorld
-	public static final Set<Integer> ALLOWED_SKILLS_LIST = new L2FastSet<Integer>();
-	public static boolean CHAR_VIP_SKIP_SKILLS_CHECK; // VIP Characters configuration
-	public static boolean CHAR_VIP_COLOR_ENABLED; // VIP Characters configuration
-	public static int CHAR_VIP_COLOR; // VIP Characters configuration
-	public static boolean ALT_DEV_NO_QUESTS; // Alt Settings for devs
-	public static boolean ALT_DEV_NO_SPAWNS; // Alt Settings for devs
-	public static boolean ALT_DEV_NO_HTMLS; // Alt Settings for devs
-	public static boolean ENABLE_JYTHON_SHELL; // JythonShell
-	public static boolean ALT_DEV_VERIFY_NPC_SKILLS; // Alt Settings for devs
-	public static boolean ONLY_GM_ITEMS_FREE; // Only GM buy items for free
-	public static int DEADLOCKCHECK_INTERVAL;
-	public static boolean ALT_MASTERWORK_CONFIG;
-	public static boolean ALLOW_MASTERWORK;
-	public static boolean ALLOW_CRITICAL_CRAFT;
-	public static boolean BAN_CLIENT_EMULATORS;
 	
-	public static boolean SERVER_LIST_CLOCK; // Displays a clock next to the server name ?
-	public static boolean SERVER_LIST_TESTSERVER; // Display test server in the list of servers ?
 	
 	
 	// *******************************************************************************************
 	// offline trade
-	public static boolean ALLOW_OFFLINE_TRADE;
-	public static boolean ALLOW_OFFLINE_TRADE_CRAFT;
-	public static boolean ALLOW_OFFLINE_TRADE_COLOR_NAME;
-	public static int OFFLINE_TRADE_COLOR_NAME;
-	public static boolean ALLOW_OFFLINE_TRADE_PROTECTION;
-	public static long OFFLINE_TRADE_PRICE;
-	public static int OFFLINE_TRADE_PRICE_ITEM;
-	public static boolean ENABLE_OFFLINE_TRADERS_RESTORE;
 	
-	public static boolean ENTERWORLD_QUEUING;
-	public static int ENTERWORLD_TICK;
-	public static int ENTERWORLD_PPT;
 	
-	public static int MERCENARY_SAVING_DELAY;
 	
-	public static int RETARGET_BLOCKING_PERIOD;
 	
 	// *******************************************************************************************
-	public static String HTML_CACHE_FILE;
 	
-	public static boolean BAN_DUPLICATE_ITEM_OWNER;
 	
 	// *******************************************************************************************
 	private static final class OptionsConfig extends ConfigPropertiesLoader
@@ -639,421 +516,44 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties optionsSettings)
 		{
-			SERVER_LIST_BRACKET = Boolean.parseBoolean(optionsSettings.getProperty("ServerListBrackets", "false"));
-			SERVER_LIST_CLOCK = Boolean.parseBoolean(optionsSettings.getProperty("ServerListClock", "false"));
-			
-			ASSERT = Boolean.parseBoolean(optionsSettings.getProperty("Assert", "false"));
-			DEVELOPER = Boolean.parseBoolean(optionsSettings.getProperty("Developer", "false"));
-			SERVER_LIST_TESTSERVER = Boolean.parseBoolean(optionsSettings.getProperty("TestServer", "false"));
-			
-			SERVER_LIST_BRACKET = Boolean.parseBoolean(optionsSettings.getProperty("ServerListBrackets", "false"));
-			SERVER_BIT_1 = Boolean.parseBoolean(optionsSettings.getProperty("ServerB1UNK", "false"));
-			SERVER_BIT_3 = !Boolean.parseBoolean(optionsSettings.getProperty("ServerShowName", "true"));
-			SERVER_GMONLY = Boolean.parseBoolean(optionsSettings.getProperty("ServerGMOnly", "false"));
-			SERVER_PVP = Boolean.parseBoolean(optionsSettings.getProperty("ServerPvPEnabled", "true"));
-			SERVER_AGE_LIM = Integer.parseInt(optionsSettings.getProperty("ServerAgeLimitation", "15"));
-			
-			AUTODESTROY_ITEM_AFTER =
-					Integer.parseInt(optionsSettings.getProperty("AutoDestroyDroppedItemAfter", "600")) * 1000;
-			HERB_AUTO_DESTROY_TIME = Integer.parseInt(optionsSettings.getProperty("AutoDestroyHerbTime", "15")) * 1000;
-			String PROTECTED_ITEMS = optionsSettings.getProperty("ListOfProtectedItems", "0");
-			LIST_PROTECTED_ITEMS.clear();
-			for (String id : PROTECTED_ITEMS.trim().split(","))
-			{
-				LIST_PROTECTED_ITEMS.add(Integer.parseInt(id.trim()));
-			}
-			CHAR_STORE_INTERVAL = Integer.parseInt(optionsSettings.getProperty("CharacterDataStoreInterval", "15"));
-			UPDATE_ITEMS_ON_CHAR_STORE =
-					Boolean.parseBoolean(optionsSettings.getProperty("UpdateItemsOnCharStore", "false"));
-			LAZY_ITEMS_UPDATE = Boolean.parseBoolean(optionsSettings.getProperty("LazyItemsUpdate", "false"));
-			
-			DESTROY_DROPPED_PLAYER_ITEM =
-					Boolean.parseBoolean(optionsSettings.getProperty("DestroyPlayerDroppedItem", "false"));
-			DESTROY_PLAYER_INVENTORY_DROP =
-					Boolean.parseBoolean(optionsSettings.getProperty("DestroyPlayerInventoryDrop", "false"));
-			DESTROY_EQUIPABLE_PLAYER_ITEM =
-					Boolean.parseBoolean(optionsSettings.getProperty("DestroyEquipableItem", "false"));
-			SAVE_DROPPED_ITEM = Boolean.parseBoolean(optionsSettings.getProperty("SaveDroppedItem", "false"));
-			EMPTY_DROPPED_ITEM_TABLE_AFTER_LOAD =
-					Boolean.parseBoolean(optionsSettings.getProperty("EmptyDroppedItemTableAfterLoad", "false"));
-			SAVE_DROPPED_ITEM_INTERVAL =
-					Integer.parseInt(optionsSettings.getProperty("SaveDroppedItemInterval", "0")) * 60000;
-			CLEAR_DROPPED_ITEM_TABLE =
-					Boolean.parseBoolean(optionsSettings.getProperty("ClearDroppedItemTable", "false"));
-			
-			MULTIPLE_ITEM_DROP = Boolean.parseBoolean(optionsSettings.getProperty("MultipleItemDrop", "True"));
-			
-			COORD_SYNCHRONIZE = Integer.parseInt(optionsSettings.getProperty("CoordSynchronize", "-1"));
-			
-			RESTORE_PLAYER_INSTANCE =
-					Boolean.parseBoolean(optionsSettings.getProperty("RestorePlayerInstance", "False"));
-			ALLOW_SUMMON_TO_INSTANCE =
-					Boolean.parseBoolean(optionsSettings.getProperty("AllowSummonToInstance", "True"));
-			
-			ALLOW_WAREHOUSE = Boolean.parseBoolean(optionsSettings.getProperty("AllowWarehouse", "True"));
-			ENABLE_WAREHOUSESORTING_CLAN =
-					Boolean.parseBoolean(optionsSettings.getProperty("EnableWarehouseSortingClan", "False"));
-			ENABLE_WAREHOUSESORTING_PRIVATE =
-					Boolean.parseBoolean(optionsSettings.getProperty("EnableWarehouseSortingPrivate", "False"));
-			ENABLE_WAREHOUSESORTING_FREIGHT =
-					Boolean.parseBoolean(optionsSettings.getProperty("EnableWarehouseSortingFreight", "False"));
-			WAREHOUSE_CACHE = Boolean.parseBoolean(optionsSettings.getProperty("WarehouseCache", "False"));
-			WAREHOUSE_CACHE_TIME = Integer.parseInt(optionsSettings.getProperty("WarehouseCacheTime", "15"));
-			ALLOW_FREIGHT = Boolean.parseBoolean(optionsSettings.getProperty("AllowFreight", "True"));
-			ALLOW_WEAR = Boolean.parseBoolean(optionsSettings.getProperty("AllowWear", "False"));
-			WEAR_DELAY = Integer.parseInt(optionsSettings.getProperty("WearDelay", "5"));
-			WEAR_PRICE = Integer.parseInt(optionsSettings.getProperty("WearPrice", "10"));
-			ALLOW_WATER = Boolean.parseBoolean(optionsSettings.getProperty("AllowWater", "True"));
-			ALLOW_RENTPET = Boolean.parseBoolean(optionsSettings.getProperty("AllowRentPet", "False"));
-			ALLOW_DISCARDITEM = Boolean.parseBoolean(optionsSettings.getProperty("AllowDiscardItem", "True"));
-			ALLOW_FISHING = Boolean.parseBoolean(optionsSettings.getProperty("AllowFishing", "True"));
-			ALLOW_MANOR = Boolean.parseBoolean(optionsSettings.getProperty("AllowManor", "False"));
-			ALLOW_BOAT = Boolean.parseBoolean(optionsSettings.getProperty("AllowBoat", "False"));
-			ALLOW_NPC_WALKERS = Boolean.parseBoolean(optionsSettings.getProperty("AllowNpcWalkers", "True"));
-			ALLOW_PET_WALKERS = Boolean.parseBoolean(optionsSettings.getProperty("AllowPetWalkers", "False"));
-			ALLOW_CURSED_WEAPONS = Boolean.parseBoolean(optionsSettings.getProperty("AllowCursedWeapons", "False"));
-			ALLOW_GUARDS = Boolean.parseBoolean(optionsSettings.getProperty("AllowGuards", "False"));
-			
-			DEFAULT_GLOBAL_CHAT = ChatMode.valueOf(optionsSettings.getProperty("GlobalChat", "REGION").toUpperCase());
-			GLOBAL_CHAT_TIME = Integer.parseInt(optionsSettings.getProperty("GlobalChatTime", "1"));
-			DEFAULT_TRADE_CHAT = ChatMode.valueOf(optionsSettings.getProperty("TradeChat", "REGION").toUpperCase());
-			TRADE_CHAT_TIME = Integer.parseInt(optionsSettings.getProperty("TradeChatTime", "1"));
-			REGION_CHAT_ALSO_BLOCKED =
-					Boolean.parseBoolean(optionsSettings.getProperty("RegionChatAlsoBlocked", "false"));
-			SOCIAL_TIME = Integer.parseInt(optionsSettings.getProperty("SocialTime", "26"));
-			
-			LOG_CHAT = Boolean.parseBoolean(optionsSettings.getProperty("LogChat", "false"));
-			LOG_ITEMS = Boolean.parseBoolean(optionsSettings.getProperty("LogItems", "false"));
-			
-			GM_AUDIT = Boolean.parseBoolean(optionsSettings.getProperty("GMAudit", "False"));
-			
-			
-			ZONE_TOWN = Integer.parseInt(optionsSettings.getProperty("ZoneTown", "0"));
-			
-			MAX_DRIFT_RANGE = Integer.parseInt(optionsSettings.getProperty("MaxDriftRange", "300"));
-			
-			MIN_NPC_ANIMATION = Integer.parseInt(optionsSettings.getProperty("MinNPCAnimation", "10"));
-			MAX_NPC_ANIMATION = Integer.parseInt(optionsSettings.getProperty("MaxNPCAnimation", "20"));
-			MIN_MONSTER_ANIMATION = Integer.parseInt(optionsSettings.getProperty("MinMonsterAnimation", "5"));
-			MAX_MONSTER_ANIMATION = Integer.parseInt(optionsSettings.getProperty("MaxMonsterAnimation", "20"));
-			
-			SHOW_NPC_LVL = Boolean.parseBoolean(optionsSettings.getProperty("ShowNpcLevel", "False"));
-			
-			FORCE_INVENTORY_UPDATE = Boolean.parseBoolean(optionsSettings.getProperty("ForceInventoryUpdate", "False"));
-			
-			AUTODELETE_INVALID_QUEST_DATA =
-					Boolean.parseBoolean(optionsSettings.getProperty("AutoDeleteInvalidQuestData", "False"));
-			
-			DELETE_DAYS = Integer.parseInt(optionsSettings.getProperty("DeleteCharAfterDays", "7"));
-			
-			DEFAULT_PUNISH = Integer.parseInt(optionsSettings.getProperty("DefaultPunish", "2"));
-			DEFAULT_PUNISH_PARAM = Integer.parseInt(optionsSettings.getProperty("DefaultPunishParam", "0"));
-			
-			GAMEGUARD_ENFORCE = Boolean.parseBoolean(optionsSettings.getProperty("GameGuardEnforce", "False"));
-			GAMEGUARD_PROHIBITACTION =
-					Boolean.parseBoolean(optionsSettings.getProperty("GameGuardProhibitAction", "False"));
-			GRIDS_ALWAYS_ON = Boolean.parseBoolean(optionsSettings.getProperty("GridsAlwaysOn", "False"));
-			GRID_NEIGHBOR_TURNON_TIME = Integer.parseInt(optionsSettings.getProperty("GridNeighborTurnOnTime", "1"));
-			GRID_NEIGHBOR_TURNOFF_TIME = Integer.parseInt(optionsSettings.getProperty("GridNeighborTurnOffTime", "90"));
-			
-			SHOW_LICENSE = Boolean.parseBoolean(optionsSettings.getProperty("ShowLicense", "false"));
-			SHOW_HTML_WELCOME = Boolean.parseBoolean(optionsSettings.getProperty("ShowHTMLWelcome", "false"));
-			SHOW_HTML_NEWBIE = Boolean.parseBoolean(optionsSettings.getProperty("ShowHTMLNewbie", "False"));
-			SHOW_HTML_GM = Boolean.parseBoolean(optionsSettings.getProperty("ShowHTMLGm", "False"));
-			LEVEL_HTML_NEWBIE = Integer.parseInt(optionsSettings.getProperty("LevelShowHTMLNewbie", "10"));
-			USE_SAY_FILTER = Boolean.parseBoolean(optionsSettings.getProperty("UseSayFilter", "false"));
-			
-			CHAR_VIP_SKIP_SKILLS_CHECK =
-					Boolean.parseBoolean(optionsSettings.getProperty("CharViPSkipSkillsCheck", "false"));
-			CHAR_VIP_COLOR_ENABLED = Boolean.parseBoolean(optionsSettings.getProperty("CharViPAllowColor", "false"));
-			CHAR_VIP_COLOR = Integer.decode("0x" + optionsSettings.getProperty("CharViPNameColor", "00CCFF"));
-			
-			ONLINE_PLAYERS_AT_STARTUP =
-					Boolean.parseBoolean(optionsSettings.getProperty("ShowOnlinePlayersAtStartup", "True"));
-			ONLINE_PLAYERS_ANNOUNCE_INTERVAL =
-					Integer.parseInt(optionsSettings.getProperty("OnlinePlayersAnnounceInterval", "900000"));
-			
-			ONLY_GM_ITEMS_FREE = Boolean.parseBoolean(optionsSettings.getProperty("OnlyGMItemsFree", "True"));
-			
-			// ---------------------------------------------------
-			// Configuration values not found in config files
-			// ---------------------------------------------------
-			
-			CHECK_SKILLS_ON_ENTER = Boolean.parseBoolean(optionsSettings.getProperty("CheckSkillsOnEnter", "false"));
-			
-			String ALLOWED_SKILLS = optionsSettings.getProperty("AllowedSkills", ""); // List of Skills that are allowed for all Classes if CHECK_SKILLS_ON_ENTER = true
-			ALLOWED_SKILLS_LIST.clear();
-			for (String id : StringUtils.split(ALLOWED_SKILLS, ","))
-			{
-				ALLOWED_SKILLS_LIST.add(Integer.parseInt(id.trim()));
-			}
-			
-			ALT_DEV_NO_QUESTS = Boolean.parseBoolean(optionsSettings.getProperty("AltDevNoQuests", "False"));
-			ALT_DEV_NO_SPAWNS = Boolean.parseBoolean(optionsSettings.getProperty("AltDevNoSpawns", "False"));
-			ALT_DEV_NO_HTMLS = Boolean.parseBoolean(optionsSettings.getProperty("AltDevNoHtmls", "False"));
-			ENABLE_JYTHON_SHELL = Boolean.parseBoolean(optionsSettings.getProperty("EnableJythonShell", "False"));
-			ALT_DEV_VERIFY_NPC_SKILLS =
-					Boolean.parseBoolean(optionsSettings.getProperty("AltDevVerifyNpcSkills", "False"));
-			DEADLOCKCHECK_INTERVAL = Integer.parseInt(optionsSettings.getProperty("DeadLockCheck", "10000"));
-			ALT_MASTERWORK_CONFIG = Boolean.parseBoolean(optionsSettings.getProperty("AltMasterworkConfig", "False"));
-			ALLOW_MASTERWORK = Boolean.parseBoolean(optionsSettings.getProperty("AllowMasterwork", "False"));
-			ALLOW_CRITICAL_CRAFT = Boolean.parseBoolean(optionsSettings.getProperty("AllowCriticalCraft", "False"));
-			BAN_CLIENT_EMULATORS = Boolean.parseBoolean(optionsSettings.getProperty("AutoBanClientEmulators", "True"));
-			
-			// *******************************************************************************************
-			// offline trade
-			ALLOW_OFFLINE_TRADE = Boolean.parseBoolean(optionsSettings.getProperty("AllowOfflineTrade", "false"));
-			ALLOW_OFFLINE_TRADE_CRAFT =
-					Boolean.parseBoolean(optionsSettings.getProperty("AllowOfflineTradeCraft", "true"));
-			ALLOW_OFFLINE_TRADE_COLOR_NAME =
-					Boolean.parseBoolean(optionsSettings.getProperty("AllowOfflineTradeColorName", "true"));
-			OFFLINE_TRADE_COLOR_NAME =
-					Integer.decode("0x" + optionsSettings.getProperty("OfflineTradeColorName", "999999"));
-			ALLOW_OFFLINE_TRADE_PROTECTION =
-					Boolean.parseBoolean(optionsSettings.getProperty("AllowOfflineTradeProtection", "true"));
-			ENABLE_OFFLINE_TRADERS_RESTORE =
-					Boolean.parseBoolean(optionsSettings.getProperty("EnableOfflineTradersRestore", "false"));
-			OFFLINE_TRADE_PRICE = Long.parseLong(optionsSettings.getProperty("OfflineTradePrice", "0"));
-			OFFLINE_TRADE_PRICE_ITEM = Integer.parseInt(optionsSettings.getProperty("OfflineTradePriceItem", "57"));
-			
-			ENTERWORLD_QUEUING = Boolean.parseBoolean(optionsSettings.getProperty("DiscreteStarterPackets", "false"));
-			ENTERWORLD_TICK = Integer.parseInt(optionsSettings.getProperty("StarterPacketTick", "100"));
-			ENTERWORLD_PPT = Integer.parseInt(optionsSettings.getProperty("StarterPacketsPerTick", "8"));
-			
-			MERCENARY_SAVING_DELAY = Integer.parseInt(optionsSettings.getProperty("MercenaryPosUpdateDelay", "90000"));
-			
-			RETARGET_BLOCKING_PERIOD = Integer.parseInt(optionsSettings.getProperty("CannotRetargetFor", "400"));
-			
-			HTML_CACHE_FILE = optionsSettings.getProperty("HtmlCacheFile", "./cache/html.cache");
-			
-			BAN_DUPLICATE_ITEM_OWNER =
-					Boolean.parseBoolean(optionsSettings.getProperty("BanDuplicateItemOwner", "False"));
+			WorldServices.publish(settings -> settings.withOptions(OptionsSettings.from(optionsSettings)));
 		}
 	}
 	
 	// *******************************************************************************************
 	public static final String ALT_SETTINGS_FILE = "./config/altsettings.properties";
 	// *******************************************************************************************
-	public static int ALT_DEFAULT_RESTARTTOWN; // Set alternative default restarttown
-	public static boolean ALT_GAME_CREATION; // Alternative game crafting
-	public static double ALT_GAME_CREATION_SPEED; // Alternative game crafting speed mutiplier - default 0
 	// (fastest but still not instant)
-	public static double ALT_GAME_CREATION_XP_RATE; // Alternative game crafting XP rate multiplier - default 1
-	public static double ALT_GAME_CREATION_RARE_XPSP_RATE;
-	public static double ALT_GAME_CREATION_SP_RATE; // Alternative game crafting SP rate multiplier - default 1
-	public static boolean ALT_BLACKSMITH_USE_RECIPES; // Alternative setting to blacksmith use of recipes to craft -
 	// default true
-	public static boolean ALT_REMOVE_CASTLE_CIRCLETS; // Remove Castle circlets after clan lose his castle? - default
-	public static boolean ALT_ONLY_CLANLEADER_CAN_SIT_ON_THRONE;
 	// true
-	public static double ALT_WEIGHT_LIMIT; // Alternative game weight limit multiplier - default 1
-	public static int ALT_BUFFS_MAX_AMOUNT; // Alternative number of cumulated buff
-	public static int ALT_DANCES_SONGS_MAX_AMOUNT; // Alternative number of cumulated dances/songs
-	public static boolean DANCE_CANCEL_BUFF;
-	public static int ALT_MINIMUM_FALL_HEIGHT; // Minimum Height(Z) that a character needs to fall, in
 	// order for it to be considered a fall.
-	public static boolean ALT_DISABLE_RAIDBOSS_PETRIFICATION; // Disable Raidboss Petrification
-	public static int ALT_PCRITICAL_CAP; // PCritical Cap
-	public static int ALT_MCRITICAL_CAP; // MCritical Cap
-	public static int ALT_MAX_EVASION;
-	public static int ALT_MAX_RUN_SPEED; // Runspeed limit
-	public static float ALT_MCRIT_RATE;
-	public static float ALT_MCRIT_PVP_RATE;
 	
-	public static double ALT_POLEARM_DAMAGE_MULTI;
-	public static double ALT_POLEARM_VAMPIRIC_MULTI;
 	
-	public static boolean ALT_GAME_SKILL_LEARN; // Alternative game skill learning
-	public static boolean ALT_GAME_CANCEL_BOW; // Cancel attack bow by hit
-	public static boolean ALT_GAME_CANCEL_CAST; // Cancel cast by hit
-	public static boolean ALT_GAME_TIREDNESS; // Alternative game - use tiredness, instead of CP
-	public static int ALT_PARTY_RANGE;
-	public static int ALT_PARTY_RANGE2;
-	public static boolean ALT_GAME_SHIELD_BLOCKS; // Alternative shield defence
-	public static int ALT_PERFECT_SHLD_BLOCK; // Alternative Perfect shield defence rate
-	public static boolean ALT_MOB_AGGRO_IN_PEACEZONE; // -
-	public static boolean ALT_ATTACKABLE_NPCS;
-	public static float ALT_INSTANT_KILL_EFFECT_2; // Rate of Instant kill effect 2(CP no change ,HP =1,no kill
-	public static boolean ALT_DAGGER_FORMULA; // Alternative success rate formulas for skills such
 	// dagger/critical skills and blows
-	public static float ALT_ATTACK_DELAY; // Alternative config for next hit delay
-	public static int ALT_DAGGER_RATE; // Alternative success rate for dagger blow,MAX value 100
 	// (100% rate)
-	public static int ALT_DAGGER_FAIL_RATE; // Alternative fail rate for dagger blow,MAX value 100 (100%
 	// rate)
-	public static int ALT_DAGGER_RATE_BEHIND; // Alternative increasement to success rate for dagger/critical
 	// skills if activeChar is Behind the target
-	public static int ALT_DAGGER_RATE_FRONT; // Alternative increasement to success rate for
 	// dagger/critical skills if activeChar is in Front of
 	// target
-	public static boolean ALT_GAME_FREIGHTS; // Alternative freight modes - Freights can be withdrawed
 	// from any village
-	public static int ALT_GAME_FREIGHT_PRICE; // Alternative freight modes - Sets the price value for each
 	// freightened item
-	public static boolean ALT_GAME_DELEVEL; // Alternative gameing - loss of XP on death
-	public static boolean ALT_GAME_MAGICFAILURES; // Alternative gameing - magic dmg failures
-	public static boolean ALT_GAME_FREE_TELEPORT; // Alternative gaming - allow free teleporting around the world.
-	public static boolean ALT_RECOMMEND; // Disallow recommend character twice or more a day ?
-	public static boolean ALT_GAME_SUBCLASS_WITHOUT_QUESTS; // Alternative gaming - allow sub-class addition without
-	public static boolean ALT_GAME_SUBCLASS_EVERYWHERE;
 	// quest completion.
-	public static int ALT_MAX_SUBCLASS; // Allow to change max number of subclasses
-	public static byte ALT_MAX_SUBCLASS_LEVEL;
-	public static boolean ALT_GAME_VIEWNPC; // View npc stats/drop by shift-cliking it for nongm-players
 	public static boolean ALT_GAME_NEW_CHAR_ALWAYS_IS_NEWBIE = true; // Alternative gaming - all new characters always are newbies.
-	public static boolean ALT_MEMBERS_CAN_WITHDRAW_FROM_CLANWH; // Alternative gaming - clan members with see privilege can
 	// also withdraw from clan warehouse.
-	public static boolean ALT_CASTLE_SHIELD; // Alternative gaming - Castle Shield can be equiped by all clan members if they own a castle. - default True
-	public static boolean ALT_CLANHALL_SHIELD; // Alternative gaming - Clan Hall Shield can be equiped by all clan members if they own a clan hall. - default True
-	public static boolean ALT_APELLA_ARMORS; // Alternative gaming - Apella armors can be equiped only by clan members if their class is Baron or higher - default True
-	public static boolean ALT_OATH_ARMORS; // Alternative gaming - Clan Oath Armors can be equiped only by clan members - default True
-	public static boolean ALT_CASTLE_CROWN; // Alternative gaming - Castle Crown can be equiped only by castle lord - default True
-	public static boolean ALT_CASTLE_CIRCLETS; // Alternative gaming - Castle Circlets can be equiped only by clan members if they own a castle - default True
 	
-	public static boolean ALT_STRICT_HERO_SYSTEM; // Strict Hero Mode
-	public static boolean ALT_STRICT_SEVENSIGNS; // Strict Seven Signs
-	public static boolean ALT_SP_BOOK_NEEDED; // Spell Book needed to learn skill
-	public static boolean ALT_LIFE_CRYSTAL_NEEDED; // Clan Item needed to learn clan skills
-	public static boolean ALT_ES_SP_BOOK_NEEDED; // Spell Book needet to enchant skill
-	public static boolean DIVINE_SP_BOOK_NEEDED;
-	public static int ALT_BUFF_TIME;
-	public static int ALT_DANCE_TIME;
-	public static boolean ALT_DANCE_MP_CONSUME;
-	public static int ALT_MAX_PATK_SPEED; // Config for limit physical attack speed
-	public static int ALT_MAX_MATK_SPEED; // Config for limit magical attack speed
-	public static float ALT_MAGES_PHYSICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_MAGES_MAGICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_FIGHTERS_PHYSICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_FIGHTERS_MAGICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_PETS_PHYSICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_PETS_MAGICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_NPC_PHYSICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static float ALT_NPC_MAGICAL_DAMAGE_MULTI; // Config for damage multiplies
-	public static int ALT_URN_TEMP_FAIL; // Config for URN temp fail
-	public static int ALT_BUFFER_HATE; // Buffer Hate
 	public static int ALT_DIFF_CUTOFF; // No exp cutoff
-	public static boolean ALT_SPAWN_WYVERN_MANAGER;
-	public static int ALT_MANAGER_CRYSTAL_COUNT;
-	public static boolean ALT_SPAWN_CLASS_MASTER;
-	public static boolean ALT_CLASS_MASTER_STRIDER_UPDATE;
-	public static String ALT_CLASS_MASTER_SETTINGS_LINE;
-	public static ClassMasterSettings ALT_CLASS_MASTER_SETTINGS;
-	public static boolean ALT_L2J_CLASS_MASTER;
-	public static boolean ALT_CLASS_MASTER_ENTIRE_TREE;
-	public static boolean ALT_CLASS_MASTER_TUTORIAL;
-	public static double ALT_CRAFT_PRICE; // reference price multiplier
-	public static int ALT_CRAFT_DEFAULT_PRICE; // default price, in case reference is 0
-	public static boolean ALT_CRAFT_ALLOW_CRAFT; // allow to craft dwarven recipes
-	public static boolean ALT_CRAFT_ALLOW_CRYSTALLIZE; // allow to break items
-	public static boolean ALT_CRAFT_ALLOW_COMMON; // allow to craft common craft recipes
-	public static boolean ALT_AUTO_LOOT; // Accept auto-loot ?
-	public static boolean ALT_AUTO_LOOT_RAID;
-	public static boolean ALT_AUTO_LOOT_ADENA;
-	public static boolean ALT_AUTO_LOOT_HERBS;
-	public static boolean ALT_SPAWN_SIEGE_GUARD; // Config for spawn siege guards
-	public static int ALT_TIME_IN_A_DAY_OF_OPEN_A_DOOR;
-	public static int ALT_TIME_OF_OPENING_A_DOOR;
-	public static int ALT_TIMELIMITOFINVADE; //Time limit of invade to lair of bosses after server restarted
-	public static int ALT_DWARF_RECIPE_LIMIT; // Recipebook limits
-	public static int ALT_COMMON_RECIPE_LIMIT;
-	public static int ALT_CHANCE_BREAK; // Chance For Soul Crystal to Break
-	public static int ALT_CHANCE_LEVEL; // Chance For Soul Crystal to Level
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_BE_KILLED_IN_PEACEZONE; // Karma Punishment
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_SHOP;
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_USE_GK; // Allow player with karma to use GK ?
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_TELEPORT;
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_TRADE;
-	public static boolean ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE;
-	public static int ALT_PLAYER_PROTECTION_LEVEL; // Player Protection Level
-	public static boolean ALT_AUTO_LEARN_SKILLS; // Config for Auto Learn Skills
-	public static boolean ALT_AUTO_LEARN_DIVINE_INSPIRATION; // Alternative auto skill learning for divine inspiration (+4 max buff count)
-	public static boolean ALT_GRADE_PENALTY; // Disable Grade penalty
-	public static boolean ALT_FAME_FOR_DEAD_PLAYERS;
-	public static boolean ALT_IS_CRAFTING_ENABLED; // Crafting Enabled?
 	//public static boolean				ALT_FAIL_FAKEDEATH;														// Config for Fake Death Fail Feature
-	public static boolean ALT_FLYING_WYVERN_IN_SIEGE; // Config for Wyvern enable flying in siege **/
-	public static int ALT_OLY_START_TIME; // Olympiad Competition Starting time
-	public static int ALT_OLY_MIN; // Olympiad Minutes
-	public static int ALT_OLY_CPERIOD; // Olympaid Competition Period
-	public static int ALT_OLY_BATTLE; // Olympiad Battle Period
-	public static int ALT_OLY_WPERIOD; // Olympiad Weekly Period
-	public static int ALT_OLY_VPERIOD; // Olympiad Validation Period
-	public static boolean ALT_OLY_SAME_IP; // Olympiad allow Matches from same Ip
-	public static int ALT_OLY_CLASSED;
-	public static int ALT_OLY_BATTLE_REWARD_ITEM;
-	public static int ALT_OLY_CLASSED_RITEM_C;
-	public static int ALT_OLY_NONCLASSED_RITEM_C;
-	public static int ALT_OLY_REG_DISPLAY;
-	public static int ALT_OLY_GP_PER_POINT;
-	public static int ALT_OLY_HERO_POINTS;
-	public static int ALT_OLY_RANK1_POINTS;
-	public static int ALT_OLY_RANK2_POINTS;
-	public static int ALT_OLY_RANK3_POINTS;
-	public static int ALT_OLY_RANK4_POINTS;
-	public static int ALT_OLY_RANK5_POINTS;
-	public static int ALT_OLY_MAX_POINTS;
-	public static boolean ALT_OLY_LOG_FIGHTS;
-	public static boolean ALT_OLY_SHOW_MONTHLY_WINNERS;
-	public static boolean ALT_OLY_ANNOUNCE_GAMES;
-	public static int ALT_OLY_ENCHANT_LIMIT;
-	public static final Set<Integer> ALT_LIST_OLY_RESTRICTED_ITEMS = new L2FastSet<Integer>();
-	public static int ALT_OLY_NONCLASSED;
-	public static boolean ALT_OLY_REMOVE_CUBICS;
-	public static float ALT_GAME_SUMMON_PENALTY_RATE; // Alternative game summon penalty
-	public static int ALT_MANOR_REFRESH_TIME; // Manor Refresh Starting time
-	public static int ALT_MANOR_REFRESH_MIN; // Manor Refresh Min
-	public static int ALT_MANOR_APPROVE_TIME; // Manor Next Period Approve Starting time
-	public static int ALT_MANOR_APPROVE_MIN; // Manor Next Period Approve Min
-	public static int ALT_MANOR_MAINTENANCE_PERIOD; // Manor Maintenance Time
-	public static boolean ALT_MANOR_SAVE_ALL_ACTIONS; // Manor Save All Actions
-	public static int ALT_MANOR_SAVE_PERIOD_RATE; // Manor Save Period Rate
 	
 	// Four Sepulchers
-	public static int ALT_FS_TIME_ATTACK;
-	public static int ALT_FS_TIME_COOLDOWN;
-	public static int ALT_FS_TIME_ENTRY;
-	public static int ALT_FS_TIME_WARMUP;
-	public static int ALT_FS_PARTY_MEMBER_COUNT;
 	
 	// Dimensional Rift
-	public static int ALT_RIFT_MIN_PARTY_SIZE; // Minimum siz e of a party that may enter dimensional rift
-	public static int ALT_RIFT_SPAWN_DELAY; // Time in ms the party has to wait until the mobs spawn
 	// when entering a room
-	public static int ALT_RIFT_MAX_JUMPS; // Amount of random rift jumps before party is ported back
-	public static int ALT_RIFT_AUTO_JUMPS_TIME_MIN; // Random time between two jumps in dimensional rift - in
 	// seconds
-	public static int ALT_RIFT_AUTO_JUMPS_TIME_MAX;
-	public static int ALT_RIFT_ENTER_COST_RECRUIT; // Dimensional Fragment cost for entering rift
-	public static int ALT_RIFT_ENTER_COST_SOLDIER;
-	public static int ALT_RIFT_ENTER_COST_OFFICER;
-	public static int ALT_RIFT_ENTER_COST_CAPTAIN;
-	public static int ALT_RIFT_ENTER_COST_COMMANDER;
-	public static int ALT_RIFT_ENTER_COST_HERO;
-	public static float ALT_RIFT_BOSS_ROOM_TIME_MUTIPLY; // Time multiplier for boss room
 	
-	public static boolean ALT_ITEM_SKILLS_NOT_INFLUENCED;
-	public static boolean ALT_MANA_POTIONS;
-	public static int ALT_AUTOCHAT_DELAY;
-	public static boolean ALT_SPECIAL_PETS_FOR_ALL;
-	public static int ALT_INVENTORY_MAXIMUM_PET;
 	
-	public static int MAX_PERSONAL_FAME_POINTS;
-	public static int FORTRESS_ZONE_FAME_TASK_FREQUENCY;
-	public static int FORTRESS_ZONE_FAME_AQUIRE_POINTS;
-	public static int CASTLE_ZONE_FAME_TASK_FREQUENCY;
-	public static int CASTLE_ZONE_FAME_AQUIRE_POINTS;
 	
-	public static boolean ALT_TAX_CHANGE_DELAYED;
-	public static boolean ALT_CCH_REPUTATION;
-	public static boolean ALT_SHOW_FULL_HENNA_LIST;
-	public static boolean ALT_SHOW_RESTART_TOWN;
-	public static boolean ALT_AUTO_FISHING_SHOT;
-	public static boolean ALT_MONSTER_HAVE_ENCHANTED_WEAPONS;
 	
-	public static boolean ALT_KEEP_ITEM_BUFFS;
 	
-	public static boolean ALLOW_NAIA_MULTY_PARTY_INVASION;
-	public static int ALT_NAIA_ROOM_DURATION;
 	
 	// *******************************************************************************************
 	// *******************************************************************************************
@@ -1069,267 +569,9 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties altSettings)
 		{
-			ALT_DEFAULT_RESTARTTOWN = Integer.parseInt(altSettings.getProperty("AltDefaultRestartTown", "0"));
-			ALT_GAME_TIREDNESS = Boolean.parseBoolean(altSettings.getProperty("AltGameTiredness", "false"));
-			ALT_GAME_CREATION = Boolean.parseBoolean(altSettings.getProperty("AltGameCreation", "false"));
-			ALT_GAME_CREATION_SPEED = Double.parseDouble(altSettings.getProperty("AltGameCreationSpeed", "1"));
-			ALT_GAME_CREATION_XP_RATE = Double.parseDouble(altSettings.getProperty("AltGameCreationXpRate", "1"));
-			ALT_GAME_CREATION_RARE_XPSP_RATE =
-					Double.parseDouble(altSettings.getProperty("AltGameCreationRareXpSpRate", "2"));
-			ALT_GAME_CREATION_SP_RATE = Double.parseDouble(altSettings.getProperty("AltGameCreationSpRate", "1"));
-			ALT_WEIGHT_LIMIT = Double.parseDouble(altSettings.getProperty("AltWeightLimit", "1."));
-			ALT_BLACKSMITH_USE_RECIPES =
-					Boolean.parseBoolean(altSettings.getProperty("AltBlacksmithUseRecipes", "true"));
-			ALT_MINIMUM_FALL_HEIGHT = Integer.parseInt(altSettings.getProperty("AltMinimumFallHeight", "400"));
-			ALT_BUFFS_MAX_AMOUNT = Integer.parseInt(altSettings.getProperty("MaxBuffAmount", "20"));
-			ALT_DANCES_SONGS_MAX_AMOUNT = Integer.parseInt(altSettings.getProperty("MaxDanceSongAmount", "12"));
-			DANCE_CANCEL_BUFF = Boolean.parseBoolean(altSettings.getProperty("DanceCancelBuff", "false"));
-			ALT_GAME_SKILL_LEARN = Boolean.parseBoolean(altSettings.getProperty("AltGameSkillLearn", "false"));
-			String cancel = altSettings.getProperty("AltGameCancelByHit", "Cast").trim();
-			ALT_GAME_CANCEL_BOW = (cancel.equalsIgnoreCase("bow") || cancel.equalsIgnoreCase("all"));
-			ALT_GAME_CANCEL_CAST = (cancel.equalsIgnoreCase("cast") || cancel.equalsIgnoreCase("all"));
-			ALT_GAME_SHIELD_BLOCKS = Boolean.parseBoolean(altSettings.getProperty("AltShieldBlocks", "false"));
-			ALT_PERFECT_SHLD_BLOCK = Integer.parseInt(altSettings.getProperty("AltPerfectShieldBlockRate", "10"));
-			ALT_ITEM_SKILLS_NOT_INFLUENCED =
-					Boolean.parseBoolean(altSettings.getProperty("AltItemSkillsNotInfluenced", "false"));
-			ALT_GAME_DELEVEL = Boolean.parseBoolean(altSettings.getProperty("Delevel", "true"));
-			ALT_GAME_MAGICFAILURES = Boolean.parseBoolean(altSettings.getProperty("MagicFailures", "false"));
-			ALT_MOB_AGGRO_IN_PEACEZONE = Boolean.parseBoolean(altSettings.getProperty("AltMobAgroInPeaceZone", "true"));
-			ALT_ATTACKABLE_NPCS = Boolean.parseBoolean(altSettings.getProperty("AltAttackableNpcs", "True"));
-			ALT_INSTANT_KILL_EFFECT_2 = Float.parseFloat(altSettings.getProperty("InstantKillEffect2", "2"));
-			ALT_DAGGER_FORMULA = Boolean.parseBoolean(altSettings.getProperty("AltGameDaggerFormula", "false"));
-			ALT_DAGGER_RATE = Integer.parseInt(altSettings.getProperty("AltCancelRate", "85"));
-			ALT_DAGGER_FAIL_RATE = Integer.parseInt(altSettings.getProperty("AltFailRate", "15"));
-			ALT_DAGGER_RATE_BEHIND = Integer.parseInt(altSettings.getProperty("AltSuccessRateBehind", "20"));
-			ALT_DAGGER_RATE_FRONT = Integer.parseInt(altSettings.getProperty("AltSuccessRateFront", "5"));
-			ALT_ATTACK_DELAY = Float.parseFloat(altSettings.getProperty("AltAttackDelay", "1.00"));
-			ALT_GAME_EXPONENT_XP = Float.parseFloat(altSettings.getProperty("AltGameExponentXp", "0."));
-			ALT_GAME_EXPONENT_SP = Float.parseFloat(altSettings.getProperty("AltGameExponentSp", "0."));
-			
-			ALT_SPAWN_WYVERN_MANAGER = Boolean.parseBoolean(altSettings.getProperty("SpawnWyvernManager", "True"));
-			ALT_MANAGER_CRYSTAL_COUNT = Integer.parseInt(altSettings.getProperty("ManagerCrystalCount", "25"));
-			ALT_SPAWN_CLASS_MASTER = Boolean.parseBoolean(altSettings.getProperty("SpawnClassMaster", "False"));
-			ALT_CLASS_MASTER_STRIDER_UPDATE =
-					Boolean.parseBoolean(altSettings.getProperty("ClassMasterUpdateStrider", "False"));
-			if (!altSettings.getProperty("ConfigClassMaster").trim().equalsIgnoreCase("False"))
-				ALT_CLASS_MASTER_SETTINGS_LINE = altSettings.getProperty("ConfigClassMaster");
-			
-			ALT_CLASS_MASTER_SETTINGS = new ClassMasterSettings(ALT_CLASS_MASTER_SETTINGS_LINE);
-			
-			ALT_L2J_CLASS_MASTER = Boolean.parseBoolean(altSettings.getProperty("L2JClassMaster", "False"));
-			ALT_CLASS_MASTER_ENTIRE_TREE =
-					Boolean.parseBoolean(altSettings.getProperty("ClassMasterEntireTree", "False"));
-			ALT_CLASS_MASTER_TUTORIAL = Boolean.parseBoolean(altSettings.getProperty("AltClassMaster", "False"));
-			
-			ALT_GAME_FREIGHTS = Boolean.parseBoolean(altSettings.getProperty("AltGameFreights", "false"));
-			ALT_GAME_FREIGHT_PRICE = Integer.parseInt(altSettings.getProperty("AltGameFreightPrice", "1000"));
-			ALT_REMOVE_CASTLE_CIRCLETS = Boolean.parseBoolean(altSettings.getProperty("RemoveCastleCirclets", "true"));
-			ALT_ONLY_CLANLEADER_CAN_SIT_ON_THRONE =
-					Boolean.parseBoolean(altSettings.getProperty("AltOnlyClanleaderCanSitOnThrone", "false"));
-			ALT_PARTY_RANGE = Integer.parseInt(altSettings.getProperty("AltPartyRange", "1600"));
-			ALT_PARTY_RANGE2 = Integer.parseInt(altSettings.getProperty("AltPartyRange2", "1400"));
-			ALT_CHANCE_BREAK = Integer.parseInt(altSettings.getProperty("ChanceToBreak", "10"));
-			ALT_CHANCE_LEVEL = Integer.parseInt(altSettings.getProperty("ChanceToLevel", "32"));
-			ALT_IS_CRAFTING_ENABLED = Boolean.parseBoolean(altSettings.getProperty("CraftingEnabled", "true"));
-			ALT_FAME_FOR_DEAD_PLAYERS = Boolean.parseBoolean(altSettings.getProperty("FameForDeadPlayers", "true"));
-			ALT_FLYING_WYVERN_IN_SIEGE =
-					Boolean.parseBoolean(altSettings.getProperty("AltFlyingWyvernInSiege", "false"));
-			ALT_SP_BOOK_NEEDED = Boolean.parseBoolean(altSettings.getProperty("SpBookNeeded", "false"));
-			ALT_LIFE_CRYSTAL_NEEDED = Boolean.parseBoolean(altSettings.getProperty("LifeCrystalNeeded", "true"));
-			ALT_ES_SP_BOOK_NEEDED = Boolean.parseBoolean(altSettings.getProperty("EnchantSkillSpBookNeeded", "true"));
-			DIVINE_SP_BOOK_NEEDED =
-					Boolean.parseBoolean(altSettings.getProperty("DivineInspirationSpBookNeeded", "true"));
-			ALT_AUTO_LOOT = Boolean.parseBoolean(altSettings.getProperty("AutoLoot", "true"));
-			ALT_AUTO_LOOT_RAID = Boolean.parseBoolean(altSettings.getProperty("AutoLootRaid", "true"));
-			ALT_AUTO_LOOT_ADENA = Boolean.parseBoolean(altSettings.getProperty("AutoLootAdena", "true"));
-			ALT_AUTO_LOOT_HERBS = Boolean.parseBoolean(altSettings.getProperty("AutoLootHerbs", "true"));
-			ALT_GAME_KARMA_PLAYER_CAN_BE_KILLED_IN_PEACEZONE =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanBeKilledInPeaceZone", "false"));
-			ALT_GAME_KARMA_PLAYER_CAN_SHOP =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanShop", "true"));
-			ALT_GAME_KARMA_PLAYER_CAN_USE_GK =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanUseGK", "false"));
-			ALT_GAME_KARMA_PLAYER_CAN_TELEPORT =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanTeleport", "true"));
-			ALT_GAME_KARMA_PLAYER_CAN_TRADE =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanTrade", "true"));
-			ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE =
-					Boolean.parseBoolean(altSettings.getProperty("AltKarmaPlayerCanUseWareHouse", "true"));
-			ALT_PLAYER_PROTECTION_LEVEL = Integer.parseInt(altSettings.getProperty("AltPlayerProtectionLevel", "0"));
-			ALT_GAME_FREE_TELEPORT = Boolean.parseBoolean(altSettings.getProperty("AltFreeTeleporting", "False"));
-			ALT_RECOMMEND = Boolean.parseBoolean(altSettings.getProperty("AltRecommend", "False"));
-			ALT_GAME_SUBCLASS_WITHOUT_QUESTS =
-					Boolean.parseBoolean(altSettings.getProperty("AltSubClassWithoutQuests", "False"));
-			ALT_GAME_SUBCLASS_EVERYWHERE =
-					Boolean.parseBoolean(altSettings.getProperty("AltSubclassEverywhere", "False"));
-			ALT_MAX_SUBCLASS = Integer.parseInt(altSettings.getProperty("MaxSubclass", "3"));
-			ALT_MAX_SUBCLASS_LEVEL = Byte.parseByte(altSettings.getProperty("MaxSubclassLevel", "80"));
-			ALT_GAME_VIEWNPC = Boolean.parseBoolean(altSettings.getProperty("AltGameViewNpc", "False"));
-			ALT_MEMBERS_CAN_WITHDRAW_FROM_CLANWH =
-					Boolean.parseBoolean(altSettings.getProperty("AltMembersCanWithdrawFromClanWH", "False"));
-			ALT_CASTLE_SHIELD = Boolean.parseBoolean(altSettings.getProperty("CastleShieldRestriction", "True"));
-			ALT_CLANHALL_SHIELD = Boolean.parseBoolean(altSettings.getProperty("ClanHallShieldRestriction", "True"));
-			ALT_APELLA_ARMORS = Boolean.parseBoolean(altSettings.getProperty("ApellaArmorsRestriction", "True"));
-			ALT_OATH_ARMORS = Boolean.parseBoolean(altSettings.getProperty("OathArmorsRestriction", "True"));
-			ALT_CASTLE_CROWN = Boolean.parseBoolean(altSettings.getProperty("CastleLordsCrownRestriction", "True"));
-			ALT_CASTLE_CIRCLETS = Boolean.parseBoolean(altSettings.getProperty("CastleCircletsRestriction", "True"));
-			ALT_DWARF_RECIPE_LIMIT = Integer.parseInt(altSettings.getProperty("DwarfRecipeLimit", "50"));
-			ALT_COMMON_RECIPE_LIMIT = Integer.parseInt(altSettings.getProperty("CommonRecipeLimit", "50"));
-			
-			ALT_STRICT_HERO_SYSTEM = Boolean.parseBoolean(altSettings.getProperty("StrictHeroSystem", "True"));
-			ALT_STRICT_SEVENSIGNS = Boolean.parseBoolean(altSettings.getProperty("StrictSevenSigns", "True"));
-			
-			ALT_BUFF_TIME = Integer.parseInt(altSettings.getProperty("AltBuffTime", "1"));
-			ALT_DANCE_TIME = Integer.parseInt(altSettings.getProperty("AltDanceTime", "1"));
-			ALT_DANCE_MP_CONSUME = Boolean.parseBoolean(altSettings.getProperty("AltDanceMpConsume", "false"));
-			ALT_SPAWN_SIEGE_GUARD = Boolean.parseBoolean(altSettings.getProperty("SpawnSiegeGuard", "true"));
-			ALT_AUTO_LEARN_SKILLS = Boolean.parseBoolean(altSettings.getProperty("AutoLearnSkills", "false"));
-			ALT_AUTO_LEARN_DIVINE_INSPIRATION =
-					Boolean.parseBoolean(altSettings.getProperty("AutoLearnDivineInspiration", "false"));
-			ALT_MAX_PATK_SPEED = Integer.parseInt(altSettings.getProperty("MaxPAtkSpeed", "1500"));
-			ALT_MAX_MATK_SPEED = Integer.parseInt(altSettings.getProperty("MaxMAtkSpeed", "1999"));
-			ALT_MAGES_PHYSICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltPDamageMages", "1.00"));
-			ALT_MAGES_MAGICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltMDamageMages", "1.00"));
-			ALT_FIGHTERS_PHYSICAL_DAMAGE_MULTI =
-					Float.parseFloat(altSettings.getProperty("AltPDamageFighters", "1.00"));
-			ALT_FIGHTERS_MAGICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltMDamageFighters", "1.00"));
-			ALT_PETS_PHYSICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltPDamagePets", "1.00"));
-			ALT_PETS_MAGICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltMDamagePets", "1.00"));
-			ALT_NPC_PHYSICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltPDamageNpc", "1.00"));
-			ALT_NPC_MAGICAL_DAMAGE_MULTI = Float.parseFloat(altSettings.getProperty("AltMDamageNpc", "1.00"));
-			ALT_BUFFER_HATE = Integer.parseInt(altSettings.getProperty("BufferHate", "4"));
-			ALT_GRADE_PENALTY = Boolean.parseBoolean(altSettings.getProperty("GradePenalty", "true"));
-			ALT_URN_TEMP_FAIL = Integer.parseInt(altSettings.getProperty("UrnTempFail", "10"));
-			ALT_DISABLE_RAIDBOSS_PETRIFICATION =
-					Boolean.parseBoolean(altSettings.getProperty("DisableRaidBossPetrification", "false"));
-			ALT_PCRITICAL_CAP = Integer.parseInt(altSettings.getProperty("AltPCriticalCap", "500"));
-			ALT_MCRITICAL_CAP = Integer.parseInt(altSettings.getProperty("AltMCriticalCap", "200"));
-			ALT_MAX_EVASION = Integer.parseInt(altSettings.getProperty("MaxEvasion", "200"));
-			ALT_MAX_RUN_SPEED = Integer.parseInt(altSettings.getProperty("MaxRunSpeed", "250"));
-			ALT_MCRIT_RATE = Float.parseFloat(altSettings.getProperty("AltMCritRate", "3.0"));
-			ALT_MCRIT_PVP_RATE = Float.parseFloat(altSettings.getProperty("AltMCritPvpRate", "2.5"));
-			
-			ALT_POLEARM_DAMAGE_MULTI = Double.parseDouble(altSettings.getProperty("AltPolearmDamageMulti", "1.0"));
-			ALT_POLEARM_VAMPIRIC_MULTI = Double.parseDouble(altSettings.getProperty("AltPolearmVampiricMulti", "0.5"));
-			
-			ALT_OLY_START_TIME = Integer.parseInt(altSettings.getProperty("AltOlyStartTime", "18"));
-			ALT_OLY_MIN = Integer.parseInt(altSettings.getProperty("AltOlyMin", "00"));
-			ALT_OLY_CPERIOD = Integer.parseInt(altSettings.getProperty("AltOlyCPeriod", "21600000"));
-			ALT_OLY_BATTLE = Integer.parseInt(altSettings.getProperty("AltOlyBattle", "360000"));
-			ALT_OLY_WPERIOD = Integer.parseInt(altSettings.getProperty("AltOlyWperiod", "604800000"));
-			ALT_OLY_VPERIOD = Integer.parseInt(altSettings.getProperty("AltOlyVperiod", "86400000"));
-			ALT_OLY_SAME_IP = Boolean.parseBoolean(altSettings.getProperty("AltOlySameIp", "true"));
-			ALT_OLY_CLASSED = Integer.parseInt(altSettings.getProperty("AltOlyClassedParticipants", "5"));
-			ALT_OLY_NONCLASSED = Integer.parseInt(altSettings.getProperty("AltOlyNonClassedParticipants", "9"));
-			ALT_OLY_REMOVE_CUBICS = Boolean.parseBoolean(altSettings.getProperty("AltOlyRemoveCubics", "false"));
-			ALT_OLY_BATTLE_REWARD_ITEM = Integer.parseInt(altSettings.getProperty("AltOlyBattleRewItem", "13722"));
-			ALT_OLY_CLASSED_RITEM_C = Integer.parseInt(altSettings.getProperty("AltOlyClassedRewItemCount", "50"));
-			ALT_OLY_NONCLASSED_RITEM_C =
-					Integer.parseInt(altSettings.getProperty("AltOlyNonClassedRewItemCount", "30"));
-			ALT_OLY_REG_DISPLAY = Integer.parseInt(altSettings.getProperty("AltOlyRegistrationDisplayNumber", "100"));
-			ALT_OLY_GP_PER_POINT = Integer.parseInt(altSettings.getProperty("AltOlyGPPerPoint", "1000"));
-			ALT_OLY_HERO_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyHeroPoints", "180"));
-			ALT_OLY_RANK1_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyRank1Points", "120"));
-			ALT_OLY_RANK2_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyRank2Points", "80"));
-			ALT_OLY_RANK3_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyRank3Points", "55"));
-			ALT_OLY_RANK4_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyRank4Points", "35"));
-			ALT_OLY_RANK5_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyRank5Points", "20"));
-			ALT_OLY_MAX_POINTS = Integer.parseInt(altSettings.getProperty("AltOlyMaxPoints", "10"));
-			ALT_OLY_LOG_FIGHTS = Boolean.parseBoolean(altSettings.getProperty("AlyOlyLogFights", "false"));
-			ALT_OLY_SHOW_MONTHLY_WINNERS =
-					Boolean.parseBoolean(altSettings.getProperty("AltOlyShowMonthlyWinners", "true"));
-			ALT_OLY_ANNOUNCE_GAMES = Boolean.parseBoolean(altSettings.getProperty("AltOlyAnnounceGames", "true"));
-			ALT_LIST_OLY_RESTRICTED_ITEMS.clear();
-			for (String id : altSettings.getProperty("AltOlyRestrictedItems", "0").split(","))
-			{
-				ALT_LIST_OLY_RESTRICTED_ITEMS.add(Integer.parseInt(id));
-			}
-			ALT_OLY_ENCHANT_LIMIT = Integer.parseInt(altSettings.getProperty("AltOlyEnchantLimit", "-1"));
-			
-			ALT_MANOR_REFRESH_TIME = Integer.parseInt(altSettings.getProperty("AltManorRefreshTime", "20"));
-			ALT_MANOR_REFRESH_MIN = Integer.parseInt(altSettings.getProperty("AltManorRefreshMin", "00"));
-			ALT_MANOR_APPROVE_TIME = Integer.parseInt(altSettings.getProperty("AltManorApproveTime", "6"));
-			ALT_MANOR_APPROVE_MIN = Integer.parseInt(altSettings.getProperty("AltManorApproveMin", "00"));
-			ALT_MANOR_MAINTENANCE_PERIOD =
-					Integer.parseInt(altSettings.getProperty("AltManorMaintenancePeriod", "360000"));
-			ALT_MANOR_SAVE_ALL_ACTIONS =
-					Boolean.parseBoolean(altSettings.getProperty("AltManorSaveAllActions", "false"));
-			ALT_MANOR_SAVE_PERIOD_RATE = Integer.parseInt(altSettings.getProperty("AltManorSavePeriodRate", "2"));
-			
-			ALT_CRAFT_ALLOW_CRAFT = Boolean.parseBoolean(altSettings.getProperty("CraftManagerDwarvenCraft", "True"));
-			ALT_CRAFT_ALLOW_COMMON = Boolean.parseBoolean(altSettings.getProperty("CraftManagerCommonCraft", "False"));
-			ALT_CRAFT_ALLOW_CRYSTALLIZE =
-					Boolean.parseBoolean(altSettings.getProperty("CraftManagerCrystallize", "True"));
-			ALT_CRAFT_PRICE = Float.parseFloat(altSettings.getProperty("CraftManagerPriceMultiplier", "0.1"));
-			ALT_CRAFT_DEFAULT_PRICE = Integer.parseInt(altSettings.getProperty("CraftManagerDefaultPrice", "50000"));
-			
-			ALT_TIME_IN_A_DAY_OF_OPEN_A_DOOR = Integer.parseInt(altSettings.getProperty("TimeInADayOfOpenADoor", "0"));
-			ALT_TIME_OF_OPENING_A_DOOR = Integer.parseInt(altSettings.getProperty("TimeOfOpeningADoor", "5"));
-			
-			ALT_TIMELIMITOFINVADE = Integer.parseInt(altSettings.getProperty("TimeLimitOfInvade", "1800000"));
-			
-			ALT_GAME_SUMMON_PENALTY_RATE = Float.parseFloat(altSettings.getProperty("AltSummonPenaltyRate", "1"));
-			
-			// Dimensional Rift Config
-			ALT_RIFT_MIN_PARTY_SIZE = Integer.parseInt(altSettings.getProperty("RiftMinPartySize", "5"));
-			ALT_RIFT_MAX_JUMPS = Integer.parseInt(altSettings.getProperty("MaxRiftJumps", "4"));
-			ALT_RIFT_SPAWN_DELAY = Integer.parseInt(altSettings.getProperty("RiftSpawnDelay", "10000"));
-			ALT_RIFT_AUTO_JUMPS_TIME_MIN = Integer.parseInt(altSettings.getProperty("AutoJumpsDelayMin", "480"));
-			ALT_RIFT_AUTO_JUMPS_TIME_MAX = Integer.parseInt(altSettings.getProperty("AutoJumpsDelayMax", "600"));
-			ALT_RIFT_ENTER_COST_RECRUIT = Integer.parseInt(altSettings.getProperty("RecruitCost", "18"));
-			ALT_RIFT_ENTER_COST_SOLDIER = Integer.parseInt(altSettings.getProperty("SoldierCost", "21"));
-			ALT_RIFT_ENTER_COST_OFFICER = Integer.parseInt(altSettings.getProperty("OfficerCost", "24"));
-			ALT_RIFT_ENTER_COST_CAPTAIN = Integer.parseInt(altSettings.getProperty("CaptainCost", "27"));
-			ALT_RIFT_ENTER_COST_COMMANDER = Integer.parseInt(altSettings.getProperty("CommanderCost", "30"));
-			ALT_RIFT_ENTER_COST_HERO = Integer.parseInt(altSettings.getProperty("HeroCost", "33"));
-			ALT_RIFT_BOSS_ROOM_TIME_MUTIPLY = Float.parseFloat(altSettings.getProperty("BossRoomTimeMultiply", "1.5"));
-			
-			ALT_FS_TIME_ATTACK = Integer.parseInt(altSettings.getProperty("TimeOfAttack", "50"));
-			ALT_FS_TIME_COOLDOWN = Integer.parseInt(altSettings.getProperty("TimeOfCoolDown", "5"));
-			ALT_FS_TIME_ENTRY = Integer.parseInt(altSettings.getProperty("TimeOfEntry", "3"));
-			ALT_FS_TIME_WARMUP = Integer.parseInt(altSettings.getProperty("TimeOfWarmUp", "2"));
-			ALT_FS_PARTY_MEMBER_COUNT = Integer.parseInt(altSettings.getProperty("NumberOfNecessaryPartyMembers", "4"));
-			if (ALT_FS_TIME_ATTACK <= 0)
-				ALT_FS_TIME_ATTACK = 50;
-			if (ALT_FS_TIME_COOLDOWN <= 0)
-				ALT_FS_TIME_COOLDOWN = 5;
-			if (ALT_FS_TIME_ENTRY <= 0)
-				ALT_FS_TIME_ENTRY = 3;
-			if (ALT_FS_TIME_ENTRY <= 0)
-				ALT_FS_TIME_ENTRY = 3;
-			if (ALT_FS_TIME_ENTRY <= 0)
-				ALT_FS_TIME_ENTRY = 3;
-			
-			ALT_MANA_POTIONS = Boolean.parseBoolean(altSettings.getProperty("AllowManaPotions", "false"));
-			ALT_AUTOCHAT_DELAY = Integer.parseInt(altSettings.getProperty("AutoChatDelay", "30000"));
-			ALT_SPECIAL_PETS_FOR_ALL =
-					Boolean.parseBoolean(altSettings.getProperty("EverybodyCanUseSpecPets", "false"));
-			ALT_INVENTORY_MAXIMUM_PET = Integer.parseInt(altSettings.getProperty("MaximumSlotsForPet", "12"));
-			
-			MAX_PERSONAL_FAME_POINTS = Integer.parseInt(altSettings.getProperty("MaxPersonalFamePoints", "65535"));
-			FORTRESS_ZONE_FAME_TASK_FREQUENCY =
-					Integer.parseInt(altSettings.getProperty("FortressZoneFameTaskFrequency", "300"));
-			FORTRESS_ZONE_FAME_AQUIRE_POINTS =
-					Integer.parseInt(altSettings.getProperty("FortressZoneFameAquirePoints", "31"));
-			CASTLE_ZONE_FAME_TASK_FREQUENCY =
-					Integer.parseInt(altSettings.getProperty("CastleZoneFameTaskFrequency", "300"));
-			CASTLE_ZONE_FAME_AQUIRE_POINTS =
-					Integer.parseInt(altSettings.getProperty("CastleZoneFameAquirePoints", "125"));
-			
-			ALT_TAX_CHANGE_DELAYED = Boolean.parseBoolean(altSettings.getProperty("CastleTaxChangeDelayed", "true"));
-			ALT_CCH_REPUTATION = Boolean.parseBoolean(altSettings.getProperty("AltClanHallSiegeReputation", "false"));
-			ALT_SHOW_FULL_HENNA_LIST = Boolean.parseBoolean(altSettings.getProperty("AltShowFullHennaList", "false"));
-			ALT_SHOW_RESTART_TOWN = Boolean.parseBoolean(altSettings.getProperty("AltShowRestartTown", "false"));
-			ALT_AUTO_FISHING_SHOT = Boolean.parseBoolean(altSettings.getProperty("AltAllowAutoFishShot", "false"));
-			WorldServices.publish(settings -> settings.withDimensionalMerchants(DimensionalMerchantsSettings.from(altSettings)));
-			ALT_MONSTER_HAVE_ENCHANTED_WEAPONS =
-					Boolean.parseBoolean(altSettings.getProperty("AltEnableEnchantedWeaponOnMonsters", "false"));
-			
-			ALT_KEEP_ITEM_BUFFS = Boolean.parseBoolean(altSettings.getProperty("AltKeepItemBuffs", "false"));
-			
-			ALLOW_NAIA_MULTY_PARTY_INVASION =
-					Boolean.parseBoolean(altSettings.getProperty("AllowNaiaMultiPartyInvasion", "false"));
-			ALT_NAIA_ROOM_DURATION = Integer.parseInt(altSettings.getProperty("AltNaiaRoomDuration", "5"));
+			WorldServices.publish(settings -> settings.withAlt(AltSettings.from(altSettings)));
+			WorldServices.publish(
+					settings -> settings.withDimensionalMerchants(DimensionalMerchantsSettings.from(altSettings)));
 		}
 	}
 	
@@ -2199,7 +1441,7 @@ public final class Config
 			{
 				FILTER_LIST = new Pattern[0];
 				
-				if (USE_SAY_FILTER)
+				if (Settings.current().options().useSayFilter())
 				{
 					for (String line; (line = reader.readLine()) != null;)
 					{
@@ -2265,96 +1507,6 @@ public final class Config
 		protected void loadImpl(L2Properties customSettings)
 		{
 		}
-	}
-	
-	public static class ClassMasterSettings
-	{
-		private final Map<Integer, Map<Integer, Integer>> _claimItems;
-		private final Map<Integer, Map<Integer, Integer>> _rewardItems;
-		private final Map<Integer, Boolean> _allowedClassChange;
-		
-		public ClassMasterSettings(String _configLine)
-		{
-			_claimItems = new LinkedHashMap<Integer, Map<Integer, Integer>>();
-			_rewardItems = new LinkedHashMap<Integer, Map<Integer, Integer>>();
-			_allowedClassChange = new LinkedHashMap<Integer, Boolean>();
-			if (_configLine != null)
-				parseConfigLine(_configLine.trim());
-		}
-		
-		private void parseConfigLine(String _configLine)
-		{
-			StringTokenizer st = new StringTokenizer(_configLine, ";");
-			
-			while (st.hasMoreTokens())
-			{
-				// get allowed class change
-				int job = Integer.parseInt(st.nextToken());
-				
-				_allowedClassChange.put(job, true);
-				
-				Map<Integer, Integer> _items = new LinkedHashMap<Integer, Integer>();
-				// parse items needed for class change
-				if (st.hasMoreTokens())
-				{
-					StringTokenizer st2 = new StringTokenizer(st.nextToken(), "[],");
-					
-					while (st2.hasMoreTokens())
-					{
-						StringTokenizer st3 = new StringTokenizer(st2.nextToken(), "()");
-						int _itemId = Integer.parseInt(st3.nextToken());
-						int _quantity = Integer.parseInt(st3.nextToken());
-						_items.put(_itemId, _quantity);
-					}
-				}
-				
-				_claimItems.put(job, _items);
-				
-				_items = new LinkedHashMap<Integer, Integer>();
-				// parse gifts after class change
-				if (st.hasMoreTokens())
-				{
-					StringTokenizer st2 = new StringTokenizer(st.nextToken(), "[],");
-					
-					while (st2.hasMoreTokens())
-					{
-						StringTokenizer st3 = new StringTokenizer(st2.nextToken(), "()");
-						int _itemId = Integer.parseInt(st3.nextToken());
-						int _quantity = Integer.parseInt(st3.nextToken());
-						_items.put(_itemId, _quantity);
-					}
-				}
-				
-				_rewardItems.put(job, _items);
-			}
-		}
-		
-		public boolean isAllowed(int job)
-		{
-			if (_allowedClassChange == null)
-				return false;
-			if (_allowedClassChange.containsKey(job))
-				return _allowedClassChange.get(job);
-			
-			return false;
-		}
-		
-		public Map<Integer, Integer> getRewardItems(int job)
-		{
-			if (_rewardItems.containsKey(job))
-				return _rewardItems.get(job);
-			
-			return null;
-		}
-		
-		public Map<Integer, Integer> getRequireItems(int job)
-		{
-			if (_claimItems.containsKey(job))
-				return _claimItems.get(job);
-			
-			return null;
-		}
-		
 	}
 	
 	public static void load() throws Exception
@@ -2467,59 +1619,59 @@ public final class Config
 			WorldServices.publish(settings -> settings.withRates(settings.rates().withKarmaRateDropEquipWeapon(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AutoDestroyDroppedItemAfter"))
-			AUTODESTROY_ITEM_AFTER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAutoDestroyDroppedItemAfter(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("SaveDroppedItem"))
-			SAVE_DROPPED_ITEM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withSaveDroppedItem(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("CoordSynchronize"))
-			COORD_SYNCHRONIZE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withCoordSynchronize(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("DeleteCharAfterDays"))
-			DELETE_DAYS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withDeleteCharAfterDays(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("ChanceToBreak"))
-			ALT_CHANCE_BREAK = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withChanceToBreak(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ChanceToLevel"))
-			ALT_CHANCE_LEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withChanceToLevel(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AllowDiscardItem"))
-			ALLOW_DISCARDITEM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowDiscardItem(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AllowFreight"))
-			ALLOW_FREIGHT = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowFreight(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowWarehouse"))
-			ALLOW_WAREHOUSE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowWarehouse(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowWear"))
-			ALLOW_WEAR = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowWear(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("WearDelay"))
-			WEAR_DELAY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withWearDelay(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("WearPrice"))
-			WEAR_PRICE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withWearPrice(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AllowWater"))
-			ALLOW_WATER = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowWater(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowRentPet"))
-			ALLOW_RENTPET = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowRentPet(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowBoat"))
-			ALLOW_BOAT = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowBoat(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowCursedWeapons"))
-			ALLOW_CURSED_WEAPONS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowCursedWeapons(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowManor"))
-			ALLOW_MANOR = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowManor(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowPetWalkers"))
-			ALLOW_PET_WALKERS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAllowPetWalkers(Boolean.parseBoolean(pValue))));
 		
 		
 		else if (pName.equalsIgnoreCase("ShowNpcLevel"))
-			SHOW_NPC_LVL = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withShowNpcLevel(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("ForceInventoryUpdate"))
-			FORCE_INVENTORY_UPDATE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withForceInventoryUpdate(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AutoDeleteInvalidQuestData"))
-			AUTODELETE_INVALID_QUEST_DATA = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withAutoDeleteInvalidQuestData(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("MaximumOnlineUsers"))
 			MAXIMUM_ONLINE_USERS = Integer.parseInt(pValue);
 		
 		else if (pName.equalsIgnoreCase("ZoneTown"))
-			ZONE_TOWN = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withZoneTown(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("ShowGMLogin"))
 			SHOW_GM_LOGIN = Boolean.parseBoolean(pValue);
@@ -2674,147 +1826,146 @@ public final class Config
 		
 		// Alternative settings
 		else if (pName.equalsIgnoreCase("AltGameTiredness"))
-			ALT_GAME_TIREDNESS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameTiredness(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCreation"))
-			ALT_GAME_CREATION = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCreation(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCreationSpeed"))
-			ALT_GAME_CREATION_SPEED = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCreationSpeed(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCreationXpRate"))
-			ALT_GAME_CREATION_XP_RATE = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCreationXpRate(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCreationRareXpSpRate"))
-			ALT_GAME_CREATION_RARE_XPSP_RATE = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCreationRareXpSpRate(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCreationSpRate"))
-			ALT_GAME_CREATION_SP_RATE = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCreationSpRate(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("AltWeightLimit"))
-			ALT_WEIGHT_LIMIT = Double.parseDouble(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withWeightLimit(Double.parseDouble(pValue))));
 		else if (pName.equalsIgnoreCase("AltBlacksmithUseRecipes"))
-			ALT_BLACKSMITH_USE_RECIPES = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withBlacksmithUseRecipes(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameSkillLearn"))
-			ALT_GAME_SKILL_LEARN = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameSkillLearn(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltMinimumFallHeight"))
-			ALT_MINIMUM_FALL_HEIGHT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMinimumFallHeight(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltNbCumulatedBuff"))
-			ALT_BUFFS_MAX_AMOUNT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxBuffAmount(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltBuffTime"))
-			ALT_BUFF_TIME = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withBuffTime(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltSuccessRate"))
-			ALT_DAGGER_RATE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCancelRate(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("InstantKillEffect2"))
-			ALT_INSTANT_KILL_EFFECT_2 = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withInstantKillEffect2(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("AltAttackDelay"))
-			ALT_ATTACK_DELAY = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAttackDelay(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("AltFailRate"))
-			ALT_DAGGER_FAIL_RATE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withFailRate(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltBehindRate"))
-			ALT_DAGGER_RATE_BEHIND = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withSuccessRateBehind(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltFrontRate"))
-			ALT_DAGGER_RATE_FRONT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withSuccessRateFront(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltDanceTime"))
-			ALT_DANCE_TIME = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withDanceTime(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxPAtkSpeed"))
-			ALT_MAX_PATK_SPEED = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxPAtkSpeed(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxMAtkSpeed"))
-			ALT_MAX_MATK_SPEED = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxMAtkSpeed(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("GradePenalty"))
-			ALT_GRADE_PENALTY = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGradePenalty(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("RemoveCastleCirclets"))
-			ALT_REMOVE_CASTLE_CIRCLETS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withRemoveCastleCirclets(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameCancelByHit"))
 		{
-			ALT_GAME_CANCEL_BOW = pValue.equalsIgnoreCase("bow") || pValue.equalsIgnoreCase("all");
-			ALT_GAME_CANCEL_CAST = pValue.equalsIgnoreCase("cast") || pValue.equalsIgnoreCase("all");
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameCancelByHit(CancelByHit.parse(pValue))));
 		}
 		
 		else if (pName.equalsIgnoreCase("AltShieldBlocks"))
-			ALT_GAME_SHIELD_BLOCKS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withShieldBlocks(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltPerfectShieldBlockRate"))
-			ALT_PERFECT_SHLD_BLOCK = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withPerfectShieldBlockRate(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("Delevel"))
-			ALT_GAME_DELEVEL = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withDelevel(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("MagicFailures"))
-			ALT_GAME_MAGICFAILURES = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMagicFailures(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltMobAgroInPeaceZone"))
-			ALT_MOB_AGGRO_IN_PEACEZONE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMobAgroInPeaceZone(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltAttackableNpcs"))
-			ALT_ATTACKABLE_NPCS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAttackableNpcs(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AltGameExponentXp"))
-			ALT_GAME_EXPONENT_XP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameExponentXp(Float.parseFloat(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameExponentSp"))
-			ALT_GAME_EXPONENT_SP = Float.parseFloat(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameExponentSp(Float.parseFloat(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AltGameFreights"))
-			ALT_GAME_FREIGHTS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameFreights(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltGameFreightPrice"))
-			ALT_GAME_FREIGHT_PRICE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withGameFreightPrice(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltPartyRange"))
-			ALT_PARTY_RANGE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withPartyRange(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AltPartyRange2"))
-			ALT_PARTY_RANGE2 = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withPartyRange2(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("CraftingEnabled"))
-			ALT_IS_CRAFTING_ENABLED = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCraftingEnabled(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("ManagerCrystalCount"))
-			ALT_MANAGER_CRYSTAL_COUNT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withManagerCrystalCount(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("SpBookNeeded"))
-			ALT_SP_BOOK_NEEDED = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withSpBookNeeded(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("LifeCrystalNeeded"))
-			ALT_LIFE_CRYSTAL_NEEDED = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withLifeCrystalNeeded(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("EnchantSkillSpBookNeeded"))
-			ALT_ES_SP_BOOK_NEEDED = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withEnchantSkillSpBookNeeded(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AutoLoot"))
-			ALT_AUTO_LOOT = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAutoLoot(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AutoLootRaid"))
-			ALT_AUTO_LOOT_RAID = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAutoLootRaid(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AutoLootAdena"))
-			ALT_AUTO_LOOT_ADENA = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAutoLootAdena(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AutoLootHerbs"))
-			ALT_AUTO_LOOT_HERBS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAutoLootHerbs(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanBeKilledInPeaceZone"))
-			ALT_GAME_KARMA_PLAYER_CAN_BE_KILLED_IN_PEACEZONE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanBeKilledInPeaceZone(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanShop"))
-			ALT_GAME_KARMA_PLAYER_CAN_SHOP = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanShop(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanUseGK"))
-			ALT_GAME_KARMA_PLAYER_CAN_USE_GK = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanUseGK(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanTeleport"))
-			ALT_GAME_KARMA_PLAYER_CAN_TELEPORT = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanTeleport(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanTrade"))
-			ALT_GAME_KARMA_PLAYER_CAN_TRADE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanTrade(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltKarmaPlayerCanUseWareHouse"))
-			ALT_GAME_KARMA_PLAYER_CAN_USE_WAREHOUSE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withKarmaPlayerCanUseWareHouse(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltCastleForDawn"))
 			WorldServices.publish(settings -> settings.withSevenSigns(settings.sevenSigns().withCastleForDawn(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltCastleForDusk"))
 			WorldServices.publish(settings -> settings.withSevenSigns(settings.sevenSigns().withCastleForDusk(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltFreeTeleporting"))
-			ALT_GAME_FREE_TELEPORT = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withFreeTeleporting(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltSubClassWithoutQuests"))
-			ALT_GAME_SUBCLASS_WITHOUT_QUESTS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withSubClassWithoutQuests(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AltSubclassEverywhere"))
-			ALT_GAME_SUBCLASS_EVERYWHERE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withSubclassEverywhere(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("MaxSubclass"))
-			ALT_MAX_SUBCLASS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxSubclass(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxSubclassLevel"))
-			ALT_MAX_SUBCLASS_LEVEL = Byte.parseByte(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxSubclassLevel(Byte.parseByte(pValue))));
 		else if (pName.equalsIgnoreCase("DwarfRecipeLimit"))
-			ALT_DWARF_RECIPE_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withDwarfRecipeLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CommonRecipeLimit"))
-			ALT_COMMON_RECIPE_LIMIT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCommonRecipeLimit(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CastleShieldRestriction"))
-			ALT_CASTLE_SHIELD = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCastleShieldRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("ClanHallShieldRestriction"))
-			ALT_CLANHALL_SHIELD = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withClanHallShieldRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("ApellaArmorsRestriction"))
-			ALT_APELLA_ARMORS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withApellaArmorsRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("OathArmorsRestriction"))
-			ALT_OATH_ARMORS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withOathArmorsRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("CastleLordsCrownRestriction"))
-			ALT_CASTLE_CROWN = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCastleLordsCrownRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("CastleCircletsRestriction"))
-			ALT_CASTLE_CIRCLETS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCastleCircletsRestriction(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("AllowManaPotions"))
-			ALT_MANA_POTIONS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withAllowManaPotions(Boolean.parseBoolean(pValue))));
 		
 		// PvP settings
 		else if (pName.equalsIgnoreCase("MinKarma"))
@@ -2834,9 +1985,9 @@ public final class Config
 			WorldServices.publish(settings -> settings.withPvp(settings.pvp().withMinimumPKRequiredToDrop(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("GlobalChat"))
-			DEFAULT_GLOBAL_CHAT = ChatMode.valueOf(pValue.toUpperCase());
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withGlobalChat(ChatMode.valueOf(pValue.toUpperCase()))));
 		else if (pName.equalsIgnoreCase("TradeChat"))
-			DEFAULT_TRADE_CHAT = ChatMode.valueOf(pValue.toUpperCase());
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withTradeChat(ChatMode.valueOf(pValue.toUpperCase()))));
 		else if (pName.equalsIgnoreCase("GMAdminMenuStyle"))
 			GM_ADMIN_MENU_STYLE = pValue;
 		
@@ -2845,15 +1996,15 @@ public final class Config
 		
 		
 		else if (pName.equalsIgnoreCase("AltFlyingWyvernInSiege"))
-			ALT_FLYING_WYVERN_IN_SIEGE = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withFlyingWyvernInSiege(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("TimeInADayOfOpenADoor"))
-			ALT_TIME_IN_A_DAY_OF_OPEN_A_DOOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withTimeInADayOfOpenADoor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("TimeOfOpeningADoor"))
-			ALT_TIME_OF_OPENING_A_DOOR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withTimeOfOpeningADoor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("NurseAntRespawnDelay"))
 			NURSEANT_RESPAWN_DELAY = Integer.parseInt(pValue);
 		else if (pName.equalsIgnoreCase("TimeLimitOfInvade"))
-			ALT_TIMELIMITOFINVADE = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withTimeLimitOfInvade(Integer.parseInt(pValue))));
 		
 		// JP fight with Antharas Custom Setting
 		else if (pName.equalsIgnoreCase("FixIntervalOfAntharas"))
@@ -2955,18 +2106,18 @@ public final class Config
 		
 		// Options
 		else if (pName.equalsIgnoreCase("ShowHTMLGm"))
-			SHOW_HTML_GM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withOptions(settings.options().withShowHTMLGm(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("MaxPersonalFamePoints"))
-			MAX_PERSONAL_FAME_POINTS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withMaxPersonalFamePoints(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("FortressZoneFameTaskFrequency"))
-			FORTRESS_ZONE_FAME_TASK_FREQUENCY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withFortressZoneFameTaskFrequency(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("FortressZoneFameAquirePoints"))
-			FORTRESS_ZONE_FAME_AQUIRE_POINTS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withFortressZoneFameAquirePoints(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CastleZoneFameTaskFrequency"))
-			CASTLE_ZONE_FAME_TASK_FREQUENCY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCastleZoneFameTaskFrequency(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CastleZoneFameAquirePoints"))
-			CASTLE_ZONE_FAME_AQUIRE_POINTS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withAlt(settings.alt().withCastleZoneFameAquirePoints(Integer.parseInt(pValue))));
 		
 		else
 			return false;

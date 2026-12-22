@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -29,7 +30,6 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
@@ -317,7 +317,7 @@ public final class NpcTable
 					
 					if (npcDat == null)
 					{
-						if (Config.ALT_DEV_VERIFY_NPC_SKILLS)
+						if (Settings.current().options().altDevVerifyNpcSkills())
 							_log.warn("NpcTable: Missing template for npcskills for npc id: " + mobId);
 						continue;
 					}
@@ -335,7 +335,7 @@ public final class NpcTable
 					
 					if (npcSkill == null)
 					{
-						if (Config.ALT_DEV_VERIFY_NPC_SKILLS)
+						if (Settings.current().options().altDevVerifyNpcSkills())
 							_log.warn("NpcTable: Missing skill for npcskills for skill id-lvl: " + skillId + " "
 									+ level);
 						continue;
@@ -547,7 +547,7 @@ public final class NpcTable
 			StatsSet npcDat = new StatsSet();
 			int id = NpcData.getInt("id");
 			
-			if (Config.ASSERT)
+			if (Settings.current().options().assertions())
 				assert id < 1000000;
 			
 			npcDat.set("npcId", id);
@@ -569,7 +569,7 @@ public final class NpcTable
 			npcDat.set("fcollision_radius", NpcData.getDouble("collision_radius"));
 			npcDat.set("fcollision_height", NpcData.getDouble("collision_height"));
 			npcDat.set("sex", NpcData.getString("sex"));
-			if (!Config.ALLOW_NPC_WALKERS && NpcData.getString("instance_type").equalsIgnoreCase("L2NpcWalker"))
+			if (!Settings.current().options().allowNpcWalkers() && NpcData.getString("instance_type").equalsIgnoreCase("L2NpcWalker"))
 				npcDat.set("type", "L2Npc");
 			else
 				npcDat.set("type", NpcData.getString("instance_type"));

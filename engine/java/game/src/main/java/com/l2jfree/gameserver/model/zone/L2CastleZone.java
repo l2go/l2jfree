@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.zone;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.entity.Siege;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class L2CastleZone extends SiegeableEntityZone
 {
@@ -50,8 +50,8 @@ public class L2CastleZone extends SiegeableEntityZone
 				Siege s = getSiege();
 				if (s.getIsInProgress() && (s.checkIsAttacker(clan) || s.checkIsDefender(clan)))
 				{
-					player.startFameTask(Config.CASTLE_ZONE_FAME_TASK_FREQUENCY * 1000,
-							Config.CASTLE_ZONE_FAME_AQUIRE_POINTS);
+					player.startFameTask(Settings.current().alt().castleZoneFameTaskFrequency() * 1000,
+							Settings.current().alt().castleZoneFameAquirePoints());
 				}
 			}
 		}

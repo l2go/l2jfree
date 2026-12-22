@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2CastleChamberlainInstance;
@@ -146,7 +145,7 @@ public class RequestSetCrop extends L2ClientPacket
 		}
 		
 		currentCastle.setCropProcure(crops, CastleManorManager.PERIOD_NEXT);
-		if (Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+		if (Settings.current().alt().manorSaveAllActions())
 			currentCastle.saveCropData(CastleManorManager.PERIOD_NEXT);
 		
 		sendAF();
