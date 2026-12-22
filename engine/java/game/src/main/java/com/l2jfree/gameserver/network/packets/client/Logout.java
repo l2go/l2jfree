@@ -16,37 +16,30 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.Disconnection;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class Logout extends L2ClientPacket
+/** [C] 09 Logout */
+public record Logout()
 {
-	private static final String _C__09_LOGOUT = "[C] 09 Logout";
-	
-	@Override
-	protected void readImpl()
+	public static Logout read(PacketReader in)
 	{
+		return new Logout();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		// this method sends an information message to the player
 		if (!activeChar.canLogout(false))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		new Disconnection(getClient(), activeChar).defaultSequenceInBackground(false);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__09_LOGOUT;
+		new Disconnection(session.client(), activeChar).defaultSequenceInBackground(false);
 	}
 }

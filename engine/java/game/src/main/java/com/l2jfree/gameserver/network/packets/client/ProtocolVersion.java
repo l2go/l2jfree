@@ -14,62 +14,64 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.KeyPacket;
 import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents the first packet that is sent by the client to the game server.
  */
-public class ProtocolVersion extends L2ClientPacket
+public record ProtocolVersion(int version)
 {
-	private static final String _C__PROTOCOLVERSION = "[C] 0E ProtocolVersion c[unk] (changes often)";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _version;
-	
-	@Override
-	protected void readImpl()
+	public static ProtocolVersion read(PacketReader in)
 	{
-		_version = readD();
+		int version = in.readD();
 		/* A block of bytes
 		byte[] b = new byte[260];
-		readB(b);
+		in.readB(b);
 		_log.info(HexUtil.printData(b));
 		*/
 		if (Settings.current().server().strictFinal())
-			skip(260);
+			in.skip(260);
 		else
-			skipAll();
+			in.skipAll();
+		return new ProtocolVersion(version);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Client client = getClient();
+		L2Client client = session.client();
 		KeyPacket kp;
 		// this packet is never encrypted
-		if (_version == -2)
+		if (version == -2)
 		{
 			if (_log.isDebugEnabled())
 				_log.info("Ping received");
 			// this is just a ping attempt from the C2+ client
 			client.closeNow();
 		}
-		else if (_version < Settings.current().server().minProtocolRevision())
+		else if (version < Settings.current().server().minProtocolRevision())
 		{
-			_log.info("Client Protocol Revision:" + _version + " is too low. only " + Settings.current().server().minProtocolRevision()
+			_log.info("Client Protocol Revision:" + version + " is too low. only " + Settings.current().server().minProtocolRevision()
 					+ " and " + Settings.current().server().maxProtocolRevision() + " are supported. Closing connection.");
-			_log.warn("Wrong Protocol Version " + _version);
+			_log.warn("Wrong Protocol Version " + version);
 			kp = new KeyPacket(client.enableCrypt(), 0);
 			client.sendPacket(kp);
 			client.setProtocolOk(false);
 		}
-		else if (_version > Settings.current().server().maxProtocolRevision())
+		else if (version > Settings.current().server().maxProtocolRevision())
 		{
-			_log.info("Client Protocol Revision:" + _version + " is too high. only " + Settings.current().server().minProtocolRevision()
+			_log.info("Client Protocol Revision:" + version + " is too high. only " + Settings.current().server().minProtocolRevision()
 					+ " and " + Settings.current().server().maxProtocolRevision() + " are supported. Closing connection.");
-			_log.warn("Wrong Protocol Version " + _version);
+			_log.warn("Wrong Protocol Version " + version);
 			kp = new KeyPacket(client.enableCrypt(), 0);
 			client.sendPacket(kp);
 			client.setProtocolOk(false);
@@ -77,16 +79,10 @@ public class ProtocolVersion extends L2ClientPacket
 		else
 		{
 			if (_log.isDebugEnabled())
-				_log.debug("Client Protocol Revision is ok: " + _version);
+				_log.debug("Client Protocol Revision is ok: " + version);
 			kp = new KeyPacket(client.enableCrypt(), 1);
-			sendPacket(kp);
+			session.send(kp);
 			client.setProtocolOk(true);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__PROTOCOLVERSION;
 	}
 }

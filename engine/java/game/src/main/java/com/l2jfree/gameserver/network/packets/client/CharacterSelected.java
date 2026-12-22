@@ -14,62 +14,61 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.Disconnection;
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.CharSelected;
 import com.l2jfree.gameserver.settings.Settings;
 
-public final class CharacterSelected extends L2ClientPacket
+/** [C] 0D CharacterSelected */
+public record CharacterSelected(int charSlot)
 {
-	private static final String _C__0D_CHARACTERSELECTED = "[C] 0D CharacterSelected";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _charSlot;
 	
-	//private int _unk1; // new in C4
-	//private int _unk2; // new in C4
-	//private int _unk3; // new in C4
-	//private int _unk4; // new in C4
-	
-	@Override
-	protected void readImpl()
+	public static CharacterSelected read(PacketReader in)
 	{
-		_charSlot = readD();
-		/*_unk1 = */readH();
-		/*_unk2 = */readD();
-		/*_unk3 = */readD();
-		/*_unk4 = */readD();
+		int charSlot = in.readD();
+		/*_unk1 = */in.readH();
+		/*_unk2 = */in.readD();
+		/*_unk3 = */in.readD();
+		/*_unk4 = */in.readD();
+		return new CharacterSelected(charSlot);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// should always be null
 		// but if not then this is repeated packet and nothing should be done here
-		final int token = getClient().beginCharacterLoad();
+		final int token = session.client().beginCharacterLoad();
 		if (token == 0)
 			return;
 		
-		final int slot = _charSlot;
+		final int slot = charSlot;
 		ThreadPoolManager.getInstance().executeLongRunning(() -> {
-			if (!getClient().characterLoadOpen(token))
+			if (!session.client().characterLoadOpen(token))
 				return;
 			
 			final L2Player cha;
 			try
 			{
 				ThreadPoolManager.enterBackgroundJdbc();
-				if (!getClient().characterLoadOpen(token))
+				if (!session.client().characterLoadOpen(token))
 					return;
-				cha = getClient().loadCharFromDisk(slot, token);
+				cha = session.client().loadCharFromDisk(slot, token);
 			}
 			catch (RuntimeException e)
 			{
-				getClient().abandonCharacterLoad(token);
+				session.client().abandonCharacterLoad(token);
 				throw e;
 			}
 			ThreadPoolManager.getInstance().runOnWorld(() -> enterWorld(cha, token));
@@ -78,7 +77,7 @@ public final class CharacterSelected extends L2ClientPacket
 	
 	private void enterWorld(L2Player cha, int token)
 	{
-		if (!getClient().claimCharacterLoad(token))
+		if (!session.client().claimCharacterLoad(token))
 		{
 			if (cha != null)
 				cha.stopAllTimers();
@@ -87,14 +86,14 @@ public final class CharacterSelected extends L2ClientPacket
 		
 		if (cha == null)
 		{
-			_log.error(getClient() + ": character couldn't be loaded (slot:" + _charSlot + ")");
-			sendPacket(ActionFailed.STATIC_PACKET);
+			_log.error(session.client() + ": character couldn't be loaded (slot:" + charSlot + ")");
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		if ((cha.getAccessLevel() < 0) || (Settings.current().options().serverGMOnly() && cha.getAccessLevel() <= 0))
 		{
-			new Disconnection(getClient(), cha).defaultSequenceInBackground(false);
+			new Disconnection(session.client(), cha).defaultSequenceInBackground(false);
 			return;
 		}
 		
@@ -110,17 +109,11 @@ public final class CharacterSelected extends L2ClientPacket
 		L2World.getInstance().storeObject(cha);
 		L2World.getInstance().addOnlinePlayer(cha);
 		
-		cha.setClient(getClient());
-		getClient().setActiveChar(cha);
+		cha.setClient(session.client());
+		session.client().setActiveChar(cha);
 		
-		getClient().setState(GameClientState.IN_GAME);
-		sendPacket(new CharSelected(cha, getClient().getSessionId().playOk1()));
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__0D_CHARACTERSELECTED;
+		session.client().setState(GameClientState.IN_GAME);
+		session.send(new CharSelected(cha, session.client().getSessionId().playOk1()));
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

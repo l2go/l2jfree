@@ -14,42 +14,38 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CharSelectionInfo;
 
 /**
  * This class represents a packet sent by the client when a marked to delete character is being restored ("Yes" is clicked in the restore confirmation dialog)
  */
-public class CharacterRestore extends L2ClientPacket
+public record CharacterRestore(int charSlot)
 {
-	private static final String _C__CHARACTERRESTORE = "[C] 7B CharacterRestore c[d]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _charSlot;
-	
-	@Override
-	protected void readImpl()
+	public static CharacterRestore read(PacketReader in)
 	{
-		_charSlot = readD();
+		int charSlot = in.readD();
+		return new CharacterRestore(charSlot);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		try
 		{
-			getClient().markRestoredChar(_charSlot);
+			session.client().markRestoredChar(charSlot);
 		}
 		catch (Exception e)
 		{
 			_log.warn("Couldn't mark character as restored!", e);
 		}
 		
-		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CHARACTERRESTORE;
+		CharSelectionInfo.sendInBackground(session.client(), session::actionFailed);
 	}
 }

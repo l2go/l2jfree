@@ -21,7 +21,9 @@ import java.io.IOException;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.RecordComponent;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -66,7 +68,7 @@ class ClientPacketReadingTest
 	void everyClientPacketReadsTheSameValues() throws Exception
 	{
 		Map<String, String> now = new TreeMap<>();
-		for (Class<? extends L2ClientPacket> type : packetClasses())
+		for (Class<?> type : packetClasses())
 			now.put(type.getSimpleName(), cases(type));
 		assertThat(now).as("client packets").hasSizeGreaterThan(200);
 		
@@ -82,33 +84,64 @@ class ClientPacketReadingTest
 		for (Map.Entry<String, String> entry : now.entrySet())
 		{
 			Path file = DIRECTORY.resolve(entry.getKey() + ".txt");
-			if (!Files.exists(file) || !Files.readString(file, StandardCharsets.UTF_8).replace("\r\n", "\n")
-					.equals(entry.getValue()))
+			if (!Files.exists(file) || !same(Files.readString(file, StandardCharsets.UTF_8), entry.getValue()))
 				different.add(entry.getKey() + "\n" + entry.getValue());
 		}
 		assertThat(different).as("packets that read something else than golden/client has").isEmpty();
 	}
 	
-	private static String cases(Class<? extends L2ClientPacket> type) throws ReflectiveOperationException
+	/**
+	 * A packet that threw is never run, and a request that threw holds nothing, so of such a case only the bytes read and
+	 * what was thrown are compared.
+	 */
+	private static boolean same(String recorded, String actual)
+	{
+		return recorded.lines().map(ClientPacketReadingTest::comparable).toList()
+				.equals(actual.lines().map(ClientPacketReadingTest::comparable).toList());
+	}
+	
+	private static String comparable(String line)
+	{
+		return line.contains(" threw ") ? line.substring(0, line.indexOf('(')) : line;
+	}
+	
+	private static String cases(Class<?> type) throws ReflectiveOperationException
 	{
 		StringBuilder text = new StringBuilder();
 		for (Map.Entry<String, byte[]> input : inputs().entrySet())
 		{
-			Constructor<? extends L2ClientPacket> constructor = type.getDeclaredConstructor();
-			constructor.setAccessible(true);
-			L2ClientPacket packet = constructor.newInstance();
 			ByteBuffer buffer = ByteBuffer.wrap(input.getValue()).order(ByteOrder.LITTLE_ENDIAN);
 			String thrown = "";
-			try
+			String values = "()";
+			if (type.isRecord())
 			{
-				PacketBuffers.read(packet, buffer);
+				try
+				{
+					Object request = type.getMethod("read", PacketReader.class).invoke(null, new PacketReader(buffer));
+					values = components(Objects.requireNonNull(request));
+				}
+				catch (InvocationTargetException e)
+				{
+					thrown = " threw " + Objects.requireNonNull(e.getCause()).getClass().getSimpleName();
+				}
 			}
-			catch (RuntimeException e)
+			else
 			{
-				thrown = " threw " + e.getClass().getSimpleName();
+				Constructor<?> constructor = type.getDeclaredConstructor();
+				constructor.setAccessible(true);
+				L2ClientPacket packet = (L2ClientPacket)constructor.newInstance();
+				try
+				{
+					PacketBuffers.read(packet, buffer);
+				}
+				catch (RuntimeException e)
+				{
+					thrown = " threw " + e.getClass().getSimpleName();
+				}
+				values = fields(packet, L2ClientPacket.class);
 			}
 			text.append(input.getKey()).append(": read ").append(buffer.position()).append(thrown).append(' ')
-					.append(fields(packet, L2ClientPacket.class)).append('\n');
+					.append(values).append('\n');
 		}
 		return text.toString();
 	}
@@ -165,6 +198,15 @@ class ClientPacketReadingTest
 		return values.toString();
 	}
 	
+	/** The components of a request, written as the fields of a packet are. */
+	private static String components(Object request) throws ReflectiveOperationException
+	{
+		StringJoiner values = new StringJoiner(", ", "(", ")");
+		for (RecordComponent component : request.getClass().getRecordComponents())
+			values.add(value(component.getAccessor().invoke(request)));
+		return values.toString();
+	}
+	
 	private static String value(@Nullable Object value) throws ReflectiveOperationException
 	{
 		if (value == null || value instanceof Number || value instanceof Boolean || value instanceof Enum<?>)
@@ -197,14 +239,13 @@ class ClientPacketReadingTest
 		return quoted.append('"').toString();
 	}
 	
-	@SuppressWarnings("unchecked")
-	private static List<Class<? extends L2ClientPacket>> packetClasses()
+	private static List<Class<?>> packetClasses()
 			throws IOException, URISyntaxException, ClassNotFoundException
 	{
 		String name = ProtocolVersion.class.getPackageName();
 		Path directory = Path.of(Objects.requireNonNull(ProtocolVersion.class.getResource("ProtocolVersion.class"))
 				.toURI()).resolveSibling(".");
-		List<Class<? extends L2ClientPacket>> classes = new ArrayList<>();
+		List<Class<?>> classes = new ArrayList<>();
 		try (Stream<Path> files = Files.list(directory))
 		{
 			for (Path file : files.sorted().toList())
@@ -213,8 +254,9 @@ class ClientPacketReadingTest
 				if (simple.contains("$"))
 					continue;
 				Class<?> type = Class.forName(name + "." + simple, true, ProtocolVersion.class.getClassLoader());
-				if (L2ClientPacket.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
-					classes.add((Class<? extends L2ClientPacket>)type);
+				if (type.isRecord() ? Stream.of(type.getDeclaredMethods()).anyMatch(method -> method.getName().equals("read"))
+						: L2ClientPacket.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
+					classes.add(type);
 			}
 		}
 		return classes;
