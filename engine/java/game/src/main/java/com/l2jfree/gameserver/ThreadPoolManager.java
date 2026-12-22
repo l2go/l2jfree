@@ -97,8 +97,8 @@ public final class ThreadPoolManager implements WorldScheduler
 	/** Movement, knownlist, effects, AI and client packet logic. One thread, so two tasks cannot write one creature at once. */
 	private final ScheduledThreadPoolExecutor _world;
 	private volatile Thread _worldThread;
-	/** Test seam: a test that moves time by hand runs the tasks of its world itself. */
-	private volatile WorldScheduler _driver;
+	/** Test seam: a test that moves time by hand runs the tasks of its world itself, set before it schedules any. */
+	private WorldScheduler _driver;
 	/** Blocking work (admin commands, cleanups, JDBC): one virtual thread per task. */
 	private final VirtualTaskExecutor _longRunningPool;
 	
