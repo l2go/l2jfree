@@ -71,11 +71,11 @@ public record CharacterSelected(int charSlot)
 				session.client().abandonCharacterLoad(token);
 				throw e;
 			}
-			ThreadPoolManager.getInstance().runOnWorld(() -> enterWorld(cha, token));
+			ThreadPoolManager.getInstance().runOnWorld(() -> enterWorld(session, cha, token));
 		});
 	}
 	
-	private void enterWorld(L2Player cha, int token)
+	private void enterWorld(Session session, L2Player cha, int token)
 	{
 		if (!session.client().claimCharacterLoad(token))
 		{

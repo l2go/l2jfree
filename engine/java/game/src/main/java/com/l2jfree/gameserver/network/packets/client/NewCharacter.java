@@ -148,12 +148,12 @@ public record NewCharacter(String name, byte sex, int classId, byte hairStyle, b
 			// send acknowledgement
 			session.send(CharacterCreateSuccess.PACKET);
 			
-			initNewChar(newChar);
+			initNewChar(session, newChar);
 			session.actionFailed();
 		}
 	}
 	
-	private void initNewChar(L2Player newChar)
+	private void initNewChar(Session session, L2Player newChar)
 	{
 		if (_log.isDebugEnabled())
 			_log.debug("Character init start");
