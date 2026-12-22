@@ -19,7 +19,9 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Queue;
 import java.util.List;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
@@ -87,6 +89,9 @@ public abstract class NetworkServer<T extends Connection<T, RP, SP>, RP extends 
 	
 	/** A packet writes into a heap buffer of the I/O thread, see {@link Connection}. */
 	private final ThreadLocal<ByteBuffer> _scratch;
+	
+	/** Buffers for writing packets. Any thread sends, so they are pooled and not kept per thread. */
+	private final Queue<ByteBuffer> _writeBuffers = new ConcurrentLinkedQueue<ByteBuffer>();
 	
 	/**
 	 * @param config the settings
@@ -240,13 +245,25 @@ public abstract class NetworkServer<T extends Connection<T, RP, SP>, RP extends 
 	}
 	
 	/**
-	 * @return the heap buffer packets of the current I/O thread are written into, cleared
+	 * @return the heap buffer the current I/O thread encrypts in, cleared
 	 */
 	final ByteBuffer getScratchBuffer()
 	{
 		final ByteBuffer buf = _scratch.get();
 		buf.clear();
 		return buf;
+	}
+	
+	/** @return a cleared buffer for one packet to write itself into, to be given back */
+	final ByteBuffer borrowWriteBuffer()
+	{
+		final ByteBuffer buf = _writeBuffers.poll();
+		return buf != null ? buf.clear() : ByteBuffer.allocate(SCRATCH_SIZE).order(_byteOrder);
+	}
+	
+	final void returnWriteBuffer(ByteBuffer buf)
+	{
+		_writeBuffers.add(buf);
 	}
 	
 	/**

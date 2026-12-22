@@ -20,6 +20,7 @@ import java.net.SocketAddress;
 import java.nio.ByteBuffer;
 import java.nio.channels.ClosedChannelException;
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -35,10 +36,11 @@ import io.netty.channel.socket.DuplexChannel;
 /**
  * One client connection.
  * <p>
- * <b>Sending.</b> {@link #sendPacket(SendablePacket)} is thread-safe. It only queues the packet. The I/O thread of the
- * connection takes the packets from the queue in the order they were queued, lets each packet write itself, encrypts
- * the bytes, puts them into a frame and writes them; one flush per batch. So the cipher, which has a state, always sees
- * the packets in the order they leave, and the order per connection is the order of the calls.
+ * <b>Sending.</b> {@link #sendPacket(SendablePacket)} is thread-safe. The calling thread lets the packet write itself
+ * and queues the bytes, so a packet shows what its sender saw: the I/O thread reads nothing of the game. The I/O thread
+ * of the connection takes the bytes from the queue in the order they were queued, encrypts them, puts them into a frame
+ * and writes them; one flush per batch. So the cipher, which has a state, always sees the packets in the order they
+ * leave, and the order per connection is the order of the calls.
  * <p>
  * <b>Closing.</b> {@link #closeNow()} and {@link #close(SendablePacket)} drop the packets that were not yet written,
  * send one last packet, stop reading, and close the channel when that packet is flushed or when the deadline (100 ms,
@@ -67,7 +69,7 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 	private final InetAddress _inetAddress;
 	
 	private final Object _lock = new Object();
-	private final ArrayDeque<SP> _sendQueue = new ArrayDeque<SP>(); // guarded by _lock
+	private final ArrayDeque<Outgoing<SP>> _sendQueue = new ArrayDeque<Outgoing<SP>>(); // guarded by _lock
 	private boolean _drainScheduled; // guarded by _lock
 	private volatile boolean _closing; // written under _lock
 	
@@ -111,12 +113,22 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 		_inetAddress = ((InetSocketAddress)remote).getAddress();
 	}
 	
+	/** A packet as it was written when it was sent, waiting for the cipher. */
+	private record Outgoing<P>(P packet, byte[] body)
+	{
+	}
+	
 	/**
-	 * Queues a packet for this client. It is dropped when the connection is closing or closed.
+	 * Writes the packet on the calling thread and queues the bytes for this client. The packet is dropped when the
+	 * connection is closing or closed.
 	 */
 	public void sendPacket(SP sp)
 	{
-		if (sp == null)
+		if (sp == null || _closing)
+			return;
+		
+		final Outgoing<SP> outgoing = write(sp);
+		if (outgoing == null)
 			return;
 		
 		synchronized (_lock)
@@ -124,8 +136,45 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 			if (_closing)
 				return;
 			
-			_sendQueue.addLast(sp);
+			_sendQueue.addLast(outgoing);
 			scheduleDrain();
+		}
+	}
+	
+	/** @return the bytes of the packet, or null when there is nothing to send */
+	@SuppressWarnings("unchecked")
+	private Outgoing<SP> write(SP sp)
+	{
+		final T client = (T)this;
+		final ByteBuffer buf = _networkServer.borrowWriteBuffer();
+		final ByteBuffer previous = SendablePacket.attachBuffer(buf);
+		
+		try
+		{
+			sp.write(client);
+			
+			// A packet that has nothing to say (its player left) writes no byte. An empty frame would only confuse the
+			// client and move the cipher.
+			if (buf.position() == 0)
+			{
+				if (NetworkServer._log.isDebugEnabled())
+					NetworkServer._log.debug("Empty packet not sent: " + client + " - " + sp.getType());
+				return null;
+			}
+			
+			return new Outgoing<SP>(sp, Arrays.copyOf(buf.array(), buf.position()));
+		}
+		catch (RuntimeException e)
+		{
+			// a half-written packet would put the client out of sync, so it is not sent
+			NetworkServer._log.error("Failed writing: " + client + " - " + sp.getType() + " - "
+					+ _networkServer.getVersionInfo(), e);
+			return null;
+		}
+		finally
+		{
+			SendablePacket.restoreBuffer(previous);
+			_networkServer.returnWriteBuffer(buf);
 		}
 	}
 	
@@ -203,6 +252,8 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 	
 	private void closeAfter(SP sp, final long timeoutMillis)
 	{
+		final Outgoing<SP> last = sp == null ? null : write(sp);
+		
 		synchronized (_lock)
 		{
 			if (_closing)
@@ -211,8 +262,8 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 			_closing = true;
 			_sendQueue.clear();
 			
-			if (sp != null)
-				_sendQueue.addLast(sp);
+			if (last != null)
+				_sendQueue.addLast(last);
 			
 			// the drain is queued before the task below, and the event loop runs its tasks in order
 			scheduleDrain();
@@ -370,13 +421,13 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 		{
 			for (;;)
 			{
-				final SP sp;
+				final Outgoing<SP> outgoing;
 				
 				synchronized (_lock)
 				{
-					sp = _sendQueue.pollFirst();
+					outgoing = _sendQueue.pollFirst();
 					
-					if (sp == null)
+					if (outgoing == null)
 					{
 						_drainScheduled = false;
 						break;
@@ -388,7 +439,7 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 				
 				try
 				{
-					if (writePacket(sp))
+					if (writeFrame(outgoing))
 					{
 						wrote = true;
 						
@@ -401,7 +452,7 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 				}
 				catch (Throwable t)
 				{
-					NetworkServer._log.error("Failed sending: " + this + " - " + sp.getType(), t);
+					NetworkServer._log.error("Failed sending: " + this + " - " + outgoing.packet().getType(), t);
 				}
 				
 				// stop buffering for a client that does not read; a closing connection gets its last packet anyway
@@ -417,47 +468,18 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 	}
 	
 	/**
-	 * Lets the packet write itself, encrypts the bytes, frames them, and hands the frame to the channel.
+	 * Encrypts the bytes of a packet, frames them, and hands the frame to the channel.
 	 * 
 	 * @return true when a frame was written
 	 */
 	@SuppressWarnings("unchecked")
-	private boolean writePacket(SP sp)
+	private boolean writeFrame(Outgoing<SP> outgoing)
 	{
 		final T client = (T)this;
+		final SP sp = outgoing.packet();
+		final int dataSize = outgoing.body().length;
 		final ByteBuffer buf = _networkServer.getScratchBuffer();
-		final ByteBuffer previous = SendablePacket.attachBuffer(buf);
-		final int dataSize;
-		
-		try
-		{
-			try
-			{
-				sp.write(client);
-			}
-			catch (RuntimeException e)
-			{
-				// a half-written packet would put the client out of sync, so it is not sent
-				NetworkServer._log.error("Failed writing: " + client + " - " + sp.getType() + " - "
-						+ _networkServer.getVersionInfo(), e);
-				return false;
-			}
-			
-			dataSize = buf.position();
-		}
-		finally
-		{
-			SendablePacket.restoreBuffer(previous);
-		}
-		
-		// A packet is written when it reaches the I/O thread, so one that has nothing to say any more (its player left
-		// after it was queued) writes no byte. An empty frame would only confuse the client and move the cipher.
-		if (dataSize == 0)
-		{
-			if (NetworkServer._log.isDebugEnabled())
-				NetworkServer._log.debug("Empty packet not sent: " + client + " - " + sp.getType());
-			return false;
-		}
+		buf.put(outgoing.body());
 		
 		// encrypt in place; the cipher leaves the position behind the (possibly longer) encrypted bytes
 		buf.position(0);

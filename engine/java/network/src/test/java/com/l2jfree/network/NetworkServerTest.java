@@ -28,6 +28,7 @@ import java.net.Socket;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -418,6 +419,39 @@ class NetworkServerTest
 			
 			for (Thread sender : senders)
 				sender.join();
+		}
+	}
+	
+	@Test
+	void aPacketShowsWhatItsSenderSaw() throws Exception
+	{
+		start(Transport.Kind.NIO, new NetworkConfig().setIoThreads(1));
+		
+		try (Client client = new Client(port()))
+		{
+			assertThat(client.readText()).isEqualTo("hello");
+			while (_server.connections.isEmpty())
+				Thread.sleep(10);
+			final Peer peer = _server.connections.get(0);
+			
+			// the I/O thread is held, so it can touch nothing until the state behind the packet has changed
+			final CountDownLatch changed = new CountDownLatch(1);
+			peer.getChannel().eventLoop().execute(() -> {
+				try
+				{
+					changed.await();
+				}
+				catch (InterruptedException e)
+				{
+					Thread.currentThread().interrupt();
+				}
+			});
+			final StringBuilder state = new StringBuilder("before");
+			peer.sendPacket(new TestProtocol.Text(state));
+			state.replace(0, state.length(), "after");
+			changed.countDown();
+			
+			assertThat(client.readText()).isEqualTo("before");
 		}
 	}
 	

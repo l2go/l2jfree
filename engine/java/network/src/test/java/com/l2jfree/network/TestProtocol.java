@@ -215,9 +215,9 @@ final class TestProtocol
 	/** Opcode 0x10: a string. */
 	static final class Text extends Outbound
 	{
-		private final String _text;
+		private final CharSequence _text;
 		
-		Text(String text)
+		Text(CharSequence text)
 		{
 			_text = text;
 		}
