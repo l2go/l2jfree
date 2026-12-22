@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.LoginLink;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
@@ -141,16 +141,16 @@ public class AdminLogin implements IAdminCommandHandler
 				html.replace("%statusStr%", ON);
 				break;
 		}
-		html.replace("%statusB1%", Config.SERVER_BIT_1 ? ON : OFF);
-		html.replace("%statusB2%", Config.SERVER_LIST_CLOCK ? ON : OFF);
-		html.replace("%statusB3%", Config.SERVER_BIT_3 ? ON : OFF);
-		html.replace("%statusB4%", Config.SERVER_LIST_TESTSERVER ? ON : OFF);
-		html.replace("%b1%", Config.SERVER_BIT_1 ? DISABLE : ENABLE);
-		html.replace("%b2%", Config.SERVER_LIST_CLOCK ? DISABLE : ENABLE);
-		html.replace("%b3%", Config.SERVER_BIT_3 ? DISABLE : ENABLE);
-		html.replace("%b4%", Config.SERVER_LIST_TESTSERVER ? DISABLE : ENABLE);
-		html.replace("%statusBr%", Config.SERVER_LIST_BRACKET ? ON : OFF);
-		html.replace("%br%", Config.SERVER_LIST_BRACKET ? DISABLE : ENABLE);
+		html.replace("%statusB1%", Settings.current().options().serverB1UNK() ? ON : OFF);
+		html.replace("%statusB2%", Settings.current().options().serverListClock() ? ON : OFF);
+		html.replace("%statusB3%", Settings.current().options().hideServerName() ? ON : OFF);
+		html.replace("%statusB4%", Settings.current().options().testServer() ? ON : OFF);
+		html.replace("%b1%", Settings.current().options().serverB1UNK() ? DISABLE : ENABLE);
+		html.replace("%b2%", Settings.current().options().serverListClock() ? DISABLE : ENABLE);
+		html.replace("%b3%", Settings.current().options().hideServerName() ? DISABLE : ENABLE);
+		html.replace("%b4%", Settings.current().options().testServer() ? DISABLE : ENABLE);
+		html.replace("%statusBr%", Settings.current().options().serverListBrackets() ? ON : OFF);
+		html.replace("%br%", Settings.current().options().serverListBrackets() ? DISABLE : ENABLE);
 		html.replace("%maxConn%", String.valueOf(LoginLink.getInstance().getMaxPlayer()));
 		GM.sendPacket(html);
 		html = null;

@@ -21,6 +21,7 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ExValidateLocationInAirShip;
 import com.l2jfree.gameserver.network.packets.server.ValidateLocation;
 import com.l2jfree.gameserver.network.packets.server.ValidateLocationInVehicle;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * Sent by client during movement.
@@ -69,7 +70,7 @@ public final class ValidatePosition extends L2ClientPacket
 		final double dz = _z - realZ;
 		final double diffSq = (dx * dx + dy * dy);
 		
-		if (Config.DEVELOPER)
+		if (Settings.current().options().developer())
 		{
 			_log.info("client pos: " + _x + " " + _y + " " + _z + " head " + _heading);
 			_log.info("server pos: " + realX + " " + realY + " " + realZ + " head " + activeChar.getHeading());
@@ -90,11 +91,11 @@ public final class ValidatePosition extends L2ClientPacket
 		}
 		else if (diffSq < 250000) // if too large, messes observation
 		{
-			if (Config.COORD_SYNCHRONIZE == -1) // Only Z coordinate synced to server, mainly used when no geodata but can be used also with geodata
+			if (Settings.current().options().coordSynchronize() == -1) // Only Z coordinate synced to server, mainly used when no geodata but can be used also with geodata
 			{
 				activeChar.getPosition().setXYZ(realX, realY, _z);
 			}
-			else if (Config.COORD_SYNCHRONIZE == 1) // Trusting also client x, y coordinates (should not be used with geodata)
+			else if (Settings.current().options().coordSynchronize() == 1) // Trusting also client x, y coordinates (should not be used with geodata)
 			{
 				if (!activeChar.isMoving() || !activeChar.validateMovementHeading(_heading)) // Heading changed on client = possible obstacle
 				{
@@ -121,7 +122,7 @@ public final class ValidatePosition extends L2ClientPacket
 				}
 				else
 				{
-					if (Config.DEVELOPER)
+					if (Settings.current().options().developer())
 						_log.info(activeChar.getName() + ": Synchronizing position Server --> Client");
 					if (activeChar.isInBoat())
 						sendPacket(new ValidateLocationInVehicle(activeChar));

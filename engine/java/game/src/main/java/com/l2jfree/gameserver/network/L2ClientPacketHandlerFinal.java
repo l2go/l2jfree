@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.nio.ByteBuffer;
 
 import org.slf4j.Logger;
@@ -295,7 +296,7 @@ public final class L2ClientPacketHandlerFinal implements
 						msg = new SendAppearing();
 						break;
 					case 0x3b:
-						if (Config.ALLOW_WAREHOUSE)
+						if (Settings.current().options().allowWarehouse())
 							msg = new SendWareHouseDepositList();
 						break;
 					case 0x3c:

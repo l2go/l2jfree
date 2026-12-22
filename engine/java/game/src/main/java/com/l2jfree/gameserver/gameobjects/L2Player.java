@@ -1027,7 +1027,7 @@ public final class L2Player extends L2Playable
 		
 		// Retrieve from the database all items of this L2Player and add them to _inventory
 		getInventory().restore();
-		if (!Config.WAREHOUSE_CACHE)
+		if (!Settings.current().options().warehouseCache())
 			getWarehouse();
 		getFreight();
 		startVitalityTask();
@@ -1360,7 +1360,7 @@ public final class L2Player extends L2Playable
 			if ((questId > 19999) || (questId < 1))
 				continue;
 			
-			if (!qs.isStarted() && !Config.DEVELOPER)
+			if (!qs.isStarted() && !Settings.current().options().developer())
 				continue;
 			
 			quests.add(qs.getQuest());
@@ -1660,7 +1660,7 @@ public final class L2Player extends L2Playable
 		if (!super.revalidateZone(force))
 			return false;
 		
-		if (Config.ALLOW_WATER)
+		if (Settings.current().options().allowWater())
 			checkWaterState();
 		
 		if (isInsideZone(L2Zone.FLAG_SIEGE))
@@ -1875,7 +1875,7 @@ public final class L2Player extends L2Playable
 	@Override
 	public int getMaxLoad()
 	{
-		return (int)(calcStat(Stats.MAX_LOAD, 69000, this, null) * Config.ALT_WEIGHT_LIMIT);
+		return (int)(calcStat(Stats.MAX_LOAD, 69000, this, null) * Settings.current().alt().weightLimit());
 	}
 	
 	public int getWeaponPenalty()
@@ -1917,7 +1917,7 @@ public final class L2Player extends L2Playable
 	
 	public void refreshExpertisePenalty()
 	{
-		if (!Config.ALT_GRADE_PENALTY)
+		if (!Settings.current().alt().gradePenalty())
 			return;
 		
 		int wpnPenalty = 0;
@@ -2395,7 +2395,7 @@ public final class L2Player extends L2Playable
 		}
 		
 		// Auto-Learn skills if activated
-		if (Config.ALT_AUTO_LEARN_SKILLS && !isCursedWeaponEquipped())
+		if (Settings.current().alt().autoLearnSkills() && !isCursedWeaponEquipped())
 			sendMessage("You have learned " + SkillTreeTable.getInstance().giveAvailableSkills(this) + ".");
 		
 		if (isGM() && !hasSkill(7029))
@@ -2673,7 +2673,7 @@ public final class L2Player extends L2Playable
 			_warehouse.restore();
 		}
 		
-		if (Config.WAREHOUSE_CACHE)
+		if (Settings.current().options().warehouseCache())
 			WarehouseCacheManager.getInstance().add(this);
 		
 		return _warehouse;
@@ -3033,7 +3033,7 @@ public final class L2Player extends L2Playable
 		}
 		
 		// Send inventory update packet
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate playerIU = new InventoryUpdate();
 			playerIU.addItem(newitem);
@@ -3130,7 +3130,7 @@ public final class L2Player extends L2Playable
 		}
 		
 		// Send inventory update packet
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate playerIU = new InventoryUpdate();
 			playerIU.addItem(item);
@@ -3306,7 +3306,7 @@ public final class L2Player extends L2Playable
 			return null;
 		
 		// Send inventory update packet
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate playerIU = new InventoryUpdate();
 			
@@ -3330,7 +3330,7 @@ public final class L2Player extends L2Playable
 		{
 			L2Player targetPlayer = ((PlayerInventory)target).getOwner();
 			
-			if (!Config.FORCE_INVENTORY_UPDATE)
+			if (!Settings.current().options().forceInventoryUpdate())
 			{
 				InventoryUpdate playerIU = new InventoryUpdate();
 				
@@ -3385,11 +3385,11 @@ public final class L2Player extends L2Playable
 		
 		item.dropMe(this, getX() + WorldRandom.current().get(50) - 25, getY() + WorldRandom.current().get(50) - 25, getZ() + 20);
 		
-		if (Config.DESTROY_DROPPED_PLAYER_ITEM)
+		if (Settings.current().options().destroyPlayerDroppedItem())
 		{
 			ItemsAutoDestroyManager.tryAddItem(item);
 			
-			if (!item.isEquipable() || (item.isEquipable() && Config.DESTROY_EQUIPABLE_PLAYER_ITEM))
+			if (!item.isEquipable() || (item.isEquipable() && Settings.current().options().destroyEquipableItem()))
 				item.setProtected(false);
 			else
 				item.setProtected(true);
@@ -3439,7 +3439,7 @@ public final class L2Player extends L2Playable
 		
 		item.dropMe(this, x, y, z);
 		// Destroy item droped from inventory by player when DESTROY_PLAYER_INVENTORY_DROP is set to true
-		if (Config.DESTROY_PLAYER_INVENTORY_DROP)
+		if (Settings.current().options().destroyPlayerInventoryDrop())
 		{
 			ItemsAutoDestroyManager.tryAddItem(item);
 			
@@ -3935,7 +3935,7 @@ public final class L2Player extends L2Playable
 	{
 		getClient().setGameGuardOk(false);
 		sendPacket(GameGuardQuery.STATIC_PACKET);
-		if (Config.GAMEGUARD_ENFORCE)
+		if (Settings.current().options().gameGuardEnforce())
 		{
 			ThreadPoolManager.getInstance().schedule(new GameGuardCheck(), 30 * 1000);
 		}
@@ -4059,15 +4059,15 @@ public final class L2Player extends L2Playable
 			return true;
 		
 		if (ItemTable.isAdenaLikeItem(itemId))
-			return Config.ALT_AUTO_LOOT_ADENA;
+			return Settings.current().alt().autoLootAdena();
 		
 		if (ItemTable.getInstance().getTemplate(itemId).getItemType() == L2EtcItemType.HERB)
-			return Config.ALT_AUTO_LOOT_HERBS;
+			return Settings.current().alt().autoLootHerbs();
 		
 		if (target.isRaid())
-			return Config.ALT_AUTO_LOOT_RAID;
+			return Settings.current().alt().autoLootRaid();
 		
-		return Config.ALT_AUTO_LOOT;
+		return Settings.current().alt().autoLoot();
 	}
 	
 	/**
@@ -4620,7 +4620,7 @@ public final class L2Player extends L2Playable
 					
 					if (!srcInPvP)
 					{
-						if (Config.ALT_GAME_DELEVEL)
+						if (Settings.current().alt().delevel())
 						{
 							// Reduce the Experience of the L2Player in function of the calculated Death Penalty
 							// NOTE: deathPenalty +- Exp will update karma
@@ -5877,7 +5877,7 @@ public final class L2Player extends L2Playable
 			return;
 		}
 		
-		if (!Config.FORCE_INVENTORY_UPDATE)
+		if (!Settings.current().options().forceInventoryUpdate())
 		{
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addModifiedItem(arrows);
@@ -7030,7 +7030,7 @@ public final class L2Player extends L2Playable
 	private boolean writePlayer(boolean items, SaveCopy copy)
 	{
 		return WorldTransaction.run("Saving player " + getName(), () -> {
-			if (Config.UPDATE_ITEMS_ON_CHAR_STORE || items)
+			if (Settings.current().options().updateItemsOnCharStore() || items)
 				getInventory().updateDatabase();
 			else
 				getInventory().updateUnstored();
@@ -7199,7 +7199,7 @@ public final class L2Player extends L2Playable
 	 */
 	public void checkAllowedSkills()
 	{
-		if (isGM() || !Config.CHECK_SKILLS_ON_ENTER || Config.ALT_GAME_SKILL_LEARN)
+		if (isGM() || !Settings.current().options().checkSkillsOnEnter() || Settings.current().alt().gameSkillLearn())
 			return;
 		
 		Set<Integer> skillTreeUIDs = SkillTreeTable.getInstance().getAllowedSkillUIDs(getClassId());
@@ -7215,10 +7215,10 @@ public final class L2Player extends L2Playable
 				continue;
 			
 			// Exclude Skills from AllowedSkills in options.properties
-			if (Config.ALLOWED_SKILLS_LIST.contains(skillid))
+			if (Settings.current().options().allowedSkills().contains(skillid))
 				continue skill_loop;
 			// Exclude VIP character
-			if (isCharViP() && Config.CHAR_VIP_SKIP_SKILLS_CHECK)
+			if (isCharViP() && Settings.current().options().charViPSkipSkillsCheck())
 				continue skill_loop;
 			
 			// Remove skill from ingame, but not from the database to avoid accidentally removal of skills
@@ -8648,16 +8648,16 @@ public final class L2Player extends L2Playable
 				titleColor = Settings.current().clans().clanLeaderColor();
 		}
 		
-		if (Config.CHAR_VIP_COLOR_ENABLED)
+		if (Settings.current().options().charViPAllowColor())
 		{
 			if (isCharViP())
-				nameColor = Config.CHAR_VIP_COLOR;
+				nameColor = Settings.current().options().charViPNameColor();
 		}
 		
-		if (Config.ALLOW_OFFLINE_TRADE_COLOR_NAME)
+		if (Settings.current().options().allowOfflineTradeColorName())
 		{
 			if (isInOfflineMode())
-				nameColor = Config.OFFLINE_TRADE_COLOR_NAME;
+				nameColor = Settings.current().options().offlineTradeColorName();
 		}
 		
 		if (isGM())
@@ -9510,7 +9510,7 @@ public final class L2Player extends L2Playable
 		
 		try
 		{
-			if (getTotalSubClasses() == Config.ALT_MAX_SUBCLASS || classIndex == 0)
+			if (getTotalSubClasses() == Settings.current().alt().maxSubclass() || classIndex == 0)
 				return false;
 			
 			if (getSubClasses().containsKey(classIndex))
@@ -10019,7 +10019,7 @@ public final class L2Player extends L2Playable
 		
 		if (SevenSigns.getInstance().isSealValidationPeriod() || SevenSigns.getInstance().isCompResultsPeriod())
 		{
-			if (!isGM() && isIn7sDungeon() && Config.ALT_STRICT_SEVENSIGNS
+			if (!isGM() && isIn7sDungeon() && Settings.current().alt().strictSevenSigns()
 					&& SevenSigns.getInstance().getPlayerCabal(this) != SevenSigns.getInstance().getCabalHighestScore())
 			{
 				teleToLocation(TeleportWhereType.Town);
@@ -10030,7 +10030,7 @@ public final class L2Player extends L2Playable
 		}
 		else
 		{
-			if (!isGM() && isIn7sDungeon() && Config.ALT_STRICT_SEVENSIGNS
+			if (!isGM() && isIn7sDungeon() && Settings.current().alt().strictSevenSigns()
 					&& SevenSigns.getInstance().getPlayerCabal(this) == SevenSigns.CABAL_NULL)
 			{
 				teleToLocation(TeleportWhereType.Town);
@@ -10076,7 +10076,7 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, but Antharas do not respawn.
-				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Settings.current().alt().timeLimitOfInvade())
 				{
 					if (getQuestState("antharas") != null)
 						getQuestState("antharas").exitQuest(true);
@@ -10112,7 +10112,7 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, but Antharas do not respawn.
-				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE)
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Settings.current().alt().timeLimitOfInvade())
 				{
 					if (getQuestState("lastimperialtomb") != null)
 						getQuestState("lastimperialtomb").exitQuest(true);
@@ -10171,7 +10171,7 @@ public final class L2Player extends L2Playable
 			{
 				// Lair of bosses,It is less than 30 minutes from server starting.
 				// Player can restart inside lair, and begin fight against Valakas 30min later.
-				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Config.ALT_TIMELIMITOFINVADE
+				if (WorldClock.current().millis() - GameServer.getStartedTime().getTimeInMillis() <= Settings.current().alt().timeLimitOfInvade()
 						&& ValakasManager.getInstance().getState() == GrandBossState.StateEnum.ALIVE)
 				{
 				}
@@ -11044,7 +11044,7 @@ public final class L2Player extends L2Playable
 			_log.error(e.getMessage(), e);
 		}
 		
-		if (Config.WAREHOUSE_CACHE)
+		if (Settings.current().options().warehouseCache())
 			WarehouseCacheManager.getInstance().remove(this);
 		
 		// Update database with items in its freight and remove them from the world
@@ -11618,14 +11618,14 @@ public final class L2Player extends L2Playable
 	
 	public int getDwarfRecipeLimit()
 	{
-		int recdlim = Config.ALT_DWARF_RECIPE_LIMIT;
+		int recdlim = Settings.current().alt().dwarfRecipeLimit();
 		recdlim += (int)getStat().calcStat(Stats.REC_D_LIM, 0, null, null);
 		return recdlim;
 	}
 	
 	public int getCommonRecipeLimit()
 	{
-		int recclim = Config.ALT_COMMON_RECIPE_LIMIT;
+		int recclim = Settings.current().alt().commonRecipeLimit();
 		recclim += (int)getStat().calcStat(Stats.REC_C_LIM, 0, null, null);
 		return recclim;
 	}
@@ -12187,7 +12187,7 @@ public final class L2Player extends L2Playable
 		@Override
 		public void run()
 		{
-			if (isDead() && !Config.ALT_FAME_FOR_DEAD_PLAYERS)
+			if (isDead() && !Settings.current().alt().fameForDeadPlayers())
 				return;
 			
 			setFame(getFame() + _value);
@@ -12720,8 +12720,8 @@ public final class L2Player extends L2Playable
 	 */
 	public synchronized void setFame(int fame)
 	{
-		if (fame > Config.MAX_PERSONAL_FAME_POINTS)
-			_fame = Config.MAX_PERSONAL_FAME_POINTS;
+		if (fame > Settings.current().alt().maxPersonalFamePoints())
+			_fame = Settings.current().alt().maxPersonalFamePoints();
 		else
 			_fame = fame;
 	}
@@ -12739,7 +12739,7 @@ public final class L2Player extends L2Playable
 	
 	private void startAutoSaveTask()
 	{
-		if (_autoSaveTask == null && Config.CHAR_STORE_INTERVAL > 0)
+		if (_autoSaveTask == null && Settings.current().options().characterDataStoreInterval() > 0)
 			_autoSaveTask = ThreadPoolManager.getInstance().schedule(new AutoSave(), 300000);
 	}
 	
@@ -12757,7 +12757,7 @@ public final class L2Player extends L2Playable
 		@Override
 		public void run()
 		{
-			long period = Config.CHAR_STORE_INTERVAL * 60000L;
+			long period = Settings.current().options().characterDataStoreInterval() * 60000L;
 			long delay = _lastStore + period - WorldClock.current().millis();
 			
 			if (delay <= 0)
@@ -12785,7 +12785,7 @@ public final class L2Player extends L2Playable
 				delay = period;
 			}
 			
-			if (Config.CHAR_STORE_INTERVAL > 0)
+			if (Settings.current().options().characterDataStoreInterval() > 0)
 				_autoSaveTask = ThreadPoolManager.getInstance().schedule(this, delay);
 		}
 	}

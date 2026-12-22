@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -23,7 +24,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
@@ -44,13 +44,13 @@ public class ItemsOnGroundManager
 	
 	private ItemsOnGroundManager()
 	{
-		if (!Config.SAVE_DROPPED_ITEM)
+		if (!Settings.current().options().saveDroppedItem())
 			return;
 		_items = new CopyOnWriteArrayList<L2ItemInstance>();
 		load();
-		if (Config.SAVE_DROPPED_ITEM_INTERVAL > 0)
+		if (Settings.current().options().saveDroppedItemInterval() > 0)
 			ThreadPoolManager.getInstance().scheduleAtFixedRate(new StoreInDb(),
-					Config.SAVE_DROPPED_ITEM_INTERVAL, Config.SAVE_DROPPED_ITEM_INTERVAL);
+					Settings.current().options().saveDroppedItemInterval(), Settings.current().options().saveDroppedItemInterval());
 	}
 	
 	public static final ItemsOnGroundManager getInstance()
@@ -61,19 +61,19 @@ public class ItemsOnGroundManager
 	private void load()
 	{
 		// If SaveDroppedItem is false, may want to delete all items previously stored to avoid add old items on reactivate
-		if (!Config.SAVE_DROPPED_ITEM && Config.CLEAR_DROPPED_ITEM_TABLE)
+		if (!Settings.current().options().saveDroppedItem() && Settings.current().options().clearDroppedItemTable())
 			emptyTable();
 		
-		if (!Config.SAVE_DROPPED_ITEM)
+		if (!Settings.current().options().saveDroppedItem())
 			return;
 		
-		if (Config.DESTROY_DROPPED_PLAYER_ITEM)
+		if (Settings.current().options().destroyPlayerDroppedItem())
 		{
 			try
 			{
 				// Recycle misc. items only, or all items including equipable
 				ItemRepository.getInstance().recycleProtectedGroundItems(WorldClock.current().millis(),
-						Config.DESTROY_EQUIPABLE_PLAYER_ITEM);
+						Settings.current().options().destroyEquipableItem());
 			}
 			catch (Exception e)
 			{
@@ -114,20 +114,20 @@ public class ItemsOnGroundManager
 			_log.error("error while loading ItemsOnGround " + e, e);
 		}
 		
-		if (Config.EMPTY_DROPPED_ITEM_TABLE_AFTER_LOAD)
+		if (Settings.current().options().emptyDroppedItemTableAfterLoad())
 			emptyTable();
 	}
 	
 	public void save(L2ItemInstance item)
 	{
-		if (!Config.SAVE_DROPPED_ITEM)
+		if (!Settings.current().options().saveDroppedItem())
 			return;
 		_items.add(item);
 	}
 	
 	public void removeObject(L2Object item)
 	{
-		if (!Config.SAVE_DROPPED_ITEM)
+		if (!Settings.current().options().saveDroppedItem())
 			return;
 		_items.remove(item);
 	}
@@ -161,7 +161,7 @@ public class ItemsOnGroundManager
 		@Override
 		public void run()
 		{
-			if (!Config.SAVE_DROPPED_ITEM)
+			if (!Settings.current().options().saveDroppedItem())
 				return;
 			
 			List<ItemRepository.GroundItem> rows = copyRows();

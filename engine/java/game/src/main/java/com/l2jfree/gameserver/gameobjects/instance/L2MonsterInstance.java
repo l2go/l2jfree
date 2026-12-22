@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Set;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -102,7 +102,7 @@ public class L2MonsterInstance extends L2Attackable
 	{
 		super.onSpawn();
 		
-		if (getRightHandItem() > 0 && Config.ALT_MONSTER_HAVE_ENCHANTED_WEAPONS)
+		if (getRightHandItem() > 0 && Settings.current().alt().enableEnchantedWeaponOnMonsters())
 			setWeaponEnchantLevel(WorldRandom.current().get(16));
 		
 		if (_minionList != null)

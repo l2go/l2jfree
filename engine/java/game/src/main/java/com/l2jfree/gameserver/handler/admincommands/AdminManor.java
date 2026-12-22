@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IAdminCommandHandler;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
@@ -89,7 +89,7 @@ public class AdminManor implements IAdminCommandHandler
 				castle.setCropProcure(new ArrayList<CropProcure>(), CastleManorManager.PERIOD_NEXT);
 				castle.setSeedProduction(new ArrayList<SeedProduction>(), CastleManorManager.PERIOD_CURRENT);
 				castle.setSeedProduction(new ArrayList<SeedProduction>(), CastleManorManager.PERIOD_NEXT);
-				if (Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+				if (Settings.current().alt().manorSaveAllActions())
 				{
 					castle.saveCropData();
 					castle.saveSeedData();
@@ -104,7 +104,7 @@ public class AdminManor implements IAdminCommandHandler
 					castle.setCropProcure(new ArrayList<CropProcure>(), CastleManorManager.PERIOD_NEXT);
 					castle.setSeedProduction(new ArrayList<SeedProduction>(), CastleManorManager.PERIOD_CURRENT);
 					castle.setSeedProduction(new ArrayList<SeedProduction>(), CastleManorManager.PERIOD_NEXT);
-					if (Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+					if (Settings.current().alt().manorSaveAllActions())
 					{
 						castle.saveCropData();
 						castle.saveSeedData();

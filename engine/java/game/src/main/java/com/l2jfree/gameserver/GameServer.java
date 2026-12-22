@@ -200,7 +200,7 @@ public final class GameServer extends L2AutoInitialization
 		_log.info("IdFactory: Free ObjectID's remaining: " + IdFactory.getInstance().size());
 		Class.forName(RunnableStatsManager.class.getName());
 		ThreadPoolManager.getInstance();
-		if (Config.DEADLOCKCHECK_INTERVAL > 0)
+		if (Settings.current().options().deadLockCheck() > 0)
 			DeadlockDetector.getInstance();
 		SQLQueue.getInstance();
 		
@@ -241,12 +241,12 @@ public final class GameServer extends L2AutoInitialization
 		ExtractableSkillsData.getInstance();
 		EnchantHPBonusData.getInstance();
 		MultisellTable.getInstance();
-		if (Config.ALLOW_FISHING)
+		if (Settings.current().options().allowFishing())
 		{
 			FishTable.getInstance();
 		}
 		ItemsOnGroundManager.getInstance();
-		if (Config.AUTODESTROY_ITEM_AFTER > 0 || Config.HERB_AUTO_DESTROY_TIME > 0)
+		if (Settings.current().options().autoDestroyDroppedItemAfter() > 0 || Settings.current().options().autoDestroyHerbTime() > 0)
 		{
 			ItemsAutoDestroyManager.getInstance();
 		}
@@ -271,7 +271,7 @@ public final class GameServer extends L2AutoInitialization
 		NpcTable.getInstance();
 		HtmCache.getInstance();
 		BuffTemplateTable.getInstance();
-		if (Config.ALLOW_NPC_WALKERS)
+		if (Settings.current().options().allowNpcWalkers())
 		{
 			NpcWalkerRoutesTable.getInstance().load();
 		}
@@ -412,7 +412,7 @@ public final class GameServer extends L2AutoInitialization
 		TaskManager.getInstance();
 		Class.forName(GmListTable.class.getName());
 		PetitionManager.getInstance();
-		if (Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL > 0)
+		if (Settings.current().options().onlinePlayersAnnounceInterval() > 0)
 			OnlinePlayers.getInstance();
 		
 		MerchantPriceConfigTable.getInstance().updateReferences();
@@ -430,7 +430,7 @@ public final class GameServer extends L2AutoInitialization
 		L2ClientSelectorThread.getInstance().openServerSocket(Config.GAMESERVER_HOSTNAME, Config.PORT_GAME);
 		L2ClientSelectorThread.getInstance().start();
 		
-		if (Config.ENABLE_OFFLINE_TRADERS_RESTORE)
+		if (Settings.current().options().enableOfflineTradersRestore())
 		{
 			Util.printSection("Offline Trade");
 			OfflineTradeManager.getInstance().restore();
@@ -452,7 +452,7 @@ public final class GameServer extends L2AutoInitialization
 		StartupManager.onStartup();
 		
 		Util.printSection("GameServerLog");
-		if (Config.ENABLE_JYTHON_SHELL)
+		if (Settings.current().options().enableJythonShell())
 		{
 			Util.printSection("JythonShell");
 			// The shell reads the console until it is closed. It runs on a thread of its own, so the platform can

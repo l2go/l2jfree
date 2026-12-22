@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.awt.Polygon;
 import java.awt.Shape;
 import java.io.File;
@@ -326,12 +327,12 @@ public class DimensionalRiftManager
 			return;
 		}
 		
-		if (player.getParty().getMemberCount() < Config.ALT_RIFT_MIN_PARTY_SIZE)
+		if (player.getParty().getMemberCount() < Settings.current().alt().riftMinPartySize())
 		{
 			NpcHtmlMessage html = new NpcHtmlMessage(npc.getObjectId());
 			html.setFile("data/html/seven_signs/rift/SmallParty.htm");
 			html.replace("%npc_name%", npc.getName());
-			html.replace("%count%", Integer.valueOf(Config.ALT_RIFT_MIN_PARTY_SIZE).toString());
+			html.replace("%count%", Integer.valueOf(Settings.current().alt().riftMinPartySize()).toString());
 			player.sendPacket(html);
 			return;
 		}
@@ -506,17 +507,17 @@ public class DimensionalRiftManager
 		switch (type)
 		{
 			case 1:
-				return Config.ALT_RIFT_ENTER_COST_RECRUIT;
+				return Settings.current().alt().recruitCost();
 			case 2:
-				return Config.ALT_RIFT_ENTER_COST_SOLDIER;
+				return Settings.current().alt().soldierCost();
 			case 3:
-				return Config.ALT_RIFT_ENTER_COST_OFFICER;
+				return Settings.current().alt().officerCost();
 			case 4:
-				return Config.ALT_RIFT_ENTER_COST_CAPTAIN;
+				return Settings.current().alt().captainCost();
 			case 5:
-				return Config.ALT_RIFT_ENTER_COST_COMMANDER;
+				return Settings.current().alt().commanderCost();
 			case 6:
-				return Config.ALT_RIFT_ENTER_COST_HERO;
+				return Settings.current().alt().heroCost();
 			default:
 				return 999999;
 		}
@@ -538,7 +539,7 @@ public class DimensionalRiftManager
 			_log.warn("Player " + player.getName() + "(" + player.getObjectId()
 					+ ") was cheating in dimension rift area!");
 			Util.handleIllegalPlayerAction(player, "Warning! Character " + player.getName()
-					+ " tried to cheat in dimensional rift.", Config.DEFAULT_PUNISH);
+					+ " tried to cheat in dimensional rift.", Settings.current().options().defaultPunish());
 		}
 	}
 	

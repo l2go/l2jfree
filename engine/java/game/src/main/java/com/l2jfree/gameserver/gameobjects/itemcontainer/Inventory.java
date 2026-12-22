@@ -15,11 +15,11 @@
 package com.l2jfree.gameserver.gameobjects.itemcontainer;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ArmorSetsTable;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -177,7 +177,7 @@ public abstract class Inventory extends ItemContainer
 		{
 			if (slot != PAPERDOLL_RHAND)
 				return;
-			if (Config.ASSERT)
+			if (Settings.current().options().assertions())
 				assert null == getPaperdollItem(PAPERDOLL_RHAND);
 			
 			if (!(item.getItemType() instanceof L2WeaponType))
@@ -209,7 +209,7 @@ public abstract class Inventory extends ItemContainer
 		{
 			if (slot != PAPERDOLL_RHAND)
 				return;
-			if (Config.ASSERT)
+			if (Settings.current().options().assertions())
 				assert item == getPaperdollItem(PAPERDOLL_RHAND);
 			
 			if (!(item.getItemType() instanceof L2WeaponType))
@@ -956,7 +956,7 @@ public abstract class Inventory extends ItemContainer
 	 */
 	public synchronized void addPaperdollListener(PaperdollListener listener)
 	{
-		if (Config.ASSERT)
+		if (Settings.current().options().assertions())
 			assert !_paperdollListeners.contains(listener);
 		_paperdollListeners.add(listener);
 	}

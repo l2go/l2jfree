@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerFreight;
@@ -161,7 +161,7 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		{
 			if (freight.getSize() > 0)
 			{
-				if (Config.ALT_GAME_FREIGHTS)
+				if (Settings.current().alt().gameFreights())
 				{
 					freight.setActiveLocation(0);
 				}
@@ -223,7 +223,7 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		
 		freight.doQuickRestore(obj_Id);
 		
-		if (Config.ALT_GAME_FREIGHTS)
+		if (Settings.current().alt().gameFreights())
 			freight.setActiveLocation(0);
 		else
 			freight.setActiveLocation(getClosestTown());
@@ -251,7 +251,7 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		
 		if (command.startsWith("WithdrawP"))
 		{
-			if (Config.ENABLE_WAREHOUSESORTING_PRIVATE)
+			if (Settings.current().options().enableWarehouseSortingPrivate())
 			{
 				String htmFile = "data/html/custom/WhSortedP.htm";
 				String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -286,7 +286,7 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		}
 		else if (command.startsWith("WithdrawC"))
 		{
-			if (Config.ENABLE_WAREHOUSESORTING_CLAN)
+			if (Settings.current().options().enableWarehouseSortingClan())
 			{
 				String htmFile = "data/html/custom/WhSortedC.htm";
 				String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -321,9 +321,9 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		}
 		else if (command.startsWith("WithdrawF"))
 		{
-			if (Config.ALLOW_FREIGHT)
+			if (Settings.current().options().allowFreight())
 			{
-				if (Config.ENABLE_WAREHOUSESORTING_FREIGHT)
+				if (Settings.current().options().enableWarehouseSortingFreight())
 				{
 					String htmFile = "data/html/custom/WhSortedF.htm";
 					String htmContent = HtmCache.getInstance().getHtm(htmFile);
@@ -345,7 +345,7 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		}
 		else if (command.startsWith("WithdrawSortedF"))
 		{
-			if (Config.ALLOW_FREIGHT)
+			if (Settings.current().options().allowFreight())
 			{
 				if (param.length > 2)
 					showWithdrawWindowFreight(player, WarehouseListType.valueOf(param[1]),
@@ -359,14 +359,14 @@ public final class L2WarehouseInstance extends L2NpcInstance
 		}
 		else if (command.startsWith("DepositF"))
 		{
-			if (Config.ALLOW_FREIGHT)
+			if (Settings.current().options().allowFreight())
 			{
 				showDepositWindowFreight(player);
 			}
 		}
 		else if (command.startsWith("FreightChar"))
 		{
-			if (Config.ALLOW_FREIGHT && param.length > 1)
+			if (Settings.current().options().allowFreight() && param.length > 1)
 				showDepositWindowFreight(player, Integer.parseInt(param[1]));
 		}
 		else

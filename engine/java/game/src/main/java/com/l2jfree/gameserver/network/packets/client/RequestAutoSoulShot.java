@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ShotTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class RequestAutoSoulShot extends L2ClientPacket
 {
@@ -47,7 +47,7 @@ public final class RequestAutoSoulShot extends L2ClientPacket
 		if (activeChar == null)
 			return;
 		
-		if (!Config.ALT_AUTO_FISHING_SHOT && ShotTable.isFishingShot(_shotId))
+		if (!Settings.current().alt().allowAutoFishShot() && ShotTable.isFishingShot(_shotId))
 		{
 			sendAF();
 			return;

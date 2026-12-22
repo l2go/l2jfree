@@ -18,6 +18,7 @@ package com.l2jfree.gameserver.util;
  * @author luisantonioa
  */
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.text.NumberFormat;
 import java.util.Collection;
@@ -104,7 +105,7 @@ public final class Util
 	
 	public static void handleIllegalPlayerAction(L2Player actor, String message)
 	{
-		handleIllegalPlayerAction(actor, message, Config.DEFAULT_PUNISH);
+		handleIllegalPlayerAction(actor, message, Settings.current().options().defaultPunish());
 	}
 	
 	public static void handleIllegalPlayerAction(L2Player actor, String message, int punishment)

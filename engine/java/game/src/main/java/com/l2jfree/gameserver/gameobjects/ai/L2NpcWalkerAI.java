@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcWalkerRoutesTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2NpcWalkerInstance;
@@ -85,7 +85,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	{
 		super(accessor);
 		
-		if (!Config.ALLOW_NPC_WALKERS)
+		if (!Settings.current().options().allowNpcWalkers())
 		{
 			_route = null;
 			return;
@@ -124,7 +124,7 @@ public class L2NpcWalkerAI extends L2CreatureAI implements Runnable
 	@Override
 	protected void onEvtThink()
 	{
-		if (!Config.ALLOW_NPC_WALKERS || _route.length == 0 || getActor().getKnownList().getKnownPlayers().isEmpty())
+		if (!Settings.current().options().allowNpcWalkers() || _route.length == 0 || getActor().getKnownList().getKnownPlayers().isEmpty())
 			return;
 		
 		if (isWalkingToNextPoint())

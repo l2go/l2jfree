@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.Future;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -112,7 +112,7 @@ public class L2SummonInstance extends L2Summon
 	
 	public void setExpPenalty(float expPenalty)
 	{
-		float ratePenalty = Config.ALT_GAME_SUMMON_PENALTY_RATE;
+		float ratePenalty = Settings.current().alt().summonPenaltyRate();
 		_expPenalty = (expPenalty * ratePenalty);
 	}
 	

@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.gameobjects.instance;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author Kerberos
@@ -67,7 +67,7 @@ public class L2TownPetInstance extends L2Npc
 		_spawnX = getX();
 		_spawnY = getY();
 		_spawnZ = getZ();
-		if (Config.ALLOW_PET_WALKERS)
+		if (Settings.current().options().allowPetWalkers())
 			ThreadPoolManager.getInstance().scheduleAtFixedRate(new RandomWalkTask(), 2000, 4000);
 	}
 	

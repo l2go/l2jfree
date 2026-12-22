@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Calendar;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.TeleportLocationTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -258,7 +258,7 @@ public final class L2TeleporterInstance extends L2Npc
 			}
 			
 			if (!list.isForNoble()
-					&& (Config.ALT_GAME_FREE_TELEPORT || player.reduceAdena("Teleport", price, this, true)))
+					&& (Settings.current().alt().freeTeleporting() || player.reduceAdena("Teleport", price, this, true)))
 			{
 				if (_log.isDebugEnabled())
 					_log.debug("Teleporting player " + player.getName() + " to new location: " + list.getLocX() + ":"
@@ -266,7 +266,7 @@ public final class L2TeleporterInstance extends L2Npc
 				player.teleToLocation(list.getLocX(), list.getLocY(), list.getLocZ(), true);
 			}
 			else if (list.isForNoble()
-					&& (Config.ALT_GAME_FREE_TELEPORT || player.destroyItemByItemId("Noble Teleport", 13722,
+					&& (Settings.current().alt().freeTeleporting() || player.destroyItemByItemId("Noble Teleport", 13722,
 							list.getPrice(), this, true)))
 			{
 				if (_log.isDebugEnabled())

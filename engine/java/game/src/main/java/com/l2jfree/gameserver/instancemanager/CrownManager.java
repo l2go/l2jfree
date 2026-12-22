@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.CrownTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -100,7 +100,7 @@ public final class CrownManager
 				//WRONG! The crown is not sellable/tradeable/dropable
 				//And the circlets are sellable!!!, but not tradeable or dropable
 				//Unequip is what happens
-				if (item.getItemId() == 6841 || Config.ALT_REMOVE_CASTLE_CIRCLETS)
+				if (item.getItemId() == 6841 || Settings.current().alt().removeCastleCirclets())
 					activeChar.destroyItem("Removing Crown", item, activeChar, true);
 				else if (item.isEquipped())
 					activeChar.getInventory().unEquipItemInSlot(Inventory.PAPERDOLL_HAIR2);

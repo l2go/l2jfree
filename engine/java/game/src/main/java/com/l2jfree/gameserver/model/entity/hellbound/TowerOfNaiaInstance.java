@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.model.entity.hellbound;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.hellbound.TowerOfNaiaManager;
 import com.l2jfree.gameserver.model.entity.Instance;
 import com.l2jfree.gameserver.model.world.L2World;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author hex1r0
@@ -78,7 +78,7 @@ public final class TowerOfNaiaInstance extends Instance
 			npc.deleteMe();
 		}
 		TowerOfNaiaManager.ROOMS.get(_currentRoomId).start(getId());
-		setDuration(Config.ALT_NAIA_ROOM_DURATION * 60000);
+		setDuration(Settings.current().alt().naiaRoomDuration() * 60000);
 	}
 	
 	public void finishRoomInvasion()

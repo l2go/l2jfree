@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,7 +29,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
@@ -534,7 +534,7 @@ public class SkillTreeTable
 			if (temp.getId() == L2Skill.SKILL_LUCKY)
 				continue;
 			
-			if (temp.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && !Config.ALT_AUTO_LEARN_DIVINE_INSPIRATION)
+			if (temp.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && !Settings.current().alt().autoLearnDivineInspiration())
 				continue;
 			
 			L2Skill knownSkill = activeChar.getKnownSkill(temp.getId());

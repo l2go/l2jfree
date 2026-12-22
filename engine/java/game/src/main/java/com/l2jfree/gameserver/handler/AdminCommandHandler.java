@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.function.Consumer;
 
 import com.l2jfree.gameserver.WorldClock;
@@ -210,7 +211,7 @@ public final class AdminCommandHandler extends HandlerRegistry<String, IAdminCom
 		
 		if (!activeChar.isGM() && !command.equals("admin_gm"))
 		{
-			Util.handleIllegalPlayerAction(activeChar, "AdminCommandHandler: A non-gm request.", Config.DEFAULT_PUNISH);
+			Util.handleIllegalPlayerAction(activeChar, "AdminCommandHandler: A non-gm request.", Settings.current().options().defaultPunish());
 			return;
 		}
 		

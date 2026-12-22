@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
@@ -25,6 +24,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.persistence.item.ItemRepository;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 import com.l2jfree.gameserver.util.Util;
@@ -95,7 +95,7 @@ public class RequestDestroyItem extends L2ClientPacket
 		
 		int itemId = itemToRemove.getItemId();
 		
-		if (Config.ALT_STRICT_HERO_SYSTEM && itemToRemove.isHeroItem() && !activeChar.isGM())
+		if (Settings.current().alt().strictHeroSystem() && itemToRemove.isHeroItem() && !activeChar.isGM())
 		{
 			requestFailed(SystemMessageId.HERO_WEAPONS_CANT_DESTROYED);
 			return;
@@ -113,7 +113,7 @@ public class RequestDestroyItem extends L2ClientPacket
 			sendAF();
 			Util.handleIllegalPlayerAction(activeChar,
 					"[RequestDestroyItem] count > 1 but item is not stackable! oid: " + _objectId + " owner: "
-							+ activeChar.getName(), Config.DEFAULT_PUNISH);
+							+ activeChar.getName(), Settings.current().options().defaultPunish());
 			return;
 		}
 		

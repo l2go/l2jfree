@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.Arrays;
 import java.util.Comparator;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.HennaTreeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
@@ -58,7 +58,7 @@ public final class HennaEquipList extends L2ServerPacket
 			int req = checkRequirements(element);
 			// Player must have at least one dye in inventory
 			// to be able to see the henna that can be applied with it.
-			if (Config.ALT_SHOW_FULL_HENNA_LIST || req != 3)
+			if (Settings.current().alt().showFullHennaList() || req != 3)
 			{
 				writeD(element.getSymbolId()); //symbol ID
 				writeD(element.getItemId()); //item ID of dye

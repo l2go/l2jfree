@@ -22,7 +22,6 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -179,7 +178,7 @@ public class L2Party
 			if (recipients != null && !recipients.contains(member))
 				continue;
 			if (member.getInventory().validateCapacityByItemId(ItemId)
-					&& Util.checkIfInRange(Config.ALT_PARTY_RANGE2, target, member, true))
+					&& Util.checkIfInRange(Settings.current().alt().partyRange2(), target, member, true))
 				availableMembers.add(member);
 		}
 		if (!availableMembers.isEmpty())
@@ -205,7 +204,7 @@ public class L2Party
 				if (recipients != null && !recipients.contains(member))
 					continue;
 				if (member.getInventory().validateCapacityByItemId(ItemId)
-						&& Util.checkIfInRange(Config.ALT_PARTY_RANGE2, target, member, true))
+						&& Util.checkIfInRange(Settings.current().alt().partyRange2(), target, member, true))
 					return member;
 				
 			}
@@ -303,7 +302,7 @@ public class L2Party
 		{
 			if (member == null)
 				continue;
-			if (!(Config.REGION_CHAT_ALSO_BLOCKED && BlockList.isBlocked(member, broadcaster)))
+			if (!(Settings.current().options().regionChatAlsoBlocked() && BlockList.isBlocked(member, broadcaster)))
 				member.sendPacket(msg);
 		}
 	}
@@ -779,7 +778,7 @@ public class L2Party
 		List<L2Player> toReward = new ArrayList<L2Player>(membersList.size());
 		for (L2Player member : membersList)
 		{
-			if (!Util.checkIfInRange(Config.ALT_PARTY_RANGE2, target, member, true))
+			if (!Util.checkIfInRange(Settings.current().alt().partyRange2(), target, member, true))
 				continue;
 			toReward.add(member);
 		}

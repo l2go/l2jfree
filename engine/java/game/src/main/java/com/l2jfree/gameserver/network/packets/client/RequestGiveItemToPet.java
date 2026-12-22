@@ -22,6 +22,7 @@ import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
@@ -75,7 +76,7 @@ public class RequestGiveItemToPet extends L2ClientPacket
 			return;
 		}
 		// Alt game - Karma punishment
-		else if (!Config.ALT_GAME_KARMA_PLAYER_CAN_TRADE && player.getKarma() > 0)
+		else if (!Settings.current().alt().karmaPlayerCanTrade() && player.getKarma() > 0)
 		{
 			sendAF();
 			return;
@@ -107,7 +108,7 @@ public class RequestGiveItemToPet extends L2ClientPacket
 		
 		L2ItemInstance item = player.getInventory().getItemByObjectId(_objectId);
 		if (!item.isDropable() || !item.isDestroyable() || !item.isTradeable() || item.isAugmented()
-				|| (Config.ALT_STRICT_HERO_SYSTEM && item.isHeroItem()))
+				|| (Settings.current().alt().strictHeroSystem() && item.isHeroItem()))
 		{
 			requestFailed(SystemMessageId.ITEM_NOT_FOR_PETS);
 			return;

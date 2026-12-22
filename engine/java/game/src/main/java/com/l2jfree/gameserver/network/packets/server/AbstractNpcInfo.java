@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.skills.effects.AbnormalEffect;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public abstract class AbstractNpcInfo extends L2ServerPacket
 {
@@ -102,7 +102,7 @@ public abstract class AbstractNpcInfo extends L2ServerPacket
 				_title = cha.getTitle(); // On every subclass
 			}
 			
-			if (Config.SHOW_NPC_LVL && _npc instanceof L2MonsterInstance)
+			if (Settings.current().options().showNpcLevel() && _npc instanceof L2MonsterInstance)
 			{
 				String t = "Lvl " + cha.getLevel();
 				if (cha.getAggroRange() > 0)

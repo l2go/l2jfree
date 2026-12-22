@@ -143,7 +143,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				sendPacket(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName()
-						+ " sent a false BuyList list_id.", Config.DEFAULT_PUNISH);
+						+ " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 				return;
 			}
 			*/
@@ -153,7 +153,7 @@ public class RequestBuyItem extends L2ClientPacket
 				if (lists == null)
 				{
 					Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
-							+ player.getAccountName() + " sent a false BuyList list_id.", Config.DEFAULT_PUNISH);
+							+ player.getAccountName() + " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 					return;
 				}
 				for (L2TradeList tradeList : lists)
@@ -173,7 +173,7 @@ public class RequestBuyItem extends L2ClientPacket
 			if (!player.isGM())
 			{
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
-						+ player.getAccountName() + " sent a false BuyList list_id.", Config.DEFAULT_PUNISH);
+						+ player.getAccountName() + " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 				return;
 			}
 			else
@@ -187,7 +187,7 @@ public class RequestBuyItem extends L2ClientPacket
 			sendPacket(ActionFailed.STATIC_PACKET);
 			Util.handleIllegalPlayerAction(player,
 					"Warning!! Character " + player.getName() + " of account " + player.getAccountName()
-							+ " sent a modified packet to buy from gmshop.", Config.DEFAULT_PUNISH);
+							+ " sent a modified packet to buy from gmshop.", Settings.current().options().defaultPunish());
 			return;
 		}
 		
@@ -220,7 +220,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				sendPacket(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
-						+ player.getAccountName() + " sent a false BuyList list_id.", Config.DEFAULT_PUNISH);
+						+ player.getAccountName() + " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 				return;
 			}
 			
@@ -231,7 +231,7 @@ public class RequestBuyItem extends L2ClientPacket
 			if (!template.isStackable() && i.getCount() > 1)
 			{
 				//Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName()
-				//		+ " tried to purchase invalid quantity of items at the same time.", Config.DEFAULT_PUNISH);
+				//		+ " tried to purchase invalid quantity of items at the same time.", Settings.current().options().defaultPunish());
 				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
@@ -254,11 +254,11 @@ public class RequestBuyItem extends L2ClientPacket
 				return;
 			}
 			
-			if (price == 0 && !player.isGM() && Config.ONLY_GM_ITEMS_FREE)
+			if (price == 0 && !player.isGM() && Settings.current().options().onlyGMItemsFree())
 			{
 				sendPacket(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
-						+ player.getAccountName() + " tried buy item for 0 adena.", Config.DEFAULT_PUNISH);
+						+ player.getAccountName() + " tried buy item for 0 adena.", Settings.current().options().defaultPunish());
 				return;
 			}
 			if ((MAX_ADENA / i.getCount()) < price)
@@ -412,7 +412,7 @@ public class RequestBuyItem extends L2ClientPacket
 		if (player.isGM())
 			return true;
 		
-		if (!Config.ALT_GAME_KARMA_PLAYER_CAN_SHOP && player.getKarma() > 0)
+		if (!Settings.current().alt().karmaPlayerCanShop() && player.getKarma() > 0)
 			return false;
 		
 		if (target == null)

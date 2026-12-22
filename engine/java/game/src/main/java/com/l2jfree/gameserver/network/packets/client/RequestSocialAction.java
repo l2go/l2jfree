@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 import com.l2jfree.gameserver.util.Util;
@@ -60,7 +60,7 @@ public class RequestSocialAction extends L2ClientPacket
 		else if (_actionId < 2 || _actionId > 14)
 		{
 			Util.handleIllegalPlayerAction(activeChar, "Warning!! Character " + activeChar.getName() + " of account "
-					+ activeChar.getAccountName() + " requested an internal Social Action.", Config.DEFAULT_PUNISH);
+					+ activeChar.getAccountName() + " requested an internal Social Action.", Settings.current().options().defaultPunish());
 			sendAF();
 			return;
 		}

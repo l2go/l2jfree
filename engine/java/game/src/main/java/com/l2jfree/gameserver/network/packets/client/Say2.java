@@ -70,7 +70,7 @@ public class Say2 extends L2ClientPacket
 			case Chat_Critical_Announce:
 			case Chat_System:
 			case Chat_Custom:
-				if (Config.BAN_CLIENT_EMULATORS)
+				if (Settings.current().options().autoBanClientEmulators())
 					Util.handleIllegalPlayerAction(activeChar, "Bot usage for chatting with wrong type by "
 							+ activeChar);
 				else
@@ -144,7 +144,7 @@ public class Say2 extends L2ClientPacket
 		
 		if (_text.isEmpty())
 		{
-			if (Config.BAN_CLIENT_EMULATORS)
+			if (Settings.current().options().autoBanClientEmulators())
 				Util.handleIllegalPlayerAction(activeChar, "Bot usage for chatting with empty messages by "
 						+ activeChar);
 			else
@@ -158,7 +158,7 @@ public class Say2 extends L2ClientPacket
 		//If there are no linked items in the message, you can only input 105 characters
 		if (_text.length() > 400 || (_text.length() > 105 && !containsLinkedItems()))
 		{
-			if (Config.BAN_CLIENT_EMULATORS)
+			if (Settings.current().options().autoBanClientEmulators())
 				Util.handleIllegalPlayerAction(activeChar, "Bot usage for chatting with too long messages by "
 						+ activeChar);
 			else
@@ -175,7 +175,7 @@ public class Say2 extends L2ClientPacket
 			activeChar.sendPacket(SystemMessageId.DONT_SPAM);
 		
 		// Say Filter implementation
-		if (Config.USE_SAY_FILTER)
+		if (Settings.current().options().useSayFilter())
 			for (Pattern pattern : Config.FILTER_LIST)
 				_text = pattern.matcher(_text).replaceAll("-_-");
 		
@@ -193,7 +193,7 @@ public class Say2 extends L2ClientPacket
 		//
 		
 		// Log chat to file
-		if (Config.LOG_CHAT)
+		if (Settings.current().options().logChat())
 		{
 			if (_type == SystemChatChannelId.Chat_Tell)
 				_logChat.info(_type.getName() + "[" + activeChar.getName() + " to " + _target + "] " + _text);

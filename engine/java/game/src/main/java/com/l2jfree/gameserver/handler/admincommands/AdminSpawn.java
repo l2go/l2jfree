@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -421,18 +422,18 @@ public class AdminSpawn implements IAdminCommandHandler
 				spawn.setInstanceId(activeChar.getInstanceId());
 				
 				if (RaidBossSpawnManager.getInstance().isDefined(spawn.getNpcId()) && respawn
-						&& !Config.ALT_DEV_NO_SPAWNS && spawn.getInstanceId() == 0)
+						&& !Settings.current().options().altDevNoSpawns() && spawn.getInstanceId() == 0)
 				{
 					activeChar.sendMessage("You cannot spawn another instance of " + template.getName() + ".");
 				}
 				else if (GrandBossSpawnManager.getInstance().isDefined(spawn.getNpcId()) && respawn
-						&& !Config.ALT_DEV_NO_SPAWNS && spawn.getInstanceId() == 0)
+						&& !Settings.current().options().altDevNoSpawns() && spawn.getInstanceId() == 0)
 				{
 					activeChar.sendMessage("You cannot spawn another instance of " + template.getName() + ".");
 				}
 				else
 				{
-					if (saveInDb && !Config.ALT_DEV_NO_SPAWNS && spawn.getInstanceId() == 0)
+					if (saveInDb && !Settings.current().options().altDevNoSpawns() && spawn.getInstanceId() == 0)
 					{
 						if (RaidBossSpawnManager.getInstance().getValidTemplate(spawn.getNpcId()) != null)
 						{

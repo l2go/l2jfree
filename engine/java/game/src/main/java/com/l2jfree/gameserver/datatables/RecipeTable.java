@@ -126,7 +126,7 @@ public class RecipeTable
 	public synchronized void requestBookOpen(L2Player player, boolean isDwarvenCraft)
 	{
 		RecipeItemMaker maker = null;
-		if (Config.ALT_GAME_CREATION)
+		if (Settings.current().alt().gameCreation())
 			maker = _activeMakers.get(player);
 		
 		if (maker == null)
@@ -159,13 +159,13 @@ public class RecipeTable
 		{
 			Util.handleIllegalPlayerAction(player,
 					"Warning!! Character " + player.getName() + " of account " + player.getAccountName()
-							+ " sent a false recipe id.", Config.DEFAULT_PUNISH);
+							+ " sent a false recipe id.", Settings.current().options().defaultPunish());
 			return;
 		}
 		
 		RecipeItemMaker maker;
 		
-		if (Config.ALT_GAME_CREATION && (maker = _activeMakers.get(manufacturer)) != null) // check if busy
+		if (Settings.current().alt().gameCreation() && (maker = _activeMakers.get(manufacturer)) != null) // check if busy
 		{
 			player.sendMessage("Manufacturer is busy, please try later.");
 			return;
@@ -174,7 +174,7 @@ public class RecipeTable
 		maker = new RecipeItemMaker(manufacturer, recipeList, player);
 		if (maker._isValid)
 		{
-			if (Config.ALT_GAME_CREATION)
+			if (Settings.current().alt().gameCreation())
 			{
 				_activeMakers.put(manufacturer, maker);
 				ThreadPoolManager.getInstance().schedule(maker, 100);
@@ -204,14 +204,14 @@ public class RecipeTable
 		{
 			Util.handleIllegalPlayerAction(player,
 					"Warning!! Character " + player.getName() + " of account " + player.getAccountName()
-							+ " sent a false recipe id.", Config.DEFAULT_PUNISH);
+							+ " sent a false recipe id.", Settings.current().options().defaultPunish());
 			return;
 		}
 		
 		RecipeItemMaker maker;
 		
 		// check if already busy (possible in alt mode only)
-		if (Config.ALT_GAME_CREATION && ((maker = _activeMakers.get(player)) != null))
+		if (Settings.current().alt().gameCreation() && ((maker = _activeMakers.get(player)) != null))
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.S2_S1);
 			sm.addItemName(recipeList.getItemId());
@@ -223,7 +223,7 @@ public class RecipeTable
 		maker = new RecipeItemMaker(player, recipeList, player);
 		if (maker._isValid)
 		{
-			if (Config.ALT_GAME_CREATION)
+			if (Settings.current().alt().gameCreation())
 			{
 				_activeMakers.put(player, maker);
 				ThreadPoolManager.getInstance().schedule(maker, 100);
@@ -527,7 +527,7 @@ public class RecipeTable
 			}
 			
 			// initial AltStatChange checks
-			if (Config.ALT_GAME_CREATION)
+			if (Settings.current().alt().gameCreation())
 				calculateAltStatChange();
 			
 			updateMakeInfo(true);
@@ -540,7 +540,7 @@ public class RecipeTable
 		@Override
 		public void run()
 		{
-			if (!Config.ALT_IS_CRAFTING_ENABLED)
+			if (!Settings.current().alt().craftingEnabled())
 			{
 				_target.sendMessage("Item creation is currently disabled.");
 				abort();
@@ -561,7 +561,7 @@ public class RecipeTable
 				return;
 			}
 			
-			if (Config.ALT_GAME_CREATION && _activeMakers.get(_player) == null)
+			if (Settings.current().alt().gameCreation() && _activeMakers.get(_player) == null)
 			{
 				if (_target != _player)
 				{
@@ -577,7 +577,7 @@ public class RecipeTable
 				return;
 			}
 			
-			if (Config.ALT_GAME_CREATION && !_items.isEmpty())
+			if (Settings.current().alt().gameCreation() && !_items.isEmpty())
 			{
 				
 				if (!calculateStatUse(true, true))
@@ -590,7 +590,7 @@ public class RecipeTable
 				{
 					// divided by RATE_CONSUMABLES_COST to remove craft time increase on higher consumables rates
 					_delay =
-							(int)(Config.ALT_GAME_CREATION_SPEED * _player.getStat().getMReuseRate(_skill)
+							(int)(Settings.current().alt().gameCreationSpeed() * _player.getStat().getMReuseRate(_skill)
 									* GameTimeManager.TICKS_PER_SECOND / Settings.current().rates().rateConsumableCost())
 									* GameTimeManager.MILLIS_IN_TICK;
 					
@@ -620,7 +620,7 @@ public class RecipeTable
 		
 		private void finishCrafting()
 		{
-			if (!Config.ALT_GAME_CREATION)
+			if (!Settings.current().alt().gameCreation())
 				calculateStatUse(false, true);
 			
 			// first take adena for manufacture
@@ -761,7 +761,7 @@ public class RecipeTable
 					if (_player.getStatus().getCurrentHp() <= modifiedValue)
 					{
 						// rest (wait for HP)
-						if (Config.ALT_GAME_CREATION && isWait)
+						if (Settings.current().alt().gameCreation() && isWait)
 						{
 							_player.sendPacket(new SetupGauge(0, _delay));
 							ThreadPoolManager.getInstance().schedule(this, 100 + _delay);
@@ -782,7 +782,7 @@ public class RecipeTable
 					if (_player.getStatus().getCurrentMp() < modifiedValue)
 					{
 						// rest (wait for MP)
-						if (Config.ALT_GAME_CREATION && isWait)
+						if (Settings.current().alt().gameCreation() && isWait)
 						{
 							_player.sendPacket(new SetupGauge(0, _delay));
 							ThreadPoolManager.getInstance().schedule(this, 100 + _delay);
@@ -941,9 +941,9 @@ public class RecipeTable
 			
 			L2Item template = ItemTable.getInstance().getTemplate(itemId);
 			
-			if (Config.ALT_MASTERWORK_CONFIG)
+			if (Settings.current().options().altMasterworkConfig())
 			{
-				if (Config.ALLOW_MASTERWORK)
+				if (Settings.current().options().allowMasterwork())
 				{
 					if (rareProdId > 0 && WorldRandom.current().get(100) < Settings.current().rates().rateMasterwork())
 					{
@@ -951,7 +951,7 @@ public class RecipeTable
 					}
 				}
 				
-				if (Config.ALLOW_CRITICAL_CRAFT && _recipeList.isCriticalAffected())
+				if (Settings.current().options().allowCriticalCraft() && _recipeList.isCriticalAffected())
 				{
 					if (WorldRandom.current().get(100) < Settings.current().rates().rateCriticalCraftChance())
 					{
@@ -961,12 +961,12 @@ public class RecipeTable
 			}
 			else
 			{
-				if (rareProdId > 0 && Config.ALLOW_MASTERWORK)
+				if (rareProdId > 0 && Settings.current().options().allowMasterwork())
 				{
 					if (WorldRandom.current().get(100) < _recipeList.getRarity())
 					{
 						itemId = rareProdId;
-						if (Config.ALLOW_CRITICAL_CRAFT)
+						if (Settings.current().options().allowCriticalCraft())
 						{
 							itemCount = _recipeList.getRareCount();
 						}
@@ -1024,7 +1024,7 @@ public class RecipeTable
 				_target.sendPacket(msg);
 			}
 			
-			if (Config.ALT_GAME_CREATION)
+			if (Settings.current().alt().gameCreation())
 			{
 				int recipeLevel = _recipeList.getLevel();
 				if (_exp < 0)
@@ -1036,8 +1036,8 @@ public class RecipeTable
 					_sp = (int)(_exp / 10);
 				if (itemId == rareProdId)
 				{
-					_exp = (long)(_exp * Config.ALT_GAME_CREATION_RARE_XPSP_RATE);
-					_sp = (int)(_sp * Config.ALT_GAME_CREATION_RARE_XPSP_RATE);
+					_exp = (long)(_exp * Settings.current().alt().gameCreationRareXpSpRate());
+					_sp = (int)(_sp * Settings.current().alt().gameCreationRareXpSpRate());
 				}
 				// one variation
 				
@@ -1060,10 +1060,10 @@ public class RecipeTable
 				// modify XP/SP gained (default = 1)
 				
 				_player.addExpAndSp(
-						(int)_player.calcStat(Stats.EXPSP_RATE, _exp * Config.ALT_GAME_CREATION_XP_RATE
-								* Config.ALT_GAME_CREATION_SPEED, null, null),
-						(int)_player.calcStat(Stats.EXPSP_RATE, _sp * Config.ALT_GAME_CREATION_SP_RATE
-								* Config.ALT_GAME_CREATION_SPEED, null, null));
+						(int)_player.calcStat(Stats.EXPSP_RATE, _exp * Settings.current().alt().gameCreationXpRate()
+								* Settings.current().alt().gameCreationSpeed(), null, null),
+						(int)_player.calcStat(Stats.EXPSP_RATE, _sp * Settings.current().alt().gameCreationSpRate()
+								* Settings.current().alt().gameCreationSpeed(), null, null));
 			}
 			updateMakeInfo(true); // success
 		}

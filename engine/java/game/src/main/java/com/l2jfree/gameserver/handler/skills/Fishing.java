@@ -31,6 +31,7 @@ import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Util;
 
 public class Fishing implements ISkillHandler
@@ -45,7 +46,7 @@ public class Fishing implements ISkillHandler
 		
 		L2Player player = (L2Player)activeChar;
 		
-		if (!Config.ALLOW_FISHING)
+		if (!Settings.current().options().allowFishing())
 		{
 			player.sendMessage("Fishing is disabled.");
 			return;

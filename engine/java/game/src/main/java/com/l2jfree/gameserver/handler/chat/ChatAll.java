@@ -20,6 +20,7 @@ import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.model.BlockList;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  *
@@ -53,7 +54,7 @@ public class ChatAll implements IChatHandler
 		for (L2Player player : activeChar.getKnownList().getKnownPlayers().values())
 		{
 			if (player != null && activeChar.isInsideRadius(player, 1250, false, true)
-					&& !(Config.REGION_CHAT_ALSO_BLOCKED && BlockList.isBlocked(player, activeChar)))
+					&& !(Settings.current().options().regionChatAlsoBlocked() && BlockList.isBlocked(player, activeChar)))
 			{
 				player.sendPacket(cs);
 			}

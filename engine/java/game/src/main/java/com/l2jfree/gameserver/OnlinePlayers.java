@@ -14,8 +14,8 @@
  */
 package com.l2jfree.gameserver;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.model.world.L2World;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class OnlinePlayers
 {
@@ -41,12 +41,12 @@ public class OnlinePlayers
 				Announcements.getInstance().announceToAll(
 						"There are " + L2World.getInstance().getAllPlayers().size() + " online players.");
 			ThreadPoolManager.getInstance().schedule(new AnnounceOnline(),
-					Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL);
+					Settings.current().options().onlinePlayersAnnounceInterval());
 		}
 	}
 	
 	private OnlinePlayers()
 	{
-		ThreadPoolManager.getInstance().schedule(new AnnounceOnline(), Config.ONLINE_PLAYERS_ANNOUNCE_INTERVAL);
+		ThreadPoolManager.getInstance().schedule(new AnnounceOnline(), Settings.current().options().onlinePlayersAnnounceInterval());
 	}
 }

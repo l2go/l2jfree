@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
@@ -23,6 +22,7 @@ import com.l2jfree.gameserver.network.L2Client.GameClientState;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.CharSelected;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class CharacterSelected extends L2ClientPacket
 {
@@ -92,7 +92,7 @@ public final class CharacterSelected extends L2ClientPacket
 			return;
 		}
 		
-		if ((cha.getAccessLevel() < 0) || (Config.SERVER_GMONLY && cha.getAccessLevel() <= 0))
+		if ((cha.getAccessLevel() < 0) || (Settings.current().options().serverGMOnly() && cha.getAccessLevel() <= 0))
 		{
 			new Disconnection(getClient(), cha).defaultSequenceInBackground(false);
 			return;

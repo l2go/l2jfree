@@ -15,12 +15,12 @@
 package com.l2jfree.gameserver.instancemanager;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.model.entity.Town;
@@ -233,7 +233,7 @@ public class TownManager
 	public final Town getTownByMaprestart(L2MapRegionRestart restart)
 	{
 		if (restart == null)
-			return getTown(Config.ALT_DEFAULT_RESTARTTOWN);
+			return getTown(Settings.current().alt().defaultRestartTown());
 		
 		switch (restart.getBbsId())
 		{
@@ -281,7 +281,7 @@ public class TownManager
 			case 101: // Keucereus
 				return getTown(32);
 			default:
-				return getTown(Config.ALT_DEFAULT_RESTARTTOWN);
+				return getTown(Settings.current().alt().defaultRestartTown());
 		}
 	}
 	

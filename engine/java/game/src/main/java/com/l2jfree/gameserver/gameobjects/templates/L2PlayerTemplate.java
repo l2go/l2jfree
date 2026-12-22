@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.gameobjects.templates;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.base.ClassId;
 import com.l2jfree.gameserver.gameobjects.base.Race;
 import com.l2jfree.gameserver.model.Location;
@@ -438,7 +438,7 @@ public class L2PlayerTemplate extends L2CreatureTemplate
 			return (classId.isMage()) ? ((female) ? 280 : 250) : ((female) ? 220 : 200);
 		}
 		
-		return Config.ALT_MINIMUM_FALL_HEIGHT;
+		return Settings.current().alt().minimumFallHeight();
 		
 		/**
 		  	Dark Elf Fighter F 380

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -713,7 +714,7 @@ public class ValakasManager extends BossLair
 		}
 		_respawnValakasTask =
 				ThreadPoolManager.getInstance().schedule(new RestartValakas(valakas),
-						Config.ALT_TIMELIMITOFINVADE + 1000);
+						Settings.current().alt().timeLimitOfInvade() + 1000);
 	}
 	
 	private class RestartValakas implements Runnable

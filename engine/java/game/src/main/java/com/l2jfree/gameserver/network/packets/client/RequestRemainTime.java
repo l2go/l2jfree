@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class RequestRemainTime extends L2ClientPacket
 {
@@ -36,7 +36,7 @@ public class RequestRemainTime extends L2ClientPacket
 		if (player == null)
 			return;
 		
-		if (Config.SERVER_LIST_CLOCK)
+		if (Settings.current().options().serverListClock())
 			// we do not support limited time/week servers
 			player.sendPacket(SystemMessageId.WEEKS_USAGE_TIME_FINISHED);
 		else

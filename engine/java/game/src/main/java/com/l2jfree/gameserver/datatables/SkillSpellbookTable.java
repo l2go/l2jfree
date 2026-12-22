@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -23,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 
@@ -42,7 +42,7 @@ public class SkillSpellbookTable
 	{
 		_skillSpellbooks = new ConcurrentHashMap<Integer, Integer>();
 		
-		if (!Config.ALT_SP_BOOK_NEEDED)
+		if (!Settings.current().alt().spBookNeeded())
 			return;
 		
 		Connection con = null;
@@ -90,7 +90,7 @@ public class SkillSpellbookTable
 			}
 		}
 		
-		if (!Config.ALT_SP_BOOK_NEEDED)
+		if (!Settings.current().alt().spBookNeeded())
 			return -1;
 		
 		if (!_skillSpellbooks.containsKey(skillId))

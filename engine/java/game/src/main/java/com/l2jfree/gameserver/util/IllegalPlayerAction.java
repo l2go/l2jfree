@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.util;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.Disconnection;
@@ -78,7 +78,7 @@ public final class IllegalPlayerAction implements Runnable
 				new Disconnection(_actor).defaultSequence(false);
 				break;
 			case PUNISH_JAIL:
-				long duration = Config.DEFAULT_PUNISH_PARAM * 60000;
+				long duration = Settings.current().options().defaultPunishParam() * 60000;
 				
 				if (_actor.isInJail())
 					duration = Math.max(duration, _actor.getJailTimer());

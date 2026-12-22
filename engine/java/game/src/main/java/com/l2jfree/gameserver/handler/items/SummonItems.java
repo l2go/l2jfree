@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.items;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SummonItemsData;
@@ -34,6 +33,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillLaunched;
 import com.l2jfree.gameserver.network.packets.server.MagicSkillUse;
 import com.l2jfree.gameserver.network.packets.server.PetItemList;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Broadcast;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
@@ -101,7 +101,7 @@ public class SummonItems implements IItemHandler
 		activeChar.stopMove(null, false);
 		
 		// Restricting Red Striders/Snow Wolves/Snow Fenrir
-		if (!Config.ALT_SPECIAL_PETS_FOR_ALL)
+		if (!Settings.current().alt().everybodyCanUseSpecPets())
 		{
 			int _itemId = item.getItemId();
 			if ((_itemId == 10307 || _itemId == 10611 || _itemId == 10308 || _itemId == 10309 || _itemId == 10310)

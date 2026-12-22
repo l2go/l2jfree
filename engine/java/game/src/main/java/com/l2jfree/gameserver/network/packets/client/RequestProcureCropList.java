@@ -21,7 +21,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -376,7 +375,7 @@ public class RequestProcureCropList extends L2ClientPacket
 		public void setCrop()
 		{
 			_crop.setAmount(_crop.getAmount() - _count);
-			if (Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+			if (Settings.current().alt().manorSaveAllActions())
 				CastleManager.getInstance().getCastleById(_manorId)
 						.updateCrop(_itemId, _crop.getAmount(), CastleManorManager.PERIOD_CURRENT);
 		}

@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.model.skills.funcs;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
@@ -22,6 +21,7 @@ import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
 import com.l2jfree.gameserver.model.skills.Env;
 import com.l2jfree.gameserver.model.skills.Stats;
 import com.l2jfree.gameserver.model.skills.conditions.Condition;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class FuncEnchant extends Func
 {
@@ -37,9 +37,9 @@ public final class FuncEnchant extends Func
 		
 		int enchant = item.getEnchantLevel();
 		
-		if (Config.ALT_OLY_ENCHANT_LIMIT >= 0)
+		if (Settings.current().alt().olyEnchantLimit() >= 0)
 			if (env.player instanceof L2Player && ((L2Player)env.player).isInOlympiadMode())
-				enchant = Math.min(Config.ALT_OLY_ENCHANT_LIMIT, enchant);
+				enchant = Math.min(Settings.current().alt().olyEnchantLimit(), enchant);
 		
 		if (enchant > 0)
 			env.value += getEnchantAddition(Math.min(enchant, 3), Math.max(0, enchant - 3), item.getItem());

@@ -22,12 +22,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.Config;
+import com.l2jfree.config.L2Properties;
 import com.l2jfree.contract.AdmissionResult;
 import com.l2jfree.contract.LoginPort;
 import com.l2jfree.contract.ServerStatus;
 import com.l2jfree.contract.ServerStatusAttributes;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldStatus;
+import com.l2jfree.gameserver.settings.OptionsSettings;
+import com.l2jfree.gameserver.settings.Settings;
 
 /** What the world tells the login about itself: the status that the server list shows. */
 class LoginLinkStatusTest
@@ -53,14 +56,7 @@ class LoginLinkStatusTest
 	private int _serverId;
 	private int _port;
 	private int _maxPlayers;
-	private boolean _gmOnly;
-	private boolean _pvp;
-	private boolean _clock;
-	private boolean _hideName;
-	private boolean _unknownBit;
-	private boolean _testServer;
-	private boolean _brackets;
-	private int _ageLimit;
+	private Settings _settings;
 	private String _external;
 	private String _internal;
 	
@@ -70,28 +66,14 @@ class LoginLinkStatusTest
 		_serverId = Config.SERVER_ID;
 		_port = Config.PORT_GAME;
 		_maxPlayers = Config.MAXIMUM_ONLINE_USERS;
-		_gmOnly = Config.SERVER_GMONLY;
-		_pvp = Config.SERVER_PVP;
-		_clock = Config.SERVER_LIST_CLOCK;
-		_hideName = Config.SERVER_BIT_3;
-		_unknownBit = Config.SERVER_BIT_1;
-		_testServer = Config.SERVER_LIST_TESTSERVER;
-		_brackets = Config.SERVER_LIST_BRACKET;
-		_ageLimit = Config.SERVER_AGE_LIM;
 		_external = Config.EXTERNAL_HOSTNAME;
 		_internal = Config.INTERNAL_HOSTNAME;
 		
 		Config.SERVER_ID = 7;
 		Config.PORT_GAME = 7778;
 		Config.MAXIMUM_ONLINE_USERS = 250;
-		Config.SERVER_GMONLY = false;
-		Config.SERVER_PVP = true;
-		Config.SERVER_LIST_CLOCK = false;
-		Config.SERVER_BIT_3 = true;
-		Config.SERVER_BIT_1 = false;
-		Config.SERVER_LIST_TESTSERVER = true;
-		Config.SERVER_LIST_BRACKET = false;
-		Config.SERVER_AGE_LIM = 15;
+		_settings = Settings.current();
+		publishOptions("false");
 		Config.EXTERNAL_HOSTNAME = "203.0.113.7";
 		Config.INTERNAL_HOSTNAME = "";
 	}
@@ -102,16 +84,23 @@ class LoginLinkStatusTest
 		Config.SERVER_ID = _serverId;
 		Config.PORT_GAME = _port;
 		Config.MAXIMUM_ONLINE_USERS = _maxPlayers;
-		Config.SERVER_GMONLY = _gmOnly;
-		Config.SERVER_PVP = _pvp;
-		Config.SERVER_LIST_CLOCK = _clock;
-		Config.SERVER_BIT_3 = _hideName;
-		Config.SERVER_BIT_1 = _unknownBit;
-		Config.SERVER_LIST_TESTSERVER = _testServer;
-		Config.SERVER_LIST_BRACKET = _brackets;
-		Config.SERVER_AGE_LIM = _ageLimit;
 		Config.EXTERNAL_HOSTNAME = _external;
 		Config.INTERNAL_HOSTNAME = _internal;
+		WorldServices.publish(settings -> _settings);
+	}
+	
+	private static void publishOptions(String gmOnly)
+	{
+		L2Properties operator = new L2Properties().setLog(false);
+		operator.setProperty("ServerGMOnly", gmOnly);
+		operator.setProperty("ServerPvPEnabled", "true");
+		operator.setProperty("ServerListClock", "false");
+		operator.setProperty("ServerShowName", "false");
+		operator.setProperty("ServerB1UNK", "false");
+		operator.setProperty("TestServer", "true");
+		operator.setProperty("ServerListBrackets", "false");
+		operator.setProperty("ServerAgeLimitation", "15");
+		WorldServices.publish(settings -> settings.withOptions(OptionsSettings.from(operator)));
 	}
 	
 	@Test
@@ -127,7 +116,7 @@ class LoginLinkStatusTest
 	@Test
 	void aWorldConfiguredForGmsOnlyIsListedAsGmOnly()
 	{
-		Config.SERVER_GMONLY = true;
+		publishOptions("true");
 		LoginLink link = new LoginLink();
 		link.connect(LOGIN);
 		

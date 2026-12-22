@@ -443,8 +443,8 @@ public class PlayerStat extends PlayableStat
 		//val /= getActiveChar().getArmourExpertisePenalty();
 		
 		// Apply max run speed cap.
-		if (val > Config.ALT_MAX_RUN_SPEED && Config.ALT_MAX_RUN_SPEED > 0 && !getActiveChar().isGM())
-			return Config.ALT_MAX_RUN_SPEED;
+		if (val > Settings.current().alt().maxRunSpeed() && Settings.current().alt().maxRunSpeed() > 0 && !getActiveChar().isGM())
+			return Settings.current().alt().maxRunSpeed();
 		
 		return val;
 	}
@@ -478,8 +478,8 @@ public class PlayerStat extends PlayableStat
 		 */
 		//val /= _activeChar.getArmourExpertisePenalty();
 		
-		if (val > Config.ALT_MAX_PATK_SPEED && Config.ALT_MAX_PATK_SPEED > 0 && !getActiveChar().isGM())
-			return Config.ALT_MAX_PATK_SPEED;
+		if (val > Settings.current().alt().maxPAtkSpeed() && Settings.current().alt().maxPAtkSpeed() > 0 && !getActiveChar().isGM())
+			return Settings.current().alt().maxPAtkSpeed();
 		return val;
 	}
 	
@@ -497,8 +497,8 @@ public class PlayerStat extends PlayableStat
 		 */
 		//val /= _activeChar.getArmourExpertisePenalty();
 		
-		if (val > Config.ALT_MAX_MATK_SPEED && Config.ALT_MAX_MATK_SPEED > 0 && !getActiveChar().isGM())
-			return Config.ALT_MAX_MATK_SPEED;
+		if (val > Settings.current().alt().maxMAtkSpeed() && Settings.current().alt().maxMAtkSpeed() > 0 && !getActiveChar().isGM())
+			return Settings.current().alt().maxMAtkSpeed();
 		return val;
 	}
 	
@@ -508,8 +508,8 @@ public class PlayerStat extends PlayableStat
 	{
 		int val = super.getEvasionRate(target);
 		
-		if (val > Config.ALT_MAX_EVASION && Config.ALT_MAX_EVASION > 0 && !getActiveChar().isGM())
-			return Config.ALT_MAX_EVASION;
+		if (val > Settings.current().alt().maxEvasion() && Settings.current().alt().maxEvasion() > 0 && !getActiveChar().isGM())
+			return Settings.current().alt().maxEvasion();
 		return val;
 	}
 	

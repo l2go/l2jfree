@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.handler.skills;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.ISkillHandler;
@@ -31,6 +30,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.client.ConfirmDlgAnswer.AnswerHandler;
 import com.l2jfree.gameserver.network.packets.server.ConfirmDlg;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.Util;
 
 /**
@@ -66,7 +66,7 @@ public class SummonFriend implements ISkillHandler
 		if (summonerChar.isInInstance())
 		{
 			Instance summonerInstance = InstanceManager.getInstance().getInstance(summonerChar.getInstanceId());
-			if (summonerInstance != null && (!Config.ALLOW_SUMMON_TO_INSTANCE || !summonerInstance.isSummonAllowed()))
+			if (summonerInstance != null && (!Settings.current().options().allowSummonToInstance() || !summonerInstance.isSummonAllowed()))
 			{
 				summonerChar.sendPacket(SystemMessageId.YOU_MAY_NOT_SUMMON_FROM_YOUR_CURRENT_LOCATION);
 				return false;

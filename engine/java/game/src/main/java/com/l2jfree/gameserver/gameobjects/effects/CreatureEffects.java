@@ -24,7 +24,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.effects.L2Effect;
@@ -148,7 +147,7 @@ public class CreatureEffects
 		
 		if (isActiveDance(newEffect, true, true))
 		{
-			if (getDanceCount(true, true) > Config.ALT_DANCES_SONGS_MAX_AMOUNT)
+			if (getDanceCount(true, true) > Settings.current().alt().maxDanceSongAmount())
 			{
 				for (int i = 0; i < _effects.size(); i++)
 				{
@@ -520,7 +519,7 @@ public class CreatureEffects
 			if (e.getId() != skillId || e.getLevel() != skillLvl)
 				continue;
 			
-			if (!isActiveBuff(e) && (!Config.DANCE_CANCEL_BUFF || !isActiveDance(e, true, true)))
+			if (!isActiveBuff(e) && (!Settings.current().alt().danceCancelBuff() || !isActiveDance(e, true, true)))
 				continue;
 			
 			if (e.getEffectType() == L2EffectType.TRANSFORMATION)

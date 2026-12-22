@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
 import java.sql.Connection;
@@ -169,7 +170,7 @@ public class CursedWeaponsManager
 			// Retrieve the L2Player from the characters table of the database
 			con = L2DatabaseFactory.getInstance().getConnection();
 			
-			if (Config.ALLOW_CURSED_WEAPONS)
+			if (Settings.current().options().allowCursedWeapons())
 			{
 				PreparedStatement statement =
 						con.prepareStatement("SELECT item_template_id, player_id, previous_karma, previous_pk_kills, kill_count, end_at FROM cursed_weapon");
@@ -230,7 +231,7 @@ public class CursedWeaponsManager
 	
 	public synchronized void checkDrop(L2Attackable attackable, L2Player player)
 	{
-		if (Config.ALLOW_CURSED_WEAPONS)
+		if (Settings.current().options().allowCursedWeapons())
 		{
 			if (attackable instanceof L2SiegeGuardInstance || attackable instanceof L2RiftInvaderInstance
 					|| attackable instanceof L2FestivalMonsterInstance || attackable instanceof L2GuardInstance
@@ -251,7 +252,7 @@ public class CursedWeaponsManager
 	
 	public boolean activate(L2Player player, L2ItemInstance item)
 	{
-		if (Config.ALLOW_CURSED_WEAPONS)
+		if (Settings.current().options().allowCursedWeapons())
 		{
 			CursedWeapon cw = _cursedWeapons.get(item.getItemId());
 			

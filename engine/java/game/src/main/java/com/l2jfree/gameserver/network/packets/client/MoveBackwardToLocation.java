@@ -19,6 +19,7 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 
@@ -66,7 +67,7 @@ public final class MoveBackwardToLocation extends L2ClientPacket
 		
 		if (_moveMovement == -1)
 		{
-			if (Config.BAN_CLIENT_EMULATORS)
+			if (Settings.current().options().autoBanClientEmulators())
 			{
 				Util.handleIllegalPlayerAction(activeChar, "Bot usage for movement! " + activeChar,
 						IllegalPlayerAction.PUNISH_KICKBAN);

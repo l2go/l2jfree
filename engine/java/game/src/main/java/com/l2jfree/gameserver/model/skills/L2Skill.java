@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.skills;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -394,9 +395,9 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 		_isDance = set.getBool("isDance", false);
 		_isSong = set.getBool("isSong", false);
 		if (_isDance || _isSong)
-			_timeMulti = Config.ALT_DANCE_TIME;
+			_timeMulti = Settings.current().alt().danceTime();
 		else if (_skillType == L2SkillType.BUFF) //This should correct the time effect that was caused on debuffs on AltBuffTime config
-			_timeMulti = Config.ALT_BUFF_TIME;
+			_timeMulti = Settings.current().alt().buffTime();
 		else
 			_timeMulti = 1; //If the skills is not a DANCE type skill or BUFF type, the effect time is the normal, without any multiplier
 			
@@ -1048,7 +1049,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	 */
 	public final boolean isStaticReuse()
 	{
-		return _staticReuse || isItemSkill() && Config.ALT_ITEM_SKILLS_NOT_INFLUENCED;
+		return _staticReuse || isItemSkill() && Settings.current().alt().itemSkillsNotInfluenced();
 	}
 	
 	/**
@@ -1056,7 +1057,7 @@ public class L2Skill implements FuncOwner, IChanceSkillTrigger
 	 */
 	public final boolean isStaticHitTime()
 	{
-		return _staticHitTime || isItemSkill() && Config.ALT_ITEM_SKILLS_NOT_INFLUENCED;
+		return _staticHitTime || isItemSkill() && Settings.current().alt().itemSkillsNotInfluenced();
 	}
 	
 	/**

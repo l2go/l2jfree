@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.MultisellTable;
 import com.l2jfree.gameserver.datatables.MultisellTable.MultiSellEntry;
@@ -286,7 +286,7 @@ public final class MultiSellChoose extends L2ClientPacket
 					// otherwise, check only the count of items with exactly the needed enchantment level
 					L2ItemInstance[] eligible = eligibleIngredients(inv.getAllItemsByItemId(e.getItemId()),
 							maintainEnchantment ? e.getEnchantmentLevel() : -1);
-					long required = (Config.ALT_BLACKSMITH_USE_RECIPES || !e.getMaintainIngredient())
+					long required = (Settings.current().alt().blacksmithUseRecipes() || !e.getMaintainIngredient())
 							? e.getItemCount() * _amount : e.getItemCount();
 					if (!hasRequiredIngredientCount(eligible, required))
 					{

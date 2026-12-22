@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.handler.skills;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -28,6 +27,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * @author l3x
@@ -44,7 +44,7 @@ public class Harvest implements ISkillHandler
 		
 		L2Player activePlayer = (L2Player)activeChar;
 		
-		InventoryUpdate iu = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+		InventoryUpdate iu = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 		
 		if (_log.isDebugEnabled())
 			_log.info("Casting harvest");

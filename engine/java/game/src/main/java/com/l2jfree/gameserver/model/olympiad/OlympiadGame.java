@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.model.olympiad;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -112,7 +113,7 @@ public class OlympiadGame
 				_playerOneID = _playerOne.getObjectId();
 				_playerTwoID = _playerTwo.getObjectId();
 				
-				if (!Config.ALT_OLY_SAME_IP)
+				if (!Settings.current().alt().olySameIp())
 				{
 					String _playerOneIp = _playerOne.getClient().getHostAddress();
 					String _playerTwoIp = _playerTwo.getClient().getHostAddress();
@@ -259,7 +260,7 @@ public class OlympiadGame
 				}
 				
 				// Remove invalid cubics
-				if (player.getCubics() != null && Config.ALT_OLY_REMOVE_CUBICS)
+				if (player.getCubics() != null && Settings.current().alt().olyRemoveCubics())
 				{
 					List<Integer> allowedList = new ArrayList<Integer>();
 					
@@ -517,12 +518,12 @@ public class OlympiadGame
 		{
 			case NON_CLASSED:
 				_div = 5;
-				_gpreward = Config.ALT_OLY_NONCLASSED_RITEM_C;
+				_gpreward = Settings.current().alt().olyNonClassedRewItemCount();
 				classed = "no";
 				break;
 			default:
 				_div = 3;
-				_gpreward = Config.ALT_OLY_CLASSED_RITEM_C;
+				_gpreward = Settings.current().alt().olyClassedRewItemCount();
 				classed = "yes";
 				break;
 		}
@@ -541,14 +542,14 @@ public class OlympiadGame
 		
 		final int playerOnePoints = playerOneStat.getInteger(POINTS);
 		final int playerTwoPoints = playerTwoStat.getInteger(POINTS);
-		final int pointDiff = Math.min(Math.min(playerOnePoints, playerTwoPoints) / _div, Config.ALT_OLY_MAX_POINTS);
+		final int pointDiff = Math.min(Math.min(playerOnePoints, playerTwoPoints) / _div, Settings.current().alt().olyMaxPoints());
 		
 		// Check for if a player defaulted before battle started
 		if (_playerOneDefaulted || _playerTwoDefaulted)
 		{
 			if (_playerOneDefaulted)
 			{
-				final int lostPoints = Math.min(playerOnePoints / 3, Config.ALT_OLY_MAX_POINTS);
+				final int lostPoints = Math.min(playerOnePoints / 3, Settings.current().alt().olyMaxPoints());
 				playerOneStat.set(POINTS, playerOnePoints - lostPoints);
 				Olympiad.updateNobleStats(_playerOneID, playerOneStat);
 				SystemMessage sm = new SystemMessage(SystemMessageId.C1_HAS_LOST_S2_OLYMPIAD_POINTS);
@@ -566,7 +567,7 @@ public class OlympiadGame
 			}
 			if (_playerTwoDefaulted)
 			{
-				final int lostPoints = Math.min(playerTwoPoints / 3, Config.ALT_OLY_MAX_POINTS);
+				final int lostPoints = Math.min(playerTwoPoints / 3, Settings.current().alt().olyMaxPoints());
 				playerTwoStat.set(POINTS, playerTwoPoints - lostPoints);
 				Olympiad.updateNobleStats(_playerTwoID, playerTwoStat);
 				SystemMessage sm = new SystemMessage(SystemMessageId.C1_HAS_LOST_S2_OLYMPIAD_POINTS);
@@ -748,7 +749,7 @@ public class OlympiadGame
 			try
 			{
 				L2ItemInstance item =
-						_playerOne.getInventory().addItem("Olympiad", Config.ALT_OLY_BATTLE_REWARD_ITEM, _gpreward,
+						_playerOne.getInventory().addItem("Olympiad", Settings.current().alt().olyBattleRewItem(), _gpreward,
 								_playerOne, null);
 				InventoryUpdate iu = new InventoryUpdate();
 				iu.addModifiedItem(item);
@@ -785,7 +786,7 @@ public class OlympiadGame
 			try
 			{
 				L2ItemInstance item =
-						_playerTwo.getInventory().addItem("Olympiad", Config.ALT_OLY_BATTLE_REWARD_ITEM, _gpreward,
+						_playerTwo.getInventory().addItem("Olympiad", Settings.current().alt().olyBattleRewItem(), _gpreward,
 								_playerTwo, null);
 				InventoryUpdate iu = new InventoryUpdate();
 				iu.addModifiedItem(item);
@@ -805,8 +806,8 @@ public class OlympiadGame
 		{
 			_sm = SystemMessageId.THE_GAME_ENDED_IN_A_TIE.getSystemMessage();
 			broadcastMessage(_sm, true);
-			final int pointOneDiff = Math.min(playerOnePoints / 5, Config.ALT_OLY_MAX_POINTS);
-			final int pointTwoDiff = Math.min(playerTwoPoints / 5, Config.ALT_OLY_MAX_POINTS);
+			final int pointOneDiff = Math.min(playerOnePoints / 5, Settings.current().alt().olyMaxPoints());
+			final int pointTwoDiff = Math.min(playerTwoPoints / 5, Settings.current().alt().olyMaxPoints());
 			playerOneStat.set(POINTS, playerOnePoints - pointOneDiff);
 			playerTwoStat.set(POINTS, playerTwoPoints - pointTwoDiff);
 			playerOneStat.set(COMP_DRAWN, playerOneDrawn + 1);
@@ -953,7 +954,7 @@ class OlympiadGameTask implements Runnable
 	private static final Logger _log = LoggerFactory.getLogger(OlympiadGameTask.class);
 	
 	public OlympiadGame _game = null;
-	protected static final long BATTLE_PERIOD = Config.ALT_OLY_BATTLE; // 6 mins
+	protected static final long BATTLE_PERIOD = Settings.current().alt().olyBattle(); // 6 mins
 	
 	private boolean _terminated = false;
 	private boolean _started = false;
@@ -1121,7 +1122,7 @@ class OlympiadGameTask implements Runnable
 			_game.portPlayersToArena();
 			_game.removals();
 		});
-		if (Config.ALT_OLY_ANNOUNCE_GAMES)
+		if (Settings.current().alt().olyAnnounceGames())
 			_game.announceGame();
 		try
 		{

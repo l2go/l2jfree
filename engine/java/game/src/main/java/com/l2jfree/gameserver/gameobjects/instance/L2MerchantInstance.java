@@ -163,7 +163,7 @@ public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 		}
 		else if (actualCommand.equalsIgnoreCase("RentPet"))
 		{
-			if (Config.ALLOW_RENTPET)
+			if (Settings.current().options().allowRentPet())
 			{
 				if (st.countTokens() < 1)
 				{
@@ -176,7 +176,7 @@ public class L2MerchantInstance extends L2NpcInstance implements L2Merchant
 				}
 			}
 		}
-		else if (actualCommand.equalsIgnoreCase("Wear") && Config.ALLOW_WEAR)
+		else if (actualCommand.equalsIgnoreCase("Wear") && Settings.current().options().allowWear())
 		{
 			if (st.countTokens() < 1)
 				return;

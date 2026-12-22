@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -24,7 +25,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -65,7 +65,7 @@ public class SpawnTable
 	
 	private SpawnTable()
 	{
-		if (!Config.ALT_DEV_NO_SPAWNS)
+		if (!Settings.current().options().altDevNoSpawns())
 			fillSpawnTable();
 		else
 			_log.debug("Spawns Disabled");
@@ -103,11 +103,11 @@ public class SpawnTable
 					{
 						// Don't spawn raidbosses
 					}
-					else if (!Config.ALT_SPAWN_CLASS_MASTER && template1.isAssignableTo(L2ClassMasterInstance.class))
+					else if (!Settings.current().alt().spawnClassMaster() && template1.isAssignableTo(L2ClassMasterInstance.class))
 					{
 						// Dont' spawn class masters
 					}
-					else if (!Config.ALT_SPAWN_WYVERN_MANAGER
+					else if (!Settings.current().alt().spawnWyvernManager()
 							&& template1.isAssignableTo(L2WyvernManagerInstance.class))
 					{
 						// Dont' spawn wyvern managers
@@ -187,11 +187,11 @@ public class SpawnTable
 					{
 						// Don't spawn raidbosses
 					}
-					else if (!Config.ALT_SPAWN_CLASS_MASTER && template1.isAssignableTo(L2ClassMasterInstance.class))
+					else if (!Settings.current().alt().spawnClassMaster() && template1.isAssignableTo(L2ClassMasterInstance.class))
 					{
 						// Dont' spawn class masters
 					}
-					else if (!Config.ALT_SPAWN_WYVERN_MANAGER
+					else if (!Settings.current().alt().spawnWyvernManager()
 							&& template1.isAssignableTo(L2WyvernManagerInstance.class))
 					{
 						// Dont' spawn wyvern managers

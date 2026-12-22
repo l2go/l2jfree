@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -391,7 +392,7 @@ public class TradeList
 				|| item.getItemType() == L2EtcItemType.QUEST)
 			return null;
 		
-		if (Config.ALT_STRICT_HERO_SYSTEM && item.isHeroItem())
+		if (Settings.current().alt().strictHeroSystem() && item.isHeroItem())
 			return null;
 		
 		if (count <= 0 || count > item.getCount())
@@ -445,7 +446,7 @@ public class TradeList
 			return null;
 		}
 		
-		if (Config.ALT_STRICT_HERO_SYSTEM)
+		if (Settings.current().alt().strictHeroSystem())
 		{
 			if (item.isHeroItem())
 				return null;
@@ -773,8 +774,8 @@ public class TradeList
 		else
 		{
 			// Prepare inventory update packet
-			InventoryUpdate ownerIU = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
-			InventoryUpdate partnerIU = Config.FORCE_INVENTORY_UPDATE ? null : new InventoryUpdate();
+			InventoryUpdate ownerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
+			InventoryUpdate partnerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
 			
 			// Transfer items. A side that stops gives back what it already moved, and the other side is returned too.
 			boolean partnerMoved = partnerList.transferItems(getOwner(), partnerIU, ownerIU);

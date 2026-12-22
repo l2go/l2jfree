@@ -23,7 +23,6 @@ import java.sql.Types;
 import java.util.concurrent.Future;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ItemTable;
@@ -561,7 +560,7 @@ public class L2PetInstance extends L2Summon
 			
 			target.pickupMe(this);
 			
-			if (Config.SAVE_DROPPED_ITEM) // Item must be removed from ItemsOnGroundManager if is active
+			if (Settings.current().options().saveDroppedItem()) // Item must be removed from ItemsOnGroundManager if is active
 				ItemsOnGroundManager.getInstance().removeObject(target);
 		}
 		
@@ -1189,7 +1188,7 @@ public class L2PetInstance extends L2Summon
 	
 	public int getInventoryLimit()
 	{
-		return Config.ALT_INVENTORY_MAXIMUM_PET;
+		return Settings.current().alt().maximumSlotsForPet();
 	}
 	
 	@Override

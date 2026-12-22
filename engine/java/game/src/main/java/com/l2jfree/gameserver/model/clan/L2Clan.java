@@ -519,7 +519,7 @@ public class L2Clan
 		}
 		exMember.saveApprenticeAndSponsor(0, 0);
 		
-		if (Config.ALT_REMOVE_CASTLE_CIRCLETS)
+		if (Settings.current().alt().removeCastleCirclets())
 		{
 			CastleManager.getInstance().removeCirclet(exMember, getHasCastle());
 		}
@@ -1078,7 +1078,7 @@ public class L2Clan
 		{
 			if (member.isOnline()
 					&& member.getPlayerInstance() != null
-					&& !(Config.REGION_CHAT_ALSO_BLOCKED && BlockList
+					&& !(Settings.current().options().regionChatAlsoBlocked() && BlockList
 							.isBlocked(member.getPlayerInstance(), broadcaster)))
 				member.getPlayerInstance().sendPacket(packet);
 		}

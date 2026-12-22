@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,7 +26,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -113,7 +113,7 @@ public final class RecommendationManager
 			try
 			{
 				con = L2DatabaseFactory.getInstance().getConnection(con);
-				if (Config.ALT_RECOMMEND)
+				if (Settings.current().alt().recommend())
 				{
 					PreparedStatement ps = con.prepareStatement(ADD_RECOMMENDATION_RESTRICTION);
 					ps.setInt(1, evaluator.getObjectId());
@@ -220,7 +220,7 @@ public final class RecommendationManager
 			update(player, evaluations, points);
 			rs.close();
 			ps.close();
-			if (Config.ALT_RECOMMEND)
+			if (Settings.current().alt().recommend())
 			{
 				ps = con.prepareStatement(RESTORE_RECOMMENDATION_RESTRICTIONS);
 				ps.setInt(1, player.getObjectId());

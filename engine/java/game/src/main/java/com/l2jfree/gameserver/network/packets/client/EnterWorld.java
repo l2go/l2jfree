@@ -110,7 +110,7 @@ public class EnterWorld extends L2ClientPacket
 		Instance ins = InstanceManager.getInstance().getDynamicInstance(activeChar);
 		if (ins != null)
 		{
-			if (Config.RESTORE_PLAYER_INSTANCE)
+			if (Settings.current().options().restorePlayerInstance())
 				activeChar.setInstanceId(ins.getId());
 			else
 				ins.removePlayer(activeChar.getObjectId());
@@ -139,9 +139,9 @@ public class EnterWorld extends L2ClientPacket
 		sendPacket(new ShortCutInit(activeChar));
 		activeChar.sendSkillList();
 		sendPacket(SystemMessageId.WELCOME_TO_LINEAGE);
-		if (Config.SERVER_AGE_LIM >= 18 || Config.SERVER_PVP)
+		if (Settings.current().options().serverAgeLimitation() >= 18 || Settings.current().options().serverPvPEnabled())
 			sendPacket(SystemMessageId.ENTERED_ADULTS_ONLY_SERVER);
-		else if (Config.SERVER_AGE_LIM >= 15)
+		else if (Settings.current().options().serverAgeLimitation() >= 15)
 			sendPacket(SystemMessageId.ENTERED_COMMON_SERVER);
 		else
 			sendPacket(SystemMessageId.ENTERED_JUVENILES_SERVER);
@@ -300,10 +300,10 @@ public class EnterWorld extends L2ClientPacket
 		
 		sendPacket(new FriendList(activeChar));
 		
-		if (Config.SHOW_LICENSE)
+		if (Settings.current().options().showLicense())
 			CoreInfo.versionInfo(activeChar);
 		
-		if (Config.SHOW_HTML_NEWBIE && activeChar.getLevel() < Config.LEVEL_HTML_NEWBIE)
+		if (Settings.current().options().showHTMLNewbie() && activeChar.getLevel() < Settings.current().options().levelShowHTMLNewbie())
 		{
 			String Newbie_Path = "data/html/newbie.htm";
 			if (HtmCache.getInstance().pathExists(Newbie_Path))
@@ -314,7 +314,7 @@ public class EnterWorld extends L2ClientPacket
 				sendPacket(html);
 			}
 		}
-		else if (Config.SHOW_HTML_GM && activeChar.isGM())
+		else if (Settings.current().options().showHTMLGm() && activeChar.isGM())
 		{
 			String Gm_Path = "data/html/gm.htm";
 			if (HtmCache.getInstance().pathExists(Gm_Path))
@@ -325,7 +325,7 @@ public class EnterWorld extends L2ClientPacket
 				sendPacket(html);
 			}
 		}
-		else if (Config.SHOW_HTML_WELCOME)
+		else if (Settings.current().options().showHTMLWelcome())
 		{
 			String Welcome_Path = "data/html/welcome.htm";
 			if (HtmCache.getInstance().pathExists(Welcome_Path))
@@ -349,7 +349,7 @@ public class EnterWorld extends L2ClientPacket
 		// check for crowns
 		CrownManager.checkCrowns(activeChar);
 		
-		if (Config.ONLINE_PLAYERS_AT_STARTUP)
+		if (Settings.current().options().showOnlinePlayersAtStartup())
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.S1);
 			if (L2World.getInstance().getAllPlayers().size() == 1)

@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
@@ -306,7 +306,7 @@ public final class L2UrnInstance extends L2NpcInstance
 	
 	protected boolean checkUrnSuccess(int urnTemperature)
 	{
-		int mixFail = Config.ALT_URN_TEMP_FAIL;
+		int mixFail = Settings.current().alt().urnTempFail();
 		int mixTemperature = (urnTemperature - 1);
 		if (mixFail < 10)
 			mixFail = 10;

@@ -200,7 +200,7 @@ public class RequestDropItem extends L2ClientPacket
 			sendAF();
 			return false;
 		}
-		else if (!activeChar.isGM() && !Config.ALLOW_DISCARDITEM)
+		else if (!activeChar.isGM() && !Settings.current().options().allowDiscardItem())
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
@@ -220,7 +220,7 @@ public class RequestDropItem extends L2ClientPacket
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
-		else if (Config.ALT_STRICT_HERO_SYSTEM && item.isHeroItem())
+		else if (Settings.current().alt().strictHeroSystem() && item.isHeroItem())
 		{
 			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;

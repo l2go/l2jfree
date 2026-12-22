@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ItemContainer;
 import com.l2jfree.gameserver.instancemanager.CastleManager;
@@ -47,9 +47,9 @@ public class CastleUpdater implements Runnable
 		if (warehouse != null && _clan.getHasCastle() > 0)
 		{
 			Castle castle = CastleManager.getInstance().getCastleById(_clan.getHasCastle());
-			if (!Config.ALT_MANOR_SAVE_ALL_ACTIONS)
+			if (!Settings.current().alt().manorSaveAllActions())
 			{
-				if (_runCount % Config.ALT_MANOR_SAVE_PERIOD_RATE == 0)
+				if (_runCount % Settings.current().alt().manorSavePeriodRate() == 0)
 				{
 					castle.saveSeedData();
 					castle.saveCropData();

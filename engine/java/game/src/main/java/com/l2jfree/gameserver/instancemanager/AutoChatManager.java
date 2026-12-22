@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -203,7 +203,7 @@ public class AutoChatManager implements SpawnListener
 		AutoChatInstance chatInst = null;
 		
 		if (chatDelay < 0)
-			chatDelay = Config.ALT_AUTOCHAT_DELAY;
+			chatDelay = Settings.current().alt().autoChatDelay();
 		if (chatRange < 0)
 			chatRange = DEFAULT_CHAT_RANGE;
 		
@@ -335,7 +335,7 @@ public class AutoChatManager implements SpawnListener
 	public class AutoChatInstance
 	{
 		protected int _npcId;
-		private long _defaultDelay = Config.ALT_AUTOCHAT_DELAY;
+		private long _defaultDelay = Settings.current().alt().autoChatDelay();
 		private int _defaultRange = DEFAULT_CHAT_RANGE;
 		private String[] _defaultTexts;
 		private boolean _defaultRandom;
@@ -352,7 +352,7 @@ public class AutoChatManager implements SpawnListener
 		{
 			_defaultTexts = chatTexts;
 			_npcId = npcId;
-			_defaultDelay = (chatDelay <= 0 ? Config.ALT_AUTOCHAT_DELAY : chatDelay);
+			_defaultDelay = (chatDelay <= 0 ? Settings.current().alt().autoChatDelay() : chatDelay);
 			_defaultRange = chatRange;
 			_defaultRandom = chatRandom;
 			_globalChat = isGlobal;
@@ -653,7 +653,7 @@ public class AutoChatManager implements SpawnListener
 			
 			protected AutoChatInstance _chatInstance;
 			
-			private long _chatDelay = Config.ALT_AUTOCHAT_DELAY;
+			private long _chatDelay = Settings.current().alt().autoChatDelay();
 			private int _chatRange = DEFAULT_CHAT_RANGE;
 			private String[] _chatTexts = null;
 			private boolean _isActiveDefinition;
@@ -666,7 +666,7 @@ public class AutoChatManager implements SpawnListener
 				_chatInstance = chatInst;
 				_randomChat = chatInst.isDefaultRandom();
 				
-				_chatDelay = (chatDelay <= 0 ? Config.ALT_AUTOCHAT_DELAY : chatDelay);
+				_chatDelay = (chatDelay <= 0 ? Settings.current().alt().autoChatDelay() : chatDelay);
 				_chatRange = chatInst.getDefaultRange();
 				_chatTexts = chatTexts;
 				

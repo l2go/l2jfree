@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.base;
 
-import com.l2jfree.Config;
+import com.l2jfree.gameserver.settings.Settings;
+
 
 /**
  * $ Rewrite 06.12.06 - Yesod
@@ -53,7 +54,7 @@ public class SoulCrystal
 			5579, 5582, 5914, 9571, 10482, 13073 };
 	
 	public static final byte MAX_CRYSTALS_LEVEL = 16;
-	public static final int LEVEL_CHANCE = Config.ALT_CHANCE_LEVEL;
+	public static final int LEVEL_CHANCE = Settings.current().alt().chanceToLevel();
 	
 	public static final short RED_NEW_CRYSTAL = 4629;
 	public static final short GRN_NEW_CYRSTAL = 4640;
