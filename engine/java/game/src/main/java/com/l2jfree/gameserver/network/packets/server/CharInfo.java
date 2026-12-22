@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Decoy;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.appearance.PlayerAppearance;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.gameobjects.view.IPlayerView;
 import com.l2jfree.gameserver.model.skills.effects.AbnormalEffect;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 public final class CharInfo extends L2ServerPacket
 {
@@ -174,7 +174,7 @@ public final class CharInfo extends L2ServerPacket
 			
 		writeD(_activeChar.getClanCrestLargeId());
 		writeC(_activeChar.isNoble() ? 1 : 0); // Symbol on char menu ctrl+I
-		writeC((_activeChar.isHero() || (_activeChar.isGM() && Config.GM_HERO_AURA)) ? 1 : 0); // Hero Aura
+		writeC((_activeChar.isHero() || (_activeChar.isGM() && Settings.current().gm().heroAura())) ? 1 : 0); // Hero Aura
 		
 		writeC(_activeChar.isFishing() ? 1 : 0); //0x01: Fishing Mode (Cant be undone by setting back to 0)
 		writeD(_activeChar.getFishx());

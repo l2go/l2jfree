@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.ScheduledFuture;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -415,7 +415,7 @@ public class L2DoorInstance extends L2Creature
 		if (player == null)
 			return;
 		
-		if (Config.SIEGE_ONLY_REGISTERED)
+		if (Settings.current().siege().onlyRegistered())
 		{
 			boolean opp = false;
 			Siege siege = SiegeManager.getInstance().getSiege(player);
@@ -532,7 +532,7 @@ public class L2DoorInstance extends L2Creature
 	@Override
 	public void onActionShift(L2Player player)
 	{
-		if (player.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+		if (player.getAccessLevel() >= Settings.current().gm().accessLevel())
 		{
 			player.setTarget(this);
 			

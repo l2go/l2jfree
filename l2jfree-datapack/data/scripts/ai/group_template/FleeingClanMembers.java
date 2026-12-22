@@ -14,7 +14,6 @@
  */
 package ai.group_template;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.gameobjects.ai.L2AttackableAI;
 import com.l2jfree.gameserver.model.L2CharPosition;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
 import com.l2jfree.gameserver.network.packets.server.NpcSay;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.lang.L2Math;
 import com.l2jfree.tools.random.Rnd;
 
@@ -111,7 +111,7 @@ public class FleeingClanMembers extends L2AttackableAIScript
 			_log.info("isAtClanLocation()");
 		for (L2CharPosition pos : CLAN_LOC)
 		{
-			if (Config.GEODATA == 0 && pos.x == x && pos.y == y)// && pos.z == z)
+			if (Settings.current().geodata().geoData() == 0 && pos.x == x && pos.y == y)// && pos.z == z)
 				return true;
 			else if (L2Math.calculateDistanceSq(pos.x, pos.y, x, y) < MAX_GEO_PLAN_DIST)
 				return true;

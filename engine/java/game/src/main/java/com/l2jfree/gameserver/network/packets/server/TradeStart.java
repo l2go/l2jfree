@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.List;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
@@ -36,7 +36,7 @@ public class TradeStart extends L2ServerPacket
 		_activeChar = player;
 		_itemList =
 				_activeChar.getInventory().getAvailableItems(true,
-						(_activeChar.isGM() && Config.GM_TRADE_RESTRICTED_ITEMS));
+						(_activeChar.isGM() && Settings.current().gm().tradeRestrictedItems()));
 	}
 	
 	@Override

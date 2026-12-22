@@ -738,7 +738,7 @@ public class L2Npc extends L2Creature
 	public void onActionShift(L2Player player)
 	{
 		// Check if the L2Player is a GM
-		if (player.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+		if (player.getAccessLevel() >= Settings.current().gm().accessLevel())
 		{
 			// Set the target of the L2Player player
 			player.setTarget(this);

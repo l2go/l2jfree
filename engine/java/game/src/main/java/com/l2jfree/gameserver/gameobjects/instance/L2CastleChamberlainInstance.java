@@ -21,7 +21,6 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.TeleportLocationTable;
@@ -407,7 +406,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 				if (!validatePrivileges(player, L2Clan.CP_CS_OPEN_DOOR))
 					return;
 				
-				if (!Config.SIEGE_GATE_CONTROL && getCastle().getSiege().getIsInProgress())
+				if (!Settings.current().siege().allowGateControl() && getCastle().getSiege().getIsInProgress())
 				{
 					player.sendPacket(SystemMessageId.GATES_NOT_OPENED_CLOSED_DURING_SIEGE);
 					return;
@@ -1424,7 +1423,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 				if (siegeBlocksFunction(player))
 					return;
 				
-				if (Config.CL_SET_SIEGE_TIME_LIST.isEmpty())
+				if (Settings.current().siege().siegeTimes().choices().isEmpty())
 				{
 					NpcHtmlMessage html = new NpcHtmlMessage(getObjectId());
 					html.setFile("data/html/chamberlain/chamberlain-disabled.htm");
@@ -1459,7 +1458,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 				if (siegeBlocksFunction(player))
 					return;
 				
-				boolean isAfternoon = Config.SIEGE_HOUR_LIST_MORNING.isEmpty();
+				boolean isAfternoon = Settings.current().siege().siegeTimes().morning().isEmpty();
 				switch (Integer.parseInt(val))
 				{
 					case 0:
@@ -1481,13 +1480,13 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 				
 				if (html == null)
 				{
-					if (Config.CL_SET_SIEGE_TIME_LIST.contains("day"))
+					if (Settings.current().siege().siegeTimes().choices().contains("day"))
 						getCastle().getSiegeDate().set(Calendar.DAY_OF_WEEK, _preDay);
 					else
 						getCastle().getSiegeDate().set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-					if (Config.CL_SET_SIEGE_TIME_LIST.contains("hour"))
+					if (Settings.current().siege().siegeTimes().choices().contains("hour"))
 						getCastle().getSiegeDate().set(Calendar.HOUR_OF_DAY, _preHour);
-					if (Config.CL_SET_SIEGE_TIME_LIST.contains("minute"))
+					if (Settings.current().siege().siegeTimes().choices().contains("minute"))
 						getCastle().getSiegeDate().set(Calendar.MINUTE, Integer.parseInt(st.nextToken()));
 					// Now store the changed time and finished next Siege Time registration
 					getCastle().getSiege().endTimeRegistration(false);
@@ -1750,18 +1749,18 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 	private NpcHtmlMessage getNextSiegeTimePage(int now, boolean isAfternoon)
 	{
 		NpcHtmlMessage ret = new NpcHtmlMessage(getObjectId());
-		if (now == 0 && Config.CL_SET_SIEGE_TIME_LIST.contains("day"))
+		if (now == 0 && Settings.current().siege().siegeTimes().choices().contains("day"))
 		{
 			ret.setFile("data/html/chamberlain/siegetime4.htm");
 			return ret;
 		}
-		if (now < 3 && Config.CL_SET_SIEGE_TIME_LIST.contains("hour"))
+		if (now < 3 && Settings.current().siege().siegeTimes().choices().contains("hour"))
 		{
 			switch (now)
 			{
 				case 0:
 				case 1:
-					if (!Config.SIEGE_HOUR_LIST_MORNING.isEmpty() && !Config.SIEGE_HOUR_LIST_AFTERNOON.isEmpty())
+					if (!Settings.current().siege().siegeTimes().morning().isEmpty() && !Settings.current().siege().siegeTimes().afternoon().isEmpty())
 					{
 						ret.setFile("data/html/chamberlain/siegetime5.htm");
 						return ret;
@@ -1775,16 +1774,16 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 					
 					if (!isAfternoon)
 					{
-						if (Config.SIEGE_HOUR_LIST_AFTERNOON.isEmpty())
+						if (Settings.current().siege().siegeTimes().afternoon().isEmpty())
 							ampm = "AM";
-						list = Config.SIEGE_HOUR_LIST_MORNING;
+						list = Settings.current().siege().siegeTimes().morning();
 					}
 					else
 					{
-						if (Config.SIEGE_HOUR_LIST_MORNING.isEmpty())
+						if (Settings.current().siege().siegeTimes().morning().isEmpty())
 							ampm = "PM";
 						inc = 12;
-						list = Config.SIEGE_HOUR_LIST_AFTERNOON;
+						list = Settings.current().siege().siegeTimes().afternoon();
 					}
 					/* l2jserver style
 					final StringBuilder tList = new StringBuilder(list.size() * 50);
@@ -1831,7 +1830,7 @@ public class L2CastleChamberlainInstance extends L2MerchantInstance
 			}
 			return ret;
 		}
-		if (now < 4 && Config.CL_SET_SIEGE_TIME_LIST.contains("minute"))
+		if (now < 4 && Settings.current().siege().siegeTimes().choices().contains("minute"))
 		{
 			ret.setFile("data/html/chamberlain/siegetime7.htm");
 			return ret;

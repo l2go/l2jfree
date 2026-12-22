@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -26,7 +27,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -228,7 +228,7 @@ public class VanHalterManager extends BossLair
 		// Set time up.
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Settings.current().boss().activityTimeOfHalter());
 		
 		// Set bleeding to players.
 		if (_setBleedTask != null)
@@ -896,7 +896,7 @@ public class VanHalterManager extends BossLair
 		{
 			_lockUpDoorOfAltarTask =
 					ThreadPoolManager.getInstance().schedule(new LockUpDoorOfAltar(),
-							Config.HPH_TIMEOFLOCKUPDOOROFALTAR);
+							Settings.current().boss().timeOfLockUpDoorOfAltar());
 		}
 	}
 	
@@ -936,7 +936,7 @@ public class VanHalterManager extends BossLair
 			_closeDoorOfAltarTask = null;
 			_closeDoorOfAltarTask =
 					ThreadPoolManager.getInstance().schedule(new CloseDoorOfAltar(),
-							Config.HPH_INTERVALOFDOOROFALTER);
+							Settings.current().boss().intervalOfDoorOfAlter());
 		}
 		else
 		{
@@ -969,7 +969,7 @@ public class VanHalterManager extends BossLair
 			_openDoorOfAltarTask = null;
 			_openDoorOfAltarTask =
 					ThreadPoolManager.getInstance().schedule(new OpenDoorOfAltar(),
-							Config.HPH_INTERVALOFDOOROFALTER);
+							Settings.current().boss().intervalOfDoorOfAlter());
 		}
 		else
 		{
@@ -1065,7 +1065,7 @@ public class VanHalterManager extends BossLair
 			_timeUpTask.cancel(false);
 		_timeUpTask = null;
 		
-		_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(1), Config.HPH_APPTIMEOFHALTER);
+		_movieTask = ThreadPoolManager.getInstance().schedule(new Movie(1), Settings.current().boss().appTimeOfHalter());
 	}
 	
 	// Start fight against High Priestess van Halter.
@@ -1073,7 +1073,7 @@ public class VanHalterManager extends BossLair
 	{
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_FIGHTTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Settings.current().boss().fightTimeOfHalter());
 		
 		Map<Integer, L2Player> _targets = new LinkedHashMap<Integer, L2Player>();
 		int i = 0;
@@ -1106,13 +1106,13 @@ public class VanHalterManager extends BossLair
 		{
 			spawnRoyalGuardHepler();
 			
-			if (_royalGuardHepler.size() <= Config.HPH_CALLROYALGUARDHELPERCOUNT && !_vanHalter.isDead())
+			if (_royalGuardHepler.size() <= Settings.current().boss().callRoyalGuardHelperCount() && !_vanHalter.isDead())
 			{
 				if (_callRoyalGuardHelperTask != null)
 					_callRoyalGuardHelperTask.cancel(false);
 				_callRoyalGuardHelperTask =
 						ThreadPoolManager.getInstance().schedule(new CallRoyalGuardHelper(),
-								Config.HPH_CALLROYALGUARDHELPERINTERVAL);
+								Settings.current().boss().callRoyalGuardHelperInterval());
 			}
 			else
 			{
@@ -1128,7 +1128,7 @@ public class VanHalterManager extends BossLair
 		@Override
 		public void run()
 		{
-			if (_royalGuardHepler.size() <= Config.HPH_CALLROYALGUARDHELPERCOUNT && !_vanHalter.isDead())
+			if (_royalGuardHepler.size() <= Settings.current().boss().callRoyalGuardHelperCount() && !_vanHalter.isDead())
 			{
 				if (_vanHalter.isAfraid())
 				{
@@ -1281,8 +1281,8 @@ public class VanHalterManager extends BossLair
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
 			int interval =
-					WorldRandom.current().get(Config.HPH_FIXINTERVALOFHALTER, Config.HPH_FIXINTERVALOFHALTER
-							+ Config.HPH_RANDOMINTERVALOFHALTER);
+					WorldRandom.current().get(Settings.current().boss().fixIntervalOfHalter(), Settings.current().boss().fixIntervalOfHalter()
+							+ Settings.current().boss().randomIntervalOfHalter());
 			_state.setRespawnDate(interval);
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
@@ -1370,7 +1370,7 @@ public class VanHalterManager extends BossLair
 		// Set time up.
 		if (_timeUpTask != null)
 			_timeUpTask.cancel(false);
-		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Config.HPH_ACTIVITYTIMEOFHALTER);
+		_timeUpTask = ThreadPoolManager.getInstance().schedule(new TimeUp(), Settings.current().boss().activityTimeOfHalter());
 	}
 	
 	// Time up.

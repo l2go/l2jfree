@@ -16,7 +16,6 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.ADENA_ID;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.ItemContainer;
@@ -96,9 +95,7 @@ public final class RequestPackageSend extends L2ClientPacket
 		if ((manager == null || !manager.isWarehouse() || !manager.canInteract(player)) && !player.isGM())
 			return;
 		
-		if (warehouse instanceof PlayerFreight && Config.GM_DISABLE_TRANSACTION
-				&& player.getAccessLevel() >= Config.GM_TRANSACTION_MIN
-				&& player.getAccessLevel() <= Config.GM_TRANSACTION_MAX)
+		if (warehouse instanceof PlayerFreight && Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
 			player.sendMessage("Unsufficient privileges.");
 			player.sendPacket(ActionFailed.STATIC_PACKET);

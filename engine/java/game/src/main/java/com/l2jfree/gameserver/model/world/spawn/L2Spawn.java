@@ -14,14 +14,15 @@
  */
 package com.l2jfree.gameserver.model.world.spawn;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.reflect.Constructor;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.settings.SpawnHeight;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
@@ -581,22 +582,11 @@ public class L2Spawn
 		int newlocx, newlocy, newlocz;
 		
 		boolean doCorrect = false;
-		if (Config.GEODATA > 0)
+		if (Settings.current().geodata().geoData() > 0)
 		{
-			switch (Config.GEO_CORRECT_Z)
-			{
-				case ALL:
-					doCorrect = true;
-					break;
-				case TOWN:
-					if (mob instanceof L2NpcInstance)
-						doCorrect = true;
-					break;
-				case MONSTER:
-					if (mob instanceof L2Attackable)
-						doCorrect = true;
-					break;
-			}
+			SpawnHeight height = Settings.current().geodata().geoCorrectZ();
+			doCorrect = height.everyone() || height.townNpcs() && mob instanceof L2NpcInstance
+					|| height.monsters() && mob instanceof L2Attackable;
 		}
 		
 		// The L2Npc is spawned at the exact position (Lox, Locy, Locz)

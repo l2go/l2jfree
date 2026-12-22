@@ -28,7 +28,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -152,7 +151,7 @@ public final class CCHSiege extends AbstractSiege
 			_siegeEndDate.add(Calendar.MINUTE, 60);
 			_endSiegeTask.schedule(1000);
 			
-			if (Config.USE_MISSING_CCH_MESSAGES)
+			if (Settings.current().siege().clanHallSiegeSysMsgs())
 				announceToPlayer(SystemMessageId.CLANHALL_SIEGE_BEGUN.getSystemMessage(), true);
 			_oldOwner = _hideout.getOwnerId();
 		}
@@ -162,7 +161,7 @@ public final class CCHSiege extends AbstractSiege
 	{
 		if (getIsInProgress())
 		{
-			if (Config.USE_MISSING_CCH_MESSAGES)
+			if (Settings.current().siege().clanHallSiegeSysMsgs())
 				announceToPlayer(SystemMessageId.CLANHALL_SIEGE_ENDED.getSystemMessage(), true);
 			// The new owner (or none) and the reputation changes are stored together
 			WorldTransaction.run("Clan hall siege result", () -> {
@@ -456,12 +455,12 @@ public final class CCHSiege extends AbstractSiege
 	private boolean checkIfCanRegister(L2Player player)
 	{
 		L2Clan clan = player.getClan();
-		if (clan == null || clan.getLevel() < Config.SIEGE_CLAN_MIN_LEVEL)
+		if (clan == null || clan.getLevel() < Settings.current().siege().siegeClanMinLevel())
 		{
-			if (Config.SIEGE_CLAN_MIN_LEVEL == 5) //default retail
+			if (Settings.current().siege().siegeClanMinLevel() == 5) //default retail
 				player.sendPacket(SystemMessageId.ONLY_CLAN_LEVEL_5_ABOVE_MAY_SIEGE);
 			else
-				player.sendMessage("Only clans with Level " + Config.SIEGE_CLAN_MIN_LEVEL
+				player.sendMessage("Only clans with Level " + Settings.current().siege().siegeClanMinLevel()
 						+ " and higher may register for a castle siege.");
 			return false;
 		}
@@ -494,7 +493,7 @@ public final class CCHSiege extends AbstractSiege
 			}
 		}
 		
-		if (_attackerClans.size() >= Config.SIEGE_MAX_ATTACKER)
+		if (_attackerClans.size() >= Settings.current().siege().attackerMaxClans())
 		{
 			player.sendPacket(SystemMessageId.ATTACKER_SIDE_FULL);
 			return false;

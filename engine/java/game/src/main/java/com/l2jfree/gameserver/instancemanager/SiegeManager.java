@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -107,7 +108,7 @@ public class SiegeManager
 			sm = SystemMessageId.CANNOT_USE_ON_YOURSELF;
 		else if (castle == null || !castle.checkIfInZoneHeadQuarters(player))
 			sm = SystemMessageId.ONLY_DURING_SIEGE;
-		else if (castle.getSiege().getAttackerClan(clan).getNumFlags() >= Config.SIEGE_FLAG_MAX_COUNT)
+		else if (castle.getSiege().getAttackerClan(clan).getNumFlags() >= Settings.current().siege().maxFlags())
 			sm = SystemMessageId.NOT_ANOTHER_HEADQUARTERS;
 		else
 			return true;

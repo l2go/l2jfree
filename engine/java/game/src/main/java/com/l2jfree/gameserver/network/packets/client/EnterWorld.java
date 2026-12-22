@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.CoreInfo;
 import com.l2jfree.gameserver.cache.HtmCache;
@@ -103,7 +102,7 @@ public class EnterWorld extends L2ClientPacket
 		
 		getClient().initServerPacketQueue();
 		
-		if (Config.GM_EVERYBODY_HAS_ADMIN_RIGHTS && !(activeChar.isGM()))
+		if (Settings.current().gm().everybodyHasAdminRights() && !(activeChar.isGM()))
 			activeChar.setAccessLevel(200);
 		
 		// restore instance
@@ -154,19 +153,19 @@ public class EnterWorld extends L2ClientPacket
 		
 		if (activeChar.isGM())
 		{
-			if (Config.SHOW_GM_LOGIN)
+			if (Settings.current().gm().showGMLogin())
 				Announcements.getInstance().announceToAll("GM " + activeChar.getName() + " has logged on.");
 			
-			if (Config.GM_STARTUP_INVISIBLE)
+			if (Settings.current().gm().startupInvisible())
 				AdminCommandHandler.getInstance().useAdminCommand(activeChar, "admin_invisible");
 			
-			if (Config.GM_STARTUP_SILENCE)
+			if (Settings.current().gm().startupSilence())
 				AdminCommandHandler.getInstance().useAdminCommand(activeChar, "admin_silence");
 			
-			if (Config.GM_STARTUP_INVULNERABLE)
+			if (Settings.current().gm().startupInvulnerable())
 				AdminCommandHandler.getInstance().useAdminCommand(activeChar, "admin_invul on");
 			
-			if (Config.GM_STARTUP_AUTO_LIST)
+			if (Settings.current().gm().startupAutoList())
 				GmListTable.addGm(activeChar, false);
 			else
 				GmListTable.addGm(activeChar, true);

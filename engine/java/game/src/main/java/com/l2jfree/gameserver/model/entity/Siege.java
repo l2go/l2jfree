@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.datatables.ClanTable;
@@ -494,7 +494,7 @@ public class Siege extends AbstractSiege
 			
 			// Schedule a task to prepare auto siege end
 			_siegeEndDate = Calendar.getInstance();
-			_siegeEndDate.add(Calendar.MINUTE, Config.SIEGE_LENGTH_MINUTES);
+			_siegeEndDate.add(Calendar.MINUTE, Settings.current().siege().siegeLength());
 			_endSiegeTask.schedule(1000);
 			
 			announceToPlayer(SystemMessageId.CASTLE_SIEGE_HAS_BEGUN.getSystemMessage(), true);
@@ -1051,12 +1051,12 @@ public class Siege extends AbstractSiege
 	private boolean checkIfCanRegister(L2Player player, int typeId)
 	{
 		L2Clan clan = player.getClan();
-		if (clan == null || clan.getLevel() < Config.SIEGE_CLAN_MIN_LEVEL)
+		if (clan == null || clan.getLevel() < Settings.current().siege().siegeClanMinLevel())
 		{
-			if (Config.SIEGE_CLAN_MIN_LEVEL == 4) //default retail
+			if (Settings.current().siege().siegeClanMinLevel() == 4) //default retail
 				player.sendPacket(SystemMessageId.ONLY_CLAN_LEVEL_5_ABOVE_MAY_SIEGE);
 			else
-				player.sendMessage("Only clans with Level " + Config.SIEGE_CLAN_MIN_LEVEL
+				player.sendMessage("Only clans with Level " + Settings.current().siege().siegeClanMinLevel()
 						+ " and higher may register for a castle siege.");
 			return false;
 		}
@@ -1100,7 +1100,7 @@ public class Siege extends AbstractSiege
 		
 		if (typeId == 0 || typeId == 2 || typeId == -1)
 		{
-			if (getDefenderClans().size() + getDefenderWaitingClans().size() >= Config.SIEGE_MAX_DEFENDER)
+			if (getDefenderClans().size() + getDefenderWaitingClans().size() >= Settings.current().siege().defenderMaxClans())
 			{
 				player.sendPacket(SystemMessageId.DEFENDER_SIDE_FULL);
 				return false;
@@ -1108,7 +1108,7 @@ public class Siege extends AbstractSiege
 		}
 		if (typeId == 1)
 		{
-			if (getAttackerClans().size() >= Config.SIEGE_MAX_ATTACKER)
+			if (getAttackerClans().size() >= Settings.current().siege().attackerMaxClans())
 			{
 				player.sendPacket(SystemMessageId.ATTACKER_SIDE_FULL);
 				return false;
@@ -1400,7 +1400,7 @@ public class Siege extends AbstractSiege
 			// from CT2.3 Castle sieges are on Sunday, but if server admins allow to set day of the siege
 			// than sieges can occur on Saturdays as well
 			if (getCastle().getSiegeDate().get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY
-					&& !Config.CL_SET_SIEGE_TIME_LIST.contains("day"))
+					&& !Settings.current().siege().siegeTimes().choices().contains("day"))
 				getCastle().getSiegeDate().set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
 			
 			// set the next siege day to the next weekend
@@ -1513,7 +1513,7 @@ public class Siege extends AbstractSiege
 	
 	public final int getAttackerRespawnDelay()
 	{
-		return (Config.SIEGE_RESPAWN_DELAY_ATTACKER);
+		return (Settings.current().siege().attackerRespawn());
 	}
 	
 	public final Castle getCastle()

@@ -17,6 +17,10 @@ package com.l2jfree;
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
+import com.l2jfree.gameserver.settings.BossSettings;
+import com.l2jfree.gameserver.settings.SiegeSettings;
+import com.l2jfree.gameserver.settings.GmSettings;
+import com.l2jfree.gameserver.settings.GeodataSettings;
 import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
 import com.l2jfree.gameserver.settings.AltSettings;
 import com.l2jfree.gameserver.settings.OptionsSettings;
@@ -60,7 +64,6 @@ import com.l2jfree.gameserver.settings.VitalitySettings;
 import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.network.PacketFinalKey;
 import com.l2jfree.gameserver.util.Util;
-import com.l2jfree.util.L2FastSet;
 
 /**
  * This class contains global server configuration.<br>
@@ -262,20 +265,8 @@ public final class Config
 	// *******************************************************************************************
 	public static final String GEO_FILE = "./config/geodata.properties";
 	// *******************************************************************************************
-	public static int GEODATA;
-	public static boolean GEODATA_CELLFINDING;
-	public static boolean FORCE_GEODATA;
 	
-	public static enum CorrectSpawnsZ
-	{
-		TOWN,
-		MONSTER,
-		ALL,
-		NONE
-	}
 	
-	public static CorrectSpawnsZ GEO_CORRECT_Z; // Enable spawns' z-correction
-	public static boolean DEGUG_DOOR_GEODATA;
 	
 	// *******************************************************************************************
 	private static final class GeoConfig extends ConfigPropertiesLoader
@@ -289,12 +280,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties geoSettings)
 		{
-			GEODATA = Integer.parseInt(geoSettings.getProperty("GeoData", "0"));
-			GEODATA_CELLFINDING = Boolean.parseBoolean(geoSettings.getProperty("CellPathFinding", "False"));
-			FORCE_GEODATA = Boolean.parseBoolean(geoSettings.getProperty("ForceGeoData", "True"));
-			String correctZ = geoSettings.getProperty("GeoCorrectZ", "ALL");
-			GEO_CORRECT_Z = CorrectSpawnsZ.valueOf(correctZ.toUpperCase());
-			DEGUG_DOOR_GEODATA = Boolean.parseBoolean(geoSettings.getProperty("DebugDoorGeodata", "False"));
+			WorldServices.publish(settings -> settings.withGeodata(GeodataSettings.from(geoSettings)));
 		}
 	}
 	
@@ -578,16 +564,11 @@ public final class Config
 	// *******************************************************************************************
 	public static final String GM_ACCESS_FILE = "./config/GMAccess.properties";
 	// *******************************************************************************************
-	public static int GM_ACCESSLEVEL;
-	public static int GM_MIN; // General GM Minimal AccessLevel
-	public static int GM_ALTG_MIN_LEVEL; // Minimum privileges level for a GM to do Alt+G
 	//	public static int			GM_ANNOUNCE;										// General GM AccessLevel to change announcements
 	//	public static int			GM_BAN;											// General GM AccessLevel can /ban /unban
 	//	public static int			GM_JAIL;											// General GM AccessLevel can /jail /unjail
 	//	public static int			GM_BAN_CHAT;										// General GM AccessLevel can /ban /unban for chat
 	//	public static int			GM_CAMERA;
-	public static int GM_CREATE_ITEM; // General GM AccessLevel can /create_item and /gmshop
-	public static int GM_FREE_SHOP; // General GM AccessLevel can shop for free
 	//	public static int			GM_ENCHANT;										// General GM AccessLevel can enchant armor
 	//	public static int			GM_DELETE;											// General GM AccessLevel can /delete
 	//	public static int			GM_KICK;											// General GM AccessLevel can /kick /disconnect
@@ -596,12 +577,6 @@ public final class Config
 	//	public static int			GM_CHAR_EDIT;										// General GM AccessLevel with character edit rights
 	//	public static int			GM_CHAR_EDIT_OTHER;								// General GM AccessLevel with edit rights for other characters
 	//	public static int			GM_CHAR_VIEW;										// General GM AccessLevel with character view rights
-	public static int GM_CHAR_VIEW_INFO; // General GM AccessLevel with character view rights ALT+G
-	public static int GM_CHAR_INVENTORY; // General GM AccessLevel with character view inventory rights ALT+G
-	public static int GM_CHAR_CLAN_VIEW; // General GM AccessLevel with character view clan info rights ALT+G
-	public static int GM_CHAR_VIEW_QUEST; // General GM AccessLevel with character view quest rights ALT+G
-	public static int GM_CHAR_VIEW_SKILL; // General GM AccessLevel with character view skill rights ALT+G
-	public static int GM_CHAR_VIEW_WAREHOUSE; // General GM AccessLevel with character warehouse view rights ALT+G
 	//	public static int			GM_NPC_EDIT;										// General GM AccessLevel with NPC edit rights
 	//	public static int			GM_NPC_VIEW;
 	//	public static int			GM_TELEPORT;										// General GM AccessLevel to teleport to any location
@@ -609,12 +584,9 @@ public final class Config
 	//	public static int			GM_RESTART;										// General GM AccessLevel to restart server
 	//	public static int			GM_MONSTERRACE;									// General GM AccessLevel for MonsterRace
 	//	public static int			GM_RIDER;											// General GM AccessLevel to ride Wyvern
-	public static int GM_ESCAPE; // General GM AccessLevel to unstuck without 5min delay
-	public static int GM_FIXED; // General GM AccessLevel to resurect fixed after death
 	//	public static int			GM_CREATE_NODES;									// General GM AccessLevel to create Path Nodes
 	//	public static int			GM_DOOR;											// General GM AccessLevel to close/open Doors
 	//	public static int			GM_RES;											// General GM AccessLevel with Resurrection rights
-	public static int GM_PEACEATTACK; // General GM AccessLevel to attack in the peace zone
 	//	public static int			GM_HEAL;											// General GM AccessLevel to heal
 	//	public static int			GM_IRC;											// General GM AccessLevel to IRC commands
 	//	public static int			GM_UNBLOCK;										// General GM AccessLevel to unblock IPs detected as hack IPs
@@ -622,35 +594,7 @@ public final class Config
 	//	public static int			GM_TALK_BLOCK;										// General GM AccessLevel to use test&st commands
 	//	public static int			GM_TEST;
 	//	public static int			GM_INSTANCE;
-	public static boolean GM_DISABLE_TRANSACTION; // Disable transaction on AccessLevel
-	public static int GM_TRANSACTION_MIN;
-	public static int GM_TRANSACTION_MAX;
-	public static int GM_CAN_GIVE_DAMAGE; // Minimum level to allow a GM giving damage
-	public static int GM_DONT_TAKE_EXPSP; // Minimum level to don't give Exp/Sp in party
-	public static int GM_DONT_TAKE_AGGRO; // Minimum level to don't take aggro
-	public static boolean GM_NAME_COLOR_ENABLED; // GM name color
-	public static boolean GM_TITLE_COLOR_ENABLED;
-	public static int GM_NAME_COLOR;
-	public static int GM_TITLE_COLOR;
-	public static int ADMIN_NAME_COLOR;
-	public static int ADMIN_TITLE_COLOR;
-	public static boolean SHOW_GM_LOGIN; // GM Announce at login
 	//	public static boolean		HIDE_GM_STATUS;
-	public static boolean GM_STARTUP_INVISIBLE;
-	public static boolean GM_STARTUP_SILENCE;
-	public static boolean GM_STARTUP_AUTO_LIST;
-	public static String GM_ADMIN_MENU_STYLE;
-	public static int STANDARD_RESPAWN_DELAY; // Standard Respawn Delay
-	public static boolean GM_HERO_AURA; // Place an aura around the GM ?
-	public static boolean GM_STARTUP_INVULNERABLE; // Set the GM invulnerable at startup ?
-	public static boolean GM_ANNOUNCER_NAME;
-	public static boolean GM_ITEM_RESTRICTION;
-	public static boolean GM_SKILL_RESTRICTION;
-	public static boolean GM_TRADE_RESTRICTED_ITEMS;
-	public static boolean GM_RESTART_FIGHTING;
-	public static boolean GM_ALLOW_CHAT_INVISIBLE;
-	public static boolean GM_NAME_HAS_BRACELETS;
-	public static boolean GM_EVERYBODY_HAS_ADMIN_RIGHTS;
 	
 	// *******************************************************************************************
 	private static final class GMAccessConfig extends ConfigPropertiesLoader
@@ -664,64 +608,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties gmSettings)
 		{
-			GM_ACCESSLEVEL = Integer.parseInt(gmSettings.getProperty("GMAccessLevel", "100"));
-			GM_MIN = Integer.parseInt(gmSettings.getProperty("GMMinLevel", "100"));
-			GM_ALTG_MIN_LEVEL = Integer.parseInt(gmSettings.getProperty("GMCanAltG", "100"));
-			GM_CREATE_ITEM = Integer.parseInt(gmSettings.getProperty("GMCanShop", "100"));
-			GM_FREE_SHOP = Integer.parseInt(gmSettings.getProperty("GMCanBuyFree", "100"));
-			GM_CHAR_VIEW_INFO = Integer.parseInt(gmSettings.getProperty("GMViewCharacterInfo", "100"));
-			GM_CHAR_INVENTORY = Integer.parseInt(gmSettings.getProperty("GMViewItemList", "100"));
-			GM_CHAR_CLAN_VIEW = Integer.parseInt(gmSettings.getProperty("GMViewClanInfo", "100"));
-			GM_CHAR_VIEW_QUEST = Integer.parseInt(gmSettings.getProperty("GMViewQuestList", "100"));
-			GM_CHAR_VIEW_SKILL = Integer.parseInt(gmSettings.getProperty("GMViewSkillInfo", "100"));
-			GM_CHAR_VIEW_WAREHOUSE = Integer.parseInt(gmSettings.getProperty("GMViewWarehouseWithdrawList", "100"));
-			GM_ESCAPE = Integer.parseInt(gmSettings.getProperty("GMFastUnstuck", "100"));
-			GM_FIXED = Integer.parseInt(gmSettings.getProperty("GMResurectFixed", "100"));
-			GM_PEACEATTACK = Integer.parseInt(gmSettings.getProperty("GMPeaceAttack", "100"));
-			GM_STARTUP_AUTO_LIST = Boolean.parseBoolean(gmSettings.getProperty("GMStartupAutoList", "True"));
-			GM_ADMIN_MENU_STYLE = gmSettings.getProperty("GMAdminMenuStyle", "modern");
-			GM_HERO_AURA = Boolean.parseBoolean(gmSettings.getProperty("GMHeroAura", "True"));
-			GM_STARTUP_INVULNERABLE = Boolean.parseBoolean(gmSettings.getProperty("GMStartupInvulnerable", "True"));
-			STANDARD_RESPAWN_DELAY = Integer.parseInt(gmSettings.getProperty("StandardRespawnDelay", "0"));
-			GM_ANNOUNCER_NAME = Boolean.parseBoolean(gmSettings.getProperty("GMShowAnnouncerName", "false"));
-			
-			String gmTrans = gmSettings.getProperty("GMDisableTransaction", "False");
-			
-			if (!gmTrans.trim().equalsIgnoreCase("false"))
-			{
-				String[] params = gmTrans.trim().split(",");
-				GM_DISABLE_TRANSACTION = true;
-				GM_TRANSACTION_MIN = Integer.parseInt(params[0].trim());
-				GM_TRANSACTION_MAX = Integer.parseInt(params[1].trim());
-			}
-			else
-			{
-				GM_DISABLE_TRANSACTION = false;
-			}
-			GM_CAN_GIVE_DAMAGE = Integer.parseInt(gmSettings.getProperty("GMCanGiveDamage", "90"));
-			GM_DONT_TAKE_AGGRO = Integer.parseInt(gmSettings.getProperty("GMDontTakeAggro", "90"));
-			GM_DONT_TAKE_EXPSP = Integer.parseInt(gmSettings.getProperty("GMDontGiveExpSp", "90"));
-			
-			GM_NAME_COLOR_ENABLED = Boolean.parseBoolean(gmSettings.getProperty("GMNameColorEnabled", "True"));
-			GM_TITLE_COLOR_ENABLED = Boolean.parseBoolean(gmSettings.getProperty("GMTitleColorEnabled", "True"));
-			GM_NAME_COLOR = Integer.decode("0x" + gmSettings.getProperty("GMNameColor", "00FF00"));
-			GM_TITLE_COLOR = Integer.decode("0x" + gmSettings.getProperty("GMTitleColor", "00FF00"));
-			ADMIN_NAME_COLOR = Integer.decode("0x" + gmSettings.getProperty("AdminNameColor", "00FF00"));
-			ADMIN_TITLE_COLOR = Integer.decode("0x" + gmSettings.getProperty("AdminTitleColor", "00FF00"));
-			SHOW_GM_LOGIN = Boolean.parseBoolean(gmSettings.getProperty("ShowGMLogin", "false"));
-			GM_STARTUP_INVISIBLE = Boolean.parseBoolean(gmSettings.getProperty("GMStartupInvisible", "True"));
-			GM_STARTUP_SILENCE = Boolean.parseBoolean(gmSettings.getProperty("GMStartupSilence", "True"));
-			
-			GM_ITEM_RESTRICTION = Boolean.parseBoolean(gmSettings.getProperty("GMItemRestriction", "True"));
-			GM_SKILL_RESTRICTION = Boolean.parseBoolean(gmSettings.getProperty("GMSkillRestriction", "True"));
-			GM_TRADE_RESTRICTED_ITEMS = Boolean.parseBoolean(gmSettings.getProperty("GMTradeRestrictedItems", "False"));
-			GM_RESTART_FIGHTING = Boolean.parseBoolean(gmSettings.getProperty("GMRestartFighting", "False"));
-			GM_ALLOW_CHAT_INVISIBLE = Boolean.parseBoolean(gmSettings.getProperty("GMChatInvisible", "False"));
-			
-			GM_NAME_HAS_BRACELETS = Boolean.parseBoolean(gmSettings.getProperty("GmBracelets", "true"));
-			
-			GM_EVERYBODY_HAS_ADMIN_RIGHTS =
-					Boolean.parseBoolean(gmSettings.getProperty("EverybodyHasAdminRights", "false"));
+			WorldServices.publish(settings -> settings.withGm(GmSettings.from(gmSettings)));
 		}
 	}
 	
@@ -759,33 +646,10 @@ public final class Config
 	public static final String SIEGE_CONFIGURATION_FILE = "./config/siege.properties";
 	// *******************************************************************************************
 	
-	public static int SIEGE_MAX_ATTACKER;
-	public static int SIEGE_MAX_DEFENDER;
-	public static int SIEGE_RESPAWN_DELAY_ATTACKER;
-	public static int SIEGE_RESPAWN_DELAY_DEFENDER;
 	
-	public static int SIEGE_CT_LOSS_PENALTY;
-	public static int SIEGE_FLAG_MAX_COUNT;
-	public static int SIEGE_CLAN_MIN_LEVEL;
-	public static int SIEGE_LENGTH_MINUTES;
 	
-	public static boolean SIEGE_ONLY_REGISTERED;
-	public static boolean SIEGE_GATE_CONTROL;
-	public static boolean USE_MISSING_CCH_MESSAGES;
 	
-	public static int GLUDIO_MAX_MERCENARIES;
-	public static int DION_MAX_MERCENARIES;
-	public static int GIRAN_MAX_MERCENARIES;
-	public static int OREN_MAX_MERCENARIES;
-	public static int ADEN_MAX_MERCENARIES;
-	public static int INNADRIL_MAX_MERCENARIES;
-	public static int GODDARD_MAX_MERCENARIES;
-	public static int RUNE_MAX_MERCENARIES;
-	public static int SCHUTTGART_MAX_MERCENARIES;
 	
-	public static final Set<String> CL_SET_SIEGE_TIME_LIST = new L2FastSet<String>();
-	public static final Set<Integer> SIEGE_HOUR_LIST_MORNING = new L2FastSet<Integer>();
-	public static final Set<Integer> SIEGE_HOUR_LIST_AFTERNOON = new L2FastSet<Integer>();
 	
 	private static final class SiegeConfig extends ConfigPropertiesLoader
 	{
@@ -798,78 +662,7 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties siegeSettings)
 		{
-			SIEGE_MAX_ATTACKER = Integer.parseInt(siegeSettings.getProperty("AttackerMaxClans", "500"));
-			SIEGE_MAX_DEFENDER = Integer.parseInt(siegeSettings.getProperty("DefenderMaxClans", "500"));
-			SIEGE_RESPAWN_DELAY_ATTACKER = Integer.parseInt(siegeSettings.getProperty("AttackerRespawn", "0"));
-			SIEGE_RESPAWN_DELAY_DEFENDER = Integer.parseInt(siegeSettings.getProperty("DefenderRespawn", "30000"));
-			
-			SIEGE_CT_LOSS_PENALTY = Integer.parseInt(siegeSettings.getProperty("CTLossPenalty", "60000"));
-			SIEGE_FLAG_MAX_COUNT = Integer.parseInt(siegeSettings.getProperty("MaxFlags", "1"));
-			SIEGE_CLAN_MIN_LEVEL = Integer.parseInt(siegeSettings.getProperty("SiegeClanMinLevel", "5"));
-			SIEGE_LENGTH_MINUTES = Integer.parseInt(siegeSettings.getProperty("SiegeLength", "120"));
-			
-			SIEGE_ONLY_REGISTERED = Boolean.parseBoolean(siegeSettings.getProperty("OnlyRegistered", "true"));
-			SIEGE_GATE_CONTROL = Boolean.parseBoolean(siegeSettings.getProperty("AllowGateControl", "false"));
-			USE_MISSING_CCH_MESSAGES = Boolean.parseBoolean(siegeSettings.getProperty("ClanHallSiegeSysMsgs", "false"));
-			
-			GLUDIO_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("GludioMaxMercenaries", "100"));
-			DION_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("DionMaxMercenaries", "150"));
-			GIRAN_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("GiranMaxMercenaries", "200"));
-			OREN_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("OrenMaxMercenaries", "300"));
-			ADEN_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("AdenMaxMercenaries", "400"));
-			INNADRIL_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("InnadrilMaxMercenaries", "400"));
-			GODDARD_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("GoddardMaxMercenaries", "400"));
-			RUNE_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("RuneMaxMercenaries", "400"));
-			SCHUTTGART_MAX_MERCENARIES = Integer.parseInt(siegeSettings.getProperty("SchuttgartMaxMercenaries", "400"));
-			
-			CL_SET_SIEGE_TIME_LIST.clear();
-			SIEGE_HOUR_LIST_MORNING.clear();
-			SIEGE_HOUR_LIST_AFTERNOON.clear();
-			String[] sstl = siegeSettings.getProperty("CLSetSiegeTimeList", "").split(",");
-			if (sstl.length != 0)
-			{
-				boolean isHour = false;
-				for (String st : sstl)
-				{
-					if (st.equalsIgnoreCase("day") || st.equalsIgnoreCase("hour") || st.equalsIgnoreCase("minute"))
-					{
-						if (st.equalsIgnoreCase("hour"))
-							isHour = true;
-						CL_SET_SIEGE_TIME_LIST.add(st.toLowerCase());
-					}
-					else
-					{
-						_log.warn("[CLSetSiegeTimeList]: invalid config property -> CLSetSiegeTimeList \""
-								+ st + "\"");
-					}
-				}
-				if (isHour)
-				{
-					String[] shl = siegeSettings.getProperty("SiegeHourList", "").split(",");
-					for (String st : shl)
-					{
-						if (!st.equalsIgnoreCase(""))
-						{
-							int val = Integer.valueOf(st);
-							if (val > 23 || val < 0)
-								_log.warn("[SiegeHourList]: invalid config property -> SiegeHourList \"" + st
-										+ "\"");
-							else if (val < 12)
-								SIEGE_HOUR_LIST_MORNING.add(val);
-							else
-							{
-								val -= 12;
-								SIEGE_HOUR_LIST_AFTERNOON.add(val);
-							}
-						}
-					}
-					if (Config.SIEGE_HOUR_LIST_AFTERNOON.isEmpty() && Config.SIEGE_HOUR_LIST_AFTERNOON.isEmpty())
-					{
-						_log.warn("[SiegeHourList]: invalid config property -> SiegeHourList is empty");
-						CL_SET_SIEGE_TIME_LIST.remove("hour");
-					}
-				}
-			}
+			WorldServices.publish(settings -> settings.withSiege(SiegeSettings.from(siegeSettings)));
 		}
 	}
 	
@@ -979,7 +772,7 @@ public final class Config
 				String command = String.valueOf(_command.getKey());
 				String commandLevel = String.valueOf(_command.getValue()).trim();
 				
-				int accessLevel = GM_ACCESSLEVEL;
+				int accessLevel = Settings.current().gm().accessLevel();
 				
 				try
 				{
@@ -1072,92 +865,38 @@ public final class Config
 	/*****************************************
 	 * Queen Ant CONFIG *
 	 *****************************************/
-	public static int NURSEANT_RESPAWN_DELAY;
 	
 	/*****************************************
 	 * Antharas CONFIG *
 	 *****************************************/
-	public static int FWA_FIXINTERVALOFANTHARAS;
-	public static int FWA_RANDOMINTERVALOFANTHARAS;
-	public static int FWA_APPTIMEOFANTHARAS;
-	public static int FWA_ACTIVITYTIMEOFANTHARAS;
-	public static boolean FWA_OLDANTHARAS;
-	public static int FWA_LIMITOFWEAK;
-	public static int FWA_LIMITOFNORMAL;
-	public static int FWA_INTERVALOFBEHEMOTHONWEAK;
-	public static int FWA_INTERVALOFBEHEMOTHONNORMAL;
-	public static int FWA_INTERVALOFBEHEMOTHONSTRONG;
-	public static int FWA_INTERVALOFBOMBERONWEAK;
-	public static int FWA_INTERVALOFBOMBERONNORMAL;
-	public static int FWA_INTERVALOFBOMBERONSTRONG;
-	public static boolean FWA_MOVEATRANDOM;
 	
 	/******************************************
 	 * Baium CONFIG *
 	 ******************************************/
-	public static int FWB_FIXINTERVALOFBAIUM;
-	public static int FWB_RANDOMINTERVALOFBAIUM;
-	public static int FWB_ACTIVITYTIMEOFBAIUM;
-	public static boolean FWB_MOVEATRANDOM;
-	public static int FWB_LIMITUNTILSLEEP;
 	
 	/******************************************
 	 * Valakas CONFIG *
 	 ******************************************/
-	public static int FWV_FIXINTERVALOFVALAKAS;
-	public static int FWV_RANDOMINTERVALOFVALAKAS;
-	public static int FWV_APPTIMEOFVALAKAS;
-	public static int FWV_ACTIVITYTIMEOFVALAKAS;
-	public static int FWV_CAPACITYOFLAIR;
-	public static boolean FWV_MOVEATRANDOM;
 	
 	/*******************************************
 	 * Baylor CONFIG *
 	 *******************************************/
-	public static boolean FWBA_ENABLESINGLEPLAYER;
-	public static int FWBA_FIXINTERVALOFBAYLORSPAWN;
-	public static int FWBA_RANDOMINTERVALOFBAYLORSPAWN;
-	public static int FWBA_INTERVALOFNEXTMONSTER;
-	public static int FWBA_ACTIVITYTIMEOFMOBS;
 	
 	/*******************************************
 	 * Frintezza CONFIG *
 	 *******************************************/
-	public static int FWF_INTERVALOFNEXTMONSTER;
-	public static int FWF_INTERVALOFFRINTEZZA;
-	public static int FWF_ACTIVITYTIMEOFFRINTEZZA;
 	
 	/*******************************************
 	 * Sailren CONFIG *
 	 *******************************************/
-	public static boolean FWS_ENABLESINGLEPLAYER;
-	public static int FWS_FIXINTERVALOFSAILRENSPAWN;
-	public static int FWS_RANDOMINTERVALOFSAILRENSPAWN;
-	public static int FWS_INTERVALOFNEXTMONSTER;
-	public static int FWS_ACTIVITYTIMEOFMOBS;
 	
 	/*******************************************
 	 * High Priestess van Halter CONFIG *
 	 *******************************************/
-	public static int HPH_FIXINTERVALOFHALTER;
-	public static int HPH_RANDOMINTERVALOFHALTER;
-	public static int HPH_APPTIMEOFHALTER;
-	public static int HPH_ACTIVITYTIMEOFHALTER;
-	public static int HPH_FIGHTTIMEOFHALTER;
-	public static int HPH_CALLROYALGUARDHELPERCOUNT;
-	public static int HPH_CALLROYALGUARDHELPERINTERVAL;
-	public static int HPH_INTERVALOFDOOROFALTER;
-	public static int HPH_TIMEOFLOCKUPDOOROFALTAR;
 	
 	/***************************************************************************
 	 * JP Attack Last Imperial Tomb Custom CONFIG *
 	 **************************************************************************/
-	public static int LIT_REGISTRATION_TIME;
-	public static int LIT_MIN_PARTY_CNT;
-	public static int LIT_MAX_PARTY_CNT;
-	public static int LIT_MIN_PLAYER_CNT;
-	public static int LIT_MAX_PLAYER_CNT;
-	public static int LIT_TIME_LIMIT;
 	
 	// *******************************************************************************************
 	private static final class BossConfig extends ConfigPropertiesLoader
@@ -1171,248 +910,9 @@ public final class Config
 		@Override
 		protected void loadImpl(L2Properties bossSettings)
 		{
-			// Queen Ant
-			NURSEANT_RESPAWN_DELAY = Integer.parseInt(bossSettings.getProperty("NurseAntRespawnDelay", "15"));
-			if (NURSEANT_RESPAWN_DELAY < 15)
-				NURSEANT_RESPAWN_DELAY = 15;
-			else if (NURSEANT_RESPAWN_DELAY > 120)
-				NURSEANT_RESPAWN_DELAY = 120;
-			NURSEANT_RESPAWN_DELAY = NURSEANT_RESPAWN_DELAY * 1000;
-			
-			// antharas
-			FWA_FIXINTERVALOFANTHARAS = Integer.parseInt(bossSettings.getProperty("FixIntervalOfAntharas", "11520"));
-			if (FWA_FIXINTERVALOFANTHARAS < 5 || FWA_FIXINTERVALOFANTHARAS > 20160)
-				FWA_FIXINTERVALOFANTHARAS = 11520;
-			FWA_FIXINTERVALOFANTHARAS *= 60000;
-			
-			FWA_RANDOMINTERVALOFANTHARAS =
-					Integer.parseInt(bossSettings.getProperty("RandomIntervalOfAntharas", "8640"));
-			if (FWA_RANDOMINTERVALOFANTHARAS < 5 || FWA_RANDOMINTERVALOFANTHARAS > 20160)
-				FWA_RANDOMINTERVALOFANTHARAS = 8640;
-			FWA_RANDOMINTERVALOFANTHARAS *= 60000;
-			
-			FWA_APPTIMEOFANTHARAS = Integer.parseInt(bossSettings.getProperty("AppTimeOfAntharas", "10"));
-			if (FWA_APPTIMEOFANTHARAS < 5 || FWA_APPTIMEOFANTHARAS > 60)
-				FWA_APPTIMEOFANTHARAS = 10;
-			FWA_APPTIMEOFANTHARAS *= 60000;
-			
-			FWA_ACTIVITYTIMEOFANTHARAS = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfAntharas", "120"));
-			if (FWA_ACTIVITYTIMEOFANTHARAS < 120 || FWA_ACTIVITYTIMEOFANTHARAS > 720)
-				FWA_ACTIVITYTIMEOFANTHARAS = 120;
-			FWA_ACTIVITYTIMEOFANTHARAS *= 60000;
-			
-			FWA_OLDANTHARAS = Boolean.parseBoolean(bossSettings.getProperty("OldAntharas", "False"));
-			FWA_LIMITOFWEAK = Integer.parseInt(bossSettings.getProperty("LimitOfWeak", "299"));
-			
-			FWA_LIMITOFNORMAL = Integer.parseInt(bossSettings.getProperty("LimitOfNormal", "399"));
-			if (FWA_LIMITOFWEAK >= FWA_LIMITOFNORMAL)
-				FWA_LIMITOFNORMAL = FWA_LIMITOFWEAK + 1;
-			
-			FWA_INTERVALOFBEHEMOTHONWEAK = Integer.parseInt(bossSettings.getProperty("IntervalOfBehemothOnWeak", "8"));
-			if (FWA_INTERVALOFBEHEMOTHONWEAK < 1 || FWA_INTERVALOFBEHEMOTHONWEAK > 10)
-				FWA_INTERVALOFBEHEMOTHONWEAK = 8;
-			FWA_INTERVALOFBEHEMOTHONWEAK *= 60000;
-			
-			FWA_INTERVALOFBEHEMOTHONNORMAL =
-					Integer.parseInt(bossSettings.getProperty("IntervalOfBehemothOnNormal", "5"));
-			if (FWA_INTERVALOFBEHEMOTHONNORMAL < 1 || FWA_INTERVALOFBEHEMOTHONNORMAL > 10)
-				FWA_INTERVALOFBEHEMOTHONNORMAL = 5;
-			FWA_INTERVALOFBEHEMOTHONNORMAL *= 60000;
-			
-			FWA_INTERVALOFBEHEMOTHONSTRONG =
-					Integer.parseInt(bossSettings.getProperty("IntervalOfBehemothOnStrong", "3"));
-			if (FWA_INTERVALOFBEHEMOTHONSTRONG < 1 || FWA_INTERVALOFBEHEMOTHONSTRONG > 10)
-				FWA_INTERVALOFBEHEMOTHONSTRONG = 3;
-			FWA_INTERVALOFBEHEMOTHONSTRONG *= 60000;
-			
-			FWA_INTERVALOFBOMBERONWEAK = Integer.parseInt(bossSettings.getProperty("IntervalOfBomberOnWeak", "6"));
-			if (FWA_INTERVALOFBOMBERONWEAK < 1 || FWA_INTERVALOFBOMBERONWEAK > 10)
-				FWA_INTERVALOFBOMBERONWEAK = 6;
-			FWA_INTERVALOFBOMBERONWEAK *= 60000;
-			
-			FWA_INTERVALOFBOMBERONNORMAL = Integer.parseInt(bossSettings.getProperty("IntervalOfBomberOnNormal", "4"));
-			if (FWA_INTERVALOFBOMBERONNORMAL < 1 || FWA_INTERVALOFBOMBERONNORMAL > 10)
-				FWA_INTERVALOFBOMBERONNORMAL = 4;
-			FWA_INTERVALOFBOMBERONNORMAL *= 60000;
-			
-			FWA_INTERVALOFBOMBERONSTRONG = Integer.parseInt(bossSettings.getProperty("IntervalOfBomberOnStrong", "3"));
-			if (FWA_INTERVALOFBOMBERONSTRONG < 1 || FWA_INTERVALOFBOMBERONSTRONG > 10)
-				FWA_INTERVALOFBOMBERONSTRONG = 3;
-			FWA_INTERVALOFBOMBERONSTRONG *= 60000;
-			
-			FWA_MOVEATRANDOM = Boolean.parseBoolean(bossSettings.getProperty("MoveAtRandom", "True"));
-			
-			//baium
-			FWB_FIXINTERVALOFBAIUM = Integer.parseInt(bossSettings.getProperty("FixIntervalOfBaium", "7200"));
-			if (FWB_FIXINTERVALOFBAIUM < 5 || FWB_FIXINTERVALOFBAIUM > 12960)
-				FWB_FIXINTERVALOFBAIUM = 7200;
-			FWB_FIXINTERVALOFBAIUM *= 60000;
-			
-			FWB_RANDOMINTERVALOFBAIUM = Integer.parseInt(bossSettings.getProperty("RandomIntervalOfBaium", "5760"));
-			if (FWB_RANDOMINTERVALOFBAIUM < 5 || FWB_RANDOMINTERVALOFBAIUM > 12960)
-				FWB_RANDOMINTERVALOFBAIUM = 5760;
-			FWB_RANDOMINTERVALOFBAIUM *= 60000;
-			
-			FWB_ACTIVITYTIMEOFBAIUM = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfBaium", "120"));
-			if (FWB_ACTIVITYTIMEOFBAIUM < 120 || FWB_ACTIVITYTIMEOFBAIUM > 720)
-				FWB_ACTIVITYTIMEOFBAIUM = 120;
-			FWB_ACTIVITYTIMEOFBAIUM *= 60000;
-			
-			FWB_MOVEATRANDOM = Boolean.parseBoolean(bossSettings.getProperty("MoveAtRandom", "True"));
-			FWB_LIMITUNTILSLEEP = Integer.parseInt(bossSettings.getProperty("LimitUntilSleep", "30"));
-			if (FWB_LIMITUNTILSLEEP < 30 || FWB_LIMITUNTILSLEEP > 90)
-				FWB_LIMITUNTILSLEEP = 30;
-			FWB_LIMITUNTILSLEEP *= 60000;
-			
-			//baylor
-			FWBA_ENABLESINGLEPLAYER =
-					Boolean.parseBoolean(bossSettings.getProperty("EnableSinglePlayerBaylor", "False"));
-			
-			FWBA_FIXINTERVALOFBAYLORSPAWN =
-					Integer.parseInt(bossSettings.getProperty("FixIntervalOfBaylorSpawn", "1440"));
-			if (FWBA_FIXINTERVALOFBAYLORSPAWN < 5 || FWBA_FIXINTERVALOFBAYLORSPAWN > 2880)
-				FWBA_FIXINTERVALOFBAYLORSPAWN = 1440;
-			FWBA_FIXINTERVALOFBAYLORSPAWN *= 60000;
-			
-			FWBA_RANDOMINTERVALOFBAYLORSPAWN =
-					Integer.parseInt(bossSettings.getProperty("RandomIntervalOfBaylorSpawn", "1440"));
-			if (FWBA_RANDOMINTERVALOFBAYLORSPAWN < 5 || FWBA_RANDOMINTERVALOFBAYLORSPAWN > 2880)
-				FWBA_RANDOMINTERVALOFBAYLORSPAWN = 1440;
-			FWBA_RANDOMINTERVALOFBAYLORSPAWN *= 60000;
-			
-			FWBA_INTERVALOFNEXTMONSTER = Integer.parseInt(bossSettings.getProperty("IntervalOfNextMonsterBaylor", "1"));
-			if (FWBA_INTERVALOFNEXTMONSTER < 1 || FWBA_INTERVALOFNEXTMONSTER > 10)
-				FWBA_INTERVALOFNEXTMONSTER = 1;
-			FWBA_INTERVALOFNEXTMONSTER *= 60000;
-			
-			FWBA_ACTIVITYTIMEOFMOBS = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfMobsBaylor", "120"));
-			if (FWBA_ACTIVITYTIMEOFMOBS < 1 || FWBA_ACTIVITYTIMEOFMOBS > 120)
-				FWS_ACTIVITYTIMEOFMOBS = 120;
-			FWBA_ACTIVITYTIMEOFMOBS *= 60000;
-			
-			//Frintezza
-			FWF_INTERVALOFFRINTEZZA = Integer.parseInt(bossSettings.getProperty("IntervalOfFrintezzaSpawn", "1440"));
-			if (FWF_INTERVALOFFRINTEZZA < 5 || FWF_INTERVALOFFRINTEZZA > 5760)
-				FWF_INTERVALOFFRINTEZZA = 1440;
-			FWF_INTERVALOFFRINTEZZA *= 60000;
-			
-			FWF_INTERVALOFNEXTMONSTER =
-					Integer.parseInt(bossSettings.getProperty("IntervalOfNextMonsterFrintezza", "1"));
-			if (FWF_INTERVALOFNEXTMONSTER < 1 || FWF_INTERVALOFNEXTMONSTER > 10)
-				FWF_INTERVALOFNEXTMONSTER = 1;
-			FWF_INTERVALOFNEXTMONSTER *= 60000;
-			
-			FWF_ACTIVITYTIMEOFFRINTEZZA =
-					Integer.parseInt(bossSettings.getProperty("ActivityTimeOfMobsFrintezza", "120"));
-			if (FWF_ACTIVITYTIMEOFFRINTEZZA < 120 || FWF_ACTIVITYTIMEOFFRINTEZZA > 240)
-				FWF_ACTIVITYTIMEOFFRINTEZZA = 120;
-			FWF_ACTIVITYTIMEOFFRINTEZZA *= 60000;
-			
-			//sailren
-			FWS_ENABLESINGLEPLAYER = Boolean.parseBoolean(bossSettings.getProperty("EnableSinglePlayer", "False"));
-			
-			FWS_FIXINTERVALOFSAILRENSPAWN =
-					Integer.parseInt(bossSettings.getProperty("FixIntervalOfSailrenSpawn", "1440"));
-			if (FWS_FIXINTERVALOFSAILRENSPAWN < 5 || FWS_FIXINTERVALOFSAILRENSPAWN > 2880)
-				FWS_FIXINTERVALOFSAILRENSPAWN = 1440;
-			FWS_FIXINTERVALOFSAILRENSPAWN *= 60000;
-			
-			FWS_RANDOMINTERVALOFSAILRENSPAWN =
-					Integer.parseInt(bossSettings.getProperty("RandomIntervalOfSailrenSpawn", "1440"));
-			if (FWS_RANDOMINTERVALOFSAILRENSPAWN < 5 || FWS_RANDOMINTERVALOFSAILRENSPAWN > 2880)
-				FWS_RANDOMINTERVALOFSAILRENSPAWN = 1440;
-			FWS_RANDOMINTERVALOFSAILRENSPAWN *= 60000;
-			
-			FWS_INTERVALOFNEXTMONSTER = Integer.parseInt(bossSettings.getProperty("IntervalOfNextMonster", "1"));
-			if (FWS_INTERVALOFNEXTMONSTER < 1 || FWS_INTERVALOFNEXTMONSTER > 10)
-				FWS_INTERVALOFNEXTMONSTER = 1;
-			FWS_INTERVALOFNEXTMONSTER *= 60000;
-			
-			FWS_ACTIVITYTIMEOFMOBS = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfMobs", "120"));
-			if (FWS_ACTIVITYTIMEOFMOBS < 1 || FWS_ACTIVITYTIMEOFMOBS > 120)
-				FWS_ACTIVITYTIMEOFMOBS = 120;
-			FWS_ACTIVITYTIMEOFMOBS *= 60000;
-			
-			//valakas
-			FWV_FIXINTERVALOFVALAKAS = Integer.parseInt(bossSettings.getProperty("FixIntervalOfValakas", "11520"));
-			if (FWV_FIXINTERVALOFVALAKAS < 5 || FWV_FIXINTERVALOFVALAKAS > 20160)
-				FWV_FIXINTERVALOFVALAKAS = 11520;
-			FWV_FIXINTERVALOFVALAKAS *= 60000;
-			
-			FWV_RANDOMINTERVALOFVALAKAS = Integer.parseInt(bossSettings.getProperty("RandomIntervalOfValakas", "8640"));
-			if (FWV_RANDOMINTERVALOFVALAKAS < 5 || FWV_RANDOMINTERVALOFVALAKAS > 20160)
-				FWV_RANDOMINTERVALOFVALAKAS = 8640;
-			FWV_RANDOMINTERVALOFVALAKAS *= 60000;
-			
-			FWV_APPTIMEOFVALAKAS = Integer.parseInt(bossSettings.getProperty("AppTimeOfValakas", "20"));
-			if (FWV_APPTIMEOFVALAKAS < 5 || FWV_APPTIMEOFVALAKAS > 60)
-				FWV_APPTIMEOFVALAKAS = 10;
-			FWV_APPTIMEOFVALAKAS *= 60000;
-			
-			FWV_ACTIVITYTIMEOFVALAKAS = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfValakas", "120"));
-			if (FWV_ACTIVITYTIMEOFVALAKAS < 120 || FWV_ACTIVITYTIMEOFVALAKAS > 720)
-				FWV_ACTIVITYTIMEOFVALAKAS = 120;
-			FWV_ACTIVITYTIMEOFVALAKAS *= 60000;
-			
-			FWV_CAPACITYOFLAIR = Integer.parseInt(bossSettings.getProperty("CapacityOfLairOfValakas", "200"));
-			FWV_MOVEATRANDOM = Boolean.parseBoolean(bossSettings.getProperty("MoveAtRandom", "True"));
-			
-			//High Priestess van Halter
-			HPH_FIXINTERVALOFHALTER = Integer.parseInt(bossSettings.getProperty("FixIntervalOfHalter", "172800"));
-			
-			if (HPH_FIXINTERVALOFHALTER < 300 || HPH_FIXINTERVALOFHALTER > 864000)
-				HPH_FIXINTERVALOFHALTER = 172800;
-			HPH_FIXINTERVALOFHALTER *= 6000;
-			
-			HPH_RANDOMINTERVALOFHALTER = Integer.parseInt(bossSettings.getProperty("RandomIntervalOfHalter", "86400"));
-			if (HPH_RANDOMINTERVALOFHALTER < 300 || HPH_RANDOMINTERVALOFHALTER > 864000)
-				HPH_RANDOMINTERVALOFHALTER = 86400;
-			HPH_RANDOMINTERVALOFHALTER *= 6000;
-			
-			HPH_APPTIMEOFHALTER = Integer.parseInt(bossSettings.getProperty("AppTimeOfHalter", "20"));
-			if (HPH_APPTIMEOFHALTER < 5 || HPH_APPTIMEOFHALTER > 60)
-				HPH_APPTIMEOFHALTER = 20;
-			HPH_APPTIMEOFHALTER *= 6000;
-			
-			HPH_ACTIVITYTIMEOFHALTER = Integer.parseInt(bossSettings.getProperty("ActivityTimeOfHalter", "21600"));
-			if (HPH_ACTIVITYTIMEOFHALTER < 7200 || HPH_ACTIVITYTIMEOFHALTER > 86400)
-				HPH_ACTIVITYTIMEOFHALTER = 21600;
-			HPH_ACTIVITYTIMEOFHALTER *= 1000;
-			
-			HPH_FIGHTTIMEOFHALTER = Integer.parseInt(bossSettings.getProperty("FightTimeOfHalter", "7200"));
-			if (HPH_FIGHTTIMEOFHALTER < 7200 || HPH_FIGHTTIMEOFHALTER > 21600)
-				HPH_FIGHTTIMEOFHALTER = 7200;
-			HPH_FIGHTTIMEOFHALTER *= 6000;
-			
-			HPH_CALLROYALGUARDHELPERCOUNT =
-					Integer.parseInt(bossSettings.getProperty("CallRoyalGuardHelperCount", "6"));
-			if (HPH_CALLROYALGUARDHELPERCOUNT < 1 || HPH_CALLROYALGUARDHELPERCOUNT > 6)
-				HPH_CALLROYALGUARDHELPERCOUNT = 6;
-			
-			HPH_CALLROYALGUARDHELPERINTERVAL =
-					Integer.parseInt(bossSettings.getProperty("CallRoyalGuardHelperInterval", "10"));
-			if (HPH_CALLROYALGUARDHELPERINTERVAL < 1 || HPH_CALLROYALGUARDHELPERINTERVAL > 60)
-				HPH_CALLROYALGUARDHELPERINTERVAL = 10;
-			HPH_CALLROYALGUARDHELPERINTERVAL *= 6000;
-			
-			HPH_INTERVALOFDOOROFALTER = Integer.parseInt(bossSettings.getProperty("IntervalOfDoorOfAlter", "5400"));
-			if (HPH_INTERVALOFDOOROFALTER < 60 || HPH_INTERVALOFDOOROFALTER > 5400)
-				HPH_INTERVALOFDOOROFALTER = 5400;
-			HPH_INTERVALOFDOOROFALTER *= 6000;
-			
-			HPH_TIMEOFLOCKUPDOOROFALTAR = Integer.parseInt(bossSettings.getProperty("TimeOfLockUpDoorOfAltar", "180"));
-			if (HPH_TIMEOFLOCKUPDOOROFALTAR < 60 || HPH_TIMEOFLOCKUPDOOROFALTAR > 600)
-				HPH_TIMEOFLOCKUPDOOROFALTAR = 180;
-			HPH_TIMEOFLOCKUPDOOROFALTAR *= 6000;
-			
-			// Last imperial tomb
-			WorldServices.publish(settings -> settings.withLastImperialTomb(LastImperialTombSettings.from(bossSettings)));
-			LIT_REGISTRATION_TIME = Integer.parseInt(bossSettings.getProperty("RegistrationTime", "10"));
-			LIT_MIN_PARTY_CNT = Integer.parseInt(bossSettings.getProperty("MinPartyCount", "4"));
-			LIT_MAX_PARTY_CNT = Integer.parseInt(bossSettings.getProperty("MaxPartyCount", "5"));
-			LIT_MIN_PLAYER_CNT = Integer.parseInt(bossSettings.getProperty("MinPlayerCount", "7"));
-			LIT_MAX_PLAYER_CNT = Integer.parseInt(bossSettings.getProperty("MaxPlayerCount", "45"));
-			LIT_TIME_LIMIT = Integer.parseInt(bossSettings.getProperty("TimeLimit", "35"));
+			WorldServices.publish(settings -> settings.withBoss(BossSettings.from(bossSettings)));
+			WorldServices.publish(
+					settings -> settings.withLastImperialTomb(LastImperialTombSettings.from(bossSettings)));
 		}
 	}
 	
@@ -1674,7 +1174,7 @@ public final class Config
 			WorldServices.publish(settings -> settings.withOptions(settings.options().withZoneTown(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("ShowGMLogin"))
-			SHOW_GM_LOGIN = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withGm(settings.gm().withShowGMLogin(Boolean.parseBoolean(pValue))));
 		
 		// Other settings
 		else if (pName.equalsIgnoreCase("UseDeepBlueDropRules"))
@@ -1989,7 +1489,7 @@ public final class Config
 		else if (pName.equalsIgnoreCase("TradeChat"))
 			WorldServices.publish(settings -> settings.withOptions(settings.options().withTradeChat(ChatMode.valueOf(pValue.toUpperCase()))));
 		else if (pName.equalsIgnoreCase("GMAdminMenuStyle"))
-			GM_ADMIN_MENU_STYLE = pValue;
+			WorldServices.publish(settings -> settings.withGm(settings.gm().withAdminMenuStyle(pValue)));
 		
 		
 		
@@ -2002,107 +1502,107 @@ public final class Config
 		else if (pName.equalsIgnoreCase("TimeOfOpeningADoor"))
 			WorldServices.publish(settings -> settings.withAlt(settings.alt().withTimeOfOpeningADoor(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("NurseAntRespawnDelay"))
-			NURSEANT_RESPAWN_DELAY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withNurseAntRespawnDelay(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("TimeLimitOfInvade"))
 			WorldServices.publish(settings -> settings.withAlt(settings.alt().withTimeLimitOfInvade(Integer.parseInt(pValue))));
 		
 		// JP fight with Antharas Custom Setting
 		else if (pName.equalsIgnoreCase("FixIntervalOfAntharas"))
-			FWA_FIXINTERVALOFANTHARAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withFixIntervalOfAntharas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RandomIntervalOfAntharas"))
-			FWA_RANDOMINTERVALOFANTHARAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withRandomIntervalOfAntharas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AppTimeOfAntharas"))
-			FWA_APPTIMEOFANTHARAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withAppTimeOfAntharas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ActivityTimeOfAntharas"))
-			FWA_ACTIVITYTIMEOFANTHARAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withActivityTimeOfAntharas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("OldAntharas"))
-			FWA_OLDANTHARAS = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withOldAntharas(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("LimitOfWeak"))
-			FWA_LIMITOFWEAK = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withLimitOfWeak(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("LimitOfNormal"))
-			FWA_LIMITOFNORMAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withLimitOfNormal(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBehemothOnWeak"))
-			FWA_INTERVALOFBEHEMOTHONWEAK = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBehemothOnWeak(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBehemothOnNormal"))
-			FWA_INTERVALOFBEHEMOTHONNORMAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBehemothOnNormal(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBehemothOnStrong"))
-			FWA_INTERVALOFBEHEMOTHONSTRONG = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBehemothOnStrong(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBomberOnWeak"))
-			FWA_INTERVALOFBOMBERONWEAK = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBomberOnWeak(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBomberOnNormal"))
-			FWA_INTERVALOFBOMBERONNORMAL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBomberOnNormal(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfBomberOnStrong"))
-			FWA_INTERVALOFBOMBERONSTRONG = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfBomberOnStrong(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MoveAtRandom"))
-			FWA_MOVEATRANDOM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withMoveAtRandom(Boolean.parseBoolean(pValue))));
 		
 		// JP fight with Baium Custom Setting
 		else if (pName.equalsIgnoreCase("FixIntervalOfBaium"))
-			FWB_FIXINTERVALOFBAIUM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withFixIntervalOfBaium(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RandomIntervalOfBaium"))
-			FWB_RANDOMINTERVALOFBAIUM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withRandomIntervalOfBaium(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ActivityTimeOfBaium"))
-			FWB_ACTIVITYTIMEOFBAIUM = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withActivityTimeOfBaium(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MoveAtRandom"))
-			FWB_MOVEATRANDOM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withMoveAtRandom(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("LimitUntilSleep"))
-			FWB_LIMITUNTILSLEEP = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withLimitUntilSleep(Integer.parseInt(pValue))));
 		
 		// fight with Frintezza Custom Setting
 		else if (pName.equalsIgnoreCase("IntervalOfFrintezzaSpawn"))
-			FWF_INTERVALOFFRINTEZZA = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfFrintezzaSpawn(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfNextMonsterFrintezza"))
-			FWF_INTERVALOFNEXTMONSTER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfNextMonsterFrintezza(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ActivityTimeOfMobsFrintezza"))
-			FWF_ACTIVITYTIMEOFFRINTEZZA = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withActivityTimeOfMobsFrintezza(Integer.parseInt(pValue))));
 		
 		// JP fight with Valakas Custom Setting
 		else if (pName.equalsIgnoreCase("FixIntervalOfValakas"))
-			FWV_FIXINTERVALOFVALAKAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withFixIntervalOfValakas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RandomIntervalOfValakas"))
-			FWV_RANDOMINTERVALOFVALAKAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withRandomIntervalOfValakas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AppTimeOfValakas"))
-			FWV_APPTIMEOFVALAKAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withAppTimeOfValakas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ActivityTimeOfValakas"))
-			FWV_ACTIVITYTIMEOFVALAKAS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withActivityTimeOfValakas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CapacityOfLairOfValakas"))
-			FWV_CAPACITYOFLAIR = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withCapacityOfLairOfValakas(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MoveAtRandom"))
-			FWV_MOVEATRANDOM = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withMoveAtRandom(Boolean.parseBoolean(pValue))));
 		
 		// JP fight with sailren Custom Setting
 		else if (pName.equalsIgnoreCase("EnableSinglePlayer"))
-			FWS_ENABLESINGLEPLAYER = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withEnableSinglePlayer(Boolean.parseBoolean(pValue))));
 		else if (pName.equalsIgnoreCase("FixIntervalOfSailrenSpawn"))
-			FWS_FIXINTERVALOFSAILRENSPAWN = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withFixIntervalOfSailrenSpawn(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("RandomIntervalOfSailrenSpawn"))
-			FWS_RANDOMINTERVALOFSAILRENSPAWN = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withRandomIntervalOfSailrenSpawn(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("IntervalOfNextMonster"))
-			FWS_INTERVALOFNEXTMONSTER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withIntervalOfNextMonster(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("ActivityTimeOfMobs"))
-			FWS_ACTIVITYTIMEOFMOBS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withBoss(settings.boss().withActivityTimeOfMobs(Integer.parseInt(pValue))));
 		
 		// Siege settings
 		else if (pName.equalsIgnoreCase("AttackerMaxClans"))
-			SIEGE_MAX_ATTACKER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withAttackerMaxClans(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("DefenderMaxClans"))
-			SIEGE_MAX_DEFENDER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withDefenderMaxClans(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("AttackerRespawn"))
-			SIEGE_RESPAWN_DELAY_ATTACKER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withAttackerRespawn(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("DefenderRespawn"))
-			SIEGE_RESPAWN_DELAY_DEFENDER = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withDefenderRespawn(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("CTLossPenalty"))
-			SIEGE_CT_LOSS_PENALTY = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withCTLossPenalty(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("MaxFlags"))
-			SIEGE_FLAG_MAX_COUNT = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withMaxFlags(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("SiegeClanMinLevel"))
-			SIEGE_CLAN_MIN_LEVEL = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withSiegeClanMinLevel(Integer.parseInt(pValue))));
 		else if (pName.equalsIgnoreCase("SiegeLength"))
-			SIEGE_LENGTH_MINUTES = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withSiege(settings.siege().withSiegeLength(Integer.parseInt(pValue))));
 		
 		// GM options
 		else if (pName.equalsIgnoreCase("GMShowAnnouncerName"))
-			GM_ANNOUNCER_NAME = Boolean.parseBoolean(pValue);
+			WorldServices.publish(settings -> settings.withGm(settings.gm().withShowAnnouncerName(Boolean.parseBoolean(pValue))));
 		
 		// Options
 		else if (pName.equalsIgnoreCase("ShowHTMLGm"))

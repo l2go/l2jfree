@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -108,9 +107,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 			return;
 		}
 		
-		if (warehouse instanceof ClanWarehouse && Config.GM_DISABLE_TRANSACTION
-				&& player.getAccessLevel() >= Config.GM_TRANSACTION_MIN
-				&& player.getAccessLevel() <= Config.GM_TRANSACTION_MAX)
+		if (warehouse instanceof ClanWarehouse && Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
 			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;

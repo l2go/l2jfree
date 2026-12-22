@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable.AggroInfo;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.ai.L2CreatureAI;
@@ -57,6 +56,7 @@ import com.l2jfree.gameserver.network.packets.server.PetStatusShow;
 import com.l2jfree.gameserver.network.packets.server.PetStatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.taskmanager.DecayTaskManager;
 import com.l2jfree.gameserver.taskmanager.LeakTaskManager;
 import com.l2jfree.gameserver.taskmanager.SQLQueue;
@@ -660,7 +660,7 @@ public abstract class L2Summon extends L2Playable
 			else
 			{
 				if (!target.isAttackable() && getOwner() != null
-						&& (getOwner().getAccessLevel() < Config.GM_PEACEATTACK))
+						&& (getOwner().getAccessLevel() < Settings.current().gm().peaceAttack()))
 				{
 					return false;
 				}
@@ -688,7 +688,7 @@ public abstract class L2Summon extends L2Playable
 		
 		final L2Player actingPlayer = getActingPlayer();
 		
-		if (actingPlayer.isGM() && actingPlayer.getAccessLevel() < Config.GM_CAN_GIVE_DAMAGE)
+		if (actingPlayer.isGM() && actingPlayer.getAccessLevel() < Settings.current().gm().canGiveDamage())
 		{
 			actingPlayer.sendPacket(SystemMessageId.TARGET_IS_INCORRECT);
 			actingPlayer.sendPacket(ActionFailed.STATIC_PACKET);

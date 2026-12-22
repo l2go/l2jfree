@@ -14,11 +14,11 @@
  */
 package com.l2jfree.gameserver.geodata.pathfinding;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.geodata.pathfinding.cellnodes.CellPathFinding;
 import com.l2jfree.gameserver.geodata.pathfinding.geonodes.GeoPathFinding;
@@ -36,7 +36,7 @@ public abstract class PathFinding
 {
 	public static PathFinding getInstance()
 	{
-		if (!Config.GEODATA_CELLFINDING)
+		if (!Settings.current().geodata().cellPathFinding())
 			return GeoPathFinding.getInstance(); //Higher Memory Usage, Smaller Cpu Usage
 		else
 			return CellPathFinding.getInstance(); // Cell pathfinding, calculated directly from geodata files

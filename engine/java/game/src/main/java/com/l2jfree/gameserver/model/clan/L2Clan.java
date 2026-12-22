@@ -378,7 +378,7 @@ public class L2Clan
 		newLeader.setClan(this);
 		newLeader.setPledgeClass(L2ClanMember.getCurrentPledgeClass(newLeader));
 		newLeader.setClanPrivileges(L2Clan.CP_ALL);
-		if (getLevel() >= Config.SIEGE_CLAN_MIN_LEVEL)
+		if (getLevel() >= Settings.current().siege().siegeClanMinLevel())
 		{
 			SiegeManager.getInstance().addSiegeSkills(newLeader);
 			

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +24,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -217,15 +217,17 @@ public class AdminSpawn implements IAdminCommandHandler
 			{
 				try
 				{
-					delay = Integer.parseInt(st.nextToken());
-					Config.STANDARD_RESPAWN_DELAY = delay;
+					int standard = Integer.parseInt(st.nextToken());
+					delay = standard;
+					WorldServices.publish(
+							settings -> settings.withGm(settings.gm().withStandardRespawnDelay(standard)));
 				}
 				catch (Exception e)
 				{
 					showAdminCommandHelp(activeChar, cmd);
 				}
 			}
-			activeChar.sendMessage("Current default respawn delay is " + Config.STANDARD_RESPAWN_DELAY + " seconds.");
+			activeChar.sendMessage("Current default respawn delay is " + Settings.current().gm().standardRespawnDelay() + " seconds.");
 		}
 		else if (cmd.equals("admin_delay"))
 		{
@@ -418,7 +420,7 @@ public class AdminSpawn implements IAdminCommandHandler
 				spawn.setLocz(z);
 				spawn.setAmount(1);
 				spawn.setHeading(heading);
-				spawn.setRespawnDelay(Config.STANDARD_RESPAWN_DELAY);
+				spawn.setRespawnDelay(Settings.current().gm().standardRespawnDelay());
 				spawn.setInstanceId(activeChar.getInstanceId());
 				
 				if (RaidBossSpawnManager.getInstance().isDefined(spawn.getNpcId()) && respawn

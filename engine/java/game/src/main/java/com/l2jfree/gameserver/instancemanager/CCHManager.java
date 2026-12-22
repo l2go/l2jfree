@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
@@ -22,7 +23,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -77,7 +77,7 @@ public final class CCHManager
 			sm = SystemMessageId.CANNOT_USE_ON_YOURSELF;
 		else if (hideout == null || !hideout.checkIfInZoneHeadQuarters(player))
 			sm = SystemMessageId.NOT_SET_UP_BASE_HERE; // message?
-		else if (hideout.getSiege().getAttackerClan(clan).getNumFlags() >= Config.SIEGE_FLAG_MAX_COUNT)
+		else if (hideout.getSiege().getAttackerClan(clan).getNumFlags() >= Settings.current().siege().maxFlags())
 			sm = SystemMessageId.NOT_ANOTHER_HEADQUARTERS;
 		else
 			return true;

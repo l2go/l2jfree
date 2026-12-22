@@ -89,10 +89,10 @@ public class MercTicketManager
 	private static final int RECRUIT_MIN = 35040;
 	private static final int RECRUIT_MAX = 35059;
 	private static final int[] CASTLE_TYPE_LIMIT = { 10, 15, 10, 10, 20, 20, 20, 20, 20 };
-	private static final int[] CASTLE_HIRE_LIMIT = { Config.GLUDIO_MAX_MERCENARIES, Config.DION_MAX_MERCENARIES,
-			Config.GIRAN_MAX_MERCENARIES, Config.OREN_MAX_MERCENARIES, Config.ADEN_MAX_MERCENARIES,
-			Config.INNADRIL_MAX_MERCENARIES, Config.GODDARD_MAX_MERCENARIES, Config.RUNE_MAX_MERCENARIES,
-			Config.SCHUTTGART_MAX_MERCENARIES };
+	private static final int[] CASTLE_HIRE_LIMIT = { Settings.current().siege().gludioMaxMercenaries(), Settings.current().siege().dionMaxMercenaries(),
+			Settings.current().siege().giranMaxMercenaries(), Settings.current().siege().orenMaxMercenaries(), Settings.current().siege().adenMaxMercenaries(),
+			Settings.current().siege().innadrilMaxMercenaries(), Settings.current().siege().goddardMaxMercenaries(), Settings.current().siege().runeMaxMercenaries(),
+			Settings.current().siege().schuttgartMaxMercenaries() };
 	private static final int WEEK = 604800000;
 	
 	public static final MercTicketManager getInstance()

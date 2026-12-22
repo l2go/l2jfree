@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
@@ -23,7 +24,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -111,7 +111,7 @@ public class AntharasManager extends BossLair
 			tempSpawn.setLocz(-7623);
 			tempSpawn.setHeading(32542);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(29019, tempSpawn);
 			
@@ -123,7 +123,7 @@ public class AntharasManager extends BossLair
 			tempSpawn.setLocz(-7623);
 			tempSpawn.setHeading(32542);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(29066, tempSpawn);
 			
@@ -135,7 +135,7 @@ public class AntharasManager extends BossLair
 			tempSpawn.setLocz(-7623);
 			tempSpawn.setHeading(32542);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(29067, tempSpawn);
 			
@@ -147,7 +147,7 @@ public class AntharasManager extends BossLair
 			tempSpawn.setLocz(-7623);
 			tempSpawn.setHeading(32542);
 			tempSpawn.setAmount(1);
-			tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+			tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 			SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 			_monsterSpawn.put(29068, tempSpawn);
 		}
@@ -225,7 +225,7 @@ public class AntharasManager extends BossLair
 		{
 			_monsterSpawnTask =
 					ThreadPoolManager.getInstance().schedule(new AntharasSpawn(1, null),
-							Config.FWA_APPTIMEOFANTHARAS);
+							Settings.current().boss().appTimeOfAntharas());
 		}
 	}
 	
@@ -254,11 +254,11 @@ public class AntharasManager extends BossLair
 			{
 				case 1: // Spawn.
 					// Strength of Antharas is decided by the number of players that invaded the lair.
-					if (Config.FWA_OLDANTHARAS)
+					if (Settings.current().boss().oldAntharas())
 						npcId = 29019; // old
-					else if (_players.size() <= Config.FWA_LIMITOFWEAK)
+					else if (_players.size() <= Settings.current().boss().limitOfWeak())
 						npcId = 29066; // weak
-					else if (_players.size() >= Config.FWA_LIMITOFNORMAL)
+					else if (_players.size() >= Settings.current().boss().limitOfNormal())
 						npcId = 29068; // strong
 					else
 						npcId = 29067; // normal
@@ -271,35 +271,35 @@ public class AntharasManager extends BossLair
 					_antharas.setIsImmobilized(true);
 					_antharas.setIsInSocialAction(true);
 					
-					_state.setRespawnDate(WorldRandom.current().get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
-							+ Config.FWA_RANDOMINTERVALOFANTHARAS)
-							+ Config.FWA_ACTIVITYTIMEOFANTHARAS);
+					_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfAntharas(), Settings.current().boss().fixIntervalOfAntharas()
+							+ Settings.current().boss().randomIntervalOfAntharas())
+							+ Settings.current().boss().activityTimeOfAntharas());
 					_state.setState(GrandBossState.StateEnum.ALIVE);
 					_state.update();
 					
 					// Setting 1st time of minions spawn task.
-					if (!Config.FWA_OLDANTHARAS)
+					if (!Settings.current().boss().oldAntharas())
 					{
 						int intervalOfBehemoth;
 						int intervalOfBomber;
 						
 						// Interval of minions is decided by the number of players
 						// that invaded the lair.
-						if (_players.size() <= Config.FWA_LIMITOFWEAK) // weak
+						if (_players.size() <= Settings.current().boss().limitOfWeak()) // weak
 						{
-							intervalOfBehemoth = Config.FWA_INTERVALOFBEHEMOTHONWEAK;
-							intervalOfBomber = Config.FWA_INTERVALOFBOMBERONWEAK;
+							intervalOfBehemoth = Settings.current().boss().intervalOfBehemothOnWeak();
+							intervalOfBomber = Settings.current().boss().intervalOfBomberOnWeak();
 						}
-						else if (_players.size() >= Config.FWA_LIMITOFNORMAL) // strong
+						else if (_players.size() >= Settings.current().boss().limitOfNormal()) // strong
 						{
-							intervalOfBehemoth = Config.FWA_INTERVALOFBEHEMOTHONSTRONG;
-							intervalOfBomber = Config.FWA_INTERVALOFBOMBERONSTRONG;
+							intervalOfBehemoth = Settings.current().boss().intervalOfBehemothOnStrong();
+							intervalOfBomber = Settings.current().boss().intervalOfBomberOnStrong();
 						}
 						else
 						// normal
 						{
-							intervalOfBehemoth = Config.FWA_INTERVALOFBEHEMOTHONNORMAL;
-							intervalOfBomber = Config.FWA_INTERVALOFBOMBERONNORMAL;
+							intervalOfBehemoth = Settings.current().boss().intervalOfBehemothOnNormal();
+							intervalOfBomber = Settings.current().boss().intervalOfBomberOnNormal();
 						}
 						
 						// Spawn Behemoth.
@@ -471,7 +471,7 @@ public class AntharasManager extends BossLair
 					_mobiliseTask = ThreadPoolManager.getInstance().schedule(new SetMobilised(_antharas), 16);
 					
 					// Move at random.
-					if (Config.FWA_MOVEATRANDOM)
+					if (Settings.current().boss().moveAtRandom())
 					{
 						L2CharPosition pos =
 								new L2CharPosition(WorldRandom.current().get(175000, 178500), WorldRandom.current().get(112400, 116000), -7707, 0);
@@ -482,7 +482,7 @@ public class AntharasManager extends BossLair
 					// Set delete task.
 					_activityTimeEndTask =
 							ThreadPoolManager.getInstance().schedule(new ActivityTimeEnd(),
-									Config.FWA_ACTIVITYTIMEOFANTHARAS);
+									Settings.current().boss().activityTimeOfAntharas());
 					
 					if (_socialTask != null)
 					{
@@ -521,7 +521,7 @@ public class AntharasManager extends BossLair
 				tempSpawn.setLocz(-7709);
 				tempSpawn.setHeading(0);
 				tempSpawn.setAmount(1);
-				tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+				tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 				SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 				
 				tempSpawn.setInstanceId(_instanceId);
@@ -575,7 +575,7 @@ public class AntharasManager extends BossLair
 				tempSpawn.setLocz(-7709);
 				tempSpawn.setHeading(0);
 				tempSpawn.setAmount(1);
-				tempSpawn.setRespawnDelay(Config.FWA_ACTIVITYTIMEOFANTHARAS * 2);
+				tempSpawn.setRespawnDelay(Settings.current().boss().activityTimeOfAntharas() * 2);
 				SpawnTable.getInstance().addNewSpawn(tempSpawn, false);
 				tempSpawn.setInstanceId(_instanceId);
 				// Do spawn.
@@ -732,8 +732,8 @@ public class AntharasManager extends BossLair
 		//init state of Antharas's lair.
 		if (!_state.getState().equals(GrandBossState.StateEnum.INTERVAL))
 		{
-			_state.setRespawnDate(WorldRandom.current().get(Config.FWA_FIXINTERVALOFANTHARAS, Config.FWA_FIXINTERVALOFANTHARAS
-					+ Config.FWA_RANDOMINTERVALOFANTHARAS));
+			_state.setRespawnDate(WorldRandom.current().get(Settings.current().boss().fixIntervalOfAntharas(), Settings.current().boss().fixIntervalOfAntharas()
+					+ Settings.current().boss().randomIntervalOfAntharas()));
 			_state.setState(GrandBossState.StateEnum.INTERVAL);
 			_state.update();
 		}

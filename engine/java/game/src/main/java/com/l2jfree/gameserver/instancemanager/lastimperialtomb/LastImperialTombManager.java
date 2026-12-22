@@ -21,7 +21,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.datatables.DoorTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -190,8 +189,8 @@ public class LastImperialTombManager extends BossLair
 				if (pc.getParty().getCommandChannel() != null)
 				{
 					if (pc.getParty().getCommandChannel().getChannelLeader() == pc
-							&& pc.getParty().getCommandChannel().getPartys().size() >= Config.LIT_MIN_PARTY_CNT
-							&& pc.getParty().getCommandChannel().getPartys().size() <= Config.LIT_MAX_PARTY_CNT
+							&& pc.getParty().getCommandChannel().getPartys().size() >= Settings.current().boss().minPartyCount()
+							&& pc.getParty().getCommandChannel().getPartys().size() <= Settings.current().boss().maxPartyCount()
 							&& pc.getInventory().getInventoryItemCount(SCROLL, -1) >= 1)
 						return true;
 				}
@@ -221,7 +220,7 @@ public class LastImperialTombManager extends BossLair
 			return false;
 		}
 		
-		if (_partyLeaders.size() < Config.LIT_MAX_PARTY_CNT)
+		if (_partyLeaders.size() < Settings.current().boss().maxPartyCount())
 		{
 			if (pc.getParty() != null)
 			{
@@ -273,7 +272,7 @@ public class LastImperialTombManager extends BossLair
 			return false;
 		}
 		
-		if (_registedPlayers.size() < Config.LIT_MAX_PLAYER_CNT)
+		if (_registedPlayers.size() < Settings.current().boss().maxPlayerCount())
 			if (pc.getInventory().getInventoryItemCount(SCROLL, -1) >= 1)
 				return true;
 		
@@ -302,7 +301,7 @@ public class LastImperialTombManager extends BossLair
 				if (_partyLeaders.size() == 1)
 					_RegistrationTimeInfoTask =
 							ThreadPoolManager.getInstance().schedule(
-									new AnnouncementRegstrationInfo(npc, Config.LIT_REGISTRATION_TIME * 60000), 1000);
+									new AnnouncementRegstrationInfo(npc, Settings.current().boss().registrationTime() * 60000), 1000);
 				break;
 			case 2:
 				if (_registedPlayers.contains(pc))
@@ -311,7 +310,7 @@ public class LastImperialTombManager extends BossLair
 				if (_registedPlayers.size() == 1)
 					_RegistrationTimeInfoTask =
 							ThreadPoolManager.getInstance().schedule(
-									new AnnouncementRegstrationInfo(npc, Config.LIT_REGISTRATION_TIME * 60000), 1000);
+									new AnnouncementRegstrationInfo(npc, Settings.current().boss().registrationTime() * 60000), 1000);
 				break;
 			default:
 				_log.warn("LastImperialTombManager: Invalid Registration Mode!");
@@ -323,7 +322,7 @@ public class LastImperialTombManager extends BossLair
 	{
 		CreatureSay cs = null;
 		
-		if (remaining == (Config.LIT_REGISTRATION_TIME * 60000))
+		if (remaining == (Settings.current().boss().registrationTime() * 60000))
 		{
 			cs =
 					new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -346,11 +345,11 @@ public class LastImperialTombManager extends BossLair
 					case 1:
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										"For entrance, at least " + Config.LIT_MIN_PARTY_CNT + " parties are needed.");
+										"For entrance, at least " + Settings.current().boss().minPartyCount() + " parties are needed.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										Config.LIT_MAX_PARTY_CNT + " is the maximum party count.");
+										Settings.current().boss().maxPartyCount() + " is the maximum party count.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -360,11 +359,11 @@ public class LastImperialTombManager extends BossLair
 					case 2:
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										"For entrance, at least " + Config.LIT_MIN_PLAYER_CNT + " people are needed.");
+										"For entrance, at least " + Settings.current().boss().minPlayerCount() + " people are needed.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										Config.LIT_MAX_PLAYER_CNT + " is the capacity.");
+										Settings.current().boss().maxPlayerCount() + " is the capacity.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -392,11 +391,11 @@ public class LastImperialTombManager extends BossLair
 					case 1:
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										"For entrance, at least " + Config.LIT_MIN_PARTY_CNT + " parties are needed.");
+										"For entrance, at least " + Settings.current().boss().minPartyCount() + " parties are needed.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										Config.LIT_MAX_PARTY_CNT + " is the maximum party count.");
+										Settings.current().boss().maxPartyCount() + " is the maximum party count.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -406,11 +405,11 @@ public class LastImperialTombManager extends BossLair
 					case 2:
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										"For entrance, at least " + Config.LIT_MIN_PLAYER_CNT + " people are needed.");
+										"For entrance, at least " + Settings.current().boss().minPlayerCount() + " people are needed.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
-										Config.LIT_MAX_PLAYER_CNT + " is the capacity.");
+										Settings.current().boss().maxPlayerCount() + " is the capacity.");
 						npc.broadcastPacket(cs);
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -436,8 +435,8 @@ public class LastImperialTombManager extends BossLair
 			switch (Settings.current().lastImperialTomb().registrationMode())
 			{
 				case 1:
-					if ((_partyLeaders.size() < Config.LIT_MIN_PARTY_CNT)
-							|| (_partyLeaders.size() > Config.LIT_MAX_PARTY_CNT))
+					if ((_partyLeaders.size() < Settings.current().boss().minPartyCount())
+							|| (_partyLeaders.size() > Settings.current().boss().maxPartyCount()))
 					{
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -447,8 +446,8 @@ public class LastImperialTombManager extends BossLair
 					}
 					break;
 				case 2:
-					if ((_registedPlayers.size() < Config.LIT_MIN_PLAYER_CNT)
-							|| (_registedPlayers.size() > Config.LIT_MAX_PLAYER_CNT))
+					if ((_registedPlayers.size() < Settings.current().boss().minPlayerCount())
+							|| (_registedPlayers.size() > Settings.current().boss().maxPlayerCount()))
 					{
 						cs =
 								new CreatureSay(npc.getObjectId(), SystemChatChannelId.Chat_Shout, npc.getName(),
@@ -498,7 +497,7 @@ public class LastImperialTombManager extends BossLair
 		if (_CheckTimeUpTask != null)
 			_CheckTimeUpTask.cancel(true);
 		_CheckTimeUpTask =
-				ThreadPoolManager.getInstance().schedule(new CheckTimeUp(Config.LIT_TIME_LIMIT * 60000), 15000);
+				ThreadPoolManager.getInstance().schedule(new CheckTimeUp(Settings.current().boss().timeLimit() * 60000), 15000);
 	}
 	
 	// Invade to tomb. when registration mode is command channel.

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
@@ -163,7 +164,7 @@ final class GeoEngine extends GeoData
 					Region regionGeo = _regions.get(region);
 					if (regionGeo == null)
 					{
-						if (Config.DEGUG_DOOR_GEODATA)
+						if (Settings.current().geodata().debugDoorGeodata())
 							_log.info("GeoEngine: Door: " + door.getDoorId() + " has no geodata!");
 						continue;
 					}
@@ -797,7 +798,7 @@ final class GeoEngine extends GeoData
 			// Force O/S to Loads this buffer's content into physical memory.
 			// it is not guarantee, because the underlying operating system may
 			// have paged out some of the buffer's data
-			if (Config.FORCE_GEODATA)
+			if (Settings.current().geodata().forceGeoData())
 				geo = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, size).load();
 			else
 				geo = roChannel.map(FileChannel.MapMode.READ_ONLY, 0, size);

@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -66,7 +66,7 @@ public class RequestBypassToServer extends L2ClientPacket
 			case Bypass.Admin admin -> AdminCommandHandler.getInstance().useAdminCommand(activeChar, admin.command());
 			case Bypass.ComeHere call ->
 			{
-				if (activeChar.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+				if (activeChar.getAccessLevel() >= Settings.current().gm().accessLevel())
 					comeHere(activeChar);
 			}
 			case Bypass.ShowClanInfo info ->
@@ -141,7 +141,7 @@ public class RequestBypassToServer extends L2ClientPacket
 	{
 		if (clan == null)
 			return false;
-		if (player.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+		if (player.getAccessLevel() >= Settings.current().gm().accessLevel())
 			return true;
 		int allyId = player.getAllyId();
 		return allyId > 0 && allyId == clan.getAllyId();

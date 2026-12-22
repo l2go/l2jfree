@@ -14,12 +14,12 @@
  */
 package com.l2jfree.gameserver.handler.chat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
+import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
@@ -67,7 +67,7 @@ public class ChatHero implements IChatHandler
 		if (canSpeak)
 		{
 			String name =
-					(activeChar.isGM() && Config.GM_NAME_HAS_BRACELETS) ? "[GM]" + activeChar.getName() : activeChar
+					(activeChar.isGM() && Settings.current().gm().gmBracelets()) ? "[GM]" + activeChar.getName() : activeChar
 							.getName();
 			
 			CreatureSay cs = new CreatureSay(activeChar.getObjectId(), chatType, name, text);

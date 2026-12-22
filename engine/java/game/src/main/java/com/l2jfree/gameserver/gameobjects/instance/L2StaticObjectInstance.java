@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -251,7 +250,7 @@ public class L2StaticObjectInstance extends L2Creature
 		if (player == null)
 			return;
 		
-		if (player.getAccessLevel() >= Config.GM_ACCESSLEVEL)
+		if (player.getAccessLevel() >= Settings.current().gm().accessLevel())
 		{
 			player.setTarget(this);
 			

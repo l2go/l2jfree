@@ -205,7 +205,7 @@ public final class GameServer extends L2AutoInitialization
 		SQLQueue.getInstance();
 		
 		GeoData.getInstance();
-		if (Config.GEODATA >= 2)
+		if (Settings.current().geodata().geoData() >= 2)
 			PathFinding.getInstance();
 		
 		StaticObjects.getInstance();

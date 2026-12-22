@@ -14,9 +14,9 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.clan.L2Clan;
@@ -70,6 +70,6 @@ public class L2CastleDoormenInstance extends L2DoormenInstance
 	@Override
 	protected final boolean isUnderSiege()
 	{
-		return (!Config.SIEGE_GATE_CONTROL && getCastle().getSiege().getIsInProgress());
+		return (!Settings.current().siege().allowGateControl() && getCastle().getSiege().getIsInProgress());
 	}
 }

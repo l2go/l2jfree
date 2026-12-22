@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.stat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -70,7 +69,7 @@ public class PlayerStat extends PlayableStat
 		L2Player activeChar = getActiveChar();
 		
 		//Player is Gm and acces level is below or equal to GM_DONT_TAKE_EXPSP and is in party, don't give Xp
-		if (getActiveChar().isGM() && getActiveChar().getAccessLevel() <= Config.GM_DONT_TAKE_EXPSP
+		if (getActiveChar().isGM() && getActiveChar().getAccessLevel() <= Settings.current().gm().dontGiveExpSp()
 				&& getActiveChar().isInParty())
 			return false;
 		
@@ -112,7 +111,7 @@ public class PlayerStat extends PlayableStat
 		float ratioTakenByPet = 0;
 		//Player is Gm and acces level is below or equal to GM_DONT_TAKE_EXPSP and is in party, don't give Xp/Sp
 		L2Player activeChar = getActiveChar();
-		if (activeChar.isGM() && activeChar.getAccessLevel() <= Config.GM_DONT_TAKE_EXPSP && activeChar.isInParty())
+		if (activeChar.isGM() && activeChar.getAccessLevel() <= Settings.current().gm().dontGiveExpSp() && activeChar.isInParty())
 			return false;
 		
 		

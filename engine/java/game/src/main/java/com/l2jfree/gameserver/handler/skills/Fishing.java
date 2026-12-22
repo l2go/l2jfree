@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver.handler.skills;
 
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -102,10 +101,10 @@ public class Fishing implements ISkillHandler
 		
 		int z = water.getMaxZ(x, y, activeChar.getZ());
 		
-		if (Config.GEODATA > 0
+		if (Settings.current().geodata().geoData() > 0
 				&& !GeoData.getInstance().canSeeTarget(activeChar.getX(), activeChar.getY(), activeChar.getZ(), x, y,
 						z, activeChar.getInstanceId())
-				|| (Config.GEODATA == 0 && (Util.calculateDistance(activeChar.getX(), activeChar.getY(),
+				|| (Settings.current().geodata().geoData() == 0 && (Util.calculateDistance(activeChar.getX(), activeChar.getY(),
 						activeChar.getZ(), x, y, z, true) > d * 1.73)))
 		{
 			player.sendPacket(SystemMessageId.CANNOT_FISH_HERE);

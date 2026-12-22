@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.model.items.templates;
 import com.l2jfree.gameserver.settings.Settings;
 import org.apache.commons.lang3.ArrayUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
@@ -576,7 +575,7 @@ public abstract class L2Item implements FuncOwner
 	
 	public boolean checkCondition(L2Creature activeChar, L2Object target, boolean sendMessage)
 	{
-		if (activeChar instanceof L2Player && activeChar.getActingPlayer().isGM() && !Config.GM_ITEM_RESTRICTION)
+		if (activeChar instanceof L2Player && activeChar.getActingPlayer().isGM() && !Settings.current().gm().itemRestriction())
 			return true;
 		
 		for (Condition preCondition : _preConditions)

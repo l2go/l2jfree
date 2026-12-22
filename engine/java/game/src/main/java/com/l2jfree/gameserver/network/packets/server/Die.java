@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Attackable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -26,6 +25,7 @@ import com.l2jfree.gameserver.model.clan.L2SiegeClan;
 import com.l2jfree.gameserver.model.entity.AbstractSiege;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * sample
@@ -72,7 +72,7 @@ public class Die extends L2ServerPacket
 				_showClanhall = 0;
 				_showCastle = 0;
 				_showFlag = 0;
-				if (player.getAccessLevel() >= Config.GM_FIXED)
+				if (player.getAccessLevel() >= Settings.current().gm().resurectFixed())
 					_showFeather = 1;
 				else
 					_showFeather = 0;
@@ -118,7 +118,7 @@ public class Die extends L2ServerPacket
 				_showFortress = 0;
 			}
 			
-			if (player.getAccessLevel() >= Config.GM_FIXED
+			if (player.getAccessLevel() >= Settings.current().gm().resurectFixed()
 					|| player.getInventory().getItemByItemId(FEATHER_OF_BLESSING_1) != null
 					|| player.getInventory().getItemByItemId(FEATHER_OF_BLESSING_2) != null
 					|| player.getInventory().getItemByItemId(PHOENIX_FEATHER) != null)

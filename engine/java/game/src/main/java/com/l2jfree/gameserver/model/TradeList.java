@@ -23,7 +23,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -388,7 +387,7 @@ public class TradeList
 			return null;
 		}
 		
-		if (!(item.isTradeable() || getOwner().isGM() && Config.GM_TRADE_RESTRICTED_ITEMS)
+		if (!(item.isTradeable() || getOwner().isGM() && Settings.current().gm().tradeRestrictedItems())
 				|| item.getItemType() == L2EtcItemType.QUEST)
 			return null;
 		
@@ -452,7 +451,7 @@ public class TradeList
 				return null;
 		}
 		
-		if (!(item.isTradeable() || getOwner().isGM() && Config.GM_TRADE_RESTRICTED_ITEMS)
+		if (!(item.isTradeable() || getOwner().isGM() && Settings.current().gm().tradeRestrictedItems())
 				|| item.getItemType() == L2EtcItemType.QUEST)
 			return null;
 		

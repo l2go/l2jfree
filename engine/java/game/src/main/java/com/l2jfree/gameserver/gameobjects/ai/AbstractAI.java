@@ -19,6 +19,7 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_C
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_FOLLOW;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.util.function.BiPredicate;
 
 import org.slf4j.Logger;
@@ -237,7 +238,7 @@ public abstract class AbstractAI implements Ctrl
 	 * Whether the sight rule of 3.3.2 still holds for a decision prepared earlier. It is a seam because
 	 * {@code GeoData.getInstance()} cannot be built in a test without the bug log of a datapack.
 	 */
-	static BiPredicate<L2Creature, L2Object> sight = (actor, target) -> Config.GEODATA <= 0
+	static BiPredicate<L2Creature, L2Object> sight = (actor, target) -> Settings.current().geodata().geoData() <= 0
 			|| !(target instanceof L2Creature) || GeoData.getInstance().canSeeTarget(actor, target);
 	
 	/**

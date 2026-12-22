@@ -135,7 +135,7 @@ public class Say2 extends L2ClientPacket
 			case Chat_Normal:
 			case Chat_Shout:
 			case Chat_Market:
-				if (!Config.GM_ALLOW_CHAT_INVISIBLE && activeChar.getAppearance().isInvisible())
+				if (!Settings.current().gm().chatInvisible() && activeChar.getAppearance().isInvisible())
 				{
 					requestFailed(SystemMessageId.NOT_CHAT_WHILE_INVISIBLE);
 					return;

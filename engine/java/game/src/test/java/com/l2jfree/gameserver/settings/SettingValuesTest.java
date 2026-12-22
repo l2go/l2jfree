@@ -59,4 +59,17 @@ class SettingValuesTest
 		assertThat(Positive.or("-3", 50)).isEqualTo(50);
 		assertThat(Positive.or(null, 50)).isEqualTo(50);
 	}
+	
+	@Test
+	void theSiegeTimesKeepTheNamedPartsAndCountTheAfternoonFromNoon()
+	{
+		SiegeTimes times = SiegeTimes.parse("day,hour", "9,21");
+		
+		assertThat(times.choices()).containsExactly("day", "hour");
+		assertThat(times.morning()).containsExactly(9);
+		assertThat(times.afternoon()).containsExactly(9);
+		assertThat(SiegeTimes.parse("hour", "10").choices()).containsExactly("hour");
+		assertThat(SiegeTimes.parse("hour", "").choices()).isEmpty();
+		assertThat(SiegeTimes.parse("", "").choices()).isEmpty();
+	}
 }
