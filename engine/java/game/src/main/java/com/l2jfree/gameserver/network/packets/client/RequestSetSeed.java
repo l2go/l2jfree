@@ -133,7 +133,7 @@ public record RequestSetSeed(int manorId, Seed[] items)
 		List<SeedProduction> seeds = new ArrayList<SeedProduction>(items.length);
 		for (Seed i : items)
 		{
-			SeedProduction s = i.getSeed();
+			SeedProduction s = i.getSeed(manorId);
 			if (s == null)
 			{
 				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
@@ -162,7 +162,7 @@ public record RequestSetSeed(int manorId, Seed[] items)
 			_price = p;
 		}
 		
-		public SeedProduction getSeed()
+		public SeedProduction getSeed(int manorId)
 		{
 			L2Manor manor = L2Manor.getInstance();
 			if (!manor.getSeedsForCastle(manorId).contains(_itemId))

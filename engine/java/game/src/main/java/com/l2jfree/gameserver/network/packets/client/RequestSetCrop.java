@@ -130,7 +130,7 @@ public record RequestSetCrop(int manorId, Crop[] items)
 		List<CropProcure> crops = new ArrayList<CropProcure>(items.length);
 		for (Crop i : items)
 		{
-			CropProcure s = i.getCrop();
+			CropProcure s = i.getCrop(manorId);
 			if (s == null)
 			{
 				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
@@ -161,7 +161,7 @@ public record RequestSetCrop(int manorId, Crop[] items)
 			_type = t;
 		}
 		
-		public CropProcure getCrop()
+		public CropProcure getCrop(int manorId)
 		{
 			if (_type != 1 && _type != 2)
 				return null;

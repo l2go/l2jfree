@@ -411,7 +411,7 @@ public record RequestBuyItem(int listId, Item[] items)
 		}
 	}
 	
-	private boolean canShop(Session session, session, Session session, L2Player player, L2Merchant target)
+	private boolean canShop(Session session, L2Player player, L2Merchant target)
 	{
 		if (player.isGM())
 			return true;

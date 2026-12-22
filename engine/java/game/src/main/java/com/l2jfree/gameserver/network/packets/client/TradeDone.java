@@ -59,7 +59,7 @@ public record TradeDone(int response)
 		if (trade == null)
 		{
 			if (_log.isDebugEnabled())
-				_log.warn("player.getTradeList == null in " + getType() + " for player " + player.getName());
+				_log.warn("player.getTradeList == null in TradeDone for player " + player.getName());
 			session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 			return;
 		}
