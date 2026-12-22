@@ -581,8 +581,8 @@ public final class Config
 				}
 			}
 			
-			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("internal", Config.INTERNAL_HOSTNAME);
-			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("external", Config.EXTERNAL_HOSTNAME);
+			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("internal", Settings.current().server().internalHostname());
+			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("external", Settings.current().server().externalHostname());
 		}
 		catch (Exception e)
 		{
