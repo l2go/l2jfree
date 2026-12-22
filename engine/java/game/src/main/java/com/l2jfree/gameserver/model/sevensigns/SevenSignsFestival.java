@@ -70,7 +70,7 @@ import com.l2jfree.util.L2Timer;
 // FIXME: Archer mobs should target healer characters over other party members.
 public class SevenSignsFestival implements SpawnListener
 {
-	protected static Logger _log = LoggerFactory.getLogger(SevenSignsFestival.class);
+	protected static final Logger _log = LoggerFactory.getLogger(SevenSignsFestival.class);
 	
 	private static final String GET_CLAN_NAME =
 			"SELECT name FROM clan WHERE id = (SELECT clan_id FROM player WHERE name = ?)";

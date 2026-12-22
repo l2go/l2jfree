@@ -72,7 +72,7 @@ import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
  */
 public class AutoSpawnManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(AutoSpawnManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(AutoSpawnManager.class);
 	
 	private static final int DEFAULT_INITIAL_SPAWN = 30000; // 30 seconds after registration
 	private static final int DEFAULT_RESPAWN = 3600000; //1 hour in millisecs

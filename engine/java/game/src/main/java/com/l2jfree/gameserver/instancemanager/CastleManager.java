@@ -36,7 +36,7 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
 
 public class CastleManager implements InstanceListManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(CastleManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(CastleManager.class);
 	
 	private Map<Integer, Castle> _castles;
 	

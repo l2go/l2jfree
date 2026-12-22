@@ -35,9 +35,9 @@ public class FishTable
 {
 	private final static Logger _log = LoggerFactory.getLogger(SkillTreeTable.class);
 	
-	private static List<FishData> _fishsNormal;
-	private static List<FishData> _fishsEasy;
-	private static List<FishData> _fishsHard;
+	private List<FishData> _fishsNormal;
+	private List<FishData> _fishsEasy;
+	private List<FishData> _fishsHard;
 	
 	public static FishTable getInstance()
 	{

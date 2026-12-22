@@ -76,7 +76,7 @@ public final class SkillTable
 		}
 	}
 	
-	private static SkillInfo[][] SKILL_INFOS = new SkillInfo[0][];
+	private SkillInfo[][] SKILL_INFOS = new SkillInfo[0][];
 	
 	private final L2Skill[][] _skillTable;
 	private final int[] _maxLevels;

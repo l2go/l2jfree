@@ -52,7 +52,7 @@ import com.l2jfree.gameserver.templates.StatsSet;
 
 public class SevenSigns
 {
-	protected static Logger _log = LoggerFactory.getLogger(SevenSigns.class);
+	protected static final Logger _log = LoggerFactory.getLogger(SevenSigns.class);
 	
 	// Basic Seven Signs Constants \\
 	public static final String SEVEN_SIGNS_DATA_FILE = "config/signs.properties";
@@ -140,17 +140,17 @@ public class SevenSigns
 	private final Map<Integer, Integer> _signsDuskSealTotals;
 	private final Map<Integer, Integer> _signsDawnSealTotals;
 	
-	private static AutoSpawnInstance _merchantSpawn;
-	private static AutoSpawnInstance _blacksmithSpawn;
-	private static AutoSpawnInstance _spiritInSpawn;
-	private static AutoSpawnInstance _spiritOutSpawn;
-	private static AutoSpawnInstance _lilithSpawn;
-	private static AutoSpawnInstance _anakimSpawn;
-	private static AutoSpawnInstance _crestofdawnspawn;
-	private static AutoSpawnInstance _crestofduskspawn;
-	private static Map<Integer, AutoSpawnInstance> _oratorSpawns;
-	private static Map<Integer, AutoSpawnInstance> _preacherSpawns;
-	private static Map<Integer, AutoSpawnInstance> _marketeerSpawns;
+	private AutoSpawnInstance _merchantSpawn;
+	private AutoSpawnInstance _blacksmithSpawn;
+	private AutoSpawnInstance _spiritInSpawn;
+	private AutoSpawnInstance _spiritOutSpawn;
+	private AutoSpawnInstance _lilithSpawn;
+	private AutoSpawnInstance _anakimSpawn;
+	private AutoSpawnInstance _crestofdawnspawn;
+	private AutoSpawnInstance _crestofduskspawn;
+	private Map<Integer, AutoSpawnInstance> _oratorSpawns;
+	private Map<Integer, AutoSpawnInstance> _preacherSpawns;
+	private Map<Integer, AutoSpawnInstance> _marketeerSpawns;
 	
 	private SevenSigns()
 	{
