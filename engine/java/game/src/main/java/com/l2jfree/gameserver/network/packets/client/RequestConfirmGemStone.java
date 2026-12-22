@@ -14,6 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import static com.l2jfree.gameserver.network.packets.client.AugmentRules.*;
+
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -23,49 +27,41 @@ import com.l2jfree.gameserver.network.packets.server.ExPutCommissionResultForVar
  * Format:(ch) dddd
  * @author  -Wooden-
  */
-public final class RequestConfirmGemStone extends AbstractRefinePacket
+public record RequestConfirmGemStone(int targetItemObjId, int refinerItemObjId, int gemstoneItemObjId, long gemStoneCount)
 {
-	private static final String _C__D0_2B_REQUESTCONFIRMGEMSTONE = "[C] D0:2B RequestConfirmGemStone";
-	
-	private int _targetItemObjId;
-	private int _refinerItemObjId;
-	private int _gemstoneItemObjId;
-	private long _gemStoneCount;
-	
-	@Override
-	protected void readImpl()
+	public static RequestConfirmGemStone read(PacketReader in)
 	{
-		_targetItemObjId = readD();
-		_refinerItemObjId = readD();
-		_gemstoneItemObjId = readD();
-		_gemStoneCount = readCompQ();
+		int targetItemObjId = in.readD();
+		int refinerItemObjId = in.readD();
+		int gemstoneItemObjId = in.readD();
+		long gemStoneCount = in.readQ();
+		return new RequestConfirmGemStone(targetItemObjId, refinerItemObjId, gemstoneItemObjId, gemStoneCount);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(_targetItemObjId);
-		L2ItemInstance refinerItem = activeChar.getInventory().getItemByObjectId(_refinerItemObjId);
-		L2ItemInstance gemStoneItem = activeChar.getInventory().getItemByObjectId(_gemstoneItemObjId);
+		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(targetItemObjId);
+		L2ItemInstance refinerItem = activeChar.getInventory().getItemByObjectId(refinerItemObjId);
+		L2ItemInstance gemStoneItem = activeChar.getInventory().getItemByObjectId(gemstoneItemObjId);
 		if (targetItem == null || refinerItem == null || gemStoneItem == null)
 		{
-			requestFailed(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
+			session.fail(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
 			return;
 		}
 		
 		if (!isValid(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		// Make sure the item is a gemstone
 		if (!isValid(activeChar, targetItem, refinerItem, gemStoneItem))
 		{
-			requestFailed(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
+			session.fail(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
 			return;
 		}
 		
@@ -74,22 +70,16 @@ public final class RequestConfirmGemStone extends AbstractRefinePacket
 		if (ls == null)
 			return;
 		
-		if (_gemStoneCount != getGemStoneCount(targetItem.getItem().getItemGrade(), ls.getGrade()))
+		if (gemStoneCount != getGemStoneCount(targetItem.getItem().getItemGrade(), ls.getGrade()))
 		{
-			requestFailed(SystemMessageId.GEMSTONE_QUANTITY_IS_INCORRECT);
+			session.fail(SystemMessageId.GEMSTONE_QUANTITY_IS_INCORRECT);
 			return;
 		}
 		
-		sendPacket(new ExPutCommissionResultForVariationMake(_gemstoneItemObjId, _gemStoneCount,
+		session.send(new ExPutCommissionResultForVariationMake(gemstoneItemObjId, gemStoneCount,
 				gemStoneItem.getItemId()));
-		sendPacket(SystemMessageId.PRESS_THE_AUGMENT_BUTTON_TO_BEGIN);
+		session.send(SystemMessageId.PRESS_THE_AUGMENT_BUTTON_TO_BEGIN);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2B_REQUESTCONFIRMGEMSTONE;
+		session.actionFailed();
 	}
 }

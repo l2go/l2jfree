@@ -17,7 +17,6 @@ package com.l2jfree.gameserver.model;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
@@ -33,7 +32,7 @@ public class L2Request
 	protected L2Player _partner;
 	protected boolean _isRequestor;
 	protected boolean _isAnswerer;
-	protected L2ClientPacket _requestPacket;
+	protected Object _requestPacket;
 	
 	public L2Request(L2Player player)
 	{
@@ -67,7 +66,7 @@ public class L2Request
 	/**
 	 * Set the packet incomed from requestor.<BR><BR>
 	 */
-	private synchronized void setRequestPacket(L2ClientPacket packet)
+	private synchronized void setRequestPacket(Object packet)
 	{
 		_requestPacket = packet;
 	}
@@ -75,7 +74,7 @@ public class L2Request
 	/**
 	 * Return the packet originally incomed from requestor.<BR><BR>
 	 */
-	public L2ClientPacket getRequestPacket()
+	public Object getRequestPacket()
 	{
 		return _requestPacket;
 	}
@@ -83,7 +82,7 @@ public class L2Request
 	/**
 	 * Checks if request can be made and in success case puts both PC on request state.<BR><BR>
 	 */
-	public synchronized boolean setRequest(L2Player partner, L2ClientPacket packet)
+	public synchronized boolean setRequest(L2Player partner, Object packet)
 	{
 		if (partner == null)
 		{

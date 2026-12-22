@@ -24,23 +24,26 @@ import com.l2jfree.gameserver.model.items.templates.L2Armor;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 
-public abstract class AbstractRefinePacket extends L2ClientPacket
+public final class AugmentRules
 {
+	private AugmentRules()
+	{
+	}
+	
 	public static final int GRADE_NONE = 0;
 	public static final int GRADE_MID = 1;
 	public static final int GRADE_HIGH = 2;
 	public static final int GRADE_TOP = 3;
 	public static final int GRADE_ACC = 4; // Accessory LS
 	
-	protected static final int GEMSTONE_D = 2130;
-	protected static final int GEMSTONE_C = 2131;
-	protected static final int GEMSTONE_B = 2132;
+	static final int GEMSTONE_D = 2130;
+	static final int GEMSTONE_C = 2131;
+	static final int GEMSTONE_B = 2132;
 	
 	private static final Map<Integer, LifeStone> _lifeStones = new ConcurrentHashMap<Integer, LifeStone>();
 	
-	protected static final class LifeStone
+	static final class LifeStone
 	{
 		// lifestone level to player level table
 		private static final int[] LEVELS = { 46, 49, 52, 55, 58, 61, 64, 67, 70, 76, 80, 82, 84 };
@@ -161,7 +164,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 		_lifeStones.put(14169, new LifeStone(GRADE_TOP, 12));
 	}
 	
-	protected static final LifeStone getLifeStone(int itemId)
+	static final LifeStone getLifeStone(int itemId)
 	{
 		return _lifeStones.get(itemId);
 	}
@@ -169,7 +172,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	/**
 	 * Checks player, source item, lifestone and gemstone validity for augmentation process
 	 */
-	protected static final boolean isValid(L2Player player, L2ItemInstance item, L2ItemInstance refinerItem,
+	static final boolean isValid(L2Player player, L2ItemInstance item, L2ItemInstance refinerItem,
 			L2ItemInstance gemStones)
 	{
 		if (!isValid(player, item, refinerItem))
@@ -198,7 +201,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	/**
 	 * Checks player, source item and lifestone validity for augmentation process
 	 */
-	protected static final boolean isValid(L2Player player, L2ItemInstance item, L2ItemInstance refinerItem)
+	static final boolean isValid(L2Player player, L2ItemInstance item, L2ItemInstance refinerItem)
 	{
 		if (!isValid(player, item))
 			return false;
@@ -229,7 +232,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	/**
 	 * Check both player and source item conditions for augmentation process
 	 */
-	protected static final boolean isValid(L2Player player, L2ItemInstance item)
+	static final boolean isValid(L2Player player, L2ItemInstance item)
 	{
 		
 		// Item must belong to owner
@@ -301,7 +304,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	/**
 	 * Check if player's conditions valid for augmentation process
 	 */
-	protected static final boolean isValid(L2Player player)
+	static final boolean isValid(L2Player player)
 	{
 		if (player.getPrivateStoreType() != L2Player.STORE_PRIVATE_NONE)
 		{
@@ -344,7 +347,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	/**
 	 * Returns GemStone itemId based on item grade
 	 */
-	protected static final int getGemStoneId(int itemGrade)
+	static final int getGemStoneId(int itemGrade)
 	{
 		switch (itemGrade)
 		{
@@ -366,7 +369,7 @@ public abstract class AbstractRefinePacket extends L2ClientPacket
 	 * Returns GemStone count based on item grade and lifestone grade
 	 * (different for weapon and accessory augmentation)
 	 */
-	protected static final int getGemStoneCount(int itemGrade, int lifeStoneGrade)
+	static final int getGemStoneCount(int itemGrade, int lifeStoneGrade)
 	{
 		switch (lifeStoneGrade)
 		{

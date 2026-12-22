@@ -14,6 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import static com.l2jfree.gameserver.network.packets.client.EnchantRules.*;
+
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.world.L2World;
@@ -24,32 +28,28 @@ import com.l2jfree.gameserver.network.packets.server.ExPutEnchantSupportItemResu
  * @author evill33t
  * 
  */
-public class RequestExTryToPutEnchantSupportItem extends AbstractEnchantPacket
+public record RequestExTryToPutEnchantSupportItem(int supportObjectId, int enchantObjectId)
 {
 	private static final String _C__D0_80_REQUESTEXTRYTOPUTENCHANTSUPPORTITEM =
 			"[C] D0 50 RequestExTryToPutEnchantSupportItem";
 	
-	private int _supportObjectId;
-	private int _enchantObjectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExTryToPutEnchantSupportItem read(PacketReader in)
 	{
-		_supportObjectId = readD();
-		_enchantObjectId = readD();
+		int supportObjectId = in.readD();
+		int enchantObjectId = in.readD();
+		return new RequestExTryToPutEnchantSupportItem(supportObjectId, enchantObjectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.isEnchanting())
 		{
-			L2ItemInstance item = (L2ItemInstance)L2World.getInstance().findObject(_enchantObjectId);
-			L2ItemInstance support = (L2ItemInstance)L2World.getInstance().findObject(_supportObjectId);
+			L2ItemInstance item = (L2ItemInstance)L2World.getInstance().findObject(enchantObjectId);
+			L2ItemInstance support = (L2ItemInstance)L2World.getInstance().findObject(supportObjectId);
 			
 			if (item == null || support == null)
 				return;
@@ -64,13 +64,7 @@ public class RequestExTryToPutEnchantSupportItem extends AbstractEnchantPacket
 				return;
 			}
 			activeChar.setActiveEnchantSupportItem(support);
-			activeChar.sendPacket(new ExPutEnchantSupportItemResult(_supportObjectId));
+			activeChar.sendPacket(new ExPutEnchantSupportItemResult(supportObjectId));
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_80_REQUESTEXTRYTOPUTENCHANTSUPPORTITEM;
 	}
 }

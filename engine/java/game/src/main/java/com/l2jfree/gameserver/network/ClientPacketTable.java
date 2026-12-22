@@ -221,7 +221,7 @@ final class ClientPacketTable
 		inGame.on(0x23, RequestBypassToServer.class, RequestBypassToServer::read, RequestBypassToServer::handle);
 		inGame.on(0x24, RequestBBSwrite.class, RequestBBSwrite::read, RequestBBSwrite::handle);
 		inGame.skip(0x25, "RequestCreatePledge");
-		inGame.on(0x26, RequestJoinPledge::new);
+		inGame.on(0x26, RequestJoinPledge.class, RequestJoinPledge::read, RequestJoinPledge::handle);
 		inGame.on(0x27, RequestAnswerJoinPledge.class, RequestAnswerJoinPledge::read, RequestAnswerJoinPledge::handle);
 		inGame.on(0x28, RequestWithdrawalPledge.class, RequestWithdrawalPledge::read, RequestWithdrawalPledge::handle);
 		inGame.on(0x29, RequestOustPledgeMember.class, RequestOustPledgeMember::read, RequestOustPledgeMember::handle);
@@ -273,7 +273,7 @@ final class ClientPacketTable
 		inGame.skip(0x5b, "StartRotating");
 		inGame.skip(0x5c, "FinishRotating");
 		inGame.on(0x5e, RequestShowBoard.class, RequestShowBoard::read, RequestShowBoard::handle);
-		inGame.on(0x5f, RequestEnchantItem::new);
+		inGame.on(0x5f, RequestEnchantItem.class, RequestEnchantItem::read, RequestEnchantItem::handle);
 		inGame.on(0x60, RequestDestroyItem.class, RequestDestroyItem::read, RequestDestroyItem::handle);
 		inGame.on(0x62, RequestQuestList.class, RequestQuestList::read, RequestQuestList::handle);
 		inGame.on(0x63, RequestQuestAbort.class, RequestQuestAbort::read, RequestQuestAbort::handle);
@@ -310,7 +310,7 @@ final class ClientPacketTable
 		inGame.on(0x89, RequestPetition.class, RequestPetition::read, RequestPetition::handle);
 		inGame.on(0x8a, RequestPetitionCancel.class, RequestPetitionCancel::read, RequestPetitionCancel::handle);
 		inGame.on(0x8b, RequestGmList.class, RequestGmList::read, RequestGmList::handle);
-		inGame.on(0x8c, RequestJoinAlly::new);
+		inGame.on(0x8c, RequestJoinAlly.class, RequestJoinAlly::read, RequestJoinAlly::handle);
 		inGame.on(0x8d, RequestAnswerJoinAlly.class, RequestAnswerJoinAlly::read, RequestAnswerJoinAlly::handle);
 		inGame.on(0x8e, RequestWithdrawAlly.class, RequestWithdrawAlly::read, RequestWithdrawAlly::handle);
 		inGame.on(0x8f, RequestOustAlly.class, RequestOustAlly::read, RequestOustAlly::handle);
@@ -407,9 +407,9 @@ final class ClientPacketTable
 		inGameD0.on(0x23, RequestExRemoveItemAttribute.class, RequestExRemoveItemAttribute::read, RequestExRemoveItemAttribute::handle);
 		inGameD0.on(0x24, RequestSaveInventoryOrder.class, RequestSaveInventoryOrder::read, RequestSaveInventoryOrder::handle);
 		inGameD0.on(0x25, RequestExitPartyMatchingWaitingRoom.class, RequestExitPartyMatchingWaitingRoom::read, RequestExitPartyMatchingWaitingRoom::handle);
-		inGameD0.on(0x26, RequestConfirmTargetItem::new);
-		inGameD0.on(0x27, RequestConfirmRefinerItem::new);
-		inGameD0.on(0x28, RequestConfirmGemStone::new);
+		inGameD0.on(0x26, RequestConfirmTargetItem.class, RequestConfirmTargetItem::read, RequestConfirmTargetItem::handle);
+		inGameD0.on(0x27, RequestConfirmRefinerItem.class, RequestConfirmRefinerItem::read, RequestConfirmRefinerItem::handle);
+		inGameD0.on(0x28, RequestConfirmGemStone.class, RequestConfirmGemStone::read, RequestConfirmGemStone::handle);
 		inGameD0.on(0x29, RequestOlympiadObserverEnd.class, RequestOlympiadObserverEnd::read, RequestOlympiadObserverEnd::handle);
 		inGameD0.on(0x2a, RequestCursedWeaponList.class, RequestCursedWeaponList::read, RequestCursedWeaponList::handle);
 		inGameD0.on(0x2b, RequestCursedWeaponLocation.class, RequestCursedWeaponLocation::read, RequestCursedWeaponLocation::handle);
@@ -433,7 +433,7 @@ final class ClientPacketTable
 		inGameD0.on(0x3e, RequestAllAgitInfo.class, RequestAllAgitInfo::read, RequestAllAgitInfo::handle);
 		inGameD0.on(0x3f, RequestFortressSiegeInfo.class, RequestFortressSiegeInfo::read, RequestFortressSiegeInfo::handle);
 		inGameD0.on(0x40, RequestGetBossRecord.class, RequestGetBossRecord::read, RequestGetBossRecord::handle);
-		inGameD0.on(0x41, RequestRefine::new);
+		inGameD0.on(0x41, RequestRefine.class, RequestRefine::read, RequestRefine::handle);
 		inGameD0.on(0x42, RequestConfirmCancelItem.class, RequestConfirmCancelItem::read, RequestConfirmCancelItem::handle);
 		inGameD0.on(0x43, RequestRefineCancel.class, RequestRefineCancel::read, RequestRefineCancel::handle);
 		inGameD0.on(0x44, RequestExMagicSkillUseGround.class, RequestExMagicSkillUseGround::read, RequestExMagicSkillUseGround::handle);
@@ -443,8 +443,8 @@ final class ClientPacketTable
 		inGameD0.on(0x49, RequestPVPMatchRecord.class, RequestPVPMatchRecord::read, RequestPVPMatchRecord::handle);
 		inGameD0.on(0x4a, SetPrivateStoreWholeMsg.class, SetPrivateStoreWholeMsg::read, SetPrivateStoreWholeMsg::handle);
 		inGameD0.on(0x4b, RequestDispel.class, RequestDispel::read, RequestDispel::handle);
-		inGameD0.on(0x4c, RequestExTryToPutEnchantTargetItem::new);
-		inGameD0.on(0x4d, RequestExTryToPutEnchantSupportItem::new);
+		inGameD0.on(0x4c, RequestExTryToPutEnchantTargetItem.class, RequestExTryToPutEnchantTargetItem::read, RequestExTryToPutEnchantTargetItem::handle);
+		inGameD0.on(0x4d, RequestExTryToPutEnchantSupportItem.class, RequestExTryToPutEnchantSupportItem::read, RequestExTryToPutEnchantSupportItem::handle);
 		inGameD0.on(0x4e, RequestExCancelEnchantItem.class, RequestExCancelEnchantItem::read, RequestExCancelEnchantItem::handle);
 		inGameD0.on(0x4f, RequestChangeNicknameColor.class, RequestChangeNicknameColor::read, RequestChangeNicknameColor::handle);
 		inGameD0.on(0x50, RequestResetNickname.class, RequestResetNickname::read, RequestResetNickname::handle);

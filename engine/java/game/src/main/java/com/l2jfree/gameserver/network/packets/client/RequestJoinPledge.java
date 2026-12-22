@@ -19,80 +19,65 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.AskJoinPledge;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public class RequestJoinPledge extends L2ClientPacket
+/** [C] 24 RequestJoinPledge */
+public record RequestJoinPledge(int objectId, int pledgeType)
 {
-	private static final String _C__24_REQUESTJOINPLEDGE = "[C] 24 RequestJoinPledge";
-	
-	private int _objectId;
-	private int _pledgeType;
-	
-	@Override
-	protected void readImpl()
+	public static RequestJoinPledge read(PacketReader in)
 	{
-		_objectId = readD();
-		_pledgeType = readD();
+		int objectId = in.readD();
+		int pledgeType = in.readD();
+		return new RequestJoinPledge(objectId, pledgeType);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		if (clan == null || !L2Clan.checkPrivileges(activeChar, L2Clan.CP_CL_JOIN_CLAN))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
 		L2Object obj;
-		if (activeChar.getTargetId() == _objectId)
+		if (activeChar.getTargetId() == objectId)
 			obj = activeChar.getTarget();
 		else
-			obj = L2World.getInstance().getPlayer(_objectId);
+			obj = L2World.getInstance().getPlayer(objectId);
 		
 		if (obj == null)
 		{
-			requestFailed(SystemMessageId.FIRST_SELECT_USER_TO_INVITE_TO_CLAN);
+			session.fail(SystemMessageId.FIRST_SELECT_USER_TO_INVITE_TO_CLAN);
 			return;
 		}
 		
 		L2Player target = obj.getActingPlayer();
-		if (!clan.checkClanJoinCondition(activeChar, target, _pledgeType))
+		if (!clan.checkClanJoinCondition(activeChar, target, pledgeType))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (!activeChar.getRequest().setRequest(target, this))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		String _subPledge =
-				(activeChar.getClan().getSubPledge(_pledgeType) != null ? activeChar.getClan()
-						.getSubPledge(_pledgeType).getName() : null);
-		target.sendPacket(new AskJoinPledge(activeChar.getObjectId(), _subPledge, _pledgeType, clan.getName()));
-		sendPacket(new SystemMessage(SystemMessageId.INVITED_C1_TO_CLAN).addPcName(target));
+				(activeChar.getClan().getSubPledge(pledgeType) != null ? activeChar.getClan()
+						.getSubPledge(pledgeType).getName() : null);
+		target.sendPacket(new AskJoinPledge(activeChar.getObjectId(), _subPledge, pledgeType, clan.getName()));
+		session.send(new SystemMessage(SystemMessageId.INVITED_C1_TO_CLAN).addPcName(target));
 		
-		sendAF();
-	}
-	
-	public int getSubPledgeType()
-	{
-		return _pledgeType;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__24_REQUESTJOINPLEDGE;
+		session.actionFailed();
 	}
 }

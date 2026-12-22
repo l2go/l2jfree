@@ -14,6 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import static com.l2jfree.gameserver.network.packets.client.AugmentRules.*;
+
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
@@ -24,43 +28,37 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * Fromat(ch) dd
  * @author  -Wooden-
  */
-public class RequestConfirmRefinerItem extends AbstractRefinePacket
+public record RequestConfirmRefinerItem(int targetItemObjId, int refinerItemObjId)
 {
-	private static final String _C__D0_2A_REQUESTCONFIRMREFINERITEM = "[C] D0:2A RequestConfirmRefinerItem";
-	
-	private int _targetItemObjId;
-	private int _refinerItemObjId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestConfirmRefinerItem read(PacketReader in)
 	{
-		_targetItemObjId = readD();
-		_refinerItemObjId = readD();
+		int targetItemObjId = in.readD();
+		int refinerItemObjId = in.readD();
+		return new RequestConfirmRefinerItem(targetItemObjId, refinerItemObjId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(_targetItemObjId);
-		L2ItemInstance refinerItem = activeChar.getInventory().getItemByObjectId(_refinerItemObjId);
+		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(targetItemObjId);
+		L2ItemInstance refinerItem = activeChar.getInventory().getItemByObjectId(refinerItemObjId);
 		if (targetItem == null || refinerItem == null)
 		{
-			requestFailed(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
+			session.fail(SystemMessageId.AUGMENTATION_FAILED_DUE_TO_INAPPROPRIATE_CONDITIONS);
 			return;
 		}
 		
 		if (!isValid(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		if (!isValid(activeChar, targetItem, refinerItem))
 		{
-			requestFailed(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
+			session.fail(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
 			return;
 		}
 		
@@ -73,15 +71,9 @@ public class RequestConfirmRefinerItem extends AbstractRefinePacket
 		sm.addItemNumber(gemStoneCount);
 		sm.addItemName(gemStoneId);
 		
-		sendPacket(new ExPutIntensiveResultForVariationMake(_refinerItemObjId, refinerItemId, gemStoneId, gemStoneCount));
-		sendPacket(sm);
+		session.send(new ExPutIntensiveResultForVariationMake(refinerItemObjId, refinerItemId, gemStoneId, gemStoneCount));
+		session.send(sm);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2A_REQUESTCONFIRMREFINERITEM;
+		session.actionFailed();
 	}
 }
