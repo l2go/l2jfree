@@ -14,6 +14,9 @@
  */
 package com.l2jfree.loginserver.network.packets.client;
 
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+
 import java.security.GeneralSecurityException;
 
 import javax.crypto.Cipher;
@@ -24,7 +27,6 @@ import com.l2jfree.loginserver.manager.LoginManager;
 import com.l2jfree.loginserver.manager.LoginManager.AuthLoginResult;
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.L2Client.LoginClientState;
-import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.LoginOk;
 import com.l2jfree.loginserver.network.packets.server.ServerList;
@@ -36,62 +38,31 @@ import com.l2jfree.loginserver.services.exception.IPRestrictedException;
  * Format: x 0 (a leading null) x: the rsa encrypted block with the login an
  * password
  */
-public class RequestAuthLogin extends L2ClientPacket
+public record RequestAuthLogin(byte[] raw)
 {
+	public static final int MINIMUM_LENGTH = 128;
+	
 	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RequestAuthLogin.class);
 	
-	private final byte[] _raw = new byte[128];
-	
-	private String _user;
-	private String _password;
-	private int _ncotp;
-	
-	public String getPassword()
+	public static RequestAuthLogin read(ByteBuffer in)
 	{
-		return _password;
-	}
-	
-	public String getUser()
-	{
-		return _user;
-	}
-	
-	public int getOneTimePassword()
-	{
-		return _ncotp;
-	}
-	
-	@Override
-	protected int getMinimumLength()
-	{
-		return 128;
-	}
-	
-	@Override
-	public void readImpl()
-	{
-		readB(_raw);
+		final byte[] raw = new byte[MINIMUM_LENGTH];
+		in.get(raw);
 		
-		/* First three bytes will match with AuthGameGuard's additional block's
-		 * 2nd, 3rd and 4th byte respectively, then goes the randomly deviated 1st byte.
-		 * Then 16 null bytes, a byte equal to 8, 10 null bytes, 4 unknown bytes,
-		 * rest null bytes
-		byte[] b = new byte[47];
-		readB(b);
-		_log.info("RAL: " + HexUtil.printData(b));
-		*/
-		skip(47);
+		// 47 bytes of unknown meaning, the first three partly the same as in AuthGameGuard
+		skip(in, 47);
+		
+		return new RequestAuthLogin(raw);
 	}
 	
-	@Override
-	public void runImpl()
+	public void handle(L2Client client)
 	{
 		byte[] decrypted = null;
 		try
 		{
 			Cipher rsaCipher = Cipher.getInstance("RSA/ECB/nopadding");
-			rsaCipher.init(Cipher.DECRYPT_MODE, getClient().getRSAPrivateKey());
-			decrypted = rsaCipher.doFinal(_raw, 0x00, 0x80);
+			rsaCipher.init(Cipher.DECRYPT_MODE, client.getRSAPrivateKey());
+			decrypted = rsaCipher.doFinal(raw, 0x00, 0x80);
 		}
 		catch (GeneralSecurityException e)
 		{
@@ -99,29 +70,24 @@ public class RequestAuthLogin extends L2ClientPacket
 			return;
 		}
 		
-		_user = new String(decrypted, 0x5E, 14).trim();
-		_user = _user.toLowerCase();
-		_password = new String(decrypted, 0x6C, 16).trim();
-		_ncotp = decrypted[0x7c];
-		_ncotp |= decrypted[0x7d] << 8;
-		_ncotp |= decrypted[0x7e] << 16;
-		_ncotp |= decrypted[0x7f] << 24;
+		final String login = new String(decrypted, 0x5E, 14).trim();
+		final String user = login.toLowerCase();
+		final String password = new String(decrypted, 0x6C, 16).trim();
 		
-		L2Client client = getClient();
 		LoginManager lc = client.logins();
 		try
 		{
-			AuthLoginResult result = lc.tryAuthLogin(_user, _password, client);
+			AuthLoginResult result = lc.tryAuthLogin(user, password, client);
 			switch (result)
 			{
 				case AUTH_SUCCESS:
-					client.setAccount(_user);
+					client.setAccount(user);
 					client.setState(LoginClientState.AUTHED_LOGIN);
-					client.setSessionKey(lc.assignSessionKeyToClient(_user, client));
+					client.setSessionKey(lc.assignSessionKeyToClient(user, client));
 					if (client.isDisconnected())
 					{
 						// the connection went away while this packet ran: nothing will remove the entry later
-						lc.removeAuthedLoginClient(_user, client);
+						lc.removeAuthedLoginClient(user, client);
 						break;
 					}
 					if (LoginConfig.SECURITY_CARD_LOGIN)
@@ -138,19 +104,19 @@ public class RequestAuthLogin extends L2ClientPacket
 					if (oldClient != null)
 					{
 						oldClient.closeLogin(LoginFail.REASON_ALREADY_IN_USE);
-						lc.removeAuthedLoginClient(_user, oldClient);
+						lc.removeAuthedLoginClient(user, oldClient);
 					}
 					client.closeLogin(LoginFail.REASON_ALREADY_IN_USE);
 					break;
 				case ALREADY_ON_GS:
-					if (lc.isAccountInWorld(_user))
+					if (lc.isAccountInWorld(user))
 					{
 						client.closeLogin(LoginFail.REASON_ALREADY_IN_USE);
 						
 						// kick from there
 						WorldPort world = lc.world();
 						if (world != null)
-							world.kick(_user);
+							world.kick(user);
 					}
 					break;
 				case SYSTEM_ERROR:
@@ -159,7 +125,7 @@ public class RequestAuthLogin extends L2ClientPacket
 					
 			}
 		}
-		// 	InetAddress address = getClient().getSocket().getInetAddress();
+		// 	InetAddress address = client.getSocket().getInetAddress();
 		catch (AccountBannedException e)
 		{
 			client.closeBanned();
@@ -172,5 +138,13 @@ public class RequestAuthLogin extends L2ClientPacket
 		{
 			client.closeBanned(-1);
 		}
+	}
+	
+	private static void skip(ByteBuffer in, int bytes)
+	{
+		if (in.remaining() < bytes)
+			throw new BufferUnderflowException();
+		
+		in.position(in.position() + bytes);
 	}
 }

@@ -15,31 +15,93 @@
 package com.l2jfree.loginserver.network.packets;
 
 import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+import java.util.Objects;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jspecify.annotations.Nullable;
 
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.network.ReceivablePacket;
 
 /**
+ * A packet of a client of the login server: it reads a request and later hands it to the handler.
+ * 
  * @author KenM
  */
-public abstract class L2ClientPacket extends
-		ReceivablePacket<L2Client, L2ClientPacket, L2ServerPacket>
+public final class L2ClientPacket extends ReceivablePacket<L2Client, L2ClientPacket, L2ServerPacket>
 {
-	protected static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	private final Exchange<?> _exchange;
+	private final int _minimumLength;
 	
-	protected L2ClientPacket()
+	private L2ClientPacket(Exchange<?> exchange, int minimumLength)
 	{
+		_exchange = exchange;
+		_minimumLength = minimumLength;
+	}
+	
+	/** A packet of at least {@code minimumLength} bytes that carries a request of the given type. */
+	public static <R> L2ClientPacket of(Class<R> type, int minimumLength, Function<ByteBuffer, R> reader,
+			BiConsumer<R, L2Client> handler)
+	{
+		return new L2ClientPacket(new Exchange<R>(type, reader, handler), minimumLength);
+	}
+	
+	/** The type of the request this packet carries. */
+	public Class<?> requestType()
+	{
+		return _exchange._type;
 	}
 	
 	@Override
-	protected final boolean read() throws BufferUnderflowException, RuntimeException
+	public String getType()
 	{
-		readImpl();
+		return requestType().getSimpleName();
+	}
+	
+	@Override
+	protected int getMinimumLength()
+	{
+		return _minimumLength;
+	}
+	
+	@Override
+	protected boolean read() throws BufferUnderflowException, RuntimeException
+	{
+		_exchange.read(getByteBuffer());
 		return true;
 	}
 	
-	protected abstract void readImpl() throws BufferUnderflowException, RuntimeException;
+	@Override
+	protected void runImpl()
+	{
+		_exchange.answer(getClient());
+	}
+	
+	private static final class Exchange<R>
+	{
+		private final Class<R> _type;
+		private final Function<ByteBuffer, R> _reader;
+		private final BiConsumer<R, L2Client> _handler;
+		
+		private @Nullable R _request;
+		
+		Exchange(Class<R> type, Function<ByteBuffer, R> reader, BiConsumer<R, L2Client> handler)
+		{
+			_type = type;
+			_reader = reader;
+			_handler = handler;
+		}
+		
+		void read(ByteBuffer in)
+		{
+			_request = _reader.apply(in);
+		}
+		
+		void answer(L2Client client)
+		{
+			_handler.accept(Objects.requireNonNull(_request), client);
+		}
+	}
 }

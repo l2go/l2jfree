@@ -45,7 +45,7 @@ public final class L2ClientPacketHandler implements
 			case CONNECTED:
 				if (opcode == 0x07)
 				{
-					return new AuthGameGuard();
+					return L2ClientPacket.of(AuthGameGuard.class, AuthGameGuard.MINIMUM_LENGTH, AuthGameGuard::read, AuthGameGuard::handle);
 				}
 				else
 				{
@@ -55,7 +55,7 @@ public final class L2ClientPacketHandler implements
 			case AUTHED_GG:
 				if (opcode == 0x00)
 				{
-					return new RequestAuthLogin();
+					return L2ClientPacket.of(RequestAuthLogin.class, RequestAuthLogin.MINIMUM_LENGTH, RequestAuthLogin::read, RequestAuthLogin::handle);
 				}
 				else
 				{
@@ -65,16 +65,16 @@ public final class L2ClientPacketHandler implements
 			case AUTHED_LOGIN:
 				if (opcode == 0x05)
 				{
-					return new RequestServerList();
+					return L2ClientPacket.of(RequestServerList.class, RequestServerList.MINIMUM_LENGTH, RequestServerList::read, RequestServerList::handle);
 				}
 				else if (opcode == 0x02)
 				{
-					return new RequestServerLogin();
+					return L2ClientPacket.of(RequestServerLogin.class, RequestServerLogin.MINIMUM_LENGTH, RequestServerLogin::read, RequestServerLogin::handle);
 				}
 				else if (opcode == 0x06)
 				{
 					if (LoginConfig.SECURITY_CARD_LOGIN)
-						return new RequestSubmitCardNo();
+						return L2ClientPacket.of(RequestSubmitCardNo.class, RequestSubmitCardNo.MINIMUM_LENGTH, RequestSubmitCardNo::read, RequestSubmitCardNo::handle);
 				}
 				else
 				{
