@@ -42,6 +42,7 @@ final class TestProtocol
 				case 1 -> new Echo();
 				case 2 -> new Quit();
 				case 3 -> new Short();
+				case 4 -> new LongQuit();
 				default -> null;
 			});
 		}
@@ -173,6 +174,25 @@ final class TestProtocol
 		protected void runImpl()
 		{
 			getClient().close(new Text("closing"));
+		}
+	}
+	
+	/** The length of the text of {@link LongQuit}: far more than a small receive window takes at once. */
+	static final int LONG_TEXT = 30_000;
+	
+	/** Opcode 4: the server closes the connection with a long last packet. */
+	static final class LongQuit extends Inbound
+	{
+		@Override
+		protected boolean read()
+		{
+			return true;
+		}
+		
+		@Override
+		protected void runImpl()
+		{
+			getClient().close(new Text("x".repeat(LONG_TEXT)));
 		}
 	}
 	
