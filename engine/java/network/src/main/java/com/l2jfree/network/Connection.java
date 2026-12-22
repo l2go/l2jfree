@@ -243,6 +243,7 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 			@Override
 			public void run()
 			{
+				NetworkServer._log.warn("Closing with data unsent after " + timeoutMillis + " ms: " + Connection.this);
 				terminate(false);
 			}
 		}, timeoutMillis, TimeUnit.MILLISECONDS);
@@ -252,6 +253,10 @@ public abstract class Connection<T extends Connection<T, RP, SP>, RP extends Rec
 			@Override
 			public void operationComplete(ChannelFuture future)
 			{
+				// after a terminate the failure is the close itself
+				if (!future.isSuccess() && !isTerminated())
+					NetworkServer._log.warn("Closing with data unsent: " + Connection.this, future.cause());
+				
 				terminate(false);
 			}
 		});

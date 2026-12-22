@@ -162,7 +162,8 @@ final class FramedConnection implements AutoCloseable
 				{
 					throw new SmokeException(SmokeException.Kind.CLOSED,
 							read == 0 && atFrameStart ? "the server closed the connection"
-									: "the server closed the connection in the middle of a packet");
+									: "the server closed the connection in the middle of a packet (" + read + " of "
+											+ count + (atFrameStart ? " header" : " body") + " bytes)");
 				}
 				read += n;
 			}
