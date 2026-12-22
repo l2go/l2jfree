@@ -2,14 +2,14 @@
 
 import sys
 from java.util                                    import Iterator
-from com.l2jfree                                  import L2DatabaseFactory
-from com.l2jfree.tools.random                     import Rnd
-from com.l2jfree.gameserver.model.quest           import State
-from com.l2jfree.gameserver.model.quest           import QuestState
-from com.l2jfree.gameserver.model.quest.jython    import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import SocialAction
-from com.l2jfree.gameserver.instancemanager import QuestManager
+from l2api import L2DatabaseFactory
+from l2api import Rnd
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import NpcSay
+from l2api import SocialAction
+from l2api import QuestManager
 
 qn = "503_PursuitClanAmbition"
 qd = "Pursuit Clan Ambition"

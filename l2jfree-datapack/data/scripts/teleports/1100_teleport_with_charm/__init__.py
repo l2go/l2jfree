@@ -3,10 +3,10 @@
 #
 import sys
 
-from com.l2jfree.gameserver.gameobjects import      L2Player
-from com.l2jfree.gameserver.model.quest        import State
-from com.l2jfree.gameserver.model.quest        import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import L2Player
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 qn = "1100_teleport_with_charm"
 ORC_GATEKEEPER_CHARM     = 1658
 DWARF_GATEKEEPER_TOKEN   = 1659

@@ -2,17 +2,17 @@
 
 import sys
 from java.lang                                     import System
-from com.l2jfree.gameserver.instancemanager        import InstanceManager
-from com.l2jfree.gameserver.model.world                  import L2World
-from com.l2jfree.gameserver.model                  import Location
-from com.l2jfree.gameserver.gameobjects            import L2Creature
-from com.l2jfree.gameserver.gameobjects            import L2Summon
-from com.l2jfree.gameserver.model.entity           import Instance
-from com.l2jfree.gameserver.model.quest            import State
-from com.l2jfree.gameserver.model.quest            import QuestState
-from com.l2jfree.gameserver.model.quest.jython     import QuestJython as JQuest
-from com.l2jfree.gameserver.network                import SystemMessageId
-from com.l2jfree.gameserver.network.packets.server  import SystemMessage
+from l2api import InstanceManager
+from l2api import L2World
+from l2api import Location
+from l2api import L2Creature
+from l2api import L2Summon
+from l2api import Instance
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import SystemMessageId
+from l2api import SystemMessage
 
 qn = "Kamaloka"
 

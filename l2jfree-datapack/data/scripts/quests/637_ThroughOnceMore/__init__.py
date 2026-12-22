@@ -2,9 +2,9 @@
 # v0.2.1 by DrLecter
 import sys
 from com.l2jfree.gameserver.scripting.api import Rates
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "637_ThroughOnceMore"
 

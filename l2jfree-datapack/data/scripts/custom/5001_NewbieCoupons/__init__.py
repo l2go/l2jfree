@@ -1,10 +1,10 @@
 # Newbie Weapon/Accesories Coupons for the Hellbound opening event.
 # written by Vice, based in the Miss Queen script.
 import sys
-from com.l2jfree.gameserver.datatables import MultisellTable
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import MultisellTable
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "5001_NewbieCoupons"
 

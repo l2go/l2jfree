@@ -1,9 +1,9 @@
 #made by Kerberos
 import sys
-from com.l2jfree.gameserver.model.quest           import State
-from com.l2jfree.gameserver.model.quest           import QuestState
-from com.l2jfree.gameserver.model.quest           import Quest as JQuest
-from com.l2jfree.gameserver.network.packets.server import RadarControl
+from l2api import State
+from l2api import QuestState
+from l2api import Quest as JQuest
+from l2api import RadarControl
 
 qn = "1002_Nottingale"
 

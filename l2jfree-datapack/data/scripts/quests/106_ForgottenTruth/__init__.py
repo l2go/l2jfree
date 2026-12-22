@@ -1,9 +1,9 @@
 # Made by Mr. Have fun! Version 0.2
 # Version 0.3 by H1GHL4ND3R
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "106_ForgottenTruth"
 

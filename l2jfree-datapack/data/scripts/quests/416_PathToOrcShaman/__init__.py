@@ -3,11 +3,11 @@
 # updated to CT2 by Kerberos
 # Visit http://forum.l2jdp.com for more details
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import SocialAction
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import NpcSay
+from l2api import SocialAction
 
 qn = "416_PathToOrcShaman"
 

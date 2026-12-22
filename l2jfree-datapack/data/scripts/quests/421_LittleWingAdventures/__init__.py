@@ -6,15 +6,15 @@ import sys
 from java.sql import PreparedStatement
 from java.sql import ResultSet
 from java.sql import SQLException
-from com.l2jfree import L2DatabaseFactory
-from com.l2jfree.gameserver.datatables import SkillTable
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.network import SystemMessageId
-from com.l2jfree.gameserver.network.packets.server import ItemList
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import SystemMessage
+from l2api import L2DatabaseFactory
+from l2api import SkillTable
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import SystemMessageId
+from l2api import ItemList
+from l2api import NpcSay
+from l2api import SystemMessage
 
 qn = "421_LittleWingAdventures"
 

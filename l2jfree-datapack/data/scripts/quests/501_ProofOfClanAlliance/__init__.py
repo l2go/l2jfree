@@ -3,13 +3,13 @@
 # v0.1.r0 2005.12.05
 # v1.1.r0 2008.03.27: Update/Rewrite by Emperorc
 import sys
-from com.l2jfree.gameserver.datatables            import SkillTable
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import MagicSkillUse
-from com.l2jfree.gameserver.network.packets.server import SocialAction
-from com.l2jfree.gameserver.model.quest           import State
-from com.l2jfree.gameserver.model.quest           import QuestState
-from com.l2jfree.gameserver.model.quest.jython    import QuestJython as JQuest
+from l2api import SkillTable
+from l2api import NpcSay
+from l2api import MagicSkillUse
+from l2api import SocialAction
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn="501_ProofOfClanAlliance"
 

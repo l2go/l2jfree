@@ -18,6 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
+import java.io.File;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Statement;
@@ -47,7 +48,8 @@ import com.l2jfree.testing.TestDatabases;
  */
 public final class WorldHarness
 {
-	private static final Path CATALOG = Path.of("../../../l2jfree-datapack/catalog");
+	private static final File DATAPACK = new File("../../../l2jfree-datapack");
+	private static final Path CATALOG = DATAPACK.toPath().resolve("catalog");
 	
 	private final WorldServices _world = new WorldServices();
 	private final FixedClock _clock = new FixedClock(1_000_000_000L);
@@ -81,6 +83,7 @@ public final class WorldHarness
 			SettingsFiles.load();
 			WorldServices.publish(settings -> settings.withDatabase(new DatabaseSettings("org.postgresql.Driver",
 					database.jdbcUrl(), database.user(), database.password(), "catalog", 4, 1)));
+			WorldServices.publish(settings -> settings.withServer(settings.server().withDatapackRoot(DATAPACK)));
 			WorldServices.useClock(harness._clock);
 			WorldServices.useRandom(new SeededRandom(seed));
 			ThreadPoolManager.getInstance().drive(harness._scheduler);

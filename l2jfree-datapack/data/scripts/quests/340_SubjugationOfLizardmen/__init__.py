@@ -1,9 +1,9 @@
 # Contributed by t0rm3nt0r to the Official L2J Datapack Project.
 
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "340_SubjugationOfLizardmen"
 

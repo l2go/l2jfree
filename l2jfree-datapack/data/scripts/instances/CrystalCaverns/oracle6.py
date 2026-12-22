@@ -1,11 +1,11 @@
 # Script by Psychokiller1888
 
 import sys
-from com.l2jfree.gameserver.model.quest        import State
-from com.l2jfree.gameserver.model.quest        import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.instancemanager    import InstanceManager
-from com.l2jfree.gameserver.model.entity       import Instance
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import InstanceManager
+from l2api import Instance
 
 ORACLE_GUIDE = 32278
 DOOR1        = 24220061

@@ -1,10 +1,10 @@
 # Made by Emperorc
 import sys
-from com.l2jfree.gameserver.cache import HtmCache
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.tools.random import Rnd
+from l2api import HtmCache
+from l2api import QuestState
+from l2api import State
+from l2api import QuestJython as JQuest
+from l2api import Rnd
 
 qn = "384_WarehouseKeepersPastime"
 

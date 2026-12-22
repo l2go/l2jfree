@@ -3,11 +3,11 @@
 # v1.1 Done by BiTi
 
 import sys
-from com.l2jfree.gameserver.datatables import DoorTable
-from com.l2jfree.gameserver.gameobjects import L2Player
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import DoorTable
+from l2api import L2Player
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 qn = "1630_PaganTeleporters"
 NPCS=[32034,32035,32036,32037,32039,32040]
 

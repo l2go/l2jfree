@@ -1,8 +1,8 @@
 # Script is used for preventing displaying html for npcs that dont have html on retail
 # Visit http://forum.l2jdp.com for more details.
 import sys
-from com.l2jfree.gameserver.model.quest import Quest as JQuest
-from com.l2jfree.gameserver.network.packets.server import ActionFailed
+from l2api import Quest as JQuest
+from l2api import ActionFailed
 
 #NPC
 RED_STAR_STONE_1    = 18684

@@ -2,19 +2,19 @@
 import sys
 from java.lang import System
 from org.slf4j import LoggerFactory
-from com.l2jfree import L2DatabaseFactory
-from com.l2jfree.gameserver.gameobjects.ai import CtrlIntention
-from com.l2jfree.gameserver.datatables import DoorTable
-from com.l2jfree.gameserver.datatables import SpawnTable
-from com.l2jfree.gameserver.instancemanager import CastleManager
-from com.l2jfree.gameserver.model import L2CharPosition
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import SocialAction
-from com.l2jfree.gameserver.network.packets.server import SpecialCamera
-from com.l2jfree.tools.random import Rnd
+from l2api import L2DatabaseFactory
+from l2api import CtrlIntention
+from l2api import DoorTable
+from l2api import SpawnTable
+from l2api import CastleManager
+from l2api import L2CharPosition
+from l2api import QuestState
+from l2api import State
+from l2api import QuestJython as JQuest
+from l2api import NpcSay
+from l2api import SocialAction
+from l2api import SpecialCamera
+from l2api import Rnd
 
 Benom = 29054
 BenomTeleport = 13101

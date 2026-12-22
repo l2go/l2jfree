@@ -3,9 +3,9 @@
 # http://forum.l2jdp.com to meet the community behind it, or
 # http://l2jdp.com/trac if you need to report a bug.
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "39_RedEyedInvaders"
 
