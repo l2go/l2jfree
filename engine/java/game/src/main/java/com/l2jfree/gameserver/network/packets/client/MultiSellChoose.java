@@ -33,7 +33,8 @@ import com.l2jfree.gameserver.model.items.templates.L2Armor;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
@@ -41,16 +42,9 @@ import com.l2jfree.gameserver.network.packets.server.UserInfo;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
-public final class MultiSellChoose extends L2ClientPacket
+/** [C] B0 MultiSellChoose c[ddqhddhhhhhhhh] */
+public record MultiSellChoose(int listId, int entryId, long amount, int enchantment, long transactionTax)
 {
-	private static final String _C__MULTISELLCHOOSE = "[C] B0 MultiSellChoose c[ddqhddhhhhhhhh]";
-	
-	private int _listId;
-	private int _entryId;
-	private long _amount;
-	private int _enchantment;
-	private long _transactionTax; // local handling of taxation
-	
 	static L2ItemInstance[] eligibleIngredients(L2ItemInstance[] candidates, int enchantLevel)
 	{
 		ArrayList<L2ItemInstance> eligible = new ArrayList<L2ItemInstance>();
@@ -96,35 +90,38 @@ public final class MultiSellChoose extends L2ClientPacket
 		return false;
 	}
 
-	@Override
-	protected void readImpl()
+	private record Prepared(MultiSellEntry entry, long transactionTax)
 	{
-		_listId = readD();
-		_entryId = readD();
-		_amount = readCompQ();
-		readH();
-		readD();
-		readD();
-		readH(); // elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		readH();// elemental attributes
-		_enchantment = _entryId % 100000;
-		_entryId = _entryId / 100000;
-		_transactionTax = 0; // initialize tax amount to 0...
 	}
 	
-	@Override
-	protected void runImpl()
+	public static MultiSellChoose read(PacketReader in)
 	{
-		if (_amount < 1 || _amount > 5000)
+		int listId = in.readD();
+		int entryId = in.readD();
+		long amount = in.readQ();
+		in.readH();
+		in.readD();
+		in.readD();
+		in.readH(); // elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		in.readH();// elemental attributes
+		int enchantment = entryId % 100000;
+		entryId = entryId / 100000;
+		long transactionTax = 0; // the tax is worked out while the entry is prepared
+		return new MultiSellChoose(listId, entryId, amount, enchantment, transactionTax);
+	}
+	
+	public void handle(Session session)
+	{
+		if (amount < 1 || amount > 5000)
 			return;
 		
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
@@ -132,7 +129,7 @@ public final class MultiSellChoose extends L2ClientPacket
 		if (!FloodProtector.tryPerformAction(player, Protected.MULTISELL))
 			return;
 		
-		MultiSellListContainer list = MultisellTable.getInstance().getList(_listId);
+		MultiSellListContainer list = MultisellTable.getInstance().getList(listId);
 		if (list != null)
 		{
 			L2Npc target = player.getTarget(L2Npc.class);
@@ -142,19 +139,19 @@ public final class MultiSellChoose extends L2ClientPacket
 			
 			for (MultiSellEntry entry : list.getEntries())
 			{
-				if (entry.getEntryId() == _entryId)
+				if (entry.getEntryId() == entryId)
 				{
-					doExchange(player, entry, list.getApplyTaxes(), list.getMaintainEnchantment(), _enchantment);
+					doExchange(session, player, entry, list.getApplyTaxes(), list.getMaintainEnchantment(), enchantment);
 					break;
 				}
 			}
 		}
 		
 		//will always be sent
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private void doExchange(L2Player player, MultiSellEntry templateEntry, boolean applyTaxes,
+	private void doExchange(Session session, L2Player player, MultiSellEntry templateEntry, boolean applyTaxes,
 			boolean maintainEnchantment, int enchantment)
 	{
 		PlayerInventory inv = player.getInventory();
@@ -166,7 +163,8 @@ public final class MultiSellChoose extends L2ClientPacket
 		if (merchant == null)
 			return;
 		
-		MultiSellEntry entry = prepareEntry(merchant, templateEntry, applyTaxes, maintainEnchantment, enchantment);
+		Prepared prepared = prepareEntry(merchant, templateEntry, applyTaxes, maintainEnchantment, enchantment);
+		MultiSellEntry entry = prepared.entry();
 		
 		long slots = 0;
 		long weight = 0;
@@ -177,7 +175,7 @@ public final class MultiSellChoose extends L2ClientPacket
 				continue;
 			try
 			{
-				long count = Math.multiplyExact(e.getItemCount(), _amount);
+				long count = Math.multiplyExact(e.getItemCount(), amount);
 				if (count <= 0)
 					return;
 				if (!template.isStackable())
@@ -188,25 +186,25 @@ public final class MultiSellChoose extends L2ClientPacket
 			}
 			catch (ArithmeticException overflow)
 			{
-				sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.send(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 		}
 		if (weight > Integer.MAX_VALUE || slots > Integer.MAX_VALUE)
 		{
-			sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+			session.send(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 			return;
 		}
 
 		if (!inv.validateWeight((int)weight))
 		{
-			sendPacket(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.send(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		
 		if (!inv.validateCapacity((int)slots))
 		{
-			sendPacket(SystemMessageId.SLOTS_FULL);
+			session.send(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
@@ -227,7 +225,7 @@ public final class MultiSellChoose extends L2ClientPacket
 				{
 					if (ex.getItemCount() + e.getItemCount() >= Integer.MAX_VALUE)
 					{
-						sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+						session.send(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 						_ingredientsList.clear();
 						_ingredientsList = null;
 						return;
@@ -244,9 +242,9 @@ public final class MultiSellChoose extends L2ClientPacket
 		// now check if the player has sufficient items in the inventory to cover the ingredients' expences
 		for (MultiSellIngredient e : _ingredientsList)
 		{
-			if (e.getItemCount() * _amount >= Integer.MAX_VALUE)
+			if (e.getItemCount() * amount >= Integer.MAX_VALUE)
 			{
-				sendPacket(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.send(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				_ingredientsList.clear();
 				_ingredientsList = null;
 				return;
@@ -257,26 +255,26 @@ public final class MultiSellChoose extends L2ClientPacket
 				{
 					if (player.getClan() == null)
 					{
-						sendPacket(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+						session.send(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 						return;
 					}
 					else if (!player.isClanLeader())
 					{
-						sendPacket(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
+						session.send(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
 						return;
 					}
-					else if (player.getClan().getReputationScore() < e.getItemCount() * _amount)
+					else if (player.getClan().getReputationScore() < e.getItemCount() * amount)
 					{
-						sendPacket(SystemMessageId.CLAN_REPUTATION_SCORE_IS_TOO_LOW);
+						session.send(SystemMessageId.CLAN_REPUTATION_SCORE_IS_TOO_LOW);
 						return;
 					}
 					break;
 				}
 				case -300: // Player Fame
 				{
-					if (player.getFame() < e.getItemCount() * _amount)
+					if (player.getFame() < e.getItemCount() * amount)
 					{
-						sendPacket(SystemMessageId.NOT_ENOUGH_FAME_POINTS);
+						session.send(SystemMessageId.NOT_ENOUGH_FAME_POINTS);
 						return;
 					}
 					break;
@@ -287,18 +285,14 @@ public final class MultiSellChoose extends L2ClientPacket
 					L2ItemInstance[] eligible = eligibleIngredients(inv.getAllItemsByItemId(e.getItemId()),
 							maintainEnchantment ? e.getEnchantmentLevel() : -1);
 					long required = (Settings.current().alt().blacksmithUseRecipes() || !e.getMaintainIngredient())
-							? e.getItemCount() * _amount : e.getItemCount();
+							? e.getItemCount() * amount : e.getItemCount();
 					if (!hasRequiredIngredientCount(eligible, required))
 					{
-						sendPacket(SystemMessageId.NOT_ENOUGH_REQUIRED_ITEMS);
+						session.send(SystemMessageId.NOT_ENOUGH_REQUIRED_ITEMS);
 						_ingredientsList.clear();
 						_ingredientsList = null;
 						return;
 					}
-					
-					//TODO: review
-					if (ItemTable.getInstance().getTemplate(e.getItemId()).isStackable())
-						_enchantment = 0;
 					
 					break;
 				}
@@ -307,10 +301,10 @@ public final class MultiSellChoose extends L2ClientPacket
 		
 		_ingredientsList.clear();
 		_ingredientsList = null;
-		if (!new MultiSellAtomicExchange(player, entry, _amount, maintainEnchantment,
-				merchant.getIsInTown() ? merchant.getCastle() : null, _transactionTax).execute())
+		if (!new MultiSellAtomicExchange(player, entry, amount, maintainEnchantment,
+				merchant.getIsInTown() ? merchant.getCastle() : null, prepared.transactionTax()).execute())
 		{
-			requestFailed(SystemMessageId.NOT_ENOUGH_REQUIRED_ITEMS);
+			session.fail(SystemMessageId.NOT_ENOUGH_REQUIRED_ITEMS);
 			return;
 		}
 
@@ -318,8 +312,8 @@ public final class MultiSellChoose extends L2ClientPacket
 		for (MultiSellIngredient ingredient : entry.getIngredients())
 		{
 			if (ingredient.getItemId() == -200)
-				sendPacket(new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP)
-						.addNumber((int)(ingredient.getItemCount() * _amount)));
+				session.send(new SystemMessage(SystemMessageId.S1_DEDUCTED_FROM_CLAN_REP)
+						.addNumber((int)(ingredient.getItemCount() * amount)));
 			else if (ingredient.getItemId() == -300)
 				fameChanged = true;
 		}
@@ -332,7 +326,7 @@ public final class MultiSellChoose extends L2ClientPacket
 			}
 			if (product.getItemId() <= 0)
 				continue;
-			long count = product.getItemCount() * _amount;
+			long count = product.getItemCount() * amount;
 			SystemMessage message;
 			if (count > 1)
 			{
@@ -351,16 +345,16 @@ public final class MultiSellChoose extends L2ClientPacket
 				message = new SystemMessage(SystemMessageId.EARNED_S1);
 				message.addItemName(product.getItemId());
 			}
-			sendPacket(message);
+			session.send(message);
 		}
 		if (fameChanged)
-			sendPacket(new UserInfo(player));
+			session.send(new UserInfo(player));
 
-		sendPacket(new ItemList(player, false));
+		session.send(new ItemList(player, false));
 		
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		
 	}
 	
@@ -373,12 +367,13 @@ public final class MultiSellChoose extends L2ClientPacket
 	// example: If the template has an item worth 120aa, and the tax is 10%,
 	// then from 120aa, take 5/6 so that is 100aa, apply the 10% tax in adena (10a)
 	// so the final price will be 120aa and 10a!
-	private MultiSellEntry prepareEntry(L2Npc merchant, MultiSellEntry templateEntry, boolean applyTaxes,
+	private Prepared prepareEntry(L2Npc merchant, MultiSellEntry templateEntry, boolean applyTaxes,
 			boolean maintainEnchantment, int enchantLevel)
 	{
 		MultiSellEntry newEntry = new MultiSellEntry(templateEntry.getEntryId());
 		
 		long totalAdenaCount = 0;
+		long transactionTax = 0;
 		boolean hasIngredient = false;
 		
 		for (MultiSellIngredient ing : templateEntry.getIngredients())
@@ -395,8 +390,8 @@ public final class MultiSellChoose extends L2ClientPacket
 						taxRate = NpcCastle.multisellRate(merchant.getCastle());
 				}
 				
-				_transactionTax = Math.round(newIngredient.getItemCount() * taxRate);
-				totalAdenaCount += _transactionTax;
+				transactionTax = Math.round(newIngredient.getItemCount() * taxRate);
+				totalAdenaCount += transactionTax;
 				continue; // do not yet add this adena amount to the list as non-taxIngredient adena might be entered later (order not guaranteed)
 			}
 			else if (ing.getItemId() == PlayerInventory.ADENA_ID) // && !ing.isTaxIngredient()
@@ -437,12 +432,6 @@ public final class MultiSellChoose extends L2ClientPacket
 			}
 			newEntry.addProduct(newIngredient);
 		}
-		return newEntry;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__MULTISELLCHOOSE;
+		return new Prepared(newEntry, transactionTax);
 	}
 }

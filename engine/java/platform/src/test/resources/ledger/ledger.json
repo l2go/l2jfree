@@ -253,8 +253,7 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 7, "classes": {
-      "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 1,
+    "clientPacketsWithLogic": { "total": 6, "classes": {
       "com.l2jfree.gameserver.network.packets.client.RequestWearItem": 1,
       "com.l2jfree.loginserver.network.packets.client.AuthGameGuard": 1,
       "com.l2jfree.loginserver.network.packets.client.RequestAuthLogin": 1,
@@ -269,7 +268,7 @@
       "com.l2jfree.gameserver.gameobjects.instance.L2CastleChamberlainInstance": 1,
       "com.l2jfree.gameserver.instancemanager.CastleManorManager": 1
     } },
-    "getInstanceCalls": { "total": 3689, "classes": {
+    "getInstanceCalls": { "total": 3688, "classes": {
       "com.l2jfree.gameserver.Announcements": 6,
       "com.l2jfree.gameserver.AutoAnnouncements": 3,
       "com.l2jfree.gameserver.GameServer": 132,
@@ -690,7 +689,7 @@
       "com.l2jfree.gameserver.network.packets.client.EnterWorld": 34,
       "com.l2jfree.gameserver.network.packets.client.MoveToLocationInAirShip": 1,
       "com.l2jfree.gameserver.network.packets.client.MultiSellAtomicExchange": 9,
-      "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 5,
+      "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 4,
       "com.l2jfree.gameserver.network.packets.client.NewCharacter": 14,
       "com.l2jfree.gameserver.network.packets.client.RequestActionUse": 2,
       "com.l2jfree.gameserver.network.packets.client.RequestAllyCrest": 1,
