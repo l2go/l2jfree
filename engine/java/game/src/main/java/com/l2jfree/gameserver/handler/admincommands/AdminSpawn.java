@@ -217,9 +217,10 @@ public class AdminSpawn implements IAdminCommandHandler
 			{
 				try
 				{
-					delay = Integer.parseInt(st.nextToken());
+					int standard = Integer.parseInt(st.nextToken());
+					delay = standard;
 					WorldServices.publish(
-							settings -> settings.withGm(settings.gm().withStandardRespawnDelay(Integer.parseInt(value))));
+							settings -> settings.withGm(settings.gm().withStandardRespawnDelay(standard)));
 				}
 				catch (Exception e)
 				{
