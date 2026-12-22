@@ -216,7 +216,8 @@ class WorldBoundaryTest
 		Thread moved = movement.get(5, TimeUnit.SECONDS);
 		
 		java.util.concurrent.CompletableFuture<Thread> applied = new java.util.concurrent.CompletableFuture<>();
-		Thread asker = new Thread(() -> ThreadPoolManager.getInstance().runOnWorld(() -> applied.complete(Thread.currentThread())),
+		Thread asker = new Thread(WorldServices.carrier()
+				.apply(() -> ThreadPoolManager.getInstance().runOnWorld(() -> applied.complete(Thread.currentThread()))),
 				"rift-timer");
 		asker.start();
 		
@@ -294,7 +295,7 @@ class WorldBoundaryTest
 		CountDownLatch release = new CountDownLatch(1);
 		CountDownLatch finished = new CountDownLatch(1);
 		CountDownLatch observed = new CountDownLatch(1);
-		Thread caller = new Thread(() -> {
+		Thread caller = new Thread(WorldServices.carrier().apply(() -> {
 			ThreadPoolManager.getInstance().runOnWorld(() -> {
 				phase.set(1);
 				middle.countDown();
@@ -302,7 +303,7 @@ class WorldBoundaryTest
 				phase.set(2);
 			});
 			finished.countDown();
-		});
+		}));
 		caller.start();
 		assertThat(middle.await(5, TimeUnit.SECONDS)).isTrue();
 		ThreadPoolManager.getInstance().execute(() -> {
