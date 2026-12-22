@@ -14,7 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
-import com.l2jfree.gameserver.SettingsFiles;
+import com.l2jfree.SettingsFiles;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;

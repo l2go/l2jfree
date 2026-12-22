@@ -24,7 +24,6 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.l2jfree.gameserver.SettingsFiles;
 import com.l2jfree.gameserver.settings.RatesSettings;
 import com.l2jfree.gameserver.settings.Settings;
 import java.nio.file.Files;

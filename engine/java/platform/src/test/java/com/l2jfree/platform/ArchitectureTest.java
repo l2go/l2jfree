@@ -84,7 +84,7 @@ class ArchitectureTest
 	
 	static final ArchRule LOGIN_DOES_NOT_USE_THE_WORLD_CONFIGURATION = noClasses().that()
 			.resideInAPackage(LOGIN + "..").should().dependOnClassesThat()
-			.haveNameMatching("com\\.l2jfree\\.(gameserver\\.SettingsFiles|L2DatabaseFactory)(\\$.*)?")
+			.haveNameMatching("com\\.l2jfree\\.(SettingsFiles|L2DatabaseFactory)(\\$.*)?")
 			.as("The login module does not use the world's settings files or L2DatabaseFactory")
 			.because("each module owns its configuration and its database role, "
 					+ "and the world's classes carry the world's settings");

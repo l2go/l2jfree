@@ -12,7 +12,7 @@
  * You should have received a copy of the GNU General Public License along with
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
-package com.l2jfree.gameserver;
+package com.l2jfree;
 
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
@@ -34,8 +34,8 @@ import org.slf4j.LoggerFactory;
 import com.l2jfree.L2AutoInitialization.ConfigFileLoader;
 import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
-import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.config.L2Properties;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.network.PacketFinalKey;
 import com.l2jfree.gameserver.settings.AltSettings;
 import com.l2jfree.gameserver.settings.BossSettings;

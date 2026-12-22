@@ -14,7 +14,7 @@
  */
 package com.l2jfree.gameserver.util;
 
-import com.l2jfree.gameserver.SettingsFiles;
+import com.l2jfree.SettingsFiles;
 import com.l2jfree.gameserver.WorldServices;
 import java.io.File;
 import java.io.FileReader;
