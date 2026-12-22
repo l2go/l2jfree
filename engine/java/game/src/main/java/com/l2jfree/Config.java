@@ -490,13 +490,6 @@ public final class Config
 	
 	// public static boolean ALLOW_RACE;
 	
-	public static enum ChatMode
-	{
-		GLOBAL,
-		REGION,
-		GM,
-		OFF
-	}
 	
 	
 	
