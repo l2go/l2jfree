@@ -19,7 +19,7 @@ import java.nio.ByteOrder;
 import java.util.function.Consumer;
 
 /**
- * Lets a test write a packet into a buffer it owns, without a connection: the writing target of a packet is private to
+ * Lets a test write or read a packet in a buffer it owns, without a connection: the buffer of a packet is private to
  * this package, so the test reaches it from here.
  */
 public final class PacketBuffers
@@ -48,5 +48,12 @@ public final class PacketBuffers
 		buffer.flip();
 		buffer.get(bytes);
 		return bytes;
+	}
+	
+	/** Lets the packet read the buffer, as it does with what came from the network. */
+	public static void read(ReceivablePacket<?, ?, ?> packet, ByteBuffer buffer)
+	{
+		packet.setByteBuffer(buffer);
+		packet.read();
 	}
 }
