@@ -1,0 +1,6 @@
+ExSetCompassZoneCode
+NpcInfo
+SocialAction
+ChangeMoveType
+MoveToPawn
+ActionFailed
