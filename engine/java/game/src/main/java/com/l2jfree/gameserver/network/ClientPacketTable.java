@@ -362,7 +362,7 @@ final class ClientPacketTable
 		inGame.on(0xc4, RequestHennaItemDrawInfo.class, RequestHennaItemDrawInfo::read, RequestHennaItemDrawInfo::handle);
 		inGame.on(0xc5, RequestBuySeed.class, RequestBuySeed::read, RequestBuySeed::handle);
 		inGame.on(0xc6, ConfirmDlgAnswer.class, ConfirmDlgAnswer::read, ConfirmDlgAnswer::handle);
-		inGame.on(0xc7, RequestWearItem::new);
+		inGame.on(0xc7, RequestTryOn.class, RequestTryOn::read, RequestTryOn::handle);
 		inGame.on(0xc8, RequestSSQStatus.class, RequestSSQStatus::read, RequestSSQStatus::handle);
 		inGame.skip(0xc9, "PetitionVote");
 		inGame.on(0xcb, GameGuardReply.class, GameGuardReply::read, GameGuardReply::handle);
