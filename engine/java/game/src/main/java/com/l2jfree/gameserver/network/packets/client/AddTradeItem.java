@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -21,6 +24,8 @@ import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.TradeOtherAdd;
 import com.l2jfree.gameserver.network.packets.server.TradeOwnAdd;
 import com.l2jfree.gameserver.settings.Settings;
@@ -29,32 +34,27 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class represents a packet that is sent by the client when you are adding an item
  * to the trade window.
  */
-public class AddTradeItem extends L2ClientPacket
+public record AddTradeItem(int tradeId, int objectId, long count)
 {
-	private static final String _C__ADDTRADEITEM = "[C] 1B AddTradeItem c[ddq]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _tradeId;
-	private int _objectId;
-	private long _count;
-	
-	@Override
-	protected void readImpl()
+	public static AddTradeItem read(PacketReader in)
 	{
-		_tradeId = readD();
-		_objectId = readD();
-		_count = readCompQ();
+		int tradeId = in.readD();
+		int objectId = in.readD();
+		long count = in.readQ();
+		return new AddTradeItem(tradeId, objectId, count);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			player.cancelActiveTrade();
 			return;
 		}
@@ -62,9 +62,9 @@ public class AddTradeItem extends L2ClientPacket
 		TradeList trade = player.getActiveTradeList();
 		if (trade == null)
 		{
-			_log.warn("Character: " + player.getName() + " requested item:" + _objectId
-					+ " add without active tradelist:" + _tradeId);
-			requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+			_log.warn("Character: " + player.getName() + " requested item:" + objectId
+					+ " add without active tradelist:" + tradeId);
+			session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 			return;
 		}
 		
@@ -74,8 +74,8 @@ public class AddTradeItem extends L2ClientPacket
 		{
 			// Trade partner not found, cancel trade
 			if (trade.getPartner() != null)
-				_log.warn("Character:" + player.getName() + " requested invalid trade object: " + _objectId);
-			requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+				_log.warn("Character:" + player.getName() + " requested invalid trade object: " + objectId);
+			session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 			player.cancelActiveTrade();
 			return;
 		}
@@ -83,36 +83,30 @@ public class AddTradeItem extends L2ClientPacket
 		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
 			trade.getPartner().sendPacket(SystemMessageId.CANT_TRADE_WITH_TARGET);
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			player.cancelActiveTrade();
 			return;
 		}
 		
 		if (trade.isConfirmed() || trade.getPartner().getActiveTradeList().isConfirmed())
 		{
-			requestFailed(SystemMessageId.CANNOT_ADJUST_ITEMS_AFTER_TRADE_CONFIRMED);
+			session.fail(SystemMessageId.CANNOT_ADJUST_ITEMS_AFTER_TRADE_CONFIRMED);
 			return;
 		}
 		
-		if (!player.validateItemManipulation(_objectId, "trade") && !player.isGM())
+		if (!player.validateItemManipulation(objectId, "trade") && !player.isGM())
 		{
-			requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+			session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 			return;
 		}
 		
-		final TradeList.TradeItem item = trade.addItem(_objectId, _count);
+		final TradeList.TradeItem item = trade.addItem(objectId, count);
 		if (item != null)
 		{
-			sendPacket(new TradeOwnAdd(item));
+			session.send(new TradeOwnAdd(item));
 			trade.getPartner().sendPacket(new TradeOtherAdd(item));
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ADDTRADEITEM;
+		session.actionFailed();
 	}
 }

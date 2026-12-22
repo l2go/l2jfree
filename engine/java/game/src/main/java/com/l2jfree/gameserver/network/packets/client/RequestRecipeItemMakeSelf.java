@@ -19,59 +19,49 @@ import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.RecipeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * @author Administrator
  */
-public class RequestRecipeItemMakeSelf extends L2ClientPacket
+public record RequestRecipeItemMakeSelf(int id)
 {
-	private static final String _C__AF_REQUESTRECIPEITEMMAKESELF = "[C] AF RequestRecipeItemMakeSelf";
-	
-	private int _id;
-	
 	/**
 	 * packet type id 0xac
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRecipeItemMakeSelf read(PacketReader in)
 	{
-		_id = readD();
+		int id = in.readD();
+		return new RequestRecipeItemMakeSelf(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.CREATEITEM))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		else if (activeChar.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
+			session.fail(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
 			return;
 		}
 		else if (activeChar.isInCraftMode())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		RecipeTable.getInstance().requestMakeItem(activeChar, _id);
+		RecipeTable.getInstance().requestMakeItem(activeChar, id);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AF_REQUESTRECIPEITEMMAKESELF;
+		session.actionFailed();
 	}
 }

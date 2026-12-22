@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -21,35 +24,34 @@ import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class ...
  * 
  */
-public class TradeDone extends L2ClientPacket
+public record TradeDone(int response)
 {
-	private static final String _C__TRADEDONE = "[C] 1C TradeDone c[d]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _response;
-	
-	@Override
-	protected void readImpl()
+	public static TradeDone read(PacketReader in)
 	{
-		_response = readD();
+		int response = in.readD();
+		return new TradeDone(response);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
 			player.cancelActiveTrade();
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
@@ -57,40 +59,40 @@ public class TradeDone extends L2ClientPacket
 		if (trade == null)
 		{
 			if (_log.isDebugEnabled())
-				_log.warn("player.getTradeList == null in " + getType() + " for player " + player.getName());
-			requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+				_log.warn("player.getTradeList == null in TradeDone for player " + player.getName());
+			session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 			return;
 		}
 		if (trade.isLocked())
 			return;
 		
-		if (_response == 1)
+		if (response == 1)
 		{
 			if (trade.getPartner() == null || L2World.getInstance().getPlayer(trade.getPartner().getObjectId()) == null)
 			{
 				// Trade partner not found, cancel trade
 				player.cancelActiveTrade();
-				requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+				session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 				return;
 			}
 			
 			if (trade.getOwner().getActiveEnchantItem() != null || trade.getPartner().getActiveEnchantItem() != null)
 			{
-				requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+				session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 				return;
 			}
 			
 			if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 			{
 				player.cancelActiveTrade();
-				requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+				session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 				return;
 			}
 			
 			if (!player.isSameInstance(trade.getPartner()))
 			{
 				player.cancelActiveTrade();
-				requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+				session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 				return;
 			}
 			
@@ -99,12 +101,6 @@ public class TradeDone extends L2ClientPacket
 		else
 			player.cancelActiveTrade();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__TRADEDONE;
+		session.actionFailed();
 	}
 }

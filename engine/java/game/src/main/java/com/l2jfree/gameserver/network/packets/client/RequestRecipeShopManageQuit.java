@@ -15,26 +15,24 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * cd(dd)
  */
-public class RequestRecipeShopManageQuit extends L2ClientPacket
+public record RequestRecipeShopManageQuit()
 {
-	private static final String _C__B3_RequestRecipeShopManageQuit = "[C] b2 RequestRecipeShopManageQuit";
-	
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopManageQuit read(PacketReader in)
 	{
 		// trigger
+		return new RequestRecipeShopManageQuit();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
@@ -42,12 +40,6 @@ public class RequestRecipeShopManageQuit extends L2ClientPacket
 		player.broadcastUserInfo();
 		player.standUp();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__B3_RequestRecipeShopManageQuit;
+		session.actionFailed();
 	}
 }

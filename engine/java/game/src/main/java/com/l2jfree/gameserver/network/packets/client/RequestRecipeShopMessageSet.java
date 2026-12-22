@@ -15,40 +15,30 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * cS
  */
-public class RequestRecipeShopMessageSet extends L2ClientPacket
+public record RequestRecipeShopMessageSet(String name)
 {
-	private static final String _C__B1_RequestRecipeShopMessageSet = "[C] b1 RequestRecipeShopMessageSet";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopMessageSet read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestRecipeShopMessageSet(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		if (player.getCreateList() != null)
-			player.getCreateList().setStoreName(_name);
+			player.getCreateList().setStoreName(name);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__B1_RequestRecipeShopMessageSet;
+		session.actionFailed();
 	}
 }

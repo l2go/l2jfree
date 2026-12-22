@@ -22,7 +22,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreManageListBuy;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgBuy;
 import com.l2jfree.gameserver.settings.Settings;
@@ -31,75 +32,72 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class ...
  * 
  */
-public class SetPrivateStoreListBuy extends L2ClientPacket
+public record SetPrivateStoreListBuy(Item[] items)
 {
-	private static final String _C__91_SETPRIVATESTORELISTBUY = "[C] 91 SetPrivateStoreListBuy";
-	
 	private static final int BATCH_LENGTH = 40;
 	
-	private Item[] _items = null;
 
 	static long addCostWithinAdenaCap(long totalCost, long lineCost)
 	{
 		return lineCost < 0 || lineCost > MAX_ADENA - totalCost ? -1 : totalCost + lineCost;
 	}
 	
-	@Override
-	protected void readImpl()
+	public static SetPrivateStoreListBuy read(PacketReader in)
 	{
-		int count = readD();
+		Item[] items = null;
+		int count = in.readD();
 		if (count < 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new SetPrivateStoreListBuy(items);
 		}
 		
-		_items = new Item[count];
+		items = new Item[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			/*_unk1=*/readH();//TODO: analyse this
-			/*_unk2=*/readH();//TODO: analyse this
-			long cnt = readCompQ();
-			long price = readCompQ();
+			int itemId = in.readD();
+			/*_unk1=*/in.readH();//TODO: analyse this
+			/*_unk2=*/in.readH();//TODO: analyse this
+			long cnt = in.readQ();
+			long price = in.readQ();
 			
 			if (itemId < 1 || cnt < 1 || price < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new SetPrivateStoreListBuy(items);
 			}
-			readC(); // FE
-			readD(); // FF 00 00 00
-			readD(); // 00 00 00 00
-			readB(new byte[7]); // Completely Unknown
-			_items[i] = new Item(itemId, cnt, price);
+			in.readC(); // FE
+			in.readD(); // FF 00 00 00
+			in.readD(); // 00 00 00 00
+			in.readB(new byte[7]); // Completely Unknown
+			items[i] = new Item(itemId, cnt, price);
 		}
+		return new SetPrivateStoreListBuy(items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
 			player.setPrivateStoreType(L2Player.STORE_PRIVATE_NONE);
 			player.broadcastUserInfo();
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;
 		}
 		
@@ -107,26 +105,26 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 		tradeList.clear();
 		
 		// Check maximum number of allowed slots for pvt shops
-		if (_items.length > player.getPrivateBuyStoreLimit())
+		if (items.length > player.getPrivateBuyStoreLimit())
 		{
 			player.sendPacket(new PrivateStoreManageListBuy(player));
-			requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+			session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 			return;
 		}
 		
 		long totalCost = 0;
-		for (Item i : _items)
+		for (Item i : items)
 		{
 			if (!i.addToTradeList(tradeList))
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			
 			totalCost = addCostWithinAdenaCap(totalCost, i.getCost());
 			if (totalCost < 0)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 		}
@@ -135,7 +133,7 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 		if (totalCost > player.getAdena())
 		{
 			player.sendPacket(new PrivateStoreManageListBuy(player));
-			requestFailed(SystemMessageId.THE_PURCHASE_PRICE_IS_HIGHER_THAN_MONEY);
+			session.fail(SystemMessageId.THE_PURCHASE_PRICE_IS_HIGHER_THAN_MONEY);
 			return;
 		}
 		
@@ -143,7 +141,7 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 		if (player.isInsideZone(L2Zone.FLAG_NOSTORE))
 		{
 			player.sendPacket(new PrivateStoreManageListBuy(player));
-			requestFailed(SystemMessageId.NO_PRIVATE_STORE_HERE);
+			session.fail(SystemMessageId.NO_PRIVATE_STORE_HERE);
 			return;
 		}
 		
@@ -152,10 +150,10 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 		player.broadcastUserInfo();
 		player.broadcastPacket(new PrivateStoreMsgBuy(player));
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private class Item
+	private static class Item
 	{
 		private final int _itemId;
 		private final long _count;
@@ -181,11 +179,5 @@ public class SetPrivateStoreListBuy extends L2ClientPacket
 		{
 			return _count * _price;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__91_SETPRIVATESTORELISTBUY;
 	}
 }

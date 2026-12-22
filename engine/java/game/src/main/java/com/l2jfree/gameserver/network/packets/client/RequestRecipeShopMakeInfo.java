@@ -18,58 +18,47 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.RecipeShopItemInfo;
 
 /**
  * This class ...
  * cdd
  */
-public class RequestRecipeShopMakeInfo extends L2ClientPacket
+public record RequestRecipeShopMakeInfo(int objectId, int recipeId)
 {
-	private static final String _C__B5_RequestRecipeShopMakeInfo = "[C] b5 RequestRecipeShopMakeInfo";
-	
-	private int _objectId;
-	private int _recipeId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopMakeInfo read(PacketReader in)
 	{
-		_objectId = readD();
-		_recipeId = readD();
+		int objectId = in.readD();
+		int recipeId = in.readD();
+		return new RequestRecipeShopMakeInfo(objectId, recipeId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Object obj = null;
 		
 		// Get object from target
-		if (activeChar.getTargetId() == _objectId)
+		if (activeChar.getTargetId() == objectId)
 			obj = activeChar.getTarget();
 		
 		// Get object from world
 		if (obj == null)
-			obj = L2World.getInstance().getPlayer(_objectId);
+			obj = L2World.getInstance().getPlayer(objectId);
 		
 		if (!(obj instanceof L2Player))
 		{
-			requestFailed(SystemMessageId.TARGET_IS_INCORRECT);
+			session.fail(SystemMessageId.TARGET_IS_INCORRECT);
 			return;
 		}
 		
-		sendPacket(new RecipeShopItemInfo((L2Player)obj, _recipeId));
+		session.send(new RecipeShopItemInfo((L2Player)obj, recipeId));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__B5_RequestRecipeShopMakeInfo;
+		session.actionFailed();
 	}
 }

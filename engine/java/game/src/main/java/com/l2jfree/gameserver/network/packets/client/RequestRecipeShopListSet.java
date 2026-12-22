@@ -26,66 +26,64 @@ import com.l2jfree.gameserver.model.items.manufacture.L2ManufactureList;
 import com.l2jfree.gameserver.model.items.recipe.L2RecipeList;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.RecipeShopMsg;
 
-public class RequestRecipeShopListSet extends L2ClientPacket
+/** [C] b2 RequestRecipeShopListSet */
+public record RequestRecipeShopListSet(Recipe[] items)
 {
-	private static final String _C__B2_RequestRecipeShopListSet = "[C] b2 RequestRecipeShopListSet";
-	
 	private static final int BATCH_LENGTH = 12;
 	
-	private Recipe[] _items = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopListSet read(PacketReader in)
 	{
-		int count = readD();
+		Recipe[] items = null;
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestRecipeShopListSet(items);
 		}
 		
-		_items = new Recipe[count];
+		items = new Recipe[count];
 		for (int i = 0; i < count; i++)
 		{
-			int id = readD();
-			long cost = readCompQ();
+			int id = in.readD();
+			long cost = in.readQ();
 			if (cost < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestRecipeShopListSet(items);
 			}
-			_items[i] = new Recipe(id, cost);
+			items[i] = new Recipe(id, cost);
 		}
+		return new RequestRecipeShopListSet(items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
 			player.setPrivateStoreType(L2Player.STORE_PRIVATE_NONE);
 			player.broadcastUserInfo();
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (player.isInDuel())
 		{
-			requestFailed(SystemMessageId.CANT_CRAFT_DURING_COMBAT);
+			session.fail(SystemMessageId.CANT_CRAFT_DURING_COMBAT);
 			return;
 		}
 		
 		// Prevents player to start a craft shop inside a nostore zone. By heX1r0
 		if (player.isInsideZone(L2Zone.FLAG_NOSTORE))
 		{
-			requestFailed(SystemMessageId.NO_PRIVATE_WORKSHOP_HERE);
+			session.fail(SystemMessageId.NO_PRIVATE_WORKSHOP_HERE);
 			return;
 		}
 		
@@ -94,19 +92,19 @@ public class RequestRecipeShopListSet extends L2ClientPacket
 		L2RecipeList[] dwarven = player.getDwarvenRecipeBook();
 		L2RecipeList[] common = player.getCommonRecipeBook();
 		
-		for (Recipe i : _items)
+		for (Recipe i : items)
 		{
 			L2RecipeList list = RecipeTable.getInstance().getRecipeList(i.getRecipeId());
 			
 			if (!ArrayUtils.contains(dwarven, list) && !ArrayUtils.contains(common, list))
 			{
-				requestFailed(SystemMessageId.RECIPE_INCORRECT);
+				session.fail(SystemMessageId.RECIPE_INCORRECT);
 				return;
 			}
 			
 			if (!i.addToList(createList))
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 		}
@@ -117,13 +115,13 @@ public class RequestRecipeShopListSet extends L2ClientPacket
 		player.setPrivateStoreType(L2Player.STORE_PRIVATE_MANUFACTURE);
 		player.sitDown();
 		player.broadcastUserInfo();
-		sendPacket(new RecipeShopMsg(player));
+		session.send(new RecipeShopMsg(player));
 		player.broadcastPacket(new RecipeShopMsg(player));
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private class Recipe
+	private static class Recipe
 	{
 		private final int _recipeId;
 		private final long _cost;
@@ -146,11 +144,5 @@ public class RequestRecipeShopListSet extends L2ClientPacket
 		{
 			return _recipeId;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__B2_RequestRecipeShopListSet;
 	}
 }

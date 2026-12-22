@@ -19,16 +19,13 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.util.Util;
 
-public class RequestRecipeShopMakeItem extends L2ClientPacket
+/** [C] B6 RequestRecipeShopMakeItem */
+public record RequestRecipeShopMakeItem(int id, int recipeId)
 {
-	private static final String _C__AF_REQUESTRECIPESHOPMAKEITEM = "[C] B6 RequestRecipeShopMakeItem";
-	
-	private int _id;
-	private int _recipeId;
-	
 	//private long _unknown;
 	
 	/**
@@ -36,34 +33,33 @@ public class RequestRecipeShopMakeItem extends L2ClientPacket
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopMakeItem read(PacketReader in)
 	{
-		_id = readD();
-		_recipeId = readD();
-		/*_unknown = */readCompQ();
+		int id = in.readD();
+		int recipeId = in.readD();
+		/*_unknown = */in.readQ();
+		return new RequestRecipeShopMakeItem(id, recipeId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Object object = null;
 		
 		// Get object from target
-		if (activeChar.getTargetId() == _id)
+		if (activeChar.getTargetId() == id)
 			object = activeChar.getTarget();
 		
 		// Get object from world
 		if (object == null)
-			object = L2World.getInstance().getPlayer(_id);
+			object = L2World.getInstance().getPlayer(id);
 		
 		if (!(object instanceof L2Player))
 		{
-			requestFailed(SystemMessageId.TARGET_IS_INCORRECT);
+			session.fail(SystemMessageId.TARGET_IS_INCORRECT);
 			return;
 		}
 		
@@ -71,43 +67,37 @@ public class RequestRecipeShopMakeItem extends L2ClientPacket
 		
 		if (!activeChar.isSameInstance(manufacturer))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (activeChar.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
+			session.fail(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
 			return;
 		}
 		if (manufacturer.getPrivateStoreType() != 5)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (activeChar.isInCraftMode() || manufacturer.isInCraftMode())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		if (manufacturer.isInDuel() || activeChar.isInDuel())
 		{
-			requestFailed(SystemMessageId.CANT_CRAFT_DURING_COMBAT);
+			session.fail(SystemMessageId.CANT_CRAFT_DURING_COMBAT);
 			return;
 		}
 		
 		if (Util.checkIfInRange(150, activeChar, manufacturer, true))
-			RecipeTable.getInstance().requestManufactureItem(manufacturer, _recipeId, activeChar);
+			RecipeTable.getInstance().requestManufactureItem(manufacturer, recipeId, activeChar);
 		else
-			sendPacket(SystemMessageId.TARGET_TOO_FAR);
+			session.send(SystemMessageId.TARGET_TOO_FAR);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AF_REQUESTRECIPESHOPMAKEITEM;
+		session.actionFailed();
 	}
 }

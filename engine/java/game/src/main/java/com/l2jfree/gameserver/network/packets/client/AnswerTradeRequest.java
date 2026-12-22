@@ -19,7 +19,8 @@ import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.network.packets.server.TradeDone;
 import com.l2jfree.gameserver.settings.Settings;
@@ -28,22 +29,17 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class represents a packet sent by the client when a player clicks either "Yes"
  * or "No" in the trade request dialog.
  */
-public class AnswerTradeRequest extends L2ClientPacket
+public record AnswerTradeRequest(boolean accepted)
 {
-	private static final String _C__ANSWERTRADEREQUEST = "[C] 55 AnswerTradeRequest c[d]";
-	
-	private boolean _accepted;
-	
-	@Override
-	protected void readImpl()
+	public static AnswerTradeRequest read(PacketReader in)
 	{
-		_accepted = (readD() == 1);
+		boolean accepted = (in.readD() == 1);
+		return new AnswerTradeRequest(accepted);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar(), partner = null;
+		L2Player player = session.player(), partner = null;
 		if (player == null)
 			return;
 		
@@ -51,7 +47,7 @@ public class AnswerTradeRequest extends L2ClientPacket
 		{
 			if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 			{
-				sendPacket(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+				session.send(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 				return;
 			}
 			
@@ -59,8 +55,8 @@ public class AnswerTradeRequest extends L2ClientPacket
 			if (partner == null || L2World.getInstance().getPlayer(partner.getObjectId()) == null)
 			{
 				// Trade partner not found, cancel trade
-				sendPacket(TradeDone.CANCELLED);
-				sendPacket(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+				session.send(TradeDone.CANCELLED);
+				session.send(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 				return;
 			}
 			
@@ -68,24 +64,24 @@ public class AnswerTradeRequest extends L2ClientPacket
 			if (player.getActiveTradeList() != null)
 			{
 				partner.sendPacket(new SystemMessage(SystemMessageId.C1_ALREADY_TRADING).addString(player.getName()));
-				sendPacket(SystemMessageId.ALREADY_TRADING);
+				session.send(SystemMessageId.ALREADY_TRADING);
 				return;
 			}
 			else if (partner.getActiveTradeList() != null)
 			{
 				partner.sendPacket(SystemMessageId.ALREADY_TRADING);
-				sendPacket(new SystemMessage(SystemMessageId.C1_ALREADY_TRADING).addString(partner.getName()));
+				session.send(new SystemMessage(SystemMessageId.C1_ALREADY_TRADING).addString(partner.getName()));
 				return;
 			}
 			
 			if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 			{
 				partner.sendPacket(SystemMessageId.CANT_TRADE_WITH_TARGET);
-				sendPacket(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+				session.send(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 				return;
 			}
 			
-			if (_accepted && !partner.isRequestExpired())
+			if (accepted && !partner.isRequestExpired())
 				player.startTrade(partner);
 			else
 				partner.sendPacket(new SystemMessage(SystemMessageId.C1_DENIED_TRADE_REQUEST).addString(player
@@ -94,7 +90,7 @@ public class AnswerTradeRequest extends L2ClientPacket
 		finally
 		{
 			clearRequestStatus(player, partner);
-			sendAF();
+			session.actionFailed();
 		}
 	}
 	
@@ -104,11 +100,5 @@ public class AnswerTradeRequest extends L2ClientPacket
 			player.setActiveRequester(null);
 		if (partner != null)
 			partner.onTransactionResponse();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ANSWERTRADEREQUEST;
 	}
 }

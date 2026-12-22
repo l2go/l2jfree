@@ -22,7 +22,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExPrivateStoreSetWholeMsg;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreManageListSell;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgSell;
@@ -32,50 +33,45 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class ...
  * 
  */
-public class SetPrivateStoreListSell extends L2ClientPacket
+public record SetPrivateStoreListSell(boolean packageSale, Item[] items)
 {
-	private static final String _C__74_SETPRIVATESTORELISTSELL = "[C] 74 SetPrivateStoreListSell";
-	
 	private static final int BATCH_LENGTH = 20;
 	
-	private boolean _packageSale;
-	private Item[] _items = null;
-	
-	@Override
-	protected void readImpl()
+	public static SetPrivateStoreListSell read(PacketReader in)
 	{
-		_packageSale = (readD() == 1);
-		int count = readD();
+		Item[] items = null;
+		boolean packageSale = (in.readD() == 1);
+		int count = in.readD();
 		if (count < 1 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
-			return;
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
+			return new SetPrivateStoreListSell(packageSale, items);
 		
-		_items = new Item[count];
+		items = new Item[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			long cnt = readCompQ();
-			long price = readCompQ();
+			int itemId = in.readD();
+			long cnt = in.readQ();
+			long price = in.readQ();
 			
 			if (itemId < 1 || cnt < 1 || price < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new SetPrivateStoreListSell(packageSale, items);
 			}
-			_items[i] = new Item(itemId, cnt, price);
+			items[i] = new Item(itemId, cnt, price);
 		}
+		return new SetPrivateStoreListSell(packageSale, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			requestFailed(SystemMessageId.INCORRECT_ITEM_COUNT);
+			session.fail(SystemMessageId.INCORRECT_ITEM_COUNT);
 			player.setPrivateStoreType(L2Player.STORE_PRIVATE_NONE);
 			player.broadcastUserInfo();
 			return;
@@ -83,71 +79,71 @@ public class SetPrivateStoreListSell extends L2ClientPacket
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;
 		}
 		
 		// Check maximum number of allowed slots for pvt shops
-		if (_items.length > player.getPrivateSellStoreLimit())
+		if (items.length > player.getPrivateSellStoreLimit())
 		{
-			sendPacket(new PrivateStoreManageListSell(player, _packageSale));
-			requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+			session.send(new PrivateStoreManageListSell(player, packageSale));
+			session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 			return;
 		}
 		
 		// Prevents player to start selling inside a nostore zone. By heX1r0
 		if (player.isInsideZone(L2Zone.FLAG_NOSTORE))
 		{
-			sendPacket(new PrivateStoreManageListSell(player, _packageSale));
-			requestFailed(SystemMessageId.NO_PRIVATE_STORE_HERE);
+			session.send(new PrivateStoreManageListSell(player, packageSale));
+			session.fail(SystemMessageId.NO_PRIVATE_STORE_HERE);
 			return;
 		}
 		
 		TradeList tradeList = player.getSellList();
 		tradeList.clear();
-		tradeList.setPackaged(_packageSale);
+		tradeList.setPackaged(packageSale);
 		
 		long totalCost = player.getAdena();
-		for (Item i : _items)
+		for (Item i : items)
 		{
 			if (!i.addToTradeList(tradeList))
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			
 			totalCost += i.getPrice();
 			if (totalCost > MAX_ADENA)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 		}
 		
 		player.sitDown();
 		
-		if (_packageSale)
+		if (packageSale)
 			player.setPrivateStoreType(L2Player.STORE_PRIVATE_PACKAGE_SELL);
 		else
 			player.setPrivateStoreType(L2Player.STORE_PRIVATE_SELL);
 		
 		player.broadcastUserInfo();
 		
-		if (_packageSale)
+		if (packageSale)
 			player.broadcastPacket(new ExPrivateStoreSetWholeMsg(player));
 		else
 			player.broadcastPacket(new PrivateStoreMsgSell(player));
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private class Item
+	private static class Item
 	{
 		private final int _itemId;
 		private final long _count;
@@ -173,11 +169,5 @@ public class SetPrivateStoreListSell extends L2ClientPacket
 		{
 			return _count * _price;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__74_SETPRIVATESTORELISTSELL;
 	}
 }

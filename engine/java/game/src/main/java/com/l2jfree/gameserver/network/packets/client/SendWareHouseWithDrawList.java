@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -26,6 +29,8 @@ import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
@@ -39,63 +44,61 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * 32  SendWareHouseWithDrawList  cd (dd)
  * WootenGil rox :P
  */
-public class SendWareHouseWithDrawList extends L2ClientPacket
+public record SendWareHouseWithDrawList(WarehouseItem[] items)
 {
-	private static final String _C__32_SENDWAREHOUSEWITHDRAWLIST = "[C] 32 SendWareHouseWithDrawList";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	private static final int BATCH_LENGTH = 12;
 	
-	private WarehouseItem _items[] = null;
-	
-	@Override
-	protected void readImpl()
+	public static SendWareHouseWithDrawList read(PacketReader in)
 	{
-		int count = readD();
+		WarehouseItem[] items = null;
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new SendWareHouseWithDrawList(items);
 		}
 		
-		_items = new WarehouseItem[count];
+		items = new WarehouseItem[count];
 		for (int i = 0; i < count; i++)
 		{
-			int objId = readD();
-			long cnt = readCompQ();
+			int objId = in.readD();
+			long cnt = in.readQ();
 			if (objId < 1 || cnt < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new SendWareHouseWithDrawList(items);
 			}
-			_items[i] = new WarehouseItem(objId, cnt);
+			items[i] = new WarehouseItem(objId, cnt);
 		}
+		return new SendWareHouseWithDrawList(items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		else if (!FloodProtector.tryPerformAction(player, Protected.TRANSACTION))
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		ItemContainer warehouse = player.getActiveWarehouse();
 		if (warehouse == null)
 		{
-			requestFailed(SystemMessageId.TRY_AGAIN_LATER);
+			session.fail(SystemMessageId.TRY_AGAIN_LATER);
 			return;
 		}
 		
@@ -103,20 +106,20 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		if ((manager == null || !manager.isWarehouse() || !player.isInsideRadius(manager, L2Npc.INTERACTION_DISTANCE,
 				false, false)) && !player.isGM())
 		{
-			requestFailed(SystemMessageId.WAREHOUSE_TOO_FAR);
+			session.fail(SystemMessageId.WAREHOUSE_TOO_FAR);
 			return;
 		}
 		
 		if (warehouse instanceof ClanWarehouse && Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;
 		}
 		
 		// Alt game - Karma punishment
 		if (!Settings.current().alt().karmaPlayerCanUseWareHouse() && player.getKarma() > 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -124,20 +127,20 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		{
 			if (warehouse instanceof ClanWarehouse && !L2Clan.checkPrivileges(player, L2Clan.CP_CL_VIEW_WAREHOUSE))
 			{
-				requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+				session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 				return;
 			}
 		}
 		else if (warehouse instanceof ClanWarehouse && !player.isClanLeader())
 		{
-			requestFailed(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
+			session.fail(SystemMessageId.ONLY_THE_CLAN_LEADER_IS_ENABLED);
 			return;
 		}
 		
 		long weight = 0;
 		int slots = 0;
 		
-		for (WarehouseItem i : _items)
+		for (WarehouseItem i : items)
 		{
 			// Calculate needed slots
 			L2ItemInstance item = warehouse.getItemByObjectId(i.getObjectId());
@@ -148,14 +151,14 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 						+ player.getAccountName() + " tried to withdraw non-existent item from warehouse.",
 						Settings.current().options().defaultPunish());
 				*/
-				requestFailed(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
+				session.fail(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
 				return;
 			}
 			
 			weight = Inventory.addLoad(weight, item.getItem().getWeight(), i.getCount());
 			if (weight < 0)
 			{
-				requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+				session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 				return;
 			}
 			if (!item.isStackable())
@@ -167,25 +170,25 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		// Item Max Limit Check
 		if (!player.getInventory().validateCapacity(slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Weight limit Check
 		if (!player.getInventory().validateWeight(weight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		
 		// Proceed to the transfer
 		InventoryUpdate playerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
-		for (WarehouseItem i : _items)
+		for (WarehouseItem i : items)
 		{
 			L2ItemInstance oldItem = warehouse.getItemByObjectId(i.getObjectId());
 			if (oldItem == null || oldItem.getCount() < i.getCount())
 			{
-				requestFailed(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
+				session.fail(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
 				_log.warn("Error withdrawing a warehouse object for char " + player.getName() + " (olditem == null)");
 				return;
 			}
@@ -194,7 +197,7 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 							player, manager);
 			if (newItem == null)
 			{
-				requestFailed(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
+				session.fail(SystemMessageId.NO_ITEM_DEPOSITED_IN_WH);
 				_log.warn("Error withdrawing a warehouse object for char " + player.getName() + " (newitem == null)");
 				return;
 			}
@@ -217,12 +220,12 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		// Update current load status on player
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private class WarehouseItem
+	private static class WarehouseItem
 	{
 		private final int _objectId;
 		private final long _count;
@@ -242,11 +245,5 @@ public class SendWareHouseWithDrawList extends L2ClientPacket
 		{
 			return _count;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__32_SENDWAREHOUSEWITHDRAWLIST;
 	}
 }

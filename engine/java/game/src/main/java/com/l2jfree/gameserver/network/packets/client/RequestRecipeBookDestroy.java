@@ -17,52 +17,43 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.datatables.RecipeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.recipe.L2RecipeList;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.RecipeBookItemList;
 
-public class RequestRecipeBookDestroy extends L2ClientPacket
+/** [C] AD RequestRecipeBookDestroy */
+public record RequestRecipeBookDestroy(int recipeId)
 {
-	private static final String _C__AC_REQUESTRECIPEBOOKDESTROY = "[C] AD RequestRecipeBookDestroy";
-	
-	private int _recipeId;
-	
 	/**
 	* Unknown Packet:ad
 	* 0000: ad 02 00 00 00
 	*/
-	@Override
-	protected void readImpl()
+	public static RequestRecipeBookDestroy read(PacketReader in)
 	{
-		_recipeId = readD();
+		int recipeId = in.readD();
+		return new RequestRecipeBookDestroy(recipeId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
-		L2RecipeList rp = RecipeTable.getInstance().getRecipeList(_recipeId);
+		L2RecipeList rp = RecipeTable.getInstance().getRecipeList(recipeId);
 		if (rp == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
-		activeChar.unregisterRecipeList(_recipeId);
+		activeChar.unregisterRecipeList(recipeId);
 		RecipeBookItemList response = new RecipeBookItemList(rp.isDwarvenRecipe(), activeChar.getMaxMp());
 		if (rp.isDwarvenRecipe())
 			response.addRecipes(activeChar.getDwarvenRecipeBook());
 		else
 			response.addRecipes(activeChar.getCommonRecipeBook());
 		
-		sendPacket(response);
+		session.send(response);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AC_REQUESTRECIPEBOOKDESTROY;
+		session.actionFailed();
 	}
 }

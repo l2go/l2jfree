@@ -16,52 +16,42 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.RecipeShopSellList;
 
 /**
  * Packet sent when player clicks "< Previous" button when viewing a selected recipe in the
  * manufacture shop.
  */
-public class RequestRecipeShopSellList extends L2ClientPacket
+public record RequestRecipeShopSellList(int targetId)
 {
-	private static final String _C__REQUESTRECIPESHOPSELLLIST = "[C] 0C RequestRecipeShopSellList c[d]";
-	
-	private int _targetId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestRecipeShopSellList read(PacketReader in)
 	{
-		_targetId = readD();
+		int targetId = in.readD();
+		return new RequestRecipeShopSellList(targetId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		if (player.isAlikeDead())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		final L2Player manufacturer;
-		if (player.getTargetId() == _targetId)
+		if (player.getTargetId() == targetId)
 			manufacturer = player.getTarget(L2Player.class);
 		else
-			manufacturer = L2World.getInstance().findPlayer(_targetId);
+			manufacturer = L2World.getInstance().findPlayer(targetId);
 		if (manufacturer != null)
-			sendPacket(new RecipeShopSellList(player, manufacturer));
+			session.send(new RecipeShopSellList(player, manufacturer));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTRECIPESHOPSELLLIST;
+		session.actionFailed();
 	}
 }

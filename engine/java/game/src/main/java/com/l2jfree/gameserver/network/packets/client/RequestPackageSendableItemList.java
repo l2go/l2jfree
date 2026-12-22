@@ -14,7 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PackageSendableList;
 
 /**
@@ -22,29 +23,20 @@ import com.l2jfree.gameserver.network.packets.server.PackageSendableList;
  * d: char object id (?)
  * @author  -Wooden-
  */
-public final class RequestPackageSendableItemList extends L2ClientPacket
+public record RequestPackageSendableItemList(int objectID)
 {
-	private static final String _C_9E_REQUESTPACKAGESENDABLEITEMLIST = "[C] 9E RequestPackageSendableItemList";
-	private int _objectID;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPackageSendableItemList read(PacketReader in)
 	{
-		_objectID = readD();
+		int objectID = in.readD();
+		return new RequestPackageSendableItemList(objectID);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		sendPacket(new PackageSendableList(getClient().getActiveChar(), _objectID));
+		session.send(new PackageSendableList(session.client().getActiveChar(), objectID));
 	}
 	
 	/**
 	 * @see com.l2jfree.gameserver.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C_9E_REQUESTPACKAGESENDABLEITEMLIST;
-	}
 }

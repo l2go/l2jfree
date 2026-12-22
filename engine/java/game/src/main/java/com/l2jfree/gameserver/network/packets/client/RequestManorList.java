@@ -18,7 +18,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import java.util.ArrayList;
 import java.util.List;
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExSendManorList;
 
 /**
@@ -28,19 +29,16 @@ import com.l2jfree.gameserver.network.packets.server.ExSendManorList;
  * @author l3x
  *
  */
-public class RequestManorList extends L2ClientPacket
+public record RequestManorList()
 {
-	private static final String _C__D0_01_REQUESTMANORLIST = "[S] D0:01 RequestManorList";
-	
-	@Override
-	protected void readImpl()
+	public static RequestManorList read(PacketReader in)
 	{
+		return new RequestManorList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
@@ -56,11 +54,5 @@ public class RequestManorList extends L2ClientPacket
 		manorsName.add("schuttgart");
 		ExSendManorList manorlist = new ExSendManorList(manorsName);
 		player.sendPacket(manorlist);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_01_REQUESTMANORLIST;
 	}
 }
