@@ -93,16 +93,13 @@ public class SevenSignsFestival implements SpawnListener
 	 */
 	public static long festivalSignupTime()
 	{
-		return Settings.current().sevenSigns().festivalCycleLength() - Settings.current().sevenSigns().festivalLength()
-			- 60000;
+		return Settings.current().sevenSigns().festivalCycleLength() - Settings.current().sevenSigns().festivalLength() - 60000;
 	}
 	
 	// Key Constants \\
 	private static final int FESTIVAL_MAX_OFFSET_X = 230;
 	private static final int FESTIVAL_MAX_OFFSET_Y = 230;
-	private static final int FESTIVAL_DEFAULT_RESPAWN = 60; // Specify
-	// in
-	// seconds!
+	private static final int FESTIVAL_DEFAULT_RESPAWN = 60; // in seconds
 	
 	public static final int FESTIVAL_COUNT = 5;
 	public static final int FESTIVAL_LEVEL_MAX_31 = 0;

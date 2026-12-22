@@ -131,27 +131,6 @@ public final class Olympiad
 	private static final int[] HERO_IDS = { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
 			105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134 };
 	
-	private static int compStart()
-	{
-		return Settings.current().alt().olyStartTime();
-	}
-	private static int compMin()
-	{
-		return Settings.current().alt().olyMin();
-	}
-	private static long compPeriod()
-	{
-		return Settings.current().alt().olyCPeriod();
-	}
-	protected static long weeklyPeriod()
-	{
-		return Settings.current().alt().olyWperiod();
-	}
-	protected static long validationPeriod()
-	{
-		return Settings.current().alt().olyVperiod();
-	}
-	
 	private static final int DEFAULT_POINTS = 18;
 	protected static final int WEEKLY_POINTS = 3;
 	
@@ -421,9 +400,9 @@ public final class Olympiad
 		worldState()._classBasedRegisters = new ConcurrentHashMap<Integer, List<L2Player>>();
 		
 		_compStart = Calendar.getInstance();
-		_compStart.set(Calendar.HOUR_OF_DAY, compStart());
-		_compStart.set(Calendar.MINUTE, compMin());
-		_compEnd = _compStart.getTimeInMillis() + compPeriod();
+		_compStart.set(Calendar.HOUR_OF_DAY, OlympiadSchedule.compStart());
+		_compStart.set(Calendar.MINUTE, OlympiadSchedule.compMin());
+		_compEnd = _compStart.getTimeInMillis() + OlympiadSchedule.compPeriod();
 		
 		if (_scheduledOlympiadEnd != null)
 			_scheduledOlympiadEnd.cancel(true);
@@ -461,7 +440,7 @@ public final class Olympiad
 			});
 			
 			Calendar validationEnd = Calendar.getInstance();
-			_validationEnd = validationEnd.getTimeInMillis() + validationPeriod();
+			_validationEnd = validationEnd.getTimeInMillis() + OlympiadSchedule.validationPeriod();
 			
 			loadNoblesRank();
 			_scheduledValdationTask =
@@ -918,7 +897,7 @@ public final class Olympiad
 		_olympiadEnd = currentTime.getTimeInMillis();
 		
 		Calendar nextChange = Calendar.getInstance();
-		_nextWeeklyChange = nextChange.getTimeInMillis() + weeklyPeriod();
+		_nextWeeklyChange = nextChange.getTimeInMillis() + OlympiadSchedule.weeklyPeriod();
 		scheduleWeeklyChange();
 	}
 	
@@ -941,10 +920,10 @@ public final class Olympiad
 	private long setNewCompBegin()
 	{
 		_compStart = Calendar.getInstance();
-		_compStart.set(Calendar.HOUR_OF_DAY, compStart());
-		_compStart.set(Calendar.MINUTE, compMin());
+		_compStart.set(Calendar.HOUR_OF_DAY, OlympiadSchedule.compStart());
+		_compStart.set(Calendar.MINUTE, OlympiadSchedule.compMin());
 		_compStart.add(Calendar.HOUR_OF_DAY, 24);
-		_compEnd = _compStart.getTimeInMillis() + compPeriod();
+		_compEnd = _compStart.getTimeInMillis() + OlympiadSchedule.compPeriod();
 		
 		_log.info("Olympiad System: New Schedule @ " + _compStart.getTime());
 		
@@ -973,9 +952,9 @@ public final class Olympiad
 				_log.info("Olympiad System: Added weekly points to nobles");
 				
 				Calendar nextChange = Calendar.getInstance();
-				_nextWeeklyChange = nextChange.getTimeInMillis() + weeklyPeriod();
+				_nextWeeklyChange = nextChange.getTimeInMillis() + OlympiadSchedule.weeklyPeriod();
 			}
-		}, getMillisToWeekChange(), weeklyPeriod());
+		}, getMillisToWeekChange(), OlympiadSchedule.weeklyPeriod());
 	}
 	
 	protected synchronized void addWeeklyPoints()

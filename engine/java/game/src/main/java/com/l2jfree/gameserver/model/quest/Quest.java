@@ -85,20 +85,6 @@ public class Quest extends ManagedScript
 	
 	protected static final Logger _log = LoggerFactory.getLogger(Quest.class);
 	
-	/** HashMap containing events from String value of the event */
-	/** What one world holds of this class. */
-	static final class PerWorld
-	{
-		final Map<String, List<QuestTimer>> _allEventTimers =
-				new ConcurrentHashMap<String, List<QuestTimer>>();
-		Map<String, Quest> _allEventsS = new LinkedHashMap<String, Quest>();
-	}
-	
-	static PerWorld worldState()
-	{
-		return WorldServices.current().get(PerWorld.class, PerWorld::new);
-	}
-	
 	/** HashMap containing lists of timers from the name of the timer */
 	
 	private final ReentrantReadWriteLock _rwLock = new ReentrantReadWriteLock();
@@ -121,7 +107,7 @@ public class Quest extends ManagedScript
 	 */
 	public static Collection<Quest> findAllEvents()
 	{
-		return worldState()._allEventsS.values();
+		return QuestRegistry.current()._allEventsS.values();
 	}
 	
 	/**
@@ -142,7 +128,7 @@ public class Quest extends ManagedScript
 		}
 		else
 		{
-			worldState()._allEventsS.put(name, this);
+			QuestRegistry.current()._allEventsS.put(name, this);
 		}
 		init_LoadGlobalData();
 	}
@@ -270,7 +256,7 @@ public class Quest extends ManagedScript
 	public void startQuestTimer(String name, long time, L2Npc npc, L2Player player, boolean repeating)
 	{
 		// the list of a name is shared by all quests, so the check and the add are one step on that list
-		List<QuestTimer> timers = worldState()._allEventTimers.computeIfAbsent(name, key -> new CopyOnWriteArrayList<QuestTimer>());
+		List<QuestTimer> timers = QuestRegistry.current()._allEventTimers.computeIfAbsent(name, key -> new CopyOnWriteArrayList<QuestTimer>());
 		synchronized (timers)
 		{
 			// allow the timer only if the [npc, player] set is unique for this name; nulls act as wildcards
@@ -306,7 +292,7 @@ public class Quest extends ManagedScript
 	
 	private List<QuestTimer> getQuestTimers(String name)
 	{
-		return worldState()._allEventTimers.get(name);
+		return QuestRegistry.current()._allEventTimers.get(name);
 	}
 	
 	public void cancelQuestTimers(String name)
@@ -929,7 +915,7 @@ public class Quest extends ManagedScript
 		}
 		
 		// events
-		for (String name : worldState()._allEventsS.keySet())
+		for (String name : QuestRegistry.current()._allEventsS.keySet())
 		{
 			player.processQuestEvent(name, "enter");
 		}
@@ -1713,7 +1699,7 @@ public class Quest extends ManagedScript
 		// with its code (example: save global data indicating what timer must
 		// be restarted).
 		// the lists are shared by all quests: cancel only the timers of this one (cancel() removes from the list)
-		for (List<QuestTimer> timers : worldState()._allEventTimers.values())
+		for (List<QuestTimer> timers : QuestRegistry.current()._allEventTimers.values())
 			for (QuestTimer timer : new ArrayList<QuestTimer>(timers))
 				if (timer.getQuest() == this)
 					timer.cancel();
