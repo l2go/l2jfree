@@ -19,36 +19,33 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.items.templates.L2Weapon;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExShowBaseAttributeCancelWindow;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public class RequestExRemoveItemAttribute extends L2ClientPacket
+/** [C] D0:23 RequestExRemoveItemAttribute */
+public record RequestExRemoveItemAttribute(int objectId)
 {
-	private static final String _C__D0_23_REQUESTEXREMOVEITEMATTRIBUTE = "[C] D0:23 RequestExRemoveItemAttribute";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExRemoveItemAttribute read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestExRemoveItemAttribute(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(objectId);
 		
 		if (targetItem == null || targetItem.getElementals() == null)
 		{
-			requestFailed(SystemMessageId.FAILED_TO_REMOVE_ELEMENTAL_POWER);
+			session.fail(SystemMessageId.FAILED_TO_REMOVE_ELEMENTAL_POWER);
 			return;
 		}
 		
@@ -60,7 +57,7 @@ public class RequestExRemoveItemAttribute extends L2ClientPacket
 			
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addModifiedItem(targetItem);
-			sendPacket(iu);
+			session.send(iu);
 			SystemMessage sm;
 			if (targetItem.getEnchantLevel() > 0)
 			{
@@ -73,13 +70,13 @@ public class RequestExRemoveItemAttribute extends L2ClientPacket
 				sm = new SystemMessage(SystemMessageId.S1_ELEMENTAL_POWER_REMOVED);
 				sm.addItemName(targetItem);
 			}
-			sendPacket(sm);
+			session.send(sm);
 			activeChar.getInventory().reloadEquippedItems();
 			activeChar.broadcastUserInfo();
-			sendPacket(new ExShowBaseAttributeCancelWindow(activeChar));
+			session.send(new ExShowBaseAttributeCancelWindow(activeChar));
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
 	private static long getPrice(L2ItemInstance item)
@@ -110,11 +107,5 @@ public class RequestExRemoveItemAttribute extends L2ClientPacket
 		}
 		
 		return 0;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_23_REQUESTEXREMOVEITEMATTRIBUTE;
 	}
 }

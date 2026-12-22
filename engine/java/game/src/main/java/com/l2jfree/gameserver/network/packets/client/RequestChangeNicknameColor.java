@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
 /**
@@ -24,9 +25,8 @@ import com.l2jfree.gameserver.settings.Settings;
  * 
  * @author savormix
  */
-public class RequestChangeNicknameColor extends L2ClientPacket
+public record RequestChangeNicknameColor(int color, String title)
 {
-	private static final String _C__D0_4F_REQUESTCHANGENICKNAMECOLOR = "[C] D0:4F RequestChangeNicknameColor";
 	public static final int COLOR_NAME_1 = 13021;
 	public static final int COLOR_NAME_2 = 13307;
 	private static final int[] COLOR_CHOICES = {
@@ -44,52 +44,43 @@ public class RequestChangeNicknameColor extends L2ClientPacket
 			};
 	
 	// Name Color
-	private int _color;
 	// Ennoble = fail translated entitle (see a dictionary)
-	private String _title;
 	
 	//private int				_unk;
 	
-	@Override
-	protected void readImpl()
+	public static RequestChangeNicknameColor read(PacketReader in)
 	{
-		_color = readD();
-		_title = readS();
-		/*_unk = */readD(); // 202611200 ???
+		int color = in.readD();
+		String title = in.readS();
+		/*_unk = */in.readD(); // 202611200 ???
+		return new RequestChangeNicknameColor(color, title);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		if (!player.destroyItemByItemId("ChangeNickColor", COLOR_NAME_1, 1, player, true)
 				&& !player.destroyItemByItemId("ChangeNickColor", COLOR_NAME_2, 1, player, true))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (Settings.current().server().titleTemplate().matcher(_title).matches())
-			player.setTitle(_title);
+		if (Settings.current().server().titleTemplate().matcher(title).matches())
+			player.setTitle(title);
 		else
 			player.setTitle(""); // as in description
-		sendPacket(SystemMessageId.TITLE_CHANGED);
+		session.send(SystemMessageId.TITLE_CHANGED);
 		
-		if (0 <= _color && _color < COLOR_CHOICES.length)
-			player.getAppearance().setNickColor(COLOR_CHOICES[_color]);
+		if (0 <= color && color < COLOR_CHOICES.length)
+			player.getAppearance().setNickColor(COLOR_CHOICES[color]);
 		else
 			player.getAppearance().setNickColor(-1);
 		player.broadcastUserInfo();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_4F_REQUESTCHANGENICKNAMECOLOR;
+		session.actionFailed();
 	}
 }

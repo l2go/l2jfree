@@ -15,42 +15,34 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestSkillList extends L2ClientPacket
+public record RequestSkillList()
 {
-	private static final String _C__3F_REQUESTSKILLLIST = "[C] 3F RequestSkillList";
-	
 	/**
 	 * packet type id 0x3f
 	 * format:		c
 	 * @param rawPacket
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestSkillList read(PacketReader in)
 	{
 		// this is just a trigger packet. it has no content
+		return new RequestSkillList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player cha = getClient().getActiveChar();
+		L2Player cha = session.client().getActiveChar();
 		if (cha == null)
 			return;
 		
 		cha.sendSkillList();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__3F_REQUESTSKILLLIST;
+		session.actionFailed();
 	}
 }

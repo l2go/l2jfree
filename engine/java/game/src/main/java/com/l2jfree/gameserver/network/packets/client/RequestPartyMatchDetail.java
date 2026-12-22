@@ -20,52 +20,47 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) dddd
  * @author Myzreal
  */
-public class RequestPartyMatchDetail extends L2ClientPacket
+public record RequestPartyMatchDetail(int roomId, int region, boolean allLevels)
 {
-	private static final String _C__81_REQUESTPARTYMATCHDETAIL = "[C] 81 RequestPartyMatchDetail";
-	
 	// manual join
-	private int _roomId;
 	// auto join
-	private int _region;
-	private boolean _allLevels;
 	
 	//private int		_data2;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPartyMatchDetail read(PacketReader in)
 	{
-		_roomId = readD();
-		_region = readD();
-		_allLevels = readD() == 1;
-		/*_data2 = */readD();
+		int roomId = in.readD();
+		int region = in.readD();
+		boolean allLevels = in.readD() == 1;
+		/*_data2 = */in.readD();
+		return new RequestPartyMatchDetail(roomId, region, allLevels);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.getPartyRoom() != null || activeChar.getParty() != null)
 		{
-			requestFailed(SystemMessageId.PARTY_ROOM_FORBIDDEN);
+			session.fail(SystemMessageId.PARTY_ROOM_FORBIDDEN);
 			return;
 		}
 		
-		activeChar.setPartyMatchingRegion(_region);
-		activeChar.setPartyMatchingLevelRestriction(_allLevels);
+		activeChar.setPartyMatchingRegion(region);
+		activeChar.setPartyMatchingLevelRestriction(allLevels);
 		
-		if (_roomId > 0)
+		if (roomId > 0)
 		{
-			L2PartyRoom room = PartyRoomManager.getInstance().getPartyRoom(_roomId);
+			L2PartyRoom room = PartyRoomManager.getInstance().getPartyRoom(roomId);
 			L2PartyRoom.tryJoin(activeChar, room, false);
 		}
 		else
@@ -78,12 +73,6 @@ public class RequestPartyMatchDetail extends L2ClientPacket
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__81_REQUESTPARTYMATCHDETAIL;
+		session.actionFailed();
 	}
 }

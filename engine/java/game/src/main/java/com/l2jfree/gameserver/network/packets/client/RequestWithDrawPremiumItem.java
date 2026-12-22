@@ -14,32 +14,29 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestWithDrawPremiumItem extends L2ClientPacket
+/** [C] D0:52 RequestWriteHeroWords ch[qq] */
+public record RequestWithDrawPremiumItem(long unk1, long unk2)
 {
-	private static final String _C__REQUESTWITHDRAWPREMIUMITEM = "[C] D0:52 RequestWriteHeroWords ch[qq]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private long _unk1, _unk2;
-	
-	@Override
-	protected void readImpl()
+	public static RequestWithDrawPremiumItem read(PacketReader in)
 	{
-		_unk1 = readCompQ();
-		_unk2 = readCompQ();
+		long unk1 = in.readQ();
+		long unk2 = in.readQ();
+		return new RequestWithDrawPremiumItem(unk1, unk2);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("RequestWithDrawPremiumItem, unk=" + _unk1 + ", unk=" + _unk2 + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTWITHDRAWPREMIUMITEM;
+		_log.info("RequestWithDrawPremiumItem, unk=" + unk1 + ", unk=" + unk2 + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

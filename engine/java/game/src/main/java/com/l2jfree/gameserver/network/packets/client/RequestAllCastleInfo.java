@@ -14,30 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExShowCastleInfo;
 
 /** Sent when player opens the world map or the relevant World Info dialog. */
-public class RequestAllCastleInfo extends L2ClientPacket
+public record RequestAllCastleInfo()
 {
-	private static final String _C__REQUESTALLCASTLEINFO = "[C] D0:3C RequestAllCastleInfo ch";
-	
-	@Override
-	protected void readImpl()
+	public static RequestAllCastleInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestAllCastleInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() != null)
-			sendPacket(ExShowCastleInfo.PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTALLCASTLEINFO;
+		if (session.player() != null)
+			session.send(ExShowCastleInfo.PACKET);
 	}
 }

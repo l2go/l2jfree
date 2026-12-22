@@ -14,29 +14,33 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * @author savormix
  */
-public final class RequestJoinDominionWar extends L2ClientPacket
+public record RequestJoinDominionWar(int unk1, int unk2, int unk3)
 {
-	private int _unk1, _unk2, _unk3;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	public static RequestJoinDominionWar read(PacketReader in)
 	{
-		_unk1 = readD();
-		_unk2 = readD();
-		_unk3 = readD();
+		int unk1 = in.readD();
+		int unk2 = in.readD();
+		int unk3 = in.readD();
+		return new RequestJoinDominionWar(unk1, unk2, unk3);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("RequestJoinDominionWar, unk=" + _unk1 + ", unk=" + _unk2 + ", unk=" + _unk3 + ", sent by "
-				+ getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+		_log.info("RequestJoinDominionWar, unk=" + unk1 + ", unk=" + unk2 + ", unk=" + unk3 + ", sent by "
+				+ session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

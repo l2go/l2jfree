@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.CCHManager;
@@ -37,11 +40,14 @@ import com.l2jfree.gameserver.model.zone.L2JailZone;
 import com.l2jfree.gameserver.model.zone.L2Zone;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.Die;
 
-public class RequestRestartPoint extends L2ClientPacket
+/** [C] 6d RequestRestartPoint */
+public record RequestRestartPoint()
 {
-	private static final String _C__6d_REQUESTRESTARTPOINT = "[C] 6d RequestRestartPoint";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	protected int _requestedPointType;
 	protected boolean _continuation;
@@ -51,13 +57,13 @@ public class RequestRestartPoint extends L2ClientPacket
 	 * format: c
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRestartPoint read(PacketReader in)
 	{
-		_requestedPointType = readD();
+		_requestedPointType = in.readD();
+		return new RequestRestartPoint();
 	}
 	
-	private class DeathTask implements Runnable
+	private static class DeathTask implements Runnable
 	{
 		private final L2Player activeChar;
 		
@@ -236,27 +242,26 @@ public class RequestRestartPoint extends L2ClientPacket
 		}
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.isFakeDeath())
 		{
 			activeChar.stopFakeDeath(true);
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (!activeChar.isDead())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (!GlobalRestrictions.canRequestRevive(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -271,7 +276,7 @@ public class RequestRestartPoint extends L2ClientPacket
 				if (castle.getSiege().getAttackerRespawnDelay() > 0)
 					activeChar.sendMessage("You will be re-spawned in " + castle.getSiege().getAttackerRespawnDelay()
 							/ 1000 + " seconds");
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
@@ -279,12 +284,6 @@ public class RequestRestartPoint extends L2ClientPacket
 		// run immediately (no need to schedule)
 		new DeathTask(activeChar).run();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__6d_REQUESTRESTARTPOINT;
+		session.actionFailed();
 	}
 }

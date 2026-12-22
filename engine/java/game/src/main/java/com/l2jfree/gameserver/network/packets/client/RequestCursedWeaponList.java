@@ -14,31 +14,23 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExCursedWeaponList;
 
 /**
  * Format: (ch)
  * @author  -Wooden-
  */
-public class RequestCursedWeaponList extends L2ClientPacket
+public record RequestCursedWeaponList()
 {
-	private static final String _C__D0_22_REQUESTCURSEDWEAPONLIST = "[C] D0:22 RequestCursedWeaponList";
-	
-	@Override
-	protected void readImpl()
+	public static RequestCursedWeaponList read(PacketReader in)
 	{
+		return new RequestCursedWeaponList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		sendPacket(new ExCursedWeaponList());
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_22_REQUESTCURSEDWEAPONLIST;
+		session.send(new ExCursedWeaponList());
 	}
 }

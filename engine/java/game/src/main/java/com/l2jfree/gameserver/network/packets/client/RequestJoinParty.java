@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.BlockList;
 import com.l2jfree.gameserver.model.party.L2Party;
@@ -21,6 +24,8 @@ import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.AskJoinParty;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
@@ -31,31 +36,27 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * 
  * 
  */
-public class RequestJoinParty extends L2ClientPacket
+public record RequestJoinParty(String name, int itemDistribution)
 {
-	private static final String _C__29_REQUESTJOINPARTY = "[C] 29 RequestJoinParty";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private String _name;
-	private int _itemDistribution;
-	
-	@Override
-	protected void readImpl()
+	public static RequestJoinParty read(PacketReader in)
 	{
-		_name = readS();
-		_itemDistribution = readD();
+		String name = in.readS();
+		int itemDistribution = in.readD();
+		return new RequestJoinParty(name, itemDistribution);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player requestor = getClient().getActiveChar();
+		L2Player requestor = session.client().getActiveChar();
 		if (requestor == null)
 			return;
 		
-		L2Player target = L2World.getInstance().getPlayer(_name);
+		L2Player target = L2World.getInstance().getPlayer(name);
 		if (target == null || (target.getAppearance().isInvisible() && !requestor.isGM()))
 		{
-			requestFailed(SystemMessageId.FIRST_SELECT_USER_TO_INVITE_TO_PARTY);
+			session.fail(SystemMessageId.FIRST_SELECT_USER_TO_INVITE_TO_PARTY);
 			return;
 		}
 		else if (target == requestor)
@@ -65,12 +66,12 @@ public class RequestJoinParty extends L2ClientPacket
 		}
 		else if (BlockList.isBlocked(target, requestor))
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_HAS_ADDED_YOU_TO_IGNORE_LIST).addCharName(target));
+			session.fail(new SystemMessage(SystemMessageId.C1_HAS_ADDED_YOU_TO_IGNORE_LIST).addCharName(target));
 			return;
 		}
 		else if (target.isInParty())
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_IS_ALREADY_IN_PARTY).addCharName(target));
+			session.fail(new SystemMessage(SystemMessageId.C1_IS_ALREADY_IN_PARTY).addCharName(target));
 			return;
 		}
 		else if (target.isInOfflineMode())
@@ -80,7 +81,7 @@ public class RequestJoinParty extends L2ClientPacket
 		}
 		else if (!GlobalRestrictions.canInviteToParty(requestor, target))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
@@ -88,9 +89,9 @@ public class RequestJoinParty extends L2ClientPacket
 		{
 			if (!target.isProcessingRequest())
 			{
-				requestor.setParty(new L2Party(requestor, _itemDistribution));
+				requestor.setParty(new L2Party(requestor, itemDistribution));
 				requestor.onTransactionRequest(target);
-				target.sendPacket(new AskJoinParty(requestor.getName(), _itemDistribution));
+				target.sendPacket(new AskJoinParty(requestor.getName(), itemDistribution));
 				requestor.getParty().setPendingInvitation(true);
 				
 				if (_log.isDebugEnabled())
@@ -100,13 +101,13 @@ public class RequestJoinParty extends L2ClientPacket
 			{
 				if (_log.isDebugEnabled())
 					_log.warn(requestor.getName() + " already sent a party invitation");
-				requestFailed(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
+				session.fail(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
 				return;
 			}
 		}
 		else if (requestor.getParty().isInDimensionalRift())
 		{
-			requestFailed(SystemMessageId.NO_INVITE_PARTY_LOCKED);
+			session.fail(SystemMessageId.NO_INVITE_PARTY_LOCKED);
 			return;
 		}
 		else
@@ -114,17 +115,17 @@ public class RequestJoinParty extends L2ClientPacket
 			L2Party invitor = requestor.getParty();
 			if (!invitor.isLeader(requestor))
 			{
-				requestFailed(SystemMessageId.ONLY_LEADER_CAN_INVITE);
+				session.fail(SystemMessageId.ONLY_LEADER_CAN_INVITE);
 				return;
 			}
 			else if (invitor.getMemberCount() >= 9)
 			{
-				requestFailed(SystemMessageId.PARTY_FULL);
+				session.fail(SystemMessageId.PARTY_FULL);
 				return;
 			}
 			else if (invitor.getPendingInvitation())
 			{
-				requestFailed(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
+				session.fail(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
 				return;
 			}
 			
@@ -141,16 +142,10 @@ public class RequestJoinParty extends L2ClientPacket
 			{
 				if (_log.isDebugEnabled())
 					_log.warn(target.getName() + " already has a party invitation");
-				requestFailed(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addCharName(target));
+				session.fail(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addCharName(target));
 				return;
 			}
 		}
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__29_REQUESTJOINPARTY;
+		session.actionFailed();
 	}
 }

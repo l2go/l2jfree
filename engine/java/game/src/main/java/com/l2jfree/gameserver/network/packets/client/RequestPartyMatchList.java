@@ -19,7 +19,8 @@ import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Packet used to create a party room/update existing room's info.
@@ -27,66 +28,50 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author Crion/kombat (format)
  * @author Myzreal (implementation)
  */
-public class RequestPartyMatchList extends L2ClientPacket
+public record RequestPartyMatchList(int lootDist, int maxMembers, int minLevel, int maxLevel, int roomId, String roomTitle)
 {
-	private static final String _C__80_REQUESTPARTYMATCHLIST = "[C] 80 RequestPartyMatchList";
-	
-	private int _lootDist;
-	private int _maxMembers;
-	private int _minLevel;
-	private int _maxLevel;
-	private int _roomId;
-	private String _roomTitle;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPartyMatchList read(PacketReader in)
 	{
-		_roomId = readD();
-		_maxMembers = readD();
-		_minLevel = readD();
-		_maxLevel = readD();
-		_lootDist = readD();
-		_roomTitle = readS();
+		int roomId = in.readD();
+		int maxMembers = in.readD();
+		int minLevel = in.readD();
+		int maxLevel = in.readD();
+		int lootDist = in.readD();
+		String roomTitle = in.readS();
+		return new RequestPartyMatchList(lootDist, maxMembers, minLevel, maxLevel, roomId, roomTitle);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		L2Party party = activeChar.getParty();
 		if (party != null && !party.isLeader(activeChar))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		L2PartyRoom room = activeChar.getPartyRoom();
 		if (room == null)
 		{
-			PartyRoomManager.getInstance().createRoom(activeChar, _minLevel, _maxLevel, _maxMembers, _lootDist,
-					_roomTitle);
-			sendPacket(SystemMessageId.PARTY_ROOM_CREATED);
+			PartyRoomManager.getInstance().createRoom(activeChar, minLevel, maxLevel, maxMembers, lootDist,
+					roomTitle);
+			session.send(SystemMessageId.PARTY_ROOM_CREATED);
 		}
-		else if (room.getId() == _roomId)
+		else if (room.getId() == roomId)
 		{
-			room.setLootDist(_lootDist);
-			room.setMaxMembers(_maxMembers);
-			room.setMinLevel(_minLevel);
-			room.setMaxLevel(_maxLevel);
-			room.setTitle(_roomTitle);
+			room.setLootDist(lootDist);
+			room.setMaxMembers(maxMembers);
+			room.setMinLevel(minLevel);
+			room.setMaxLevel(maxLevel);
+			room.setTitle(roomTitle);
 			room.updateRoomStatus(false);
 			room.broadcastPacket(SystemMessageId.PARTY_ROOM_REVISED.getSystemMessage());
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__80_REQUESTPARTYMATCHLIST;
+		session.actionFailed();
 	}
 }

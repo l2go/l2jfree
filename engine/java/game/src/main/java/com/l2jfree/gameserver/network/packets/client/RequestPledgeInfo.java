@@ -14,47 +14,49 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeInfo;
 
 /**
  * This class ...
  * 
  */
-public class RequestPledgeInfo extends L2ClientPacket
+public record RequestPledgeInfo(int clanId)
 {
-	private static final String _C__66_REQUESTPLEDGEINFO = "[C] 66 RequestPledgeInfo";
-	
-	private int _clanId;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x66
 	 * format:		cd
 	 * @param rawPacket
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestPledgeInfo read(PacketReader in)
 	{
-		_clanId = readD();
+		int clanId = in.readD();
+		return new RequestPledgeInfo(clanId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		if (_log.isDebugEnabled())
-			_log.debug("infos for clan " + _clanId + " requested");
+			_log.debug("infos for clan " + clanId + " requested");
 		
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2Clan clan = ClanTable.getInstance().getClan(_clanId);
+		L2Clan clan = ClanTable.getInstance().getClan(clanId);
 		if (clan == null)
 		{
-			_log.warn("Clan data for clanId " + _clanId + " is missing for player " + activeChar.getName());
+			_log.warn("Clan data for clanId " + clanId + " is missing for player " + activeChar.getName());
 			return; // we have no clan data ?!? should not happen
 		}
 		
@@ -64,9 +66,4 @@ public class RequestPledgeInfo extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__66_REQUESTPLEDGEINFO;
-	}
 }

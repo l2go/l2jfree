@@ -14,8 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.AllyCrest;
 
@@ -24,41 +29,32 @@ import com.l2jfree.gameserver.network.packets.server.AllyCrest;
  * crest.
  * 
  */
-public class RequestAllyCrest extends L2ClientPacket
+public record RequestAllyCrest(int crestId)
 {
-	private static final String _C__88_REQUESTALLYCREST = "[C] 88 RequestAllyCrest";
-	
-	private int _crestId;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x88
 	 * format: cd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestAllyCrest read(PacketReader in)
 	{
-		_crestId = readD();
+		int crestId = in.readD();
+		return new RequestAllyCrest(crestId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		if (_log.isDebugEnabled())
-			_log.debug("allycrestid " + _crestId + " requested");
+			_log.debug("allycrestid " + crestId + " requested");
 		
-		byte[] data = CrestCache.getInstance().getAllyCrest(_crestId);
+		byte[] data = CrestCache.getInstance().getAllyCrest(crestId);
 		
 		if (data != null)
-			sendPacket(new AllyCrest(_crestId, data));
+			session.send(new AllyCrest(crestId, data));
 		else if (_log.isDebugEnabled())
-			_log.debug("allycrest is missing:" + _crestId);
+			_log.debug("allycrest is missing:" + crestId);
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__88_REQUESTALLYCREST;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

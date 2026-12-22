@@ -14,30 +14,29 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class SuperCmdServerStatus extends L2ClientPacket
+/** [C] 4A:02 SuperCmdServerStatus cc */
+public record SuperCmdServerStatus()
 {
-	// currently server acts as opcode is ch?!
-	private static final String _C__SUPERCMDSERVERSTATUS = "[C] 4A:02 SuperCmdServerStatus cc";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	// currently server acts as opcode is ch?!
+	public static SuperCmdServerStatus read(PacketReader in)
 	{
 		// trigger packet
+		return new SuperCmdServerStatus();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("SuperCmdServerStatus received from " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SUPERCMDSERVERSTATUS;
+		_log.info("SuperCmdServerStatus received from " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

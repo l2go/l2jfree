@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (c)
@@ -23,26 +24,17 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author  -Wooden-
  * 
  */
-public class RequestSiegeInfo extends L2ClientPacket
+public record RequestSiegeInfo()
 {
-	private static final String _C__47_REQUESTSIEGEINFO = "[C] 0x47 RequestSiegeInfo";
-	
-	@Override
-	protected void readImpl()
+	public static RequestSiegeInfo read(PacketReader in)
 	{
 		// trigger
+		return new RequestSiegeInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// TODO this
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__47_REQUESTSIEGEINFO;
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

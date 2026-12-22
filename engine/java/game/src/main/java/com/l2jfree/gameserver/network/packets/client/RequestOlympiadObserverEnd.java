@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * format ch
@@ -24,27 +25,24 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author -Wooden-
  *
  */
-public class RequestOlympiadObserverEnd extends L2ClientPacket
+public record RequestOlympiadObserverEnd()
 {
-	private static final String _C__D0_12_REQUESTOLYMPIADOBSERVEREND = "[C] D0:12 RequestOlympiadObserverEnd";
-	
 	/**
 	 * @param buf
 	 * @param client
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestOlympiadObserverEnd read(PacketReader in)
 	{
 		// trigger
+		return new RequestOlympiadObserverEnd();
 	}
 	
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#runImpl()
 	 */
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		if (activeChar.inObserverMode())
@@ -54,9 +52,4 @@ public class RequestOlympiadObserverEnd extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__D0_12_REQUESTOLYMPIADOBSERVEREND;
-	}
 }

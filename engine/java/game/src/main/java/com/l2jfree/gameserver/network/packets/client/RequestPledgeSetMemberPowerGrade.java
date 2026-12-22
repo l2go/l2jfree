@@ -18,62 +18,53 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) Sd
  * @author  -Wooden-
  * 
  */
-public class RequestPledgeSetMemberPowerGrade extends L2ClientPacket
+public record RequestPledgeSetMemberPowerGrade(int pledgeRank, String member)
 {
 	private static final String _C__D0_1C_REQUESTPLEDGESETMEMBERPOWERGRADE =
 			"[C] D0:1C RequestPledgeSetMemberPowerGrade";
 	
-	private int _pledgeRank;
-	private String _member;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeSetMemberPowerGrade read(PacketReader in)
 	{
-		_member = readS();
-		_pledgeRank = readD();
+		String member = in.readS();
+		int pledgeRank = in.readD();
+		return new RequestPledgeSetMemberPowerGrade(pledgeRank, member);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		L2ClanMember member = null;
 		if (clan != null)
-			member = clan.getClanMember(_member);
+			member = clan.getClanMember(member);
 		
 		if (clan == null || member == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		
 		if (member.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
 		{
 			// also checked from client side
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		member.setPledgeRank(_pledgeRank);
+		member.setPledgeRank(pledgeRank);
 		clan.broadcastClanStatus();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_1C_REQUESTPLEDGESETMEMBERPOWERGRADE;
+		session.actionFailed();
 	}
 }

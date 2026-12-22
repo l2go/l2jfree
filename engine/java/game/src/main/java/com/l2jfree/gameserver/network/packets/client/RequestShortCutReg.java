@@ -16,56 +16,47 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.L2ShortCut;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ShortCutRegister;
 
 /**
  * This class ...
  * 
  */
-public class RequestShortCutReg extends L2ClientPacket
+public record RequestShortCutReg(int type, int id, int slot, int page, int lvl, int characterType)
 {
-	private static final String _C__33_REQUESTSHORTCUTREG = "[C] 33 RequestShortCutReg";
-	
-	private int _type;
-	private int _id;
-	private int _slot;
-	private int _page;
-	private int _lvl;
-	private int _characterType; // 1 - player, 2 - pet
-	
 	/**
 	 * packet type id 0x33
 	 * format:		cdddd
 	 * @param rawPacket
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestShortCutReg read(PacketReader in)
 	{
-		_type = readD();
-		int slot = readD();
-		_id = readD();
-		_lvl = readD();
-		_characterType = readD();
+		int type = in.readD();
+		int slot = in.readD();
+		int id = in.readD();
+		int lvl = in.readD();
+		int characterType = in.readD();
 		
-		_slot = slot % 12;
-		_page = slot / 12;
+		int slot = slot % 12;
+		int page = slot / 12;
+		return new RequestShortCutReg(type, id, slot, page, lvl, characterType);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		if (_page > 10 || _page < 0)
+		if (page > 10 || page < 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		switch (_type)
+		switch (type)
 		{
 			case 0x01: // item
 			case 0x02: // skill
@@ -74,19 +65,13 @@ public class RequestShortCutReg extends L2ClientPacket
 			case 0x05: // recipe
 			case 0x06: // Teleport Bookmark
 			{
-				L2ShortCut sc = new L2ShortCut(_slot, _page, _type, _id, _lvl, _characterType);
-				sendPacket(new ShortCutRegister(sc));
+				L2ShortCut sc = new L2ShortCut(slot, page, type, id, lvl, characterType);
+				session.send(new ShortCutRegister(sc));
 				activeChar.registerShortCut(sc);
 				break;
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__33_REQUESTSHORTCUTREG;
+		session.actionFailed();
 	}
 }

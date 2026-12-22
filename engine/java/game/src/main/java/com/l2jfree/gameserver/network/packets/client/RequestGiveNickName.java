@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
 
@@ -27,84 +28,72 @@ import com.l2jfree.gameserver.settings.Settings;
  * new title.
  * 
  */
-public class RequestGiveNickName extends L2ClientPacket
+public record RequestGiveNickName(String target, String title)
 {
-	private static final String _C__55_REQUESTGIVENICKNAME = "[C] 55 RequestGiveNickName";
-	
-	private String _target;
-	private String _title;
-	
-	@Override
-	protected void readImpl()
+	public static RequestGiveNickName read(PacketReader in)
 	{
-		_target = readS();
-		_title = readS();
+		String target = in.readS();
+		String title = in.readS();
+		return new RequestGiveNickName(target, title);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		if (activeChar.getName().equals(_target) && (activeChar.isGM() || activeChar.isNoble()))
+		if (activeChar.getName().equals(target) && (activeChar.isGM() || activeChar.isNoble()))
 		{
-			setTitle(activeChar);
-			sendAF();
+			setTitle(session, activeChar);
+			session.actionFailed();
 			return;
 		}
 		else if (!L2Clan.checkPrivileges(activeChar, L2Clan.CP_CL_GIVE_TITLE))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		else if (activeChar.getClan().getLevel() < 3)
 		{
-			requestFailed(SystemMessageId.CLAN_LVL_3_NEEDED_TO_ENDOWE_TITLE);
+			session.fail(SystemMessageId.CLAN_LVL_3_NEEDED_TO_ENDOWE_TITLE);
 			return;
 		}
-		else if (!Settings.current().server().titleTemplate().matcher(_title).matches() || _title.length() > 128)
+		else if (!Settings.current().server().titleTemplate().matcher(title).matches() || title.length() > 128)
 		{
-			requestFailed(SystemMessageId.PLEASE_INPUT_TITLE_LESS_128_CHARACTERS);
+			session.fail(SystemMessageId.PLEASE_INPUT_TITLE_LESS_128_CHARACTERS);
 			return;
 		}
 		
-		L2ClanMember targetMember = activeChar.getClan().getClanMember(_target);
+		L2ClanMember targetMember = activeChar.getClan().getClanMember(target);
 		if (targetMember == null)
 		{
-			requestFailed(SystemMessageId.TARGET_MUST_BE_IN_CLAN);
+			session.fail(SystemMessageId.TARGET_MUST_BE_IN_CLAN);
 			return;
 		}
 		L2Player target = targetMember.getPlayerInstance();
 		if (target == null)
 		{
-			requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+			session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 			return;
 		}
 		
-		setTitle(target);
+		setTitle(session, target);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private final void setTitle(L2Player target)
+	private final void setTitle(Session session, L2Player target)
 	{
-		target.setTitle(_title);
+		target.setTitle(title);
 		target.sendPacket(SystemMessageId.TITLE_CHANGED);
 		target.broadcastTitleInfo();
-		if (target != getActiveChar())
+		if (target != session.player())
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.CLAN_MEMBER_C1_TITLE_CHANGED_TO_S2);
 			sm.addString(target.getName());
 			sm.addString(target.getTitle());
-			sendPacket(sm);
+			session.send(sm);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__55_REQUESTGIVENICKNAME;
 	}
 }

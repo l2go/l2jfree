@@ -15,34 +15,27 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExBrProductList;
 
-public final class BrProductList extends L2ClientPacket
+/** [C] D0:66 BR_ProductList ch */
+public record BrProductList()
 {
-	private static final String _C__BRPRODUCTLIST = "[C] D0:66 BR_ProductList ch";
-	
-	@Override
-	protected void readImpl()
+	public static BrProductList read(PacketReader in)
 	{
 		// trigger packet
+		return new BrProductList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
-		sendPacket(ExBrProductList.EMPTY);
+		session.send(ExBrProductList.EMPTY);
 		
 		// no AF here
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BRPRODUCTLIST;
 	}
 }

@@ -14,30 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExShowAgitInfo;
 
 /** Sent when player opens the world map or the relevant World Info dialog. */
-public class RequestAllAgitInfo extends L2ClientPacket
+public record RequestAllAgitInfo()
 {
-	private static final String _C__REQUESTALLAGITINFO = "[C] D0:3E RequestAllAgitInfo ch";
-	
-	@Override
-	protected void readImpl()
+	public static RequestAllAgitInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestAllAgitInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() != null)
-			sendPacket(ExShowAgitInfo.PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTALLAGITINFO;
+		if (session.player() != null)
+			session.send(ExShowAgitInfo.PACKET);
 	}
 }

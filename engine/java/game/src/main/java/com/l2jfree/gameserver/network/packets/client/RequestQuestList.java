@@ -15,43 +15,35 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.QuestList;
 
 /**
  * This class ...
  * 
  */
-public class RequestQuestList extends L2ClientPacket
+public record RequestQuestList()
 {
-	private static final String _C__63_REQUESTQUESTLIST = "[C] 63 RequestQuestList";
-	
 	/**
 	 * packet type id 0x63<p>
 	 * format:      c<p>
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestQuestList read(PacketReader in)
 	{
 		// trigger
+		return new RequestQuestList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
-		sendPacket(new QuestList(player));
+		session.send(new QuestList(player));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__63_REQUESTQUESTLIST;
+		session.actionFailed();
 	}
 }

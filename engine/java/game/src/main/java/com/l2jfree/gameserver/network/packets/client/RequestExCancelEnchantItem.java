@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.EnchantResult;
 
@@ -23,30 +24,21 @@ import com.l2jfree.gameserver.network.packets.server.EnchantResult;
  * @author evill33t
  * 
  */
-public class RequestExCancelEnchantItem extends L2ClientPacket
+public record RequestExCancelEnchantItem()
 {
-	private static final String _C__D0_81_REQUESTEXCANCELENCHANTITEM = "[C] D0 51 RequestExCancelEnchantItem";
-	
-	@Override
-	protected void readImpl()
+	public static RequestExCancelEnchantItem read(PacketReader in)
 	{
+		return new RequestExCancelEnchantItem();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar != null)
 		{
-			sendPacket(new EnchantResult(2, 0, 0));
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(new EnchantResult(2, 0, 0));
+			session.send(ActionFailed.STATIC_PACKET);
 			activeChar.setActiveEnchantItem(null);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_81_REQUESTEXCANCELENCHANTITEM;
 	}
 }

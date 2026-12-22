@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 
@@ -23,35 +24,26 @@ import com.l2jfree.gameserver.network.packets.server.ItemList;
  * This class represents a packet sent by the client when a player opens the inventory.
  * 
  */
-public class RequestItemList extends L2ClientPacket
+public record RequestItemList()
 {
-	private static final String _C__0F_REQUESTITEMLIST = "[C] 0F RequestItemList";
-	
 	/**
 	 * packet type id 0x0f
 	 * format:		c
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestItemList read(PacketReader in)
 	{
+		return new RequestItemList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		else if (!player.isInventoryDisabled())
-			sendPacket(new ItemList(player, true));
+			session.send(new ItemList(player, true));
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__0F_REQUESTITEMLIST;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

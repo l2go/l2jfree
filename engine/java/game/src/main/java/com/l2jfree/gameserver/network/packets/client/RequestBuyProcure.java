@@ -28,70 +28,70 @@ import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestBuyProcure extends L2ClientPacket
+/** [C] C3 RequestBuyProcure */
+public record RequestBuyProcure(Procure[] items)
 {
 	private static final int BATCH_LENGTH = 16;
 	
-	private static final String _C__C3_REQUESTBUYPROCURE = "[C] C3 RequestBuyProcure";
 	//private int _listId;
-	private Procure[] _items = null;
 
 	static boolean needsAdditionalSlot(L2ItemInstance item, int rewardId)
 	{
 		return item == null || item.getItemId() != rewardId;
 	}
 	
-	@Override
-	protected void readImpl()
+	public static RequestBuyProcure read(PacketReader in)
 	{
-		/* _listId = */readD();
+		Procure[] items = null;
+		/* _listId = */in.readD();
 		
-		int count = readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestBuyProcure(items);
 		}
 		
-		_items = new Procure[count];
+		items = new Procure[count];
 		for (int i = 0; i < count; i++)
 		{
-			readD(); //service
-			int itemId = readD();
-			long cnt = readCompQ();
+			in.readD(); //service
+			int itemId = in.readD();
+			long cnt = in.readQ();
 			if (itemId < 1 || cnt < 1)
 			{
-				_items = null;
-				sendPacket(ActionFailed.STATIC_PACKET);
-				return;
+				items = null;
+				session.send(ActionFailed.STATIC_PACKET);
+				return new RequestBuyProcure(items);
 			}
-			_items[i] = new Procure(itemId, cnt);
+			items[i] = new Procure(itemId, cnt);
 		}
+		return new RequestBuyProcure(items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		if (!Settings.current().alt().karmaPlayerCanShop() && player.getKarma() > 0)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -112,7 +112,7 @@ public class RequestBuyProcure extends L2ClientPacket
 		int slots = 0;
 		long weight = 0;
 		
-		for (Procure i : _items)
+		for (Procure i : items)
 		{
 			i.setReward(castle);
 			
@@ -120,7 +120,7 @@ public class RequestBuyProcure extends L2ClientPacket
 			weight = Inventory.addLoad(weight, template.getWeight(), i.getCount());
 			if (weight < 0)
 			{
-				requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+				session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 				return;
 			}
 			
@@ -132,19 +132,19 @@ public class RequestBuyProcure extends L2ClientPacket
 		
 		if (!player.getInventory().validateWeight(weight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		if (!player.getInventory().validateCapacity(slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Proceed the purchase
 		InventoryUpdate playerIU = new InventoryUpdate();
 		
-		for (Procure i : _items)
+		for (Procure i : items)
 		{
 			// check if player have correct items count
 			L2ItemInstance item = player.getInventory().getItemByItemId(i.getItemId());
@@ -170,28 +170,22 @@ public class RequestBuyProcure extends L2ClientPacket
 			SystemMessage sm = new SystemMessage(SystemMessageId.EARNED_S2_S1_S);
 			sm.addItemName(item);
 			sm.addItemNumber(i.getCount());
-			sendPacket(sm);
+			session.send(sm);
 			sm = null;
 			
 		}
 		
 		// Send update packets
-		sendPacket(playerIU);
+		session.send(playerIU);
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		su = null;
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
-	@Override
-	public String getType()
-	{
-		return _C__C3_REQUESTBUYPROCURE;
-	}
-	
-	private class Procure
+	private static class Procure
 	{
 		private final int _itemId;
 		private final long _count;

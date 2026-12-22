@@ -18,35 +18,32 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.JoinParty;
 
-public class RequestAnswerJoinParty extends L2ClientPacket
+/** [C] 43 RequestAnswerJoinParty c[d] */
+public record RequestAnswerJoinParty(int response)
 {
-	private static final String _C__REQUESTANSWERPARTY = "[C] 43 RequestAnswerJoinParty c[d]";
-	
-	private int _response;
-	
-	@Override
-	protected void readImpl()
+	public static RequestAnswerJoinParty read(PacketReader in)
 	{
-		_response = readD();
+		int response = in.readD();
+		return new RequestAnswerJoinParty(response);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		L2Player requestor = player.getActiveRequester();
 		if (requestor == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		if (_response == 1)
+		if (response == 1)
 		{
 			requestor.sendPacket(JoinParty.ACCEPTED);
 			if (requestor.getParty() != null)
@@ -54,7 +51,7 @@ public class RequestAnswerJoinParty extends L2ClientPacket
 				if (requestor.getParty().getMemberCount() >= 9)
 				{
 					requestor.sendPacket(SystemMessageId.PARTY_FULL);
-					requestFailed(SystemMessageId.PARTY_FULL);
+					session.fail(SystemMessageId.PARTY_FULL);
 					return;
 				}
 			}
@@ -77,17 +74,11 @@ public class RequestAnswerJoinParty extends L2ClientPacket
 			}
 		}
 		
-		sendAF();
+		session.actionFailed();
 		
 		if (requestor.getParty() != null)
 			requestor.getParty().setPendingInvitation(false); // if party is null, there is no need of decreasing
 		player.setActiveRequester(null);
 		requestor.onTransactionResponse();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTANSWERPARTY;
 	}
 }

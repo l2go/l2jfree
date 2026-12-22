@@ -18,61 +18,58 @@ import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestOustAlly extends L2ClientPacket
+/** [C] 8F RequestOustAlly c[s] */
+public record RequestOustAlly(String clanName)
 {
-	private static final String _C__REQUESTOUSTALLY = "[C] 8F RequestOustAlly c[s]";
-	
-	private String _clanName;
-	
-	@Override
-	protected void readImpl()
+	public static RequestOustAlly read(PacketReader in)
 	{
-		_clanName = readS();
+		String clanName = in.readS();
+		return new RequestOustAlly(clanName);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (_clanName == null)
+		if (clanName == null)
 			return;
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		L2Clan leaderClan = player.getClan();
 		if (leaderClan == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		else if (leaderClan.getAllyId() == 0)
 		{
-			requestFailed(SystemMessageId.NO_CURRENT_ALLIANCES);
+			session.fail(SystemMessageId.NO_CURRENT_ALLIANCES);
 			return;
 		}
 		else if (!player.isClanLeader() || leaderClan.getClanId() != leaderClan.getAllyId())
 		{
-			requestFailed(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
+			session.fail(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
 			return;
 		}
 		
-		L2Clan clan = ClanTable.getInstance().getClanByName(_clanName);
+		L2Clan clan = ClanTable.getInstance().getClanByName(clanName);
 		if (clan == null)
 		{
-			requestFailed(SystemMessageId.CLAN_DOESNT_EXISTS);
+			session.fail(SystemMessageId.CLAN_DOESNT_EXISTS);
 			return;
 		}
 		else if (clan.getClanId() == leaderClan.getClanId())
 		{
-			requestFailed(SystemMessageId.ALLIANCE_LEADER_CANT_WITHDRAW);
+			session.fail(SystemMessageId.ALLIANCE_LEADER_CANT_WITHDRAW);
 			return;
 		}
 		else if (clan.getAllyId() != leaderClan.getAllyId())
 		{
-			requestFailed(SystemMessageId.DIFFERENT_ALLIANCE);
+			session.fail(SystemMessageId.DIFFERENT_ALLIANCE);
 			return;
 		}
 		
@@ -87,17 +84,11 @@ public class RequestOustAlly extends L2ClientPacket
 		clan.setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeJoinAllyWhenDismissed() * 86400000L,
 				L2Clan.PENALTY_TYPE_CLAN_DISMISSED);
 		clan.updateClanInDB();
-		sendPacket(SystemMessageId.YOU_HAVE_EXPELED_A_CLAN);
+		session.send(SystemMessageId.YOU_HAVE_EXPELED_A_CLAN);
 		
-		sendAF();
+		session.actionFailed();
 		
 		for (L2Player member : player.getClan().getOnlineMembers(0))
 			member.broadcastUserInfo();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTOUSTALLY;
 	}
 }

@@ -14,12 +14,17 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.persistence.clan.ClanRepository;
 
@@ -32,29 +37,26 @@ import com.l2jfree.gameserver.persistence.clan.ClanRepository;
  * @author -Wooden-
  *
  */
-public class RequestExSetPledgeCrestLarge extends L2ClientPacket
+public record RequestExSetPledgeCrestLarge(int size, byte[] data)
 {
-	private static final String _C__D0_11_REQUESTEXSETPLEDGECRESTLARGE = "[C] D0:11 RequestExSetPledgeCrestLarge";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final int MAX_INSIGNIA_BYTESIZE = 2176;
 	
-	private int _size;
-	private byte[] _data;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExSetPledgeCrestLarge read(PacketReader in)
 	{
-		_size = readD();
-		if (_size > 0 && _size < MAX_INSIGNIA_BYTESIZE) // client CAN send a RequestExSetPledgeCrestLarge with the size set to 0 then format is just chd
+		int size = in.readD();
+		if (size > 0 && size < MAX_INSIGNIA_BYTESIZE) // client CAN send a RequestExSetPledgeCrestLarge with the size set to 0 then format is just chd
 		{
-			_data = new byte[_size];
-			readB(_data);
+			byte[] data = new byte[size];
+			in.readB(data);
 		}
+		return new RequestExSetPledgeCrestLarge(size, data);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
@@ -66,23 +68,23 @@ public class RequestExSetPledgeCrestLarge extends L2ClientPacket
 			fail = SystemMessageId.CLAN_LVL_3_NEEDED_TO_SET_CREST;
 		else if (clan.getDissolvingExpiryTime() > 0)
 			fail = SystemMessageId.CANNOT_SET_CREST_WHILE_DISSOLUTION_IN_PROGRESS;
-		else if (_size > MAX_INSIGNIA_BYTESIZE)
+		else if (size > MAX_INSIGNIA_BYTESIZE)
 			fail = SystemMessageId.INVALID_INSIGNIA_FORMAT;
 		
 		if (fail != null)
 		{
-			requestFailed(fail);
+			session.fail(fail);
 			return;
 		}
 		
 		CrestCache cc = CrestCache.getInstance();
 		
-		if (_data == null)
+		if (data == null)
 		{
 			if (!cc.removePledgeCrestLarge(clan.getCrestLargeId()))
 			{
 				_log.warn("Error deleting large crest of clan:" + clan.getName());
-				requestFailed(SystemMessageId.FILE_NOT_FOUND);
+				session.fail(SystemMessageId.FILE_NOT_FOUND);
 				return;
 			}
 			
@@ -96,17 +98,17 @@ public class RequestExSetPledgeCrestLarge extends L2ClientPacket
 			}
 			clan.setCrestLargeId(0);
 			clan.setHasCrestLarge(false);
-			sendPacket(SystemMessageId.CLAN_CREST_HAS_BEEN_DELETED);
+			session.send(SystemMessageId.CLAN_CREST_HAS_BEEN_DELETED);
 			for (L2Player member : clan.getOnlineMembers(0))
 				member.broadcastUserInfo();
 		}
 		else if (clan.getHasCastle() > 0 || clan.getHasHideout() > 0)
 		{
 			int newId = IdFactory.getInstance().getNextId();
-			if (!cc.savePledgeCrestLarge(newId, _data))
+			if (!cc.savePledgeCrestLarge(newId, data))
 			{
 				//all lies, the problem is server-side :D
-				requestFailed(SystemMessageId.INVALID_INSIGNIA_COLOR);
+				session.fail(SystemMessageId.INVALID_INSIGNIA_COLOR);
 				return;
 			}
 			
@@ -126,18 +128,12 @@ public class RequestExSetPledgeCrestLarge extends L2ClientPacket
 			clan.setCrestLargeId(newId);
 			clan.setHasCrestLarge(true);
 			
-			sendPacket(SystemMessageId.CLAN_EMBLEM_WAS_SUCCESSFULLY_REGISTERED);
+			session.send(SystemMessageId.CLAN_EMBLEM_WAS_SUCCESSFULLY_REGISTERED);
 			
 			for (L2Player member : clan.getOnlineMembers(0))
 				member.broadcastUserInfo();
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_11_REQUESTEXSETPLEDGECRESTLARGE;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

@@ -21,7 +21,8 @@ import org.slf4j.LoggerFactory;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.L2FriendSay;
 
 /**
@@ -35,46 +36,35 @@ import com.l2jfree.gameserver.network.packets.server.L2FriendSay;
  * @author Tempy
  * 
  */
-public class RequestSendFriendMsg extends L2ClientPacket
+public record RequestSendFriendMsg(String message, String receiver)
 {
-	private static final String _C__CC_REQUESTSENDMSG = "[C] CC RequestSendMsg";
 	private static Logger _logChat = LoggerFactory.getLogger("chat");
 	
-	private String _message;
-	private String _receiver;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSendFriendMsg read(PacketReader in)
 	{
-		_message = readS();
-		_receiver = readS();
+		String message = in.readS();
+		String receiver = in.readS();
+		return new RequestSendFriendMsg(message, receiver);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2Player targetPlayer = L2World.getInstance().getPlayer(_receiver);
+		L2Player targetPlayer = L2World.getInstance().getPlayer(receiver);
 		if (targetPlayer == null)
 		{
-			requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+			session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 			return;
 		}
 		
 		if (Settings.current().options().logChat())
-			_logChat.info("PRIV_MSG" + "[" + activeChar.getName() + " to " + _receiver + "]" + _message);
+			_logChat.info("PRIV_MSG" + "[" + activeChar.getName() + " to " + receiver + "]" + message);
 		
-		targetPlayer.sendPacket(new L2FriendSay(activeChar.getName(), _receiver, _message));
+		targetPlayer.sendPacket(new L2FriendSay(activeChar.getName(), receiver, message));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CC_REQUESTSENDMSG;
+		session.actionFailed();
 	}
 }

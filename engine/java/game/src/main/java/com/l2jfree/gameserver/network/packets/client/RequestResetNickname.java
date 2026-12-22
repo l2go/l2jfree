@@ -15,25 +15,23 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * @author evill33t & savormix
  */
-public class RequestResetNickname extends L2ClientPacket
+public record RequestResetNickname()
 {
-	private static final String _C__D0_50_REQUESTRESETNICKNAME = "[C] D0:50 RequestResetNickname";
-	
-	@Override
-	protected void readImpl()
+	public static RequestResetNickname read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestResetNickname();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
@@ -43,12 +41,6 @@ public class RequestResetNickname extends L2ClientPacket
 			player.broadcastUserInfo();
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_50_REQUESTRESETNICKNAME;
+		session.actionFailed();
 	}
 }

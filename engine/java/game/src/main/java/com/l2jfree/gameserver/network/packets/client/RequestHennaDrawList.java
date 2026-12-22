@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.HennaEquipList;
 
 /**
@@ -23,33 +24,24 @@ import com.l2jfree.gameserver.network.packets.server.HennaEquipList;
  *
  * @author Tempy
  */
-public final class RequestHennaDrawList extends L2ClientPacket
+public record RequestHennaDrawList()
 {
-	private static final String _C__BA_RequestHennaDrawList = "[C] ba RequestHennaDrawList";
-	
 	//private int _unknown;
 	
-	@Override
-	protected void readImpl()
+	public static RequestHennaDrawList read(PacketReader in)
 	{
-		/*_unknown = */readD(); // ?? just a trigger packet
+		/*_unknown = */in.readD(); // ?? just a trigger packet
+		return new RequestHennaDrawList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		sendPacket(new HennaEquipList(activeChar));
+		session.send(new HennaEquipList(activeChar));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BA_RequestHennaDrawList;
+		session.actionFailed();
 	}
 }

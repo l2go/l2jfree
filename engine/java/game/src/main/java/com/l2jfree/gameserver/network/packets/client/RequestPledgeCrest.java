@@ -14,42 +14,39 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeCrest;
 
-public class RequestPledgeCrest extends L2ClientPacket
+/** [C] 67 RequestPledgeCrest c[d] */
+public record RequestPledgeCrest(int crestId)
 {
-	private static final String _C__REQUESTPLEDGECREST = "[C] 67 RequestPledgeCrest c[d]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _crestId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeCrest read(PacketReader in)
 	{
-		_crestId = readD();
+		int crestId = in.readD();
+		return new RequestPledgeCrest(crestId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (_crestId == 0)
+		if (crestId == 0)
 			return;
 		
 		if (_log.isDebugEnabled())
-			_log.debug("Clan crest " + _crestId + " requested.");
+			_log.debug("Clan crest " + crestId + " requested.");
 		
-		byte[] data = CrestCache.getInstance().getPledgeCrest(_crestId);
+		byte[] data = CrestCache.getInstance().getPledgeCrest(crestId);
 		
 		if (data != null)
-			sendPacket(new PledgeCrest(_crestId, data));
+			session.send(new PledgeCrest(crestId, data));
 		else if (_log.isDebugEnabled())
-			_log.debug("Clan crest is missing: " + _crestId);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTPLEDGECREST;
+			_log.debug("Clan crest is missing: " + crestId);
 	}
 }

@@ -14,40 +14,44 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class GameGuardReply extends L2ClientPacket
+/** [C] CA GameGuardReply c[dddd] */
+public record GameGuardReply(byte[] reply)
 {
-	private static final String _C__GAMEGUARDREPLY = "[C] CA GameGuardReply c[dddd]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	private static final byte[] VALID = { 0xFFFFFFF6, 0x59, 0xFFFFFFDE, 0xFFFFFFE4, 0x0, 0xFFFFFFD5, 0x3, 0xFFFFFF82,
 			0xFFFFFFEA, 0xFFFFFFAC, 0xFFFFFFB5, 0xFFFFFF95, 0x0, 0x1A, 0xFFFFFFE7, 0xFFFFFFB6, 0x10, 0xFFFFFFE3,
 			0xFFFFFF84, 0xFFFFFFB3 };
 	
-	private final byte[] _reply = new byte[8];
-	
-	@Override
-	protected void readImpl()
+	public static GameGuardReply read(PacketReader in)
 	{
-		readB(_reply, 0, 4);
-		readD();
-		readB(_reply, 4, 4);
-		readD();
+		byte[] reply = new byte[8];
+		in.readB(reply, 0, 4);
+		in.readD();
+		in.readB(reply, 4, 4);
+		in.readD();
+		return new GameGuardReply(reply);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Client client = getClient();
+		L2Client client = session.client();
 		try
 		{
 			MessageDigest md = MessageDigest.getInstance("SHA");
-			byte[] result = md.digest(_reply);
+			byte[] result = md.digest(reply);
 			if (Arrays.equals(result, VALID))
 				client.setGameGuardOk(true);
 		}
@@ -55,11 +59,5 @@ public class GameGuardReply extends L2ClientPacket
 		{
 			_log.warn("Strange, the server should have already died?!", e);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__GAMEGUARDREPLY;
 	}
 }

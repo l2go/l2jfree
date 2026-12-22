@@ -21,48 +21,43 @@ import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.entity.ClanHall;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SiegeAttackerList;
 import com.l2jfree.gameserver.network.packets.server.SiegeDefenderList;
 
-public class RequestJoinSiege extends L2ClientPacket
+/** [C] a4 RequestJoinSiege */
+public record RequestJoinSiege(int siegeableID, int isAttacker, int isJoining)
 {
-	private static final String _C__A4_RequestJoinSiege = "[C] a4 RequestJoinSiege";
-	
-	private int _siegeableID;
-	private int _isAttacker;
-	private int _isJoining;
-	
-	@Override
-	protected void readImpl()
+	public static RequestJoinSiege read(PacketReader in)
 	{
-		_siegeableID = readD();
-		_isAttacker = readD();
-		_isJoining = readD();
+		int siegeableID = in.readD();
+		int isAttacker = in.readD();
+		int isJoining = in.readD();
+		return new RequestJoinSiege(siegeableID, isAttacker, isJoining);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		if (clan == null || !L2Clan.checkPrivileges(activeChar, L2Clan.CP_CS_MANAGE_SIEGE))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
 		ClanHall hideout = null;
-		Castle castle = CastleManager.getInstance().getCastleById(_siegeableID);
+		Castle castle = CastleManager.getInstance().getCastleById(siegeableID);
 		if (castle == null)
-			hideout = ClanHallManager.getInstance().getClanHallById(_siegeableID);
+			hideout = ClanHallManager.getInstance().getClanHallById(siegeableID);
 		
-		if (_isJoining == 1 && System.currentTimeMillis() < clan.getDissolvingExpiryTime())
+		if (isJoining == 1 && System.currentTimeMillis() < clan.getDissolvingExpiryTime())
 		{
-			requestFailed(SystemMessageId.CANT_PARTICIPATE_IN_SIEGE_WHILE_DISSOLUTION_IN_PROGRESS);
+			session.fail(SystemMessageId.CANT_PARTICIPATE_IN_SIEGE_WHILE_DISSOLUTION_IN_PROGRESS);
 			return;
 		}
 		
@@ -70,51 +65,45 @@ public class RequestJoinSiege extends L2ClientPacket
 		{
 			if (castle.getSiege().getIsInProgress())
 			{
-				requestFailed(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME2);
+				session.fail(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME2);
 				return;
 			}
-			if (_isJoining == 1)
+			if (isJoining == 1)
 			{
-				if (_isAttacker == 1)
+				if (isAttacker == 1)
 					castle.getSiege().registerAttacker(activeChar);
 				else
 					castle.getSiege().registerDefender(activeChar);
 			}
 			else
 				castle.getSiege().removeSiegeClan(activeChar);
-			if (_isAttacker == 1)
-				sendPacket(new SiegeAttackerList(castle));
+			if (isAttacker == 1)
+				session.send(new SiegeAttackerList(castle));
 			else
-				sendPacket(new SiegeDefenderList(castle));
+				session.send(new SiegeDefenderList(castle));
 		}
 		else if (hideout != null)
 		{
 			if (hideout.getSiege().getIsInProgress())
 			{
-				requestFailed(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME2);
+				session.fail(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME2);
 				return;
 			}
-			if (_isJoining == 1)
+			if (isJoining == 1)
 			{
-				if (_isAttacker == 1)
+				if (isAttacker == 1)
 					hideout.getSiege().registerAttacker(activeChar, false);
 				else
-					sendPacket(SystemMessageId.DEFENDER_SIDE_FULL);
+					session.send(SystemMessageId.DEFENDER_SIDE_FULL);
 			}
 			else
 				hideout.getSiege().removeSiegeClan(activeChar);
-			if (_isAttacker == 1)
-				sendPacket(new SiegeAttackerList(hideout));
+			if (isAttacker == 1)
+				session.send(new SiegeAttackerList(hideout));
 			else
-				sendPacket(new SiegeDefenderList(hideout));
+				session.send(new SiegeDefenderList(hideout));
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__A4_RequestJoinSiege;
+		session.actionFailed();
 	}
 }

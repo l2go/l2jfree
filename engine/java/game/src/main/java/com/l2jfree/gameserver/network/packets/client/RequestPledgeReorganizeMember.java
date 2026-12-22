@@ -17,51 +17,44 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) dSdS
  * @author  -Wooden-
  */
-public class RequestPledgeReorganizeMember extends L2ClientPacket
+public record RequestPledgeReorganizeMember(int isMemberSelected, String memberName, int newPledgeType, String selectedMember)
 {
-	private static final String _C__D0_24_REQUESTPLEDGEREORGANIZEMEMBER = "[C] D0:24 RequestPledgeReorganizeMember";
-	
-	private int _isMemberSelected;
-	private String _memberName;
-	private int _newPledgeType;
-	private String _selectedMember;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeReorganizeMember read(PacketReader in)
 	{
-		_isMemberSelected = readD();
-		_memberName = readS();
-		_newPledgeType = readD();
-		_selectedMember = readS();
+		int isMemberSelected = in.readD();
+		String memberName = in.readS();
+		int newPledgeType = in.readD();
+		String selectedMember = in.readS();
+		return new RequestPledgeReorganizeMember(isMemberSelected, memberName, newPledgeType, selectedMember);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (_isMemberSelected == 0)
+		if (isMemberSelected == 0)
 			return;
 		
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		//do we need powers to do that??
 		L2Clan clan = activeChar.getClan();
 		if (clan == null)
 			return;
-		L2ClanMember member1 = clan.getClanMember(_memberName);
-		L2ClanMember member2 = clan.getClanMember(_selectedMember);
+		L2ClanMember member1 = clan.getClanMember(memberName);
+		L2ClanMember member2 = clan.getClanMember(selectedMember);
 		if (member1 == null || member2 == null)
 			return;
 		int oldPledgeType = member1.getSubPledgeType();
-		if (oldPledgeType == _newPledgeType)
+		if (oldPledgeType == newPledgeType)
 			return;
-		member1.setSubPledgeType(_newPledgeType);
+		member1.setSubPledgeType(newPledgeType);
 		member2.setSubPledgeType(oldPledgeType);
 		clan.broadcastClanStatus();
 	}
@@ -69,9 +62,4 @@ public class RequestPledgeReorganizeMember extends L2ClientPacket
 	/**
 	 * @see com.l2jfree.gameserver.network.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__D0_24_REQUESTPLEDGEREORGANIZEMEMBER;
-	}
 }

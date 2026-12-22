@@ -14,30 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Sent by client once (quest? mini-raid?) animation, started with ExPlayScene, ends.
  */
-public final class EndScenePlayer extends L2ClientPacket
+public record EndScenePlayer()
 {
-	private static final String _C__ENDSCENEPLAYER = "[C] D0:5b EndScenePlayer ch[d]";
-	
 	//private int					_sceneId;
 	
-	@Override
-	protected void readImpl()
+	public static EndScenePlayer read(PacketReader in)
 	{
+		return new EndScenePlayer();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__ENDSCENEPLAYER;
 	}
 }

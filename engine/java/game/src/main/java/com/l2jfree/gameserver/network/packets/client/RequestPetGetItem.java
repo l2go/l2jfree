@@ -22,35 +22,32 @@ import com.l2jfree.gameserver.gameobjects.instance.L2SummonInstance;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.model.world.L2World;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestPetGetItem extends L2ClientPacket
+/** [C] 8F RequestPetGetItem */
+public record RequestPetGetItem(int objectId)
 {
-	private static final String _C__8f_REQUESTPETGETITEM = "[C] 8F RequestPetGetItem";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPetGetItem read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestPetGetItem(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		L2Object obj = player.getKnownList().getKnownObject(_objectId);
+		L2Object obj = player.getKnownList().getKnownObject(objectId);
 		if (obj == null)
 		{
-			obj = L2World.getInstance().findObject(_objectId);
+			obj = L2World.getInstance().findObject(objectId);
 		}
 		if (!(obj instanceof L2ItemInstance))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -58,29 +55,23 @@ public class RequestPetGetItem extends L2ClientPacket
 		
 		if (player.getPet() == null || player.getPet() instanceof L2SummonInstance)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		L2PetInstance pet = (L2PetInstance)player.getPet();
 		if (pet.isDead() || pet.isOutOfControl())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (!GlobalRestrictions.canPickUp(player, item, pet))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		pet.getAI().setIntention(CtrlIntention.AI_INTENTION_PICK_UP, item);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__8f_REQUESTPETGETITEM;
 	}
 }

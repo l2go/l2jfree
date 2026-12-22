@@ -14,32 +14,30 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class SuperCmdSummonCmd extends L2ClientPacket
+/** [C] 4A:00 SuperCmdSummonCmd cc[s] */
+public record SuperCmdSummonCmd(String command)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	// currently server acts as opcode is ch?!
-	private static final String _C__SUPERCMDSUMMONCMD = "[C] 4A:00 SuperCmdSummonCmd cc[s]";
 	
-	private String _command;
-	
-	@Override
-	protected void readImpl()
+	public static SuperCmdSummonCmd read(PacketReader in)
 	{
-		_command = readS();
+		String command = in.readS();
+		return new SuperCmdSummonCmd(command);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("SuperCmdSummonCmd, unk=" + _command + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SUPERCMDSUMMONCMD;
+		_log.info("SuperCmdSummonCmd, unk=" + command + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

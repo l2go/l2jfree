@@ -16,34 +16,27 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeShowMemberListAll;
 
-public class RequestPledgeMemberList extends L2ClientPacket
+/** [C] 4D RequestPledgeMemberList c */
+public record RequestPledgeMemberList()
 {
-	private static final String _C__REQUESTPLEDGEMEMBERLIST = "[C] 4D RequestPledgeMemberList c";
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeMemberList read(PacketReader in)
 	{
 		// trigger
+		return new RequestPledgeMemberList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		if (clan != null)
 			activeChar.sendPacket(new PledgeShowMemberListAll(clan));
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTPLEDGEMEMBERLIST;
 	}
 }
