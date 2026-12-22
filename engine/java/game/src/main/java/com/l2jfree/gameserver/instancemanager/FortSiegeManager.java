@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.instancemanager;
 
 import com.l2jfree.SettingsFiles;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -50,14 +51,10 @@ public class FortSiegeManager
 	protected static final Logger _log = LoggerFactory.getLogger(FortSiegeManager.class);
 	
 	// =========================================================
-	private static final class SingletonHolder
-	{
-		private static final FortSiegeManager INSTANCE = new FortSiegeManager();
-	}
 	
 	public static FortSiegeManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(FortSiegeManager.class, FortSiegeManager::new);
 	}
 	
 	// Fort Siege settings

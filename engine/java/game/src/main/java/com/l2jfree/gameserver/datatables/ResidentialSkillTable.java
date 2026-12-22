@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 
 /**
@@ -37,14 +38,9 @@ public class ResidentialSkillTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(ResidentialSkillTable.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final ResidentialSkillTable INSTANCE = new ResidentialSkillTable();
-	}
-	
 	public static ResidentialSkillTable getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ResidentialSkillTable.class, ResidentialSkillTable::new);
 	}
 	
 	private final Map<Integer, L2Skill[]> _list = new LinkedHashMap<Integer, L2Skill[]>();

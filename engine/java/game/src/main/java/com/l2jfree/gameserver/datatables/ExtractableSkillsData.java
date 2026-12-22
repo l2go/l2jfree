@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -43,7 +44,7 @@ public class ExtractableSkillsData
 	
 	public static ExtractableSkillsData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ExtractableSkillsData.class, ExtractableSkillsData::new);
 	}
 	
 	private ExtractableSkillsData()
@@ -183,11 +184,5 @@ public class ExtractableSkillsData
 	public L2ExtractableSkill getExtractableItem(L2Skill skill)
 	{
 		return _items.get(SkillTable.getSkillUID(skill));
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ExtractableSkillsData _instance = new ExtractableSkillsData();
 	}
 }

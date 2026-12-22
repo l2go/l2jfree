@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.cache;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -58,7 +59,7 @@ public final class HtmCache
 	
 	public static HtmCache getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(HtmCache.class, HtmCache::new);
 	}
 	
 	private Map<String, String> _cache = new LinkedHashMap<String, String>(16000);
@@ -401,11 +402,5 @@ public final class HtmCache
 	{
 		return "Cache[HTML]: " + String.format("%.3f", (float)_size / 1024) + " kilobytes on " + _loadedFiles
 				+ " file(s) loaded.";
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final HtmCache _instance = new HtmCache();
 	}
 }

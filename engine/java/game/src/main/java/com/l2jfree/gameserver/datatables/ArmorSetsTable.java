@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.L2ArmorSet;
 
 /**
@@ -97,12 +98,6 @@ public final class ArmorSetsTable
 	
 	public static ArmorSetsTable getInstance()
 	{
-		return SingletonHolder._instance;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ArmorSetsTable _instance = new ArmorSetsTable();
+		return WorldServices.current().get(ArmorSetsTable.class, ArmorSetsTable::new);
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -122,7 +123,7 @@ public class FourSepulchersManager extends BossLair
 	
 	public static final FourSepulchersManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(FourSepulchersManager.class, FourSepulchersManager::new);
 	}
 	
 	@Override
@@ -1681,11 +1682,5 @@ public class FourSepulchersManager extends BossLair
 		if (member != null)
 			html.replace("%member%", member.getName());
 		player.sendPacket(html);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final FourSepulchersManager _instance = new FourSepulchersManager();
 	}
 }

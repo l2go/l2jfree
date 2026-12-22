@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.instancemanager;
 
 import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
 import com.l2jfree.gameserver.model.world.L2World;
@@ -25,7 +26,7 @@ public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTask
 {
 	public static ItemsAutoDestroyManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ItemsAutoDestroyManager.class, ItemsAutoDestroyManager::new);
 	}
 	
 	private ItemsAutoDestroyManager()
@@ -86,10 +87,5 @@ public final class ItemsAutoDestroyManager extends AbstractIterativePeriodicTask
 				ItemsAutoDestroyManager.getInstance().startTask(item);
 			}
 		}
-	}
-	
-	private static final class SingletonHolder
-	{
-		public static final ItemsAutoDestroyManager INSTANCE = new ItemsAutoDestroyManager();
 	}
 }

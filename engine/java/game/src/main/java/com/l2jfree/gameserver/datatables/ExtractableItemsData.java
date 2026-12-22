@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -42,7 +43,7 @@ public class ExtractableItemsData
 	
 	public static ExtractableItemsData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ExtractableItemsData.class, ExtractableItemsData::new);
 	}
 	
 	private ExtractableItemsData()
@@ -183,11 +184,5 @@ public class ExtractableItemsData
 			result[i++] = ei.getItemId();
 		}
 		return result;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ExtractableItemsData _instance = new ExtractableItemsData();
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -41,7 +42,7 @@ public class StaticObjects
 	
 	public static StaticObjects getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(StaticObjects.class, StaticObjects::new);
 	}
 	
 	private StaticObjects()
@@ -166,11 +167,5 @@ public class StaticObjects
 	public void putObject(L2StaticObjectInstance obj)
 	{
 		_staticObjects.put(obj.getStaticObjectId(), obj);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final StaticObjects _instance = new StaticObjects();
 	}
 }

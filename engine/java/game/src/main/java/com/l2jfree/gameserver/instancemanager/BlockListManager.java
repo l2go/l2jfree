@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.lang.L2Integer;
 import com.l2jfree.util.LazyFastSet;
@@ -47,7 +48,7 @@ public final class BlockListManager
 	
 	public static BlockListManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(BlockListManager.class, BlockListManager::new);
 	}
 	
 	private final Map<Integer, Set<String>> _blocks = new HashMap<Integer, Set<String>>();
@@ -148,11 +149,5 @@ public final class BlockListManager
 		{
 			L2DatabaseFactory.close(con);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final BlockListManager _instance = new BlockListManager();
 	}
 }

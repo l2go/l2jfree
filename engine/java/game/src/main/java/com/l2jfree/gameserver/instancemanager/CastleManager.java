@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
@@ -41,7 +42,7 @@ public class CastleManager implements InstanceListManager
 	
 	public static final CastleManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CastleManager.class, CastleManager::new);
 		
 	}
 	
@@ -263,11 +264,5 @@ public class CastleManager implements InstanceListManager
 		{
 			castle.activateInstance();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CastleManager _instance = new CastleManager();
 	}
 }

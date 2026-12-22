@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
@@ -50,7 +51,7 @@ public class LastImperialTombSpawnlist
 	
 	public static LastImperialTombSpawnlist getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(LastImperialTombSpawnlist.class, LastImperialTombSpawnlist::new);
 	}
 	
 	public void fill()
@@ -182,11 +183,5 @@ public class LastImperialTombSpawnlist
 	public List<L2Spawn> getRoom2OutsideSpawnList()
 	{
 		return _Room2OutsideSpawnList;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final LastImperialTombSpawnlist _instance = new LastImperialTombSpawnlist();
 	}
 }

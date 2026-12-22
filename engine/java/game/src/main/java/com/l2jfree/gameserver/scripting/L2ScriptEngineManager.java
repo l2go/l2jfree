@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.scripting;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -72,7 +73,7 @@ public final class L2ScriptEngineManager
 	
 	public static L2ScriptEngineManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(L2ScriptEngineManager.class, L2ScriptEngineManager::new);
 	}
 	
 	private final Map<String, ScriptEngine> _nameEngines = new LinkedHashMap<String, ScriptEngine>();
@@ -708,12 +709,5 @@ public final class L2ScriptEngineManager
 	{
 		return _scriptManagers;
 		
-	}
-	
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final L2ScriptEngineManager _instance = new L2ScriptEngineManager();
 	}
 }

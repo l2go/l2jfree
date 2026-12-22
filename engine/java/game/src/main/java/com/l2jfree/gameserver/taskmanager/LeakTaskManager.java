@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -51,7 +52,7 @@ public final class LeakTaskManager
 	
 	public static LeakTaskManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(LeakTaskManager.class, LeakTaskManager::new);
 	}
 	
 	private final Map<ImmutableReference<L2Player>, Long> _players =
@@ -247,11 +248,5 @@ public final class LeakTaskManager
 		for (L2Object obj : L2World.getInstance().getAllVisibleObjects())
 			if (obj != null)
 				obj.reset();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final LeakTaskManager _instance = new LeakTaskManager();
 	}
 }

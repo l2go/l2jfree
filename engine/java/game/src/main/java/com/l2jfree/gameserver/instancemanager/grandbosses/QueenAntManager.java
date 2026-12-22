@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.Set;
 
@@ -102,13 +103,8 @@ public final class QueenAntManager
 		return _larva;
 	}
 	
-	private static final class SingletonHolder
-	{
-		public static final QueenAntManager INSTANCE = new QueenAntManager();
-	}
-	
 	public static QueenAntManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(QueenAntManager.class, QueenAntManager::new);
 	}
 }

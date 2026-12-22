@@ -35,30 +35,25 @@ import com.l2jfree.tools.util.HexUtil;
 
 public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2ClientPacket, L2ServerPacket>
 {
-	private static final class SingletonHolder
-	{
-		private static final L2ClientSelectorThread INSTANCE;
-		
-		static
-		{
-			final NetworkConfig sc = new NetworkConfig().setAcceptLimits(Settings.current().server().acceptWarn(), Settings.current().server().acceptReject(),
-					Settings.current().server().acceptSeconds(), Settings.current().server().acceptWarnLong(), Settings.current().server().acceptRejectLong(), Settings.current().server().acceptSecondsLong())
-					.setIoTasks(WorldServices.carrier());
-			
-			try
-			{
-				INSTANCE = new L2ClientSelectorThread(sc, new L2ClientPacketHandlerFinal());
-			}
-			catch (Exception e)
-			{
-				throw new Error(e);
-			}
-		}
-	}
-	
 	public static L2ClientSelectorThread getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(L2ClientSelectorThread.class, L2ClientSelectorThread::create);
+	}
+	
+	private static L2ClientSelectorThread create()
+	{
+		final NetworkConfig sc = new NetworkConfig().setAcceptLimits(Settings.current().server().acceptWarn(), Settings.current().server().acceptReject(),
+				Settings.current().server().acceptSeconds(), Settings.current().server().acceptWarnLong(), Settings.current().server().acceptRejectLong(), Settings.current().server().acceptSecondsLong())
+				.setIoTasks(WorldServices.carrier());
+		
+		try
+		{
+			return new L2ClientSelectorThread(sc, new L2ClientPacketHandlerFinal());
+		}
+		catch (Exception e)
+		{
+			throw new Error(e);
+		}
 	}
 	
 	private L2ClientSelectorThread(NetworkConfig sc,

@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.instance.L2GrandBossInstance;
@@ -50,7 +51,7 @@ public class GrandBossSpawnManager extends BossSpawnManager
 
 	public static GrandBossSpawnManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(GrandBossSpawnManager.class, GrandBossSpawnManager::new);
 	}
 	
 	@Override
@@ -272,11 +273,5 @@ public class GrandBossSpawnManager extends BossSpawnManager
 		if (!template.isAssignableTo(L2GrandBossInstance.class))
 			return null;
 		return template;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final GrandBossSpawnManager _instance = new GrandBossSpawnManager();
 	}
 }

@@ -22,6 +22,7 @@ import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
@@ -50,7 +51,7 @@ public class PartyRoomManager
 	
 	public static final PartyRoomManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(PartyRoomManager.class, PartyRoomManager::new);
 	}
 	
 	private final Set<L2Player> getWaitingList()
@@ -175,11 +176,5 @@ public class PartyRoomManager
 				list.add(room);
 		}
 		return list;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final PartyRoomManager _instance = new PartyRoomManager();
 	}
 }

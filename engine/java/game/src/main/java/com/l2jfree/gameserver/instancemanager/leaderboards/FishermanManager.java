@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.leaderboards;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ public class FishermanManager
 	
 	public static FishermanManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(FishermanManager.class, FishermanManager::new);
 	}
 	
 	public void onCatch(int owner, String name)
@@ -290,11 +291,5 @@ public class FishermanManager
 		{
 			escaped++;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final FishermanManager _instance = new FishermanManager();
 	}
 }

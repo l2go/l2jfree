@@ -17,6 +17,7 @@ package com.l2jfree.gameserver.handler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.handler.items.BeastSoulShot;
@@ -60,14 +61,9 @@ public final class ItemHandler
 {
 	private static final Logger _log = LoggerFactory.getLogger(ItemHandler.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final ItemHandler INSTANCE = new ItemHandler();
-	}
-	
 	public static ItemHandler getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ItemHandler.class, ItemHandler::new);
 	}
 	
 	private final NumberHandlerRegistry<IItemHandler> _byItemId = new NumberHandlerRegistry<IItemHandler>() {

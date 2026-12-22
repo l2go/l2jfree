@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2CubicInstance;
@@ -75,7 +76,7 @@ public final class SkillHandler extends EnumHandlerRegistry<L2SkillType, ISkillH
 {
 	public static SkillHandler getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SkillHandler.class, SkillHandler::new);
 	}
 	
 	private SkillHandler()
@@ -205,11 +206,5 @@ public final class SkillHandler extends EnumHandlerRegistry<L2SkillType, ISkillH
 			return ((ISkillConditionChecker)handler).checkConditions(activeChar, skill, target);
 		
 		return true;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SkillHandler _instance = new SkillHandler();
 	}
 }

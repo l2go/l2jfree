@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -60,7 +61,7 @@ public class SpawnTable
 	
 	public static SpawnTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SpawnTable.class, SpawnTable::new);
 	}
 	
 	private SpawnTable()
@@ -436,11 +437,5 @@ public class SpawnTable
 		}
 		if (index == 0)
 			activeChar.sendMessage("No current spawns found.");
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SpawnTable _instance = new SpawnTable();
 	}
 }

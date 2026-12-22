@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.l2jfree.gameserver.WorldClock;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
@@ -30,7 +31,7 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 	
 	public static DecayTaskManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(DecayTaskManager.class, DecayTaskManager::new);
 	}
 	
 	private final Map<L2Creature, Long> _decayTasks = new ConcurrentHashMap<L2Creature, Long>();
@@ -174,11 +175,5 @@ public final class DecayTaskManager extends AbstractPeriodicTaskManager
 		{
 			readUnlock();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final DecayTaskManager _instance = new DecayTaskManager();
 	}
 }

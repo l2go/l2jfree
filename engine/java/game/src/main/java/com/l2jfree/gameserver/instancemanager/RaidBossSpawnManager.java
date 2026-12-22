@@ -21,6 +21,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.gameobjects.L2Boss;
 import com.l2jfree.gameserver.gameobjects.instance.L2RaidBossInstance;
@@ -51,7 +52,7 @@ public class RaidBossSpawnManager extends BossSpawnManager
 	
 	public static RaidBossSpawnManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(RaidBossSpawnManager.class, RaidBossSpawnManager::new);
 	}
 	
 	@Override
@@ -268,11 +269,5 @@ public class RaidBossSpawnManager extends BossSpawnManager
 		if (!template.isAssignableTo(L2RaidBossInstance.class))
 			return null;
 		return template;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final RaidBossSpawnManager _instance = new RaidBossSpawnManager();
 	}
 }

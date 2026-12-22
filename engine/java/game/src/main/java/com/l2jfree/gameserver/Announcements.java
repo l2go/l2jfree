@@ -51,7 +51,7 @@ public class Announcements
 	
 	public static Announcements getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(Announcements.class, Announcements::new);
 	}
 	
 	public void loadAnnouncements()
@@ -197,11 +197,5 @@ public class Announcements
 		// Get all players
 		for (L2Player player : L2World.getInstance().getAllPlayers())
 			player.sendMessage(message);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final Announcements _instance = new Announcements();
 	}
 }

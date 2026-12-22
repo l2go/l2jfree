@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.awt.Polygon;
 import java.awt.Shape;
@@ -62,7 +63,7 @@ public class DimensionalRiftManager
 	
 	public static DimensionalRiftManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(DimensionalRiftManager.class, DimensionalRiftManager::new);
 	}
 	
 	private DimensionalRiftManager()
@@ -540,11 +541,5 @@ public class DimensionalRiftManager
 			Util.handleIllegalPlayerAction(player, "Warning! Character " + player.getName()
 					+ " tried to cheat in dimensional rift.", Settings.current().options().defaultPunish());
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final DimensionalRiftManager _instance = new DimensionalRiftManager();
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.handler.usercommands.Birthday;
 import com.l2jfree.gameserver.handler.usercommands.ChannelDelete;
 import com.l2jfree.gameserver.handler.usercommands.ChannelLeave;
@@ -37,7 +38,7 @@ public final class UserCommandHandler extends NumberHandlerRegistry<IUserCommand
 {
 	public static UserCommandHandler getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(UserCommandHandler.class, UserCommandHandler::new);
 	}
 	
 	private UserCommandHandler()
@@ -71,11 +72,5 @@ public final class UserCommandHandler extends NumberHandlerRegistry<IUserCommand
 	public IUserCommandHandler getUserCommandHandler(int userCommand)
 	{
 		return get(userCommand);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final UserCommandHandler _instance = new UserCommandHandler();
 	}
 }

@@ -21,6 +21,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.L2Transformation;
 
@@ -34,7 +35,7 @@ public class TransformationManager
 	
 	public static TransformationManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(TransformationManager.class, TransformationManager::new);
 	}
 	
 	private final Map<Integer, L2Transformation> _transformations;
@@ -77,11 +78,5 @@ public class TransformationManager
 	public Collection<L2Transformation> getAllTransformations()
 	{
 		return _transformations.values();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final TransformationManager _instance = new TransformationManager();
 	}
 }

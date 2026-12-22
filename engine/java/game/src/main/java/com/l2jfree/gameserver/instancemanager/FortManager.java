@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.NpcTable;
 import com.l2jfree.gameserver.datatables.SpawnTable;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -52,7 +53,7 @@ public class FortManager implements InstanceListManager
 	
 	public static final FortManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(FortManager.class, FortManager::new);
 	}
 	
 	// =========================================================
@@ -578,11 +579,5 @@ public class FortManager implements InstanceListManager
 		{
 			fort.activateInstance();
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final FortManager _instance = new FortManager();
 	}
 }

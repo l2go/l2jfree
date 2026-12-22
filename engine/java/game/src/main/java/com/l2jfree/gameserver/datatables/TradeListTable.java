@@ -30,6 +30,7 @@ import org.slf4j.LoggerFactory;
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.L2TradeList;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
@@ -97,7 +98,7 @@ public class TradeListTable
 	
 	public static TradeListTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(TradeListTable.class, TradeListTable::new);
 	}
 	
 	private TradeListTable()
@@ -369,11 +370,5 @@ public class TradeListTable
 				L2DatabaseFactory.close(con);
 			}
 		});
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final TradeListTable _instance = new TradeListTable();
 	}
 }

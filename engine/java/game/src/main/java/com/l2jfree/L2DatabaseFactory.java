@@ -14,6 +14,7 @@
  */
 package com.l2jfree;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -46,14 +47,9 @@ public final class L2DatabaseFactory
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2DatabaseFactory.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final L2DatabaseFactory INSTANCE = new L2DatabaseFactory();
-	}
-	
 	public static L2DatabaseFactory getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(L2DatabaseFactory.class, L2DatabaseFactory::new);
 	}
 	
 	public static void close(Connection con)

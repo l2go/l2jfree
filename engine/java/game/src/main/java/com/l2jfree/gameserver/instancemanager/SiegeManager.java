@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.instancemanager;
 
 import com.l2jfree.SettingsFiles;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -52,7 +53,7 @@ public class SiegeManager
 	
 	public static final SiegeManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SiegeManager.class, SiegeManager::new);
 	}
 	
 	private Map<Integer, List<SiegeSpawn>> _artefactSpawnList;
@@ -501,11 +502,5 @@ public class SiegeManager
 		{
 			return _location;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SiegeManager _instance = new SiegeManager();
 	}
 }

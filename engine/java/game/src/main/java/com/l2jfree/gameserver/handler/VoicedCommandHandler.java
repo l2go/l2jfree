@@ -16,6 +16,7 @@ package com.l2jfree.gameserver.handler;
 
 import java.util.StringTokenizer;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.voicedcommands.Banking;
 import com.l2jfree.gameserver.handler.voicedcommands.CastleDoors;
@@ -28,14 +29,9 @@ import com.l2jfree.util.HandlerRegistry;
 
 public final class VoicedCommandHandler extends HandlerRegistry<String, IVoicedCommandHandler>
 {
-	private static final class SingletonHolder
-	{
-		private static final VoicedCommandHandler INSTANCE = new VoicedCommandHandler();
-	}
-	
 	public static VoicedCommandHandler getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(VoicedCommandHandler.class, VoicedCommandHandler::new);
 	}
 	
 	private VoicedCommandHandler()

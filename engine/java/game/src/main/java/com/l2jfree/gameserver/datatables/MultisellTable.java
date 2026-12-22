@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory;
 import com.l2jfree.gameserver.model.Elementals;
@@ -47,7 +48,7 @@ public final class MultisellTable
 	
 	public static MultisellTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MultisellTable.class, MultisellTable::new);
 	}
 	
 	private final Map<Integer, MultiSellListContainer> _entries = new HashMap<Integer, MultiSellListContainer>();
@@ -786,11 +787,5 @@ public final class MultisellTable
 					_log.warn("[L2Multisell] can't find item with itemId: " + itemId, new IllegalStateException());
 			}
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MultisellTable _instance = new MultisellTable();
 	}
 }

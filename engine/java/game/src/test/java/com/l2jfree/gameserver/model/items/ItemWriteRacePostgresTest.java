@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.L2Augmentation;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItem;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItemType;
@@ -157,10 +158,10 @@ class ItemWriteRacePostgresTest
 			await(release);
 		});
 		AtomicReference<Boolean> committed = new AtomicReference<>();
-		Thread writer = new Thread(() -> committed.set(WorldTransaction.run("insert that rolls back", () -> {
+		Thread writer = new Thread(WorldServices.carrier().apply(() -> committed.set(WorldTransaction.run("insert that rolls back", () -> {
 			item.updateDatabase(true);
 			throw new IllegalStateException("the rest of the work failed");
-		})));
+		}))));
 		writer.start();
 		assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 		item.changeCount("test", 2, null, null);
@@ -192,14 +193,14 @@ class ItemWriteRacePostgresTest
 			entered.countDown();
 			await(release);
 		});
-		Thread older = new Thread(() -> WorldTransaction.run("older update", () -> item.updateDatabase(true)));
+		Thread older = new Thread(WorldServices.carrier().apply(() -> WorldTransaction.run("older update", () -> item.updateDatabase(true))));
 		older.start();
 		assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 		item.setCount(20);
-		Thread newer = new Thread(() -> {
+		Thread newer = new Thread(WorldServices.carrier().apply(() -> {
 			WorldTransaction.run("newer update", () -> item.updateDatabase(true));
 			secondDone.countDown();
-		});
+		}));
 		newer.start();
 		Thread.sleep(100);
 		release.countDown();
@@ -219,7 +220,7 @@ class ItemWriteRacePostgresTest
 			entered.countDown();
 			await(release);
 		});
-		Thread writer = new Thread(() -> WorldTransaction.run("write", () -> item.updateDatabase(true)));
+		Thread writer = new Thread(WorldServices.carrier().apply(() -> WorldTransaction.run("write", () -> item.updateDatabase(true))));
 		writer.start();
 		assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 		duringSql.run();

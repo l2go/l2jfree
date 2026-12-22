@@ -31,6 +31,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.util.HandlerRegistry;
 
 /**
@@ -38,14 +39,9 @@ import com.l2jfree.util.HandlerRegistry;
  */
 public final class TaskManager extends HandlerRegistry<String, TaskHandler>
 {
-	private static final class SingletonHolder
-	{
-		private static final TaskManager INSTANCE = new TaskManager();
-	}
-	
 	public static TaskManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(TaskManager.class, TaskManager::new);
 	}
 	
 	final class ExecutedTask implements Runnable

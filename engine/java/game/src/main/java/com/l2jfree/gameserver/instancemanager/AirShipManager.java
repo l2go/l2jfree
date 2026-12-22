@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -42,7 +43,7 @@ public class AirShipManager
 	
 	public static AirShipManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AirShipManager.class, AirShipManager::new);
 	}
 	
 	private AirShipManager()
@@ -178,11 +179,5 @@ public class AirShipManager
 	public ArrayList<L2AirShipControllerInstance> getATCs()
 	{
 		return _atcs;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AirShipManager _instance = new AirShipManager();
 	}
 }

@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.L2NpcWalkerNode;
 
 /**
@@ -40,7 +41,7 @@ public class NpcWalkerRoutesTable
 	
 	public static NpcWalkerRoutesTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(NpcWalkerRoutesTable.class, NpcWalkerRoutesTable::new);
 	}
 	
 	private NpcWalkerRoutesTable()
@@ -103,11 +104,5 @@ public class NpcWalkerRoutesTable
 			}
 		}
 		return _return;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final NpcWalkerRoutesTable _instance = new NpcWalkerRoutesTable();
 	}
 }

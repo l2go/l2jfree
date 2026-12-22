@@ -66,7 +66,7 @@ class OlympiadManager implements Runnable
 	
 	public static OlympiadManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(OlympiadManager.class, OlympiadManager::new);
 	}
 	
 	@Override
@@ -437,11 +437,5 @@ class OlympiadManager implements Runnable
 		}
 		
 		return titles;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final OlympiadManager _instance = new OlympiadManager();
 	}
 }

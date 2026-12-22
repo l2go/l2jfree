@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata.pathfinding.cellnodes;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.geodata.GeoData;
 import com.l2jfree.gameserver.geodata.pathfinding.Node;
 import com.l2jfree.gameserver.geodata.pathfinding.PathFinding;
@@ -24,14 +25,9 @@ import com.l2jfree.gameserver.model.world.L2World;
  */
 public final class CellPathFinding extends PathFinding
 {
-	private static final class SingletonHolder
-	{
-		private static final CellPathFinding INSTANCE = new CellPathFinding();
-	}
-	
 	public static CellPathFinding getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(CellPathFinding.class, CellPathFinding::new);
 	}
 	
 	/**

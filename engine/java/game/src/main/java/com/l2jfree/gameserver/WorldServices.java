@@ -170,12 +170,23 @@ public final class WorldServices
 		return RANDOM.getAndSet(random);
 	}
 	
+	/** Puts a service in the place of the one the world has, for a table that is loaded again. */
+	public <T> void replace(Class<T> type, T service)
+	{
+		_slots.computeIfAbsent(type, key -> new Slot()).set(service);
+	}
+
 	/** One service. The lock is its own, so building one service can ask for another. */
 	private static final class Slot
 	{
 		private volatile Object _service;
 		private boolean _building;
 		
+		void set(Object service)
+		{
+			_service = service;
+		}
+
 		Object get(Supplier<?> build)
 		{
 			if (_service != null)

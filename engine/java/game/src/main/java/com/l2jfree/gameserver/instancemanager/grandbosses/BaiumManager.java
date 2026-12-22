@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
@@ -49,14 +50,9 @@ import com.l2jfree.gameserver.network.packets.server.SocialAction;
  */
 public class BaiumManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final BaiumManager INSTANCE = new BaiumManager();
-	}
-	
 	public static BaiumManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(BaiumManager.class, BaiumManager::new);
 	}
 	
 	public int _instanceId = 0;

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -40,14 +41,9 @@ public final class CCHManager
 {
 	private static final Logger _log = LoggerFactory.getLogger(CCHManager.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final CCHManager INSTANCE = new CCHManager();
-	}
-	
 	public static CCHManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(CCHManager.class, CCHManager::new);
 	}
 	
 	/** Return true if object is inside zone */

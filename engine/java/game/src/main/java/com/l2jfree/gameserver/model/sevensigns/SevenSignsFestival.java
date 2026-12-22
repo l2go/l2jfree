@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.sevensigns;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -598,7 +599,7 @@ public class SevenSignsFestival implements SpawnListener
 	
 	public static SevenSignsFestival getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SevenSignsFestival.class, SevenSignsFestival::new);
 	}
 	
 	/**
@@ -2256,11 +2257,5 @@ public class SevenSignsFestival implements SpawnListener
 			else
 				_npcId = -1;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SevenSignsFestival _instance = new SevenSignsFestival();
 	}
 }

@@ -24,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.FishData;
 
 /**
@@ -40,7 +41,7 @@ public class FishTable
 	
 	public static FishTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(FishTable.class, FishTable::new);
 	}
 	
 	private FishTable()
@@ -142,11 +143,5 @@ public class FishTable
 		if (result.size() == 0)
 			_log.warn("FishTable: Fishes are not definied for Lvl " + lvl + " type " + type + " group " + group);
 		return result;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final FishTable _instance = new FishTable();
 	}
 }

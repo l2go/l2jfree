@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.ArrayList;
@@ -49,7 +50,7 @@ public class AugmentationData
 	
 	public static final AugmentationData getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(AugmentationData.class, AugmentationData::new);
 	}
 	
 	// =========================================================
@@ -894,11 +895,5 @@ public class AugmentationData
 			return null;
 		
 		return temp.getSkill();
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final AugmentationData _instance = new AugmentationData();
 	}
 }

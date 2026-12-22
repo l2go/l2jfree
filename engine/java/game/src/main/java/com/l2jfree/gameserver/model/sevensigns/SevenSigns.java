@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.sevensigns;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -345,7 +346,7 @@ public class SevenSigns
 	
 	public static SevenSigns getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(SevenSigns.class, SevenSigns::new);
 	}
 	
 	public static long calcContributionScore(long blueCount, long greenCount, long redCount)
@@ -1527,11 +1528,5 @@ public class SevenSigns
 		{
 			L2DatabaseFactory.close(con);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final SevenSigns _instance = new SevenSigns();
 	}
 }

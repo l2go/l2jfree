@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.entity.Duel;
 import com.l2jfree.gameserver.model.restriction.global.DuelRestriction;
@@ -31,14 +32,9 @@ public class DuelManager
 {
 	private final static Logger _log = LoggerFactory.getLogger(DuelManager.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final DuelManager INSTANCE = new DuelManager();
-	}
-	
 	public static DuelManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(DuelManager.class, DuelManager::new);
 	}
 	
 	// =========================================================

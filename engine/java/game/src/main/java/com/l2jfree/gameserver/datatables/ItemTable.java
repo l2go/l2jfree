@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -186,19 +187,14 @@ public final class ItemTable
 							+ " is_sellable, is_droppable, is_destroyable, is_tradable, is_depositable, item_skills, enchant4_skills,"
 							+ " on_cast_skills, on_critical_skills, change_weapon_template_id FROM custom_weapon_template" };
 	
-	private static final class SingletonHolder
-	{
-		private static ItemTable INSTANCE = new ItemTable();
-	}
-	
 	public static ItemTable getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(ItemTable.class, ItemTable::new);
 	}
 	
 	public static void reload()
 	{
-		SingletonHolder.INSTANCE = new ItemTable();
+		WorldServices.current().replace(ItemTable.class, new ItemTable());
 	}
 	
 	private final L2Item[] _allTemplates;

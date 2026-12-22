@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.handler.chat.ChatAll;
 import com.l2jfree.gameserver.handler.chat.ChatAlliance;
 import com.l2jfree.gameserver.handler.chat.ChatAnnounce;
@@ -37,7 +38,7 @@ public final class ChatHandler extends EnumHandlerRegistry<SystemChatChannelId, 
 {
 	public static ChatHandler getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ChatHandler.class, ChatHandler::new);
 	}
 	
 	private ChatHandler()
@@ -69,11 +70,5 @@ public final class ChatHandler extends EnumHandlerRegistry<SystemChatChannelId, 
 	public IChatHandler getChatHandler(SystemChatChannelId chatId)
 	{
 		return get(chatId);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ChatHandler _instance = new ChatHandler();
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -66,7 +67,7 @@ public class CursedWeaponsManager
 	
 	public static final CursedWeaponsManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(CursedWeaponsManager.class, CursedWeaponsManager::new);
 	}
 	
 	private Map<Integer, CursedWeapon> _cursedWeapons;
@@ -469,11 +470,5 @@ public class CursedWeaponsManager
 		{
 			_log.warn("", e);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final CursedWeaponsManager _instance = new CursedWeaponsManager();
 	}
 }

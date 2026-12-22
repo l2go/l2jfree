@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +56,7 @@ public class ItemsOnGroundManager
 	
 	public static final ItemsOnGroundManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ItemsOnGroundManager.class, ItemsOnGroundManager::new);
 	}
 	
 	private void load()
@@ -202,11 +203,5 @@ public class ItemsOnGroundManager
 			else
 				_log.error("error while saving the items on ground to table ItemsOnGround");
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ItemsOnGroundManager _instance = new ItemsOnGroundManager();
 	}
 }

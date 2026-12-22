@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -40,7 +41,7 @@ public class BoatManager
 	
 	public static final BoatManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(BoatManager.class, BoatManager::new);
 	}
 	
 	// =========================================================
@@ -203,11 +204,5 @@ public class BoatManager
 	public L2BoatInstance getBoat(int boatId)
 	{
 		return _staticItems.get(boatId);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final BoatManager _instance = new BoatManager();
 	}
 }

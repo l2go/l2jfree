@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.cache;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -35,7 +36,7 @@ public final class WarehouseCacheManager implements Runnable
 	
 	public static WarehouseCacheManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(WarehouseCacheManager.class, WarehouseCacheManager::new);
 	}
 	
 	private final Map<L2Player, Long> _cache = new LinkedHashMap<L2Player, Long>();
@@ -72,11 +73,5 @@ public final class WarehouseCacheManager implements Runnable
 				it.remove();
 			}
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final WarehouseCacheManager _instance = new WarehouseCacheManager();
 	}
 }

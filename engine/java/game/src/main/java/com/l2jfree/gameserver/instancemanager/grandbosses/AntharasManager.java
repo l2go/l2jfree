@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
@@ -47,14 +48,9 @@ import com.l2jfree.gameserver.network.packets.server.SocialAction;
  */
 public class AntharasManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final AntharasManager INSTANCE = new AntharasManager();
-	}
-	
 	public static AntharasManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(AntharasManager.class, AntharasManager::new);
 	}
 	
 	public int _instanceId = 0;

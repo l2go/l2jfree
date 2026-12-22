@@ -21,6 +21,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.script.DateRange;
 
 /**
@@ -32,7 +33,6 @@ import com.l2jfree.gameserver.script.DateRange;
 
 public class EventDroplist
 {
-	
 	private final static Logger _log = LoggerFactory.getLogger(EventDroplist.class);
 	
 	/** The table containing all DataDrop object */
@@ -40,7 +40,7 @@ public class EventDroplist
 	
 	public static EventDroplist getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(EventDroplist.class, EventDroplist::new);
 	}
 	
 	public class DateDrop
@@ -120,11 +120,5 @@ public class EventDroplist
 				_log.debug("Event :: " + QuestName + " : Date Range From: " + drop.dateRange.getStartDate() + " To: "
 						+ drop.dateRange.getEndDate() + " Now: " + currentDate);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final EventDroplist _instance = new EventDroplist();
 	}
 }

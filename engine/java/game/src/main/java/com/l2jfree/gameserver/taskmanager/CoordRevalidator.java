@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.taskmanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -30,14 +31,9 @@ import com.l2jfree.gameserver.network.packets.server.PartyMemberPosition;
  */
 public final class CoordRevalidator extends AbstractFIFOPeriodicTaskManager<L2Object>
 {
-	private static final class SingletonHolder
-	{
-		private static final CoordRevalidator INSTANCE = new CoordRevalidator();
-	}
-	
 	public static CoordRevalidator getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(CoordRevalidator.class, CoordRevalidator::new);
 	}
 	
 	protected CoordRevalidator()

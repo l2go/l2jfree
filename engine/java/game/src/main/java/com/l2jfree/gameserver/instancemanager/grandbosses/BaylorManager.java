@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.grandbosses;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Date;
@@ -44,14 +45,9 @@ import com.l2jfree.gameserver.util.Util;
  */
 public class BaylorManager extends BossLair
 {
-	private static final class SingletonHolder
-	{
-		private static final BaylorManager INSTANCE = new BaylorManager();
-	}
-	
 	public static BaylorManager getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(BaylorManager.class, BaylorManager::new);
 	}
 	
 	// Teleport cube location.

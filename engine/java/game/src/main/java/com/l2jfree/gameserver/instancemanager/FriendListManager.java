@@ -26,6 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.lang.L2Integer;
 import com.l2jfree.util.LazyFastSet;
 
@@ -45,7 +46,7 @@ public final class FriendListManager
 	
 	public static FriendListManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(FriendListManager.class, FriendListManager::new);
 	}
 	
 	private final Map<Integer, Set<Integer>> _friends = new LinkedHashMap<Integer, Set<Integer>>();
@@ -172,11 +173,5 @@ public final class FriendListManager
 		}
 		
 		return true;
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final FriendListManager _instance = new FriendListManager();
 	}
 }

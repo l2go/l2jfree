@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.instancemanager;
 
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,7 +35,7 @@ public class TownManager
 	
 	public static final TownManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(TownManager.class, TownManager::new);
 	}
 	
 	private Map<Integer, Town> _towns;
@@ -352,11 +353,5 @@ public class TownManager
 	public String getClosestTownName(L2Creature activeChar)
 	{
 		return getTownName(getClosestTown(activeChar).getTownId());
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final TownManager _instance = new TownManager();
 	}
 }

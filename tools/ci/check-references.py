@@ -21,6 +21,10 @@ import sys
 RESOURCE_ROOTS = ('engine/java/game/src/test/resources', 'engine/java/platform/src/test/resources')
 
 
+SOURCE_ROOTS = ['engine/java/' + module + '/src/main/java' for module in
+                ('commons', 'contract', 'game', 'login', 'network', 'platform', 'scripting')]
+
+
 def git(*args, check=True):
     result = subprocess.run(['git', *args], capture_output=True, text=True)
     if check and result.returncode != 0:
@@ -95,10 +99,32 @@ def mapped(version, rename):
     return result
 
 
-def worse(before, after, rename):
+def holds(revision, name):
+    path = name.split('$')[0].replace('.', '/') + '.java'
+    for root in SOURCE_ROOTS:
+        if 'class SingletonHolder' in git('show', f'{revision}:{root}/{path}', check=False):
+            return True
+    return False
+
+
+def opened(version, origin, revision, rename):
+    """The classes of worldDoors that had a holder class when the ledger began and have none at this revision."""
+    doors = mapped(version, rename).get('metrics' if False else 'worldDoors', {}).get('classes', {})
+    return {name for name in doors if holds(origin, name) and not holds(revision, name)}
+
+
+def without(body, names):
+    classes = {name: value for name, value in body['classes'].items() if name not in names}
+    return {'total': body['total'] - sum(body['classes'].values()) + sum(classes.values()), 'classes': classes}
+
+
+def worse(before, after, rename, replaced):
     problems = []
     before = mapped(before, rename)
     after = mapped(after, rename)
+    for versions in (before, after):
+        if 'worldDoors' in versions:
+            versions['worldDoors'] = without(versions['worldDoors'], replaced)
     for metric, body in after.items():
         old = before.get(metric)
         if old is None:
@@ -131,10 +157,11 @@ def check_ledger(errors, base_ref):
             version = load(ledger, commit)
             if version is None:
                 continue
+            replaced = opened(version, start, commit, rename)
             for reference, label in ((previous, 'the version before'), (origin_version, 'origin.json')):
                 if reference is None:
                     continue
-                for problem in worse(reference, version, rename):
+                for problem in worse(reference, version, rename, replaced):
                     errors.append(f'ledger.json at {commit[:9]} grows against {label}: {problem}')
             previous = version
 

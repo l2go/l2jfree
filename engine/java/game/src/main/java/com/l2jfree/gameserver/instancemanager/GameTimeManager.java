@@ -47,7 +47,7 @@ public final class GameTimeManager
 	
 	public static GameTimeManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(GameTimeManager.class, GameTimeManager::new);
 	}
 	
 	private final Calendar _calendar = new GregorianCalendar();
@@ -236,11 +236,5 @@ public final class GameTimeManager
 			if (delay > 0)
 				Thread.sleep(delay);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final GameTimeManager _instance = new GameTimeManager();
 	}
 }

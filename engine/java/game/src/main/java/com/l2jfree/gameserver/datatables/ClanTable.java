@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.Map;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -50,7 +51,7 @@ public class ClanTable
 	
 	public static ClanTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ClanTable.class, ClanTable::new);
 	}
 	
 	public L2Clan[] getClans()
@@ -373,11 +374,5 @@ public class ClanTable
 		{
 			_log.error("could not restore clan wars data:", e);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ClanTable _instance = new ClanTable();
 	}
 }

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.leaderboards;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ public class ArenaManager
 	
 	public static ArenaManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ArenaManager.class, ArenaManager::new);
 	}
 	
 	public void onKill(int owner, String name)
@@ -289,11 +290,5 @@ public class ArenaManager
 		{
 			death++;
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ArenaManager _instance = new ArenaManager();
 	}
 }

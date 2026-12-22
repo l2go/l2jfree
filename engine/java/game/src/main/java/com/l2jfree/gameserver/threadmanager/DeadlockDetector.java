@@ -35,14 +35,9 @@ public final class DeadlockDetector extends L2Thread
 {
 	private static final Logger _log = LoggerFactory.getLogger(DeadlockDetector.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final DeadlockDetector INSTANCE = new DeadlockDetector();
-	}
-	
 	public static DeadlockDetector getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(DeadlockDetector.class, DeadlockDetector::new);
 	}
 	
 	private final Set<Long> _logged = new LinkedHashSet<Long>();

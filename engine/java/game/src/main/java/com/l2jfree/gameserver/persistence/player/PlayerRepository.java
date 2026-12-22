@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.l2jfree.L2DatabaseFactory;
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.persistence.WorldTransaction;
 
 /**
@@ -32,14 +33,9 @@ import com.l2jfree.gameserver.persistence.WorldTransaction;
  */
 public final class PlayerRepository
 {
-	private static final class SingletonHolder
-	{
-		private static final PlayerRepository INSTANCE = new PlayerRepository();
-	}
-
 	public static PlayerRepository getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(PlayerRepository.class, PlayerRepository::new);
 	}
 
 	private PlayerRepository()

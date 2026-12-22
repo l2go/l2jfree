@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager.lastimperialtomb;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,7 +89,7 @@ public class LastImperialTombManager extends BossLair
 	// Instance.
 	public static LastImperialTombManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(LastImperialTombManager.class, LastImperialTombManager::new);
 	}
 	
 	public int getRandomRespawnDate()
@@ -1115,11 +1116,5 @@ public class LastImperialTombManager extends BossLair
 				}
 			}, 5000);
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final LastImperialTombManager _instance = new LastImperialTombManager();
 	}
 }

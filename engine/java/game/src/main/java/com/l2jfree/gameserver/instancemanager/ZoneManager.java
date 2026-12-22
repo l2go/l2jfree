@@ -27,6 +27,7 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Node;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.model.world.L2WorldRegion;
@@ -41,7 +42,7 @@ public final class ZoneManager
 	
 	public static ZoneManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(ZoneManager.class, ZoneManager::new);
 	}
 	
 	private final L2Zone[][] _zones = new L2Zone[ZoneType.values().length][];
@@ -189,11 +190,5 @@ public final class ZoneManager
 	public L2Zone getZoneById(int uniqueId)
 	{
 		return _uniqueZones.get(uniqueId);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final ZoneManager _instance = new ZoneManager();
 	}
 }

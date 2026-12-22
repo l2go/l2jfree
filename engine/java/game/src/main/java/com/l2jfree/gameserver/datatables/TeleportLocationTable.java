@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -39,7 +40,7 @@ public class TeleportLocationTable
 	
 	public static TeleportLocationTable getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(TeleportLocationTable.class, TeleportLocationTable::new);
 	}
 	
 	private TeleportLocationTable()
@@ -99,11 +100,5 @@ public class TeleportLocationTable
 	public L2TeleportLocation getTemplate(int id)
 	{
 		return _teleports.get(id);
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final TeleportLocationTable _instance = new TeleportLocationTable();
 	}
 }

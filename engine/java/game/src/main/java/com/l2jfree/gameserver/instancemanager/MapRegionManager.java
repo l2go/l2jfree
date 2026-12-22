@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.util.ArrayList;
@@ -66,7 +67,7 @@ public final class MapRegionManager
 	
 	public static MapRegionManager getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(MapRegionManager.class, MapRegionManager::new);
 	}
 	
 	private MapRegionManager()
@@ -521,11 +522,5 @@ public final class MapRegionManager
 			default: // TODO: Epilogue locations
 				return 0; // no name
 		}
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final MapRegionManager _instance = new MapRegionManager();
 	}
 }

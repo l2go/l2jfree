@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.geodata.pathfinding.geonodes;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
@@ -45,14 +46,9 @@ public final class GeoPathFinding extends PathFinding
 {
 	private static final Logger _log = LoggerFactory.getLogger(GeoPathFinding.class);
 	
-	private static final class SingletonHolder
-	{
-		private static final GeoPathFinding INSTANCE = new GeoPathFinding();
-	}
-	
 	public static GeoPathFinding getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(GeoPathFinding.class, GeoPathFinding::new);
 	}
 	
 	private final LookupTable<ByteBuffer> _pathNodes = new LookupTable<ByteBuffer>();

@@ -15,7 +15,6 @@
 package com.l2jfree.gameserver;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -28,23 +27,40 @@ import com.l2jfree.util.concurrent.VirtualTaskExecutor;
 /** What binds a thread to a world, and what a world keeps. */
 class WorldServicesTest
 {
-	@Test
-	void thereIsNoWorldOutsideABinding()
+	/** A thread that nobody bound, as the tests themselves run inside a world. */
+	private static Throwable failureOutsideAWorld() throws Exception
 	{
-		Thread.currentThread().setName("stray");
-		
-		assertThatThrownBy(WorldServices::current).isInstanceOf(IllegalStateException.class)
+		final CompletableFuture<Throwable> failure = new CompletableFuture<Throwable>();
+		new Thread(() -> {
+			try
+			{
+				WorldServices.current();
+				failure.complete(null);
+			}
+			catch (RuntimeException e)
+			{
+				failure.complete(e);
+			}
+		}, "stray").start();
+		return failure.get(10, TimeUnit.SECONDS);
+	}
+
+	@Test
+	void thereIsNoWorldOutsideABinding() throws Exception
+	{
+		assertThat(failureOutsideAWorld()).isInstanceOf(IllegalStateException.class)
 				.hasMessage("no world is bound on thread stray");
 	}
 	
 	@Test
 	void aBindingEndsWithItsTask()
 	{
+		final WorldServices around = WorldServices.current();
 		final WorldServices world = new WorldServices();
-		
+
 		world.run(() -> assertThat(WorldServices.current()).isSameAs(world));
-		
-		assertThatThrownBy(WorldServices::current).isInstanceOf(IllegalStateException.class);
+
+		assertThat(WorldServices.current()).isSameAs(around);
 	}
 	
 	@Test

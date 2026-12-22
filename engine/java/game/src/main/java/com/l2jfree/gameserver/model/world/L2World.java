@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.world;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.Collection;
 import java.util.List;
@@ -72,7 +73,7 @@ public final class L2World
 	
 	public static L2World getInstance()
 	{
-		return SingletonHolder._instance;
+		return WorldServices.current().get(L2World.class, L2World::new);
 	}
 	
 	/** all visible objects */
@@ -535,11 +536,5 @@ public final class L2World
 				_worldRegions[i][j].deleteVisibleNpcSpawns();
 		
 		_log.info("All visible NPC's deleted.");
-	}
-	
-	@SuppressWarnings("synthetic-access")
-	private static class SingletonHolder
-	{
-		protected static final L2World _instance = new L2World();
 	}
 }

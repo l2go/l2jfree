@@ -19,14 +19,9 @@ import com.l2jfree.gameserver.settings.Settings;
 
 public class OnlinePlayers
 {
-	private static final class SingletonHolder
-	{
-		private static final OnlinePlayers INSTANCE = new OnlinePlayers();
-	}
-	
 	public static OnlinePlayers getInstance()
 	{
-		return SingletonHolder.INSTANCE;
+		return WorldServices.current().get(OnlinePlayers.class, OnlinePlayers::new);
 	}
 	
 	class AnnounceOnline implements Runnable
