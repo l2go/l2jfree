@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.PetDataTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.gameobjects.L2Npc;

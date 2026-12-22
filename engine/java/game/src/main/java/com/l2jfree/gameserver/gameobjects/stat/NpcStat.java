@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.gameobjects.stat;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 
 public class NpcStat extends CreatureStat

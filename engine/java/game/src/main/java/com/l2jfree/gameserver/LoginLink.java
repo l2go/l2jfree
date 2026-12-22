@@ -18,7 +18,6 @@ import com.l2jfree.gameserver.settings.Settings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.contract.LoginPort;
 import com.l2jfree.contract.ServerStatus;
 import com.l2jfree.contract.ServerStatusAttributes;
@@ -122,7 +121,7 @@ public final class LoginLink implements WorldPort
 				throw new IllegalStateException("The world is already connected to a login module");
 
 			_address = new WorldAddress(WorldAddress.netConfig(Settings.current().server().externalHostname(), Settings.current().server().internalHostname(),
-					Config.SUBNETWORKS),
+					Settings.current().subnet().networks()),
 					Settings.current().server().ipUpdateTime());
 			_status = Settings.current().options().serverGMOnly() ? ServerStatus.STATUS_GM_ONLY : ServerStatus.STATUS_AUTO;
 			_login = login;

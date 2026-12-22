@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.SettingsFiles;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -27,7 +28,6 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.config.L2Properties;
@@ -169,7 +169,7 @@ public class FortSiegeManager
 	{
 		try
 		{
-			L2Properties siegeSettings = new L2Properties(Config.FORTSIEGE_CONFIGURATION_FILE).setLog(false);
+			L2Properties siegeSettings = new L2Properties(SettingsFiles.FORTSIEGE_CONFIGURATION_FILE).setLog(false);
 			
 			// Siege spawns settings
 			_commanderSpawnList = new LinkedHashMap<Integer, List<SiegeSpawn>>();

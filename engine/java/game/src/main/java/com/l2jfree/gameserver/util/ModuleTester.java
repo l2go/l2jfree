@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.util;
 
+import com.l2jfree.gameserver.SettingsFiles;
 import com.l2jfree.gameserver.WorldServices;
 import java.io.File;
 import java.io.FileReader;
@@ -32,7 +33,6 @@ import java.util.regex.Pattern;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.gameserver.model.Elementals;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
@@ -46,7 +46,7 @@ public final class ModuleTester extends L2AutoInitialization
 {
 	public static void main(String[] args) throws Exception
 	{
-		Config.load();
+		SettingsFiles.load();
 		WorldServices.publish(settings -> settings
 				.withServer(settings.server().withDatapackRoot(new File("../../../l2jfree-datapack"))));
 		

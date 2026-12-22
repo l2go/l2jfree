@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Calendar;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.contract.LoginPort;
@@ -174,7 +173,7 @@ public final class GameServer extends L2AutoInitialization
 		
 		long serverLoadStart = WorldClock.current().millis();
 		
-		Config.load();
+		SettingsFiles.load();
 		
 		Path datapackRoot = Settings.current().server().datapackRoot().toPath();
 		Path catalogDirectory = Paths.get(Settings.current().database().catalogDirectory());

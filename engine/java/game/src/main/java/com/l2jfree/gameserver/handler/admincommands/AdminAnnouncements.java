@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.ScheduledFuture;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Announcements;
 import com.l2jfree.gameserver.AutoAnnouncements;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -121,7 +121,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		}
 		else if (command.startsWith("admin_ca"))
 		{
-			if (!Config.DISABLE_ALL_CHAT)
+			if (!Settings.current().runtime().disableAllChat())
 			{
 				activeChar.sendMessage("You must //disable_chat before using this!");
 				return false;
@@ -135,9 +135,9 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		}
 		else if (command.startsWith("admin_disable_chat"))
 		{
-			if (!Config.DISABLE_ALL_CHAT)
+			if (!Settings.current().runtime().disableAllChat())
 			{
-				Config.DISABLE_ALL_CHAT = true;
+				WorldServices.publish(settings -> settings.withRuntime(settings.runtime().withDisableAllChat(true)));
 				Announcements.getInstance().announceToAll(SystemMessageId.CHAT_DISABLED);
 			}
 			else
@@ -155,7 +155,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 		}
 		else if (command.startsWith("admin_enable_chat"))
 		{
-			if (Config.DISABLE_ALL_CHAT)
+			if (Settings.current().runtime().disableAllChat())
 			{
 				_chatReEnable.cancel(true);
 				_chatReEnable = null;
@@ -168,7 +168,7 @@ public class AdminAnnouncements implements IAdminCommandHandler
 	
 	private void enableChat()
 	{
-		Config.DISABLE_ALL_CHAT = false;
+		WorldServices.publish(settings -> settings.withRuntime(settings.runtime().withDisableAllChat(false)));
 		Announcements.getInstance().announceToAll(SystemMessageId.CHAT_ENABLED);
 	}
 	

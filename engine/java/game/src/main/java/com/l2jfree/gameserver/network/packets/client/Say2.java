@@ -20,7 +20,6 @@ import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.ChatHandler;
 import com.l2jfree.gameserver.handler.IChatHandler;
@@ -78,7 +77,7 @@ public class Say2 extends L2ClientPacket
 				return;
 		}
 		
-		if (Config.DISABLE_ALL_CHAT)
+		if (Settings.current().runtime().disableAllChat())
 		{
 			requestFailed(SystemMessageId.GM_NOTICE_CHAT_DISABLED);
 			return;
@@ -176,7 +175,7 @@ public class Say2 extends L2ClientPacket
 		
 		// Say Filter implementation
 		if (Settings.current().options().useSayFilter())
-			for (Pattern pattern : Config.FILTER_LIST)
+			for (Pattern pattern : Settings.current().sayFilter().patterns())
 				_text = pattern.matcher(_text).replaceAll("-_-");
 		
 		if (VoicedCommandHandler.getInstance().useVoicedCommand(_text, activeChar))

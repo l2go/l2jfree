@@ -24,7 +24,6 @@ import java.util.StringTokenizer;
 
 import com.l2jfree.gameserver.WorldClock;
 import com.l2jfree.gameserver.WorldRandom;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -2615,7 +2614,7 @@ public class L2Npc extends L2Creature
 	@Override
 	public void sendInfo(L2Player activeChar)
 	{
-		if (Config.TEST_KNOWNLIST && activeChar.isGM())
+		if (Settings.current().runtime().testKnownlist() && activeChar.isGM())
 			activeChar.sendMessage("Knownlist, added NPC: " + getName());
 		
 		activeChar.sendPacket(getRunSpeed() == 0 ? new ServerObjectInfo(this) : new AbstractNpcInfo.NpcInfo(this));

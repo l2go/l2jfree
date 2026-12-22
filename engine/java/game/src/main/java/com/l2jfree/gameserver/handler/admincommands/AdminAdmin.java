@@ -14,13 +14,14 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.ParameterOverride;
+import com.l2jfree.gameserver.SettingsFiles;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.gameserver.cache.HtmCache;
 import com.l2jfree.gameserver.datatables.DoorTable;
@@ -331,7 +332,7 @@ public class AdminAdmin implements IAdminCommandHandler
 				}
 				else if (type.startsWith("config"))
 				{
-					Config.load();
+					SettingsFiles.load();
 					activeChar.sendMessage("All config settings have been reload");
 				}
 				else if (type.startsWith("instancemanager"))
@@ -398,7 +399,7 @@ public class AdminAdmin implements IAdminCommandHandler
 				String[] parameter = st.nextToken().split("=");
 				String pName = parameter[0].trim();
 				String pValue = parameter[1].trim();
-				if (Config.setParameterValue(pName, pValue))
+				if (ParameterOverride.apply(pName, pValue))
 					activeChar.sendMessage("parameter " + pName + " succesfully set to " + pValue);
 				else
 					activeChar.sendMessage("Invalid parameter!");

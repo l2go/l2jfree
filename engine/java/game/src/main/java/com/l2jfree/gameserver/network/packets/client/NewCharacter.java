@@ -21,7 +21,6 @@ import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.regex.Pattern;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.CharNameTable;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
@@ -285,7 +284,7 @@ public class NewCharacter extends L2ClientPacket
 	
 	private final boolean obsceneCheck(String name)
 	{
-		for (Pattern pattern : Config.FILTER_LIST)
+		for (Pattern pattern : Settings.current().sayFilter().patterns())
 			if (pattern.matcher(name).find())
 				return true;
 		return false;
