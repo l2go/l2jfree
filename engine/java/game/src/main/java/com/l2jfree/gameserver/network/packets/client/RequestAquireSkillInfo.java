@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.SkillSpellbookTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -29,6 +32,8 @@ import com.l2jfree.gameserver.model.skills.learn.L2SkillLearn;
 import com.l2jfree.gameserver.model.skills.learn.L2TransformSkillLearn;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.AcquireSkillInfo;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.settings.Settings;
@@ -38,30 +43,25 @@ import com.l2jfree.gameserver.settings.Settings;
  * skill to be learnt.
  * 
  */
-public class RequestAquireSkillInfo extends L2ClientPacket
+public record RequestAquireSkillInfo(int id, int level, int skillType)
 {
-	private static final String _C__6B_REQUESTAQUIRESKILLINFO = "[C] 6B RequestAquireSkillInfo";
-	
-	private int _id;
-	private int _level;
-	private int _skillType;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	/**
 	 * packet type id 0x6b packet
 	 * format rev650 cddd
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestAquireSkillInfo read(PacketReader in)
 	{
-		_id = readD();
-		_level = readD();
-		_skillType = readD();
+		int id = in.readD();
+		int level = in.readD();
+		int skillType = in.readD();
+		return new RequestAquireSkillInfo(id, level, skillType);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		final L2Player activeChar = getClient().getActiveChar();
+		final L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -71,32 +71,32 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 		
 		if (!trainer.canInteract(activeChar) && !activeChar.isGM())
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
-		final L2Skill skill = SkillTable.getInstance().getInfo(_id, _level);
+		final L2Skill skill = SkillTable.getInstance().getInfo(id, level);
 		
 		boolean canteach = false;
 		
 		if (skill == null)
 		{
 			if (_log.isDebugEnabled())
-				_log.info("skill id " + _id + " level " + _level + " is undefined. aquireSkillInfo failed.");
-			sendAF();
+				_log.info("skill id " + id + " level " + level + " is undefined. aquireSkillInfo failed.");
+			session.actionFailed();
 			return;
 		}
 		
-		if (_skillType == 0)
+		if (skillType == 0)
 		{
-			if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(_id))
+			if (trainer instanceof L2TransformManagerInstance && L2TransformSkillLearn.isTransformSkill(id))
 			{
 				int itemId = 0;
 				L2TransformSkillLearn[] skillst = SkillTreeTable.getInstance().getAvailableTransformSkills(activeChar);
 				
 				for (L2TransformSkillLearn s : skillst)
 				{
-					if (s.getId() == _id && s.getLevel() == _level)
+					if (s.getId() == id && s.getLevel() == level)
 					{
 						canteach = true;
 						itemId = s.getItemId();
@@ -106,18 +106,18 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 				
 				if (!canteach)
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					return; // cheater
 				}
 				
 				int requiredSp = 0;
 				AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredSp, 0);
 				asi.addRequirement(1, itemId, 1, 0);
-				sendPacket(asi);
+				session.send(asi);
 				return;
 			}
 			else if (trainer instanceof L2TransformManagerInstance
-					&& L2CertificationSkillsLearn.isCertificationSkill(_id))
+					&& L2CertificationSkillsLearn.isCertificationSkill(id))
 			{
 				int itemId = 0;
 				L2CertificationSkillsLearn[] skillss =
@@ -125,7 +125,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 				
 				for (L2CertificationSkillsLearn s : skillss)
 				{
-					if (s.getId() == _id && s.getLevel() == _level)
+					if (s.getId() == id && s.getLevel() == level)
 					{
 						canteach = true;
 						itemId = s.getItemId();
@@ -135,19 +135,19 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 				
 				if (!canteach)
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					return; // cheater
 				}
 				
 				int requiredSp = 0;
 				AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredSp, 0);
 				asi.addRequirement(1, itemId, 1, 0);
-				sendPacket(asi);
+				session.send(asi);
 				return;
 			}
 			if (!trainer.getTemplate().canTeach(activeChar.getSkillLearningClassId()))
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return; // cheater
 			}
 			
@@ -156,7 +156,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			for (L2SkillLearn s : skills)
 			{
-				if (s.getId() == _id && s.getLevel() == _level)
+				if (s.getId() == id && s.getLevel() == level)
 				{
 					canteach = true;
 					break;
@@ -165,7 +165,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			if (!canteach)
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return; // cheater :)
 			}
 			
@@ -174,16 +174,16 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredSp, 0);
 			int spbId = -1;
 			if (skill.getId() == L2Skill.SKILL_DIVINE_INSPIRATION && Settings.current().alt().divineInspirationSpBookNeeded())
-				spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, _level);
-			else if (Settings.current().alt().spBookNeeded() && _level == 1)
+				spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill, level);
+			else if (Settings.current().alt().spBookNeeded() && level == 1)
 				spbId = SkillSpellbookTable.getInstance().getBookForSkill(skill);
 			
 			if (spbId > -1)
 				asi.addRequirement(99, spbId, 1, 50);
-			sendPacket(asi);
+			session.send(asi);
 			asi = null;
 		}
-		else if (_skillType == 2)
+		else if (skillType == 2)
 		{
 			int requiredRep = 0;
 			int itemId = 0;
@@ -192,7 +192,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			for (L2PledgeSkillLearn s : skills)
 			{
-				if (s.getId() == _id && s.getLevel() == _level)
+				if (s.getId() == id && s.getLevel() == level)
 				{
 					canteach = true;
 					requiredRep = s.getRepCost();
@@ -204,17 +204,17 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			if (!canteach)
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return; // cheater :)
 			}
 			
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), requiredRep, 2);
 			if (Settings.current().alt().lifeCrystalNeeded())
 				asi.addRequirement(1, itemId, (int)itemCount, 0);
-			sendPacket(asi);
+			session.send(asi);
 			asi = null;
 		}
-		else if (_skillType == 4)
+		else if (skillType == 4)
 		{
 			Quest[] qlst = trainer.getTemplate().getEventQuests(Quest.QuestEventType.ON_SKILL_LEARN);
 			if ((qlst != null) && qlst.length == 1)
@@ -230,7 +230,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 				return;
 			}
 		}
-		else if (_skillType == 6)
+		else if (skillType == 6)
 		{
 			int costid = 0;
 			int costcount = 0;
@@ -249,7 +249,7 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), 0, 6);
 			asi.addRequirement(5, costid, costcount, 0);
-			sendPacket(asi);
+			session.send(asi);
 		}
 		else
 		// Common Skills
@@ -275,15 +275,9 @@ public class RequestAquireSkillInfo extends L2ClientPacket
 			
 			AcquireSkillInfo asi = new AcquireSkillInfo(skill.getId(), skill.getLevel(), spcost, 1);
 			asi.addRequirement(4, costid, costcount, 0);
-			sendPacket(asi);
+			session.send(asi);
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__6B_REQUESTAQUIRESKILLINFO;
+		session.actionFailed();
 	}
 }

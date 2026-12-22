@@ -16,37 +16,29 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
  * This class handles RequestGmLista packet triggered by /gmlist command
  * 
  */
-public class RequestGmList extends L2ClientPacket
+public record RequestGmList()
 {
-	private static final String _C__81_REQUESTGMLIST = "[C] 81 RequestGmList";
-	
-	@Override
-	protected void readImpl()
+	public static RequestGmList read(PacketReader in)
 	{
+		return new RequestGmList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		GmListTable.sendListToPlayer(getClient().getActiveChar());
+		GmListTable.sendListToPlayer(session.client().getActiveChar());
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__81_REQUESTGMLIST;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

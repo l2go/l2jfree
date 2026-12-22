@@ -14,29 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class BrProductInfo extends L2ClientPacket
+/** [C] D0:67 BR_ProductInfo ch[d] */
+public record BrProductInfo()
 {
-	private static final String _C__BRPRODUCTINFO = "[C] D0:67 BR_ProductInfo ch[d]";
-	
 	//private int				_productId;
 	
-	@Override
-	protected void readImpl()
+	public static BrProductInfo read(PacketReader in)
 	{
-		/*_productId = */readD();
+		/*_productId = */in.readD();
+		return new BrProductInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// normally server doesn't respond to this packet
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BRPRODUCTINFO;
 	}
 }

@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExPutItemResultForVariationCancel;
 
@@ -26,32 +27,27 @@ import com.l2jfree.gameserver.network.packets.server.ExPutItemResultForVariation
  * Format(ch) d
  * @author  -Wooden-
  */
-public final class RequestConfirmCancelItem extends L2ClientPacket
+public record RequestConfirmCancelItem(int itemId)
 {
-	private static final String _C__D0_2D_REQUESTCONFIRMCANCELITEM = "[C] D0:2D RequestConfirmCancelItem";
-	
-	private int _itemId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestConfirmCancelItem read(PacketReader in)
 	{
-		_itemId = readD();
+		int itemId = in.readD();
+		return new RequestConfirmCancelItem(itemId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(_itemId);
+		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(itemId);
 		if (item == null)
 			return;
 		
 		if (!item.isAugmented())
 		{
-			requestFailed(SystemMessageId.AUGMENTATION_REMOVAL_CAN_ONLY_BE_DONE_ON_AN_AUGMENTED_ITEM);
+			session.fail(SystemMessageId.AUGMENTATION_REMOVAL_CAN_ONLY_BE_DONE_ON_AN_AUGMENTED_ITEM);
 			return;
 		}
 		
@@ -95,17 +91,11 @@ public final class RequestConfirmCancelItem extends L2ClientPacket
 				break;
 			// any other item type is not augmentable
 			default:
-				requestFailed(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
+				session.fail(SystemMessageId.THIS_IS_NOT_A_SUITABLE_ITEM);
 				return;
 		}
 		
-		sendPacket(new ExPutItemResultForVariationCancel(_itemId, price));
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2D_REQUESTCONFIRMCANCELITEM;
+		session.send(new ExPutItemResultForVariationCancel(itemId, price));
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

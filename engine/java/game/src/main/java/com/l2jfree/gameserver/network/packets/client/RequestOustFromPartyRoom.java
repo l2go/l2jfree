@@ -19,7 +19,8 @@ import com.l2jfree.gameserver.model.party.L2Party;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Sent when a player selects a party room member and clicks the
@@ -28,28 +29,23 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author -Wooden- (format)
  * @author Myzreal (implementation)
  */
-public class RequestOustFromPartyRoom extends L2ClientPacket
+public record RequestOustFromPartyRoom(int objectId)
 {
-	private static final String _C__D0_09_REQUESTOUSTFROMPARTYROOM = "[C] D0:09 RequestOustFromPartyRoom";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestOustFromPartyRoom read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestOustFromPartyRoom(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
-		L2Player target = L2World.getInstance().findPlayer(_objectId);
+		L2Player target = L2World.getInstance().findPlayer(objectId);
 		if (target == null || target == activeChar)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -57,7 +53,7 @@ public class RequestOustFromPartyRoom extends L2ClientPacket
 		if (party != null && party.isInDimensionalRift()
 				&& !party.getDimensionalRift().getRevivedAtWaitingRoom().contains(activeChar))
 		{
-			requestFailed(SystemMessageId.COULD_NOT_OUST_FROM_PARTY);
+			session.fail(SystemMessageId.COULD_NOT_OUST_FROM_PARTY);
 			return;
 		}
 		
@@ -70,12 +66,6 @@ public class RequestOustFromPartyRoom extends L2ClientPacket
 				room.removeMember(target, true);
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_09_REQUESTOUSTFROMPARTYROOM;
+		session.actionFailed();
 	}
 }

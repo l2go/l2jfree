@@ -15,36 +15,29 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.HennaRemoveList;
 
-public final class RequestHennaRemoveList extends L2ClientPacket
+/** [C] ba RequestHennaRemoveList */
+public record RequestHennaRemoveList()
 {
-	private static final String _C__BA_RequestHennaRemoveList = "[C] ba RequestHennaRemoveList";
-	
 	//private int _unknown;
 	
-	@Override
-	protected void readImpl()
+	public static RequestHennaRemoveList read(PacketReader in)
 	{
-		/*_unknown = */readD(); // ?? just a trigger packet
+		/*_unknown = */in.readD(); // ?? just a trigger packet
+		return new RequestHennaRemoveList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		sendPacket(new HennaRemoveList(activeChar));
+		session.send(new HennaRemoveList(activeChar));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__BA_RequestHennaRemoveList;
+		session.actionFailed();
 	}
 }

@@ -19,7 +19,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PetitionManager;
 import com.l2jfree.gameserver.network.SystemChatChannelId;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
@@ -32,22 +33,19 @@ import com.l2jfree.gameserver.settings.Settings;
  * 
  * @author -Wooden-, TempyIncursion
  */
-public class RequestPetitionCancel extends L2ClientPacket
+public record RequestPetitionCancel()
 {
-	private static final String _C__80_REQUEST_PETITIONCANCEL = "[C] 80 RequestPetitionCancel";
-	
 	//private int _unknown;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPetitionCancel read(PacketReader in)
 	{
-		//_unknown = readD(); This is pretty much a trigger packet.
+		//_unknown = in.readD(); This is pretty much a trigger packet.
+		return new RequestPetitionCancel();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -92,9 +90,4 @@ public class RequestPetitionCancel extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__80_REQUEST_PETITIONCANCEL;
-	}
 }

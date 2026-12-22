@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Sent when the party matching window is closed by the 'X' on the
@@ -25,32 +26,25 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author Crion/kombat (format)
  * @author Myzreal (implementation)
  */
-public class RequestExitPartyMatchingWaitingRoom extends L2ClientPacket
+public record RequestExitPartyMatchingWaitingRoom()
 {
 	private static final String _C__D0_25_REQUESTEXITPARTYMATCHINGWAITINGROOM =
 			"[C] D0:25 RequestExitPartyMatchingWaitingRoom";
 	
-	@Override
-	protected void readImpl()
+	public static RequestExitPartyMatchingWaitingRoom read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestExitPartyMatchingWaitingRoom();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		PartyRoomManager.getInstance().removeFromWaitingList(activeChar);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_25_REQUESTEXITPARTYMATCHINGWAITINGROOM;
+		session.actionFailed();
 	}
 }

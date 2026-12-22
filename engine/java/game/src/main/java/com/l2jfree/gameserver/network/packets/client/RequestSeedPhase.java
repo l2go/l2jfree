@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExShowSeedMapInfo;
 
 /**
@@ -23,30 +24,21 @@ import com.l2jfree.gameserver.network.packets.server.ExShowSeedMapInfo;
  * opened. Server replies only if client is in gracia continent.
  * @author savormix
  */
-public final class RequestSeedPhase extends L2ClientPacket
+public record RequestSeedPhase()
 {
-	private static final String _C__REQUESTSEEDPHASE = "[C] D0:63 RequestSeedPhase ch";
-	
-	@Override
-	protected void readImpl()
+	public static RequestSeedPhase read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestSeedPhase();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		// should be sent only in Gracia
-		sendPacket(ExShowSeedMapInfo.PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTSEEDPHASE;
+		session.send(ExShowSeedMapInfo.PACKET);
 	}
 }

@@ -14,22 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Client requests to stop sending ExPVPMatchCCRecord.
  * @author savormix
  */
-public final class RequestStopShowCrataeCubeRank extends L2ClientPacket
+public record RequestStopShowCrataeCubeRank()
 {
-	@Override
-	protected void readImpl()
+	public static RequestStopShowCrataeCubeRank read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestStopShowCrataeCubeRank();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 	}
 }

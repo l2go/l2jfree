@@ -18,52 +18,48 @@ import com.l2jfree.gameserver.datatables.GmListTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PetitionManager;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestPetition extends L2ClientPacket
+/** [C] 89 RequestPetition c[sd] */
+public record RequestPetition(String content, int on)
 {
-	private static final String _C__REQUESTPETITION = "[C] 89 RequestPetition c[sd]";
-	
-	private String _content;
-	private int _on;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPetition read(PacketReader in)
 	{
-		_content = readS();
-		_on = readD()/* != 0*/;
+		String content = in.readS();
+		int on = in.readD()/* != 0*/;
+		return new RequestPetition(content, on);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (!GmListTable.isAnyGmOnline(false))
 		{
-			sendPacket(SystemMessageId.NO_GM_PROVIDING_SERVICE_NOW);
+			session.send(SystemMessageId.NO_GM_PROVIDING_SERVICE_NOW);
 			return;
 		}
 		
 		if (!PetitionManager.getInstance().isPetitioningAllowed())
 		{
-			sendPacket(SystemMessageId.GAME_CLIENT_UNABLE_TO_CONNECT_TO_PETITION_SERVER);
+			session.send(SystemMessageId.GAME_CLIENT_UNABLE_TO_CONNECT_TO_PETITION_SERVER);
 			return;
 		}
 		
 		if (PetitionManager.getInstance().isPlayerPetitionPending(activeChar))
 		{
-			sendPacket(SystemMessageId.ONLY_ONE_ACTIVE_PETITION_AT_TIME);
+			session.send(SystemMessageId.ONLY_ONE_ACTIVE_PETITION_AT_TIME);
 			return;
 		}
 		
 		if (PetitionManager.getInstance().getPendingPetitionCount() == Settings.current().other().maxPetitionsPending())
 		{
-			sendPacket(SystemMessageId.PETITION_UNAVAILABLE);
+			session.send(SystemMessageId.PETITION_UNAVAILABLE);
 			return;
 		}
 		
@@ -72,35 +68,29 @@ public class RequestPetition extends L2ClientPacket
 		{
 			SystemMessage sm = new SystemMessage(SystemMessageId.WE_HAVE_RECEIVED_S1_PETITIONS_TODAY);
 			sm.addNumber(totalPetitions);
-			sendPacket(sm);
+			session.send(sm);
 			return;
 		}
 		
-		if (_content.length() > 255)
+		if (content.length() > 255)
 		{
-			sendPacket(SystemMessageId.PETITION_MAX_CHARS_255);
+			session.send(SystemMessageId.PETITION_MAX_CHARS_255);
 			return;
 		}
 		
-		int petitionId = PetitionManager.getInstance().submitPetition(activeChar, _content, _on);
+		int petitionId = PetitionManager.getInstance().submitPetition(activeChar, content, on);
 		
 		SystemMessage sm = new SystemMessage(SystemMessageId.PETITION_ACCEPTED_RECENT_NO_S1);
 		sm.addNumber(petitionId);
-		sendPacket(sm);
+		session.send(sm);
 		
 		sm = new SystemMessage(SystemMessageId.SUBMITTED_YOU_S1_TH_PETITION_S2_LEFT);
 		sm.addNumber(totalPetitions);
 		sm.addNumber(Settings.current().other().maxPetitionsPerPlayer() - totalPetitions);
-		sendPacket(sm);
+		session.send(sm);
 		
 		sm = new SystemMessage(SystemMessageId.S1_PETITION_ON_WAITING_LIST);
 		sm.addNumber(PetitionManager.getInstance().getPendingPetitionCount());
-		sendPacket(sm);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTPETITION;
+		session.send(sm);
 	}
 }

@@ -14,31 +14,23 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Sent by the client once player starts the
  * Bejeweled-alike mini game (/minigame).
  */
-public final class NotifyStartMiniGame extends L2ClientPacket
+public record NotifyStartMiniGame()
 {
-	private static final String _C__NOTIFYSTARTMINIGAME = "[C] D0:56 NotifyStartMiniGame ch";
-	
-	@Override
-	protected void readImpl()
+	public static NotifyStartMiniGame read(PacketReader in)
 	{
 		// trigger packet
+		return new NotifyStartMiniGame();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// No idea what should the server do about that
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__NOTIFYSTARTMINIGAME;
 	}
 }

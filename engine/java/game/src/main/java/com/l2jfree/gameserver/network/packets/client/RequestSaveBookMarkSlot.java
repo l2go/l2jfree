@@ -15,38 +15,28 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestSaveBookMarkSlot extends L2ClientPacket
+/** [C] D0:51:01 RequestSaveBookMarkSlot chd[sds] */
+public record RequestSaveBookMarkSlot(String name, String tag, int icon)
 {
-	private static final String _C__REQUESTSAVEBOOKMARKSLOT = "[C] D0:51:01 RequestSaveBookMarkSlot chd[sds]";
-	
-	private String _name, _tag;
-	private int _icon;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSaveBookMarkSlot read(PacketReader in)
 	{
-		_name = readS();
-		_icon = readD();
-		_tag = readS();
+		String name = in.readS();
+		int icon = in.readD();
+		String tag = in.readS();
+		return new RequestSaveBookMarkSlot(name, tag, icon);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		activeChar.teleportBookmarkAdd(activeChar.getX(), activeChar.getY(), activeChar.getZ(), _icon, _tag, _name);
+		activeChar.teleportBookmarkAdd(activeChar.getX(), activeChar.getY(), activeChar.getZ(), icon, tag, name);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTSAVEBOOKMARKSLOT;
+		session.actionFailed();
 	}
 }

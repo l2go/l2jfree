@@ -14,30 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExShowFortressInfo;
 
 /** Sent when player opens the world map or the relevant World Info dialog. */
-public class RequestAllFortressInfo extends L2ClientPacket
+public record RequestAllFortressInfo()
 {
-	private static final String _C__REQUESTALLFORTRESSINFO = "[C] D0:3D RequestAllFortressInfo ch";
-	
-	@Override
-	protected void readImpl()
+	public static RequestAllFortressInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestAllFortressInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getActiveChar() != null)
-			sendPacket(ExShowFortressInfo.PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTALLFORTRESSINFO;
+		if (session.player() != null)
+			session.send(ExShowFortressInfo.PACKET);
 	}
 }

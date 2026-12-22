@@ -18,34 +18,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-import java.lang.reflect.Field;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.l2jfree.gameserver.network.L2Client;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
-import com.l2jfree.network.ReceivablePacket;
 
 class RequestDropItemTest
 {
 	@Test
 	@DisplayName("an item manipulation failure rejects the drop without accessing or dropping an item")
-	void missingItemFailsTheRequest() throws Exception
+	void missingItemFailsTheRequest()
 	{
 		L2Client client = mock(L2Client.class);
-		RequestDropItem packet = new RequestDropItem();
-		setField(ReceivablePacket.class, packet, "_client", client);
-
-		assertTrue(packet.failIfItemMissing(null));
+		
+		assertTrue(RequestDropItem.failIfItemMissing(new Session(client), null));
 		verify(client).sendPacket(ActionFailed.STATIC_PACKET);
-	}
-
-	private static void setField(final Class<?> declaringClass, final Object target, final String name,
-			final Object value) throws Exception
-	{
-		Field field = declaringClass.getDeclaredField(name);
-		field.setAccessible(true);
-		field.set(target, value);
 	}
 }

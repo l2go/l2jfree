@@ -22,7 +22,8 @@ import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExAttributeEnchantResult;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
@@ -33,30 +34,28 @@ import com.l2jfree.gameserver.util.IllegalPlayerAction;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.tools.random.Rnd;
 
-public class RequestExEnchantItemAttribute extends L2ClientPacket
+/** RequestExEnchantItemAttribute */
+public record RequestExEnchantItemAttribute(int objectId)
 {
 	private static final String D0_38_REQUEST_EX_ENCHANT_ITEM_ATTRIBUTE = "[C] D0 38 RequestExEnchantItemAttribute";
 	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExEnchantItemAttribute read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestExEnchantItemAttribute(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_objectId == 0xFFFF || _objectId == 0xFFFFFFFF) // which one should be here?
+		if (objectId == 0xFFFF || objectId == 0xFFFFFFFF) // which one should be here?
 		{
 			// Player canceled enchant
 			player.setActiveEnchantAttrItem(null);
-			requestFailed(SystemMessageId.ELEMENTAL_ENHANCE_CANCELED);
+			session.fail(SystemMessageId.ELEMENTAL_ENHANCE_CANCELED);
 			return;
 		}
 		else if (player.isOnline() == 0)
@@ -68,12 +67,12 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 		// Restrict enchant during restart/shutdown (because of an existing exploit)
 		if (Shutdown.isActionDisabled(DisableType.ENCHANT))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		else if (player.getPrivateStoreType() != L2Player.STORE_PRIVATE_NONE)
 		{
-			requestFailed(SystemMessageId.CANNOT_ADD_ELEMENTAL_POWER_WHILE_OPERATING_PRIVATE_STORE_OR_WORKSHOP);
+			session.fail(SystemMessageId.CANNOT_ADD_ELEMENTAL_POWER_WHILE_OPERATING_PRIVATE_STORE_OR_WORKSHOP);
 			return;
 		}
 		// Restrict enchant during a trade (bug if enchant fails)
@@ -81,22 +80,22 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 		{
 			// Cancel trade
 			player.cancelActiveTrade();
-			requestFailed(SystemMessageId.CANNOT_PICKUP_OR_USE_ITEM_WHILE_TRADING);
+			session.fail(SystemMessageId.CANNOT_PICKUP_OR_USE_ITEM_WHILE_TRADING);
 			return;
 		}
 		
-		L2ItemInstance item = player.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance item = player.getInventory().getItemByObjectId(objectId);
 		L2ItemInstance stone = player.getActiveEnchantAttrItem();
 		if (item == null || stone == null || item.isWear())
 		{
 			player.setActiveEnchantAttrItem(null);
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			return;
 		}
 		else if ((item.getLocation() != L2ItemInstance.ItemLocation.INVENTORY)
 				&& (item.getLocation() != L2ItemInstance.ItemLocation.PAPERDOLL))
 		{
-			requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+			session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 			return;
 		}
 		
@@ -126,7 +125,7 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 			{
 				if (item.getOwnerId() != player.getObjectId())
 				{
-					requestFailed(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
+					session.fail(SystemMessageId.INAPPROPRIATE_ENCHANT_CONDITION);
 					player.setActiveEnchantAttrItem(null);
 					return;
 				}
@@ -134,7 +133,7 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 			}
 			default:
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				player.setActiveEnchantAttrItem(null);
 				Util.handleIllegalPlayerAction(player, "Player " + player.getName() + " tried to use enchant Exploit!",
 						IllegalPlayerAction.PUNISH_KICK);
@@ -162,20 +161,20 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 		
 		if (oldElement != null && oldElement.getElement() != elementToAdd && oldElement.getElement() != -2)
 		{
-			requestFailed(SystemMessageId.ANOTHER_ELEMENTAL_POWER_ALREADY_ADDED);
+			session.fail(SystemMessageId.ANOTHER_ELEMENTAL_POWER_ALREADY_ADDED);
 			player.setActiveEnchantAttrItem(null);
 			return;
 		}
 		else if (powerToAdd <= 0)
 		{
-			requestFailed(SystemMessageId.ELEMENTAL_ENHANCE_CANCELED);
+			session.fail(SystemMessageId.ELEMENTAL_ENHANCE_CANCELED);
 			player.setActiveEnchantAttrItem(null);
 			return;
 		}
 		
 		if (!player.destroyItem("AttrEnchant", stone, 1, player, true))
 		{
-			requestFailed(SystemMessageId.NOT_ENOUGH_ITEMS);
+			session.fail(SystemMessageId.NOT_ENOUGH_ITEMS);
 			player.setActiveEnchantAttrItem(null);
 			return;
 		}
@@ -196,7 +195,7 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 				sm.addItemName(item);
 				sm.addString(Elementals.getElementName(elementToAdd));
 			}
-			sendPacket(sm);
+			session.send(sm);
 			item.setElementAttr(elementToAdd, newPower);
 			
 			if (item.isEquipped())
@@ -205,15 +204,15 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 			// send packets
 			InventoryUpdate iu = new InventoryUpdate();
 			iu.addModifiedItem(item);
-			sendPacket(iu);
+			session.send(iu);
 		}
 		else
 			player.sendPacket(SystemMessageId.FAILED_ADDING_ELEMENTAL_POWER);
 		
-		sendPacket(new ExAttributeEnchantResult(powerToAdd));
-		sendPacket(new UserInfo(player));
+		session.send(new ExAttributeEnchantResult(powerToAdd));
+		session.send(new UserInfo(player));
 		
-		sendAF();
+		session.actionFailed();
 		player.setActiveEnchantAttrItem(null);
 	}
 	
@@ -377,11 +376,5 @@ public class RequestExEnchantItemAttribute extends L2ClientPacket
 		}
 		
 		return 0;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return D0_38_REQUEST_EX_ENCHANT_ITEM_ATTRIBUTE;
 	}
 }

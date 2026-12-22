@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExListPartyMatchingWaitingRoom;
 
 /**
@@ -25,42 +26,31 @@ import com.l2jfree.gameserver.network.packets.server.ExListPartyMatchingWaitingR
  * @author Crion/kombat (format)
  * @author Myzreal (implementation)
  */
-public class RequestListPartyMatchingWaitingRoom extends L2ClientPacket
+public record RequestListPartyMatchingWaitingRoom(int page, boolean showAll, int minLevel, int maxLevel)
 {
 	private static final String _C__D0_31_REQUESTLISTPARTYMATCHINGWAITINGROOM =
 			"[C] D0:31 RequestListPartyMatchingWaitingRoom";
 	
-	private int _page;
 	@SuppressWarnings("unused")
-	private boolean _showAll;
-	private int _minLevel;
-	private int _maxLevel;
 	
-	@Override
-	protected void readImpl()
+	public static RequestListPartyMatchingWaitingRoom read(PacketReader in)
 	{
-		_page = readD();
-		_minLevel = readD();
-		_maxLevel = readD();
-		_showAll = readD() == 1; // client sends 0 if in party room, 1 if not in party room. If you are in party room, only players with matching level are shown.
+		int page = in.readD();
+		int minLevel = in.readD();
+		int maxLevel = in.readD();
+		boolean showAll = in.readD() == 1; // client sends 0 if in party room, 1 if not in party room. If you are in party room, only players with matching level are shown.
+		return new RequestListPartyMatchingWaitingRoom(page, showAll, minLevel, maxLevel);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		// show all isn't used. TODO: test & compare
-		sendPacket(new ExListPartyMatchingWaitingRoom(_minLevel, _maxLevel, _page));
+		session.send(new ExListPartyMatchingWaitingRoom(minLevel, maxLevel, page));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_31_REQUESTLISTPARTYMATCHINGWAITINGROOM;
+		session.actionFailed();
 	}
 }

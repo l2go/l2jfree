@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExVariationCancelResult;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
@@ -27,36 +28,32 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * Format(ch) d
  * @author  -Wooden-
  */
-public final class RequestRefineCancel extends L2ClientPacket
+public record RequestRefineCancel(int targetItemObjId)
 {
-	private static final String _C__D0_2E_REQUESTREFINECANCEL = "[C] D0:2E RequestRefineCancel";
-	private int _targetItemObjId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestRefineCancel read(PacketReader in)
 	{
-		_targetItemObjId = readD();
+		int targetItemObjId = in.readD();
+		return new RequestRefineCancel(targetItemObjId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(_targetItemObjId);
+		L2ItemInstance targetItem = activeChar.getInventory().getItemByObjectId(targetItemObjId);
 		if (targetItem == null)
 		{
-			requestFailed(new ExVariationCancelResult(0));
+			session.fail(new ExVariationCancelResult(0));
 			return;
 		}
 		
 		// cannot remove augmentation from a not augmented item
 		if (!targetItem.isAugmented())
 		{
-			sendPacket(new ExVariationCancelResult(0));
-			requestFailed(SystemMessageId.AUGMENTATION_REMOVAL_CAN_ONLY_BE_DONE_ON_AN_AUGMENTED_ITEM);
+			session.send(new ExVariationCancelResult(0));
+			session.fail(SystemMessageId.AUGMENTATION_REMOVAL_CAN_ONLY_BE_DONE_ON_AN_AUGMENTED_ITEM);
 			return;
 		}
 		
@@ -95,13 +92,13 @@ public final class RequestRefineCancel extends L2ClientPacket
 				break;
 			// any other item type is not augmentable
 			default:
-				requestFailed(new ExVariationCancelResult(0));
+				session.fail(new ExVariationCancelResult(0));
 				return;
 		}
 		
 		if (!activeChar.reduceAdena("RequestRefineCancel", price, null, true))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -113,24 +110,18 @@ public final class RequestRefineCancel extends L2ClientPacket
 		targetItem.removeAugmentation();
 		
 		// send ExVariationCancelResult
-		sendPacket(new ExVariationCancelResult(1));
+		session.send(new ExVariationCancelResult(1));
 		
 		// send inventory update
 		InventoryUpdate iu = new InventoryUpdate();
 		iu.addModifiedItem(targetItem);
-		sendPacket(iu);
+		session.send(iu);
 		
 		// send system message
 		SystemMessage sm = new SystemMessage(SystemMessageId.AUGMENTATION_HAS_BEEN_SUCCESSFULLY_REMOVED_FROM_YOUR_S1);
 		sm.addString(targetItem.getItemName());
-		sendPacket(sm);
+		session.send(sm);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2E_REQUESTREFINECANCEL;
+		session.actionFailed();
 	}
 }

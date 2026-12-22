@@ -14,33 +14,26 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.AllyInfo;
 
-public final class RequestAllyInfo extends L2ClientPacket
+/** [C] 8E RequestAllyInfo */
+public record RequestAllyInfo()
 {
-	private static final String _C__8E_REQUESTALLYINFO = "[C] 8E RequestAllyInfo";
-	
 	/**
 	 * packet type id 0x8E
 	 * format: c
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestAllyInfo read(PacketReader in)
 	{
+		return new RequestAllyInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		AllyInfo.sendAllyInfo(getActiveChar());
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__8E_REQUESTALLYINFO;
+		AllyInfo.sendAllyInfo(session.player());
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

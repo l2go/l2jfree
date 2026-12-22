@@ -14,15 +14,13 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
-public class RequestDeleteMacro extends L2ClientPacket
+/** [C] C2 RequestDeleteMacro */
+public record RequestDeleteMacro(int id)
 {
-	private static final String _C__C2_REQUESTDELETEMACRO = "[C] C2 RequestDeleteMacro";
-	
-	private int _id;
-	
 	/**
 	 * packet type id 0xc2
 	 * 
@@ -34,23 +32,16 @@ public class RequestDeleteMacro extends L2ClientPacket
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestDeleteMacro read(PacketReader in)
 	{
-		_id = readD();
+		int id = in.readD();
+		return new RequestDeleteMacro(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (getClient().getActiveChar() != null)
-			getClient().getActiveChar().deleteMacro(_id);
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__C2_REQUESTDELETEMACRO;
+		if (session.client().getActiveChar() != null)
+			session.client().getActiveChar().deleteMacro(id);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

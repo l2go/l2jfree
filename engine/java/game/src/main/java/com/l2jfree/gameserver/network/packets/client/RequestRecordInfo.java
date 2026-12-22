@@ -15,34 +15,29 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
 
-public final class RequestRecordInfo extends L2ClientPacket
+/** RequestRecordInfo */
+public record RequestRecordInfo()
 {
 	private static final String _0__CF_REQUEST_RECORD_INFO = "[0] CF RequestRecordInfo";
 	
-	@Override
-	protected void readImpl()
+	public static RequestRecordInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestRecordInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		sendPacket(new UserInfo(activeChar));
-		//sendAF(); idk if this is needed
+		session.send(new UserInfo(activeChar));
+		//session.actionFailed(); idk if this is needed
 		activeChar.getKnownList().refreshInfos();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _0__CF_REQUEST_RECORD_INFO;
 	}
 }

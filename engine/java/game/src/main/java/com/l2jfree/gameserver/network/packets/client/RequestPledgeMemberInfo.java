@@ -17,27 +17,25 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeReceiveMemberInfo;
 
-public final class RequestPledgeMemberInfo extends L2ClientPacket
+/** [C] 24 RequestPledgeMemberInfo */
+public record RequestPledgeMemberInfo(String target)
 {
-	private static final String _C__24_REQUESTJOINPLEDGE = "[C] 24 RequestPledgeMemberInfo";
-	
 	//private int _pledgeType;
-	private String _target;
 	
-	@Override
-	protected void readImpl()
+	public static RequestPledgeMemberInfo read(PacketReader in)
 	{
-		/*_pledgeType = */readD();
-		_target = readS();
+		/*_pledgeType = */in.readD();
+		String target = in.readS();
+		return new RequestPledgeMemberInfo(target);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		final L2Player activeChar = getActiveChar();
+		final L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
@@ -45,19 +43,14 @@ public final class RequestPledgeMemberInfo extends L2ClientPacket
 		if (clan == null)
 			return;
 		
-		final L2ClanMember cm = clan.getClanMember(_target);
+		final L2ClanMember cm = clan.getClanMember(target);
 		if (cm == null)
 			return;
 		
-		sendPacket(new PledgeReceiveMemberInfo(cm));
+		session.send(new PledgeReceiveMemberInfo(cm));
 	}
 	
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__24_REQUESTJOINPLEDGE;
-	}
 }

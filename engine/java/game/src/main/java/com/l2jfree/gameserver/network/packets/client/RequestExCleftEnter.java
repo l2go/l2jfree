@@ -14,26 +14,30 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * @author savormix
  */
-public final class RequestExCleftEnter extends L2ClientPacket
+public record RequestExCleftEnter(int unk1)
 {
-	private int _unk1; // Cleft ID?
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	public static RequestExCleftEnter read(PacketReader in)
 	{
-		_unk1 = readD();
+		int unk1 = in.readD();
+		return new RequestExCleftEnter(unk1);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("RequestExCleftEnter, unk=" + _unk1 + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+		_log.info("RequestExCleftEnter, unk=" + unk1 + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

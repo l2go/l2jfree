@@ -14,34 +14,32 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch)
  * just a trigger
  * @author -Wooden-
  */
-public class RequestExFishRanking extends L2ClientPacket
+public record RequestExFishRanking()
 {
-	private static final String _C__D0_1F_REQUESTEXFISHRANKING = "[C] D0:1F RequestExFishRanking";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	public static RequestExFishRanking read(PacketReader in)
 	{
+		return new RequestExFishRanking();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		//TODO: implement? deprecated?
 		_log.debug("C5: RequestExFishRanking");
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_1F_REQUESTEXFISHRANKING;
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

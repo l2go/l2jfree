@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
 /**
@@ -24,33 +25,24 @@ import com.l2jfree.gameserver.network.packets.server.ActionFailed;
  * quit the alliance
  *
  */
-public class RequestDismissAlly extends L2ClientPacket
+public record RequestDismissAlly()
 {
-	private static final String _C__86_REQUESTDISMISSALLY = "[C] 86 RequestDismissAlly";
-	
-	@Override
-	protected void readImpl()
+	public static RequestDismissAlly read(PacketReader in)
 	{
+		return new RequestDismissAlly();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		if (!activeChar.isClanLeader())
 		{
-			requestFailed(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
+			session.fail(SystemMessageId.FEATURE_ONLY_FOR_ALLIANCE_LEADER);
 			return;
 		}
 		activeChar.getClan().dissolveAlly(activeChar);
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__86_REQUESTDISMISSALLY;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

@@ -15,38 +15,30 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class represents a packet sent by the client when the "Return" button is clicked
  * during an observation.
  */
-public class RequestObserverEnd extends L2ClientPacket
+public record RequestObserverEnd()
 {
-	private static final String _C__REQUESTOBSERVEREND = "[C] C1 RequestObserverEnd c";
-	
-	@Override
-	protected void readImpl()
+	public static RequestObserverEnd read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestObserverEnd();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.inObserverMode())
 			activeChar.leaveObserverMode();
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTOBSERVEREND;
+		session.actionFailed();
 	}
 }

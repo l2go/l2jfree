@@ -16,37 +16,34 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestReplySurrenderPledgeWar extends L2ClientPacket
+/** [C] 52 RequestReplySurrenderPledgeWar */
+public record RequestReplySurrenderPledgeWar(int answer)
 {
-	private static final String _C__52_REQUESTREPLYSURRENDERPLEDGEWAR = "[C] 52 RequestReplySurrenderPledgeWar";
-	
-	int _answer;
-	
-	@Override
-	protected void readImpl()
+	public static RequestReplySurrenderPledgeWar read(PacketReader in)
 	{
-		readS();
-		_answer = readD();
+		in.readS();
+		int answer = in.readD();
+		return new RequestReplySurrenderPledgeWar(answer);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		L2Player requestor = activeChar.getActiveRequester();
 		if (requestor == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		//TODO: is this incomplete?
-		if (_answer == 1)
+		if (answer == 1)
 		{
 			requestor.deathPenalty(false, false, false);
 			ClanTable.getInstance().deleteclanswars(requestor.getClanId(), activeChar.getClanId());
@@ -57,12 +54,6 @@ public class RequestReplySurrenderPledgeWar extends L2ClientPacket
 		
 		activeChar.onTransactionRequest(null);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__52_REQUESTREPLYSURRENDERPLEDGEWAR;
+		session.actionFailed();
 	}
 }

@@ -18,7 +18,8 @@ import com.l2jfree.gameserver.gameobjects.L2Object;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.world.L2World;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExRpItemLink;
 import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.IllegalPlayerAction;
@@ -28,38 +29,27 @@ import com.l2jfree.gameserver.util.Util;
  *
  * @author KenM
  */
-public class RequestExRqItemLink extends L2ClientPacket
+public record RequestExRqItemLink(int objectId)
 {
-	private static final String _C__D0_1E_REQUESTEXRQITEMLINK = "[C] DO:1E RequestExRqItemLink";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExRqItemLink read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new RequestExRqItemLink(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		L2Object object = L2World.getInstance().findObject(_objectId);
+		L2Object object = L2World.getInstance().findObject(objectId);
 		if (object instanceof L2ItemInstance)
-			sendPacket(new ExRpItemLink((L2ItemInstance)object));
+			session.send(new ExRpItemLink((L2ItemInstance)object));
 		else if (object != null && Settings.current().options().autoBanClientEmulators())
 			Util.handleIllegalPlayerAction(player, "Fake item link packet! " + player,
 					IllegalPlayerAction.PUNISH_KICKBAN);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_1E_REQUESTEXRQITEMLINK;
+		session.actionFailed();
 	}
 }

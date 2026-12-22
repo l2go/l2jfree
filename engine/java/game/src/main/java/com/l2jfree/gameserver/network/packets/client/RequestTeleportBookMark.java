@@ -15,35 +15,26 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestTeleportBookMark extends L2ClientPacket
+/** [C] D0:51:04 RequestTeleportBookMark chd[d] */
+public record RequestTeleportBookMark(int id)
 {
-	private static final String _C__REQUESTTELEPORTBOOKMARK = "[C] D0:51:04 RequestTeleportBookMark chd[d]";
-	
-	private int _id;
-	
-	@Override
-	protected void readImpl()
+	public static RequestTeleportBookMark read(PacketReader in)
 	{
-		_id = readD();
+		int id = in.readD();
+		return new RequestTeleportBookMark(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		activeChar.teleportBookmarkGo(_id);
+		activeChar.teleportBookmarkGo(id);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTTELEPORTBOOKMARK;
+		session.actionFailed();
 	}
 }

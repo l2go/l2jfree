@@ -15,7 +15,8 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.cache.CrestCache;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExPledgeCrestLarge;
 
@@ -29,31 +30,20 @@ import com.l2jfree.gameserver.network.packets.server.ExPledgeCrestLarge;
  * @author -Wooden-
  *
  */
-public class RequestExPledgeCrestLarge extends L2ClientPacket
+public record RequestExPledgeCrestLarge(int crestId)
 {
-	private static final String _C__D0_10_REQUESTEXPLEDGECRESTLARGE = "[C] D0:10 RequestExPledgeCrestLarge";
-	
-	private int _crestId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExPledgeCrestLarge read(PacketReader in)
 	{
-		_crestId = readD();
+		int crestId = in.readD();
+		return new RequestExPledgeCrestLarge(crestId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		byte[] data = CrestCache.getInstance().getPledgeCrestLarge(_crestId);
+		byte[] data = CrestCache.getInstance().getPledgeCrestLarge(crestId);
 		if (data != null)
-			sendPacket(new ExPledgeCrestLarge(_crestId, data));
+			session.send(new ExPledgeCrestLarge(crestId, data));
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_10_REQUESTEXPLEDGECRESTLARGE;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

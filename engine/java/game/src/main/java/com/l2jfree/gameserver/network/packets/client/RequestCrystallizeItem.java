@@ -23,7 +23,8 @@ import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
@@ -32,64 +33,59 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * on the crystallization hammer.
  * 
  */
-public class RequestCrystallizeItem extends L2ClientPacket
+public record RequestCrystallizeItem(int objectId, long count)
 {
-	private static final String _C__72_REQUESTDCRYSTALLIZEITEM = "[C] 72 RequestCrystallizeItem";
-	
-	private int _objectId;
-	private long _count;
-	
-	@Override
-	protected void readImpl()
+	public static RequestCrystallizeItem read(PacketReader in)
 	{
-		_objectId = readD();
-		_count = readCompQ();
+		int objectId = in.readD();
+		long count = in.readQ();
+		return new RequestCrystallizeItem(objectId, count);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		long count = this.count;
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.CREATEITEM))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
-		else if (_count < 1)
+		else if (count < 1)
 		{
-			requestFailed(SystemMessageId.NOT_ENOUGH_ITEMS);
+			session.fail(SystemMessageId.NOT_ENOUGH_ITEMS);
 			return;
 		}
 		else if (activeChar.getPrivateStoreType() != 0 || activeChar.isInCrystallize())
 		{
-			requestFailed(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
+			session.fail(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
 			return;
 		}
 		
 		int skillLevel = activeChar.getSkillLevel(L2Skill.SKILL_CRYSTALLIZE);
 		if (skillLevel < 1)
 		{
-			requestFailed(SystemMessageId.CRYSTALLIZE_LEVEL_TOO_LOW);
+			session.fail(SystemMessageId.CRYSTALLIZE_LEVEL_TOO_LOW);
 			return;
 		}
 		
 		PlayerInventory inventory = activeChar.getInventory();
-		L2ItemInstance item = inventory.getItemByObjectId(_objectId);
+		L2ItemInstance item = inventory.getItemByObjectId(objectId);
 		
 		int grade;
 		if (item == null || item.isWear() || item.isShadowItem() || item.isTimeLimitedItem() || item.isHeroItem()
 				|| !item.getItem().isCrystallizable() || item.getItem().getCrystalCount() <= 0
 				|| (grade = item.getItem().getItemGradeSPlus()) == L2Item.CRYSTAL_NONE)
 		{
-			requestFailed(SystemMessageId.ITEM_CANNOT_CRYSTALLIZED);
+			session.fail(SystemMessageId.ITEM_CANNOT_CRYSTALLIZED);
 			return;
 		}
 		
-		if (_count > item.getCount())
-			_count = item.getCount();
+		if (count > item.getCount())
+			count = item.getCount();
 		
 		// Check if the char can crystallize items and return if false;
 		boolean canCrystallize = true;
@@ -123,7 +119,7 @@ public class RequestCrystallizeItem extends L2ClientPacket
 		
 		if (!canCrystallize)
 		{
-			requestFailed(SystemMessageId.CRYSTALLIZE_LEVEL_TOO_LOW);
+			session.fail(SystemMessageId.CRYSTALLIZE_LEVEL_TOO_LOW);
 			return;
 		}
 		
@@ -136,7 +132,7 @@ public class RequestCrystallizeItem extends L2ClientPacket
 			InventoryUpdate iu = new InventoryUpdate();
 			for (L2ItemInstance element : unequiped)
 				iu.addModifiedItem(element);
-			sendPacket(iu);
+			session.send(iu);
 			
 			SystemMessage sm;
 			if (item.getEnchantLevel() > 0)
@@ -150,14 +146,14 @@ public class RequestCrystallizeItem extends L2ClientPacket
 				sm = new SystemMessage(SystemMessageId.S1_DISARMED);
 				sm.addItemName(item);
 			}
-			sendPacket(sm);
+			session.send(sm);
 		}
 		
 		// remove from inventory
-		L2ItemInstance removedItem = inventory.destroyItem("Crystalize", _objectId, _count, activeChar, null);
+		L2ItemInstance removedItem = inventory.destroyItem("Crystalize", objectId, count, activeChar, null);
 		if (removedItem == null)
 		{
-			requestFailed(SystemMessageId.NOT_ENOUGH_ITEMS);
+			session.fail(SystemMessageId.NOT_ENOUGH_ITEMS);
 			return;
 		}
 		
@@ -173,23 +169,17 @@ public class RequestCrystallizeItem extends L2ClientPacket
 		
 		SystemMessage sm = new SystemMessage(SystemMessageId.S1_CRYSTALLIZED);
 		sm.addItemName(removedItem);
-		sendPacket(sm);
+		session.send(sm);
 		
 		sm = new SystemMessage(SystemMessageId.EARNED_S2_S1_S);
 		sm.addItemName(createditem);
 		sm.addItemNumber(crystalAmount);
-		sendPacket(sm);
+		session.send(sm);
 		
 		L2World.getInstance().removeObject(removedItem);
 		activeChar.broadcastUserInfo();
 		activeChar.setInCrystallize(false);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__72_REQUESTDCRYSTALLIZEITEM;
+		session.actionFailed();
 	}
 }

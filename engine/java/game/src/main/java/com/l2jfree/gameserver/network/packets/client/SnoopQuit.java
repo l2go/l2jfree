@@ -17,30 +17,27 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class SnoopQuit extends L2ClientPacket
+/** [C] B4 Snoop_quit c[d] */
+public record SnoopQuit(int objectId)
 {
-	private static final String _C__SNOOPQUIT = "[C] B4 Snoop_quit c[d]";
-	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static SnoopQuit read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new SnoopQuit(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
-		L2Player target = L2World.getInstance().findPlayer(_objectId);
+		L2Player target = L2World.getInstance().findPlayer(objectId);
 		if (target == null)
 		{
-			requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+			session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 			return;
 		}
 		
@@ -48,12 +45,6 @@ public class SnoopQuit extends L2ClientPacket
 		target.removeSnooper(player);
 		player.sendMessage("Surveillance of player " + target.getName() + " canceled.");
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SNOOPQUIT;
+		session.actionFailed();
 	}
 }

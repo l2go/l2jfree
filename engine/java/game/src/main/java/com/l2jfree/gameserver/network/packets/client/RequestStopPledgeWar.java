@@ -14,54 +14,57 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.taskmanager.AttackStanceTaskManager;
 
-public class RequestStopPledgeWar extends L2ClientPacket
+/** [C] 4F RequestStopPledgeWar */
+public record RequestStopPledgeWar(String pledgeName)
 {
-	private static final String _C__4F_REQUESTSTOPPLEDGEWAR = "[C] 4F RequestStopPledgeWar";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private String _pledgeName;
-	
-	@Override
-	protected void readImpl()
+	public static RequestStopPledgeWar read(PacketReader in)
 	{
-		_pledgeName = readS();
+		String pledgeName = in.readS();
+		return new RequestStopPledgeWar(pledgeName);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		L2Clan clan = player.getClan();
 		if (clan == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		else if (!L2Clan.checkPrivileges(player, L2Clan.CP_CL_PLEDGE_WAR))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
-		L2Clan warClan = ClanTable.getInstance().getClanByName(_pledgeName);
+		L2Clan warClan = ClanTable.getInstance().getClanByName(pledgeName);
 		if (warClan == null)
 		{
-			requestFailed(SystemMessageId.CLAN_DOESNT_EXISTS);
+			session.fail(SystemMessageId.CLAN_DOESNT_EXISTS);
 			return;
 		}
 		else if (!clan.isAtWarWith(warClan.getClanId()))
 		{
-			requestFailed(new SystemMessage(SystemMessageId.NO_CLAN_WAR_AGAINST_CLAN_S1).addString(warClan.getName()));
+			session.fail(new SystemMessage(SystemMessageId.NO_CLAN_WAR_AGAINST_CLAN_S1).addString(warClan.getName()));
 			return;
 		}
 		
@@ -71,13 +74,13 @@ public class RequestStopPledgeWar extends L2ClientPacket
 				continue;
 			if (AttackStanceTaskManager.getInstance().getAttackStanceTask(member.getPlayerInstance()))
 			{
-				requestFailed(SystemMessageId.CANT_STOP_CLAN_WAR_WHILE_IN_COMBAT);
+				session.fail(SystemMessageId.CANT_STOP_CLAN_WAR_WHILE_IN_COMBAT);
 				return;
 			}
 		}
 		
 		//_log.info("RequestStopPledgeWar: By leader: " + playerClan.getLeaderName() + " of clan: "
-		//	+ playerClan.getName() + " to clan: " + _pledgeName);
+		//	+ playerClan.getName() + " to clan: " + pledgeName);
 		
 		//        L2Player leader = L2World.getInstance().getPlayer(clan.getLeaderName());
 		
@@ -85,12 +88,6 @@ public class RequestStopPledgeWar extends L2ClientPacket
 		
 		ClanTable.getInstance().deleteclanswars(clan.getClanId(), warClan.getClanId());
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__4F_REQUESTSTOPPLEDGEWAR;
+		session.actionFailed();
 	}
 }

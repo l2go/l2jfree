@@ -14,31 +14,28 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestWriteHeroWords extends L2ClientPacket
+/** [C] D0:05 RequestWriteHeroWords ch[s] */
+public record RequestWriteHeroWords(String words)
 {
-	private static final String _C__REQUESTWRITEHEROWORDS = "[C] D0:05 RequestWriteHeroWords ch[s]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private String _words;
-	
-	@Override
-	protected void readImpl()
+	public static RequestWriteHeroWords read(PacketReader in)
 	{
-		_words = readS();
+		String words = in.readS();
+		return new RequestWriteHeroWords(words);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("RequestWriteHeroWords, words=" + _words + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTWRITEHEROWORDS;
+		_log.info("RequestWriteHeroWords, words=" + words + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

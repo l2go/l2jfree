@@ -20,7 +20,8 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExAskJoinPartyRoom;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
@@ -29,61 +30,56 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * @author -Wooden- (format)
  * @author Myzreal (implementation)
  */
-public class RequestAskJoinPartyRoom extends L2ClientPacket
+public record RequestAskJoinPartyRoom(String name)
 {
-	private static final String _C__D0_2F_REQUESTASKJOINPARTYROOM = "[C] D0:2F RequestAskJoinPartyRoom";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestAskJoinPartyRoom read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestAskJoinPartyRoom(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.PC_ITERACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		L2PartyRoom room = activeChar.getPartyRoom();
-		L2Player target = L2World.getInstance().getPlayer(_name);
+		L2Player target = L2World.getInstance().getPlayer(name);
 		if (target == null || target == activeChar || room == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		else if (target.getPartyRoom() != null)
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_NOT_MEET_CONDITIONS_FOR_PARTY_ROOM).addString(_name));
+			session.fail(new SystemMessage(SystemMessageId.C1_NOT_MEET_CONDITIONS_FOR_PARTY_ROOM).addString(name));
 			return;
 		}
 		else if (activeChar != room.getLeader())
 		{
-			requestFailed(SystemMessageId.ONLY_ROOM_LEADER_CAN_INVITE);
+			session.fail(SystemMessageId.ONLY_ROOM_LEADER_CAN_INVITE);
 			return;
 		}
 		else if (room.getMemberCount() >= room.getMaxMembers())
 		{
-			requestFailed(SystemMessageId.PARTY_ROOM_FULL);
+			session.fail(SystemMessageId.PARTY_ROOM_FULL);
 			return;
 		}
 		else if (activeChar.isProcessingRequest())
 		{
-			requestFailed(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
+			session.fail(SystemMessageId.WAITING_FOR_ANOTHER_REPLY);
 			return;
 		}
 		else if (target.isProcessingRequest())
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(_name));
+			session.fail(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(name));
 			return;
 		}
 		
@@ -91,12 +87,6 @@ public class RequestAskJoinPartyRoom extends L2ClientPacket
 		target.sendPacket(new SystemMessage(SystemMessageId.C1_INVITED_YOU_TO_PARTY_ROOM).addPcName(activeChar));
 		target.sendPacket(new ExAskJoinPartyRoom(activeChar.getName()));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_2F_REQUESTASKJOINPARTYROOM;
+		session.actionFailed();
 	}
 }

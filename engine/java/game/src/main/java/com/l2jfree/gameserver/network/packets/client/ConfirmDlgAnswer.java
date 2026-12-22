@@ -15,29 +15,24 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.network.InvalidPacketException;
 
-public final class ConfirmDlgAnswer extends L2ClientPacket
+/** [C] C6 ConfirmDlg c[ddd] */
+public record ConfirmDlgAnswer(int messageId, int answer, int requesterId)
 {
-	private static final String _C__CONFIRMDLG = "[C] C6 ConfirmDlg c[ddd]";
-	
-	private int _messageId;
-	private int _answer;
-	private int _requesterId;
-	
-	@Override
-	protected void readImpl()
+	public static ConfirmDlgAnswer read(PacketReader in)
 	{
-		_messageId = readD();
-		_answer = readD();
-		_requesterId = readD();
+		int messageId = in.readD();
+		int answer = in.readD();
+		int requesterId = in.readD();
+		return new ConfirmDlgAnswer(messageId, answer, requesterId);
 	}
 	
-	@Override
-	protected void runImpl() throws InvalidPacketException
+	public void handle(Session session) throws InvalidPacketException
 	{
-		L2Player cha = getActiveChar();
+		L2Player cha = session.player();
 		if (cha == null)
 			return;
 		
@@ -45,34 +40,28 @@ public final class ConfirmDlgAnswer extends L2ClientPacket
 		
 		if (handler != null)
 		{
-			if (handler._requesterId == _requesterId)
-				handler.handle(_answer != 0);
+			if (handler.requesterId == requesterId)
+				handler.handle(answer != 0);
 			else
-				throw new InvalidPacketException("Wrong requesterId for " + getType() + ": messageId=" + _messageId
-						+ ", answer=" + _answer + ", requesterId=" + _requesterId);
+				throw new InvalidPacketException("Wrong requesterId for ConfirmDlgAnswer: messageId=" + messageId
+						+ ", answer=" + answer + ", requesterId=" + requesterId);
 		}
 		else
-			throw new InvalidPacketException("Missing handler for " + getType() + ": messageId=" + _messageId
-					+ ", answer=" + _answer + ", requesterId=" + _requesterId);
+			throw new InvalidPacketException("Missing handler for ConfirmDlgAnswer: messageId=" + messageId
+					+ ", answer=" + answer + ", requesterId=" + requesterId);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CONFIRMDLG;
+		session.actionFailed();
 	}
 	
 	public static abstract class AnswerHandler
 	{
 		public abstract void handle(boolean answer);
 		
-		private int _requesterId;
+		private int requesterId;
 		
 		public final void setRequesterId(int requesterId)
 		{
-			_requesterId = requesterId;
+			this.requesterId = requesterId;
 		}
 	}
 }

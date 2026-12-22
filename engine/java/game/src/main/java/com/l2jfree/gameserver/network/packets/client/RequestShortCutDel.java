@@ -15,52 +15,41 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestShortCutDel extends L2ClientPacket
+public record RequestShortCutDel(int slot, int page)
 {
-	private static final String _C__35_REQUESTSHORTCUTDEL = "[C] 35 RequestShortCutDel";
-	
-	private int _slot;
-	private int _page;
-	
 	/**
 	 * packet type id 0x35
 	 * format:		cd
 	 * @param rawPacket
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestShortCutDel read(PacketReader in)
 	{
-		int id = readD();
-		_slot = id % 12;
-		_page = id / 12;
+		int id = in.readD();
+		int slot = id % 12;
+		int page = id / 12;
+		return new RequestShortCutDel(slot, page);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		if (_page > 10 || _page < 0)
+		if (page > 10 || page < 0)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		activeChar.deleteShortCut(_slot, _page);
+		activeChar.deleteShortCut(slot, page);
 		// client needs no confirmation. this packet is just to inform the server
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__35_REQUESTSHORTCUTDEL;
 	}
 }

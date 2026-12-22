@@ -14,11 +14,16 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2ClanMember;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgeShowMemberListDelete;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
@@ -27,22 +32,19 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class ...
  *
  */
-public class RequestOustPledgeMember extends L2ClientPacket
+public record RequestOustPledgeMember(String target)
 {
-	private static final String _C__27_REQUESTOUSTPLEDGEMEMBER = "[C] 27 RequestOustPledgeMember";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private String _target;
-	
-	@Override
-	protected void readImpl()
+	public static RequestOustPledgeMember read(PacketReader in)
 	{
-		_target = readS();
+		String target = in.readS();
+		return new RequestOustPledgeMember(target);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -56,7 +58,7 @@ public class RequestOustPledgeMember extends L2ClientPacket
 			activeChar.sendPacket(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
-		else if (activeChar.getName().equalsIgnoreCase(_target))
+		else if (activeChar.getName().equalsIgnoreCase(target))
 		{
 			activeChar.sendPacket(SystemMessageId.YOU_CANNOT_DISMISS_YOURSELF);
 			return;
@@ -64,10 +66,10 @@ public class RequestOustPledgeMember extends L2ClientPacket
 		
 		L2Clan clan = activeChar.getClan();
 		
-		L2ClanMember member = clan.getClanMember(_target);
+		L2ClanMember member = clan.getClanMember(target);
 		if (member == null)
 		{
-			_log.warn("Target (" + _target + ") is not member of the clan");
+			_log.warn("Target (" + target + ") is not member of the clan");
 			return;
 		}
 		if (member.isOnline() && member.getPlayerInstance().isInCombat())
@@ -88,7 +90,7 @@ public class RequestOustPledgeMember extends L2ClientPacket
 		activeChar.sendPacket(SystemMessageId.YOU_MUST_WAIT_BEFORE_ACCEPTING_A_NEW_MEMBER);
 		
 		// Remove the Player From the Member list
-		clan.broadcastToOnlineMembers(new PledgeShowMemberListDelete(_target));
+		clan.broadcastToOnlineMembers(new PledgeShowMemberListDelete(target));
 		
 		if (member.isOnline())
 		{
@@ -100,9 +102,4 @@ public class RequestOustPledgeMember extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__27_REQUESTOUSTPLEDGEMEMBER;
-	}
 }

@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.datatables.GmListTable;
@@ -26,6 +29,8 @@ import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.UserInfo;
 import com.l2jfree.gameserver.settings.Settings;
@@ -38,30 +43,23 @@ import com.l2jfree.gameserver.util.Util;
  * This class represents a packet that is sent when a player is dropping an item
  *
  */
-public class RequestDropItem extends L2ClientPacket
+public record RequestDropItem(int objectId, long count, int x, int y, int z)
 {
-	private static final String _C__REQUESTDROPITEM = "[C] 17 RequestDropItem c[dqddd]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _objectId;
-	private long _count;
-	private int _x;
-	private int _y;
-	private int _z;
-	
-	@Override
-	protected void readImpl()
+	public static RequestDropItem read(PacketReader in)
 	{
-		_objectId = readD();
-		_count = readCompQ();
-		_x = readD();
-		_y = readD();
-		_z = readD();
+		int objectId = in.readD();
+		long count = in.readQ();
+		int x = in.readD();
+		int y = in.readD();
+		int z = in.readD();
+		return new RequestDropItem(objectId, count, x, y, z);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null || activeChar.isDead())
 			return;
 		
@@ -70,42 +68,42 @@ public class RequestDropItem extends L2ClientPacket
 			return;
 		else if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		else if (Settings.current().gm().disableTransaction().forbids(activeChar.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_DROP_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_DROP_ITEMS);
 			return;
 		}
 		
-		L2ItemInstance item = activeChar.checkItemManipulation(_objectId, _count, "Drop");
-		if (failIfItemMissing(item))
+		L2ItemInstance item = activeChar.checkItemManipulation(objectId, count, "Drop");
+		if (failIfItemMissing(session, item))
 			return;
 
-		if (_count > item.getCount() || _count < 1)
+		if (count > item.getCount() || count < 1)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
-		else if (!item.isStackable() && _count > 1)
+		else if (!item.isStackable() && count > 1)
 		{
-			sendAF();
+			session.actionFailed();
 			Util.handleIllegalPlayerAction(activeChar,
-					"[RequestDropItem] count > 1 but item is not stackable! ban! oid: " + _objectId + " owner: "
+					"[RequestDropItem] count > 1 but item is not stackable! ban! oid: " + objectId + " owner: "
 							+ activeChar.getName(), IllegalPlayerAction.PUNISH_KICK);
 			return;
 		}
-		else if (!canDrop(item)) // TODO: merge to restriction
+		else if (!canDrop(session, item)) // TODO: merge to restriction
 			return;
 		else if (!GlobalRestrictions.canDestroyItem(activeChar, item.getItemId(), item))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (_log.isDebugEnabled())
-			_log.debug("requested drop item " + _objectId + "(" + item.getCount() + ") at " + _x + "/" + _y + "/" + _z);
+			_log.debug("requested drop item " + objectId + "(" + item.getCount() + ") at " + x + "/" + y + "/" + z);
 		
 		if (item.isEquipped())
 		{
@@ -114,10 +112,10 @@ public class RequestDropItem extends L2ClientPacket
 			InventoryUpdate iu = new InventoryUpdate();
 			for (L2ItemInstance element : unequiped)
 				iu.addModifiedItem(element);
-			sendPacket(iu);
+			session.send(iu);
 			
 			// must be sent explicitly after IU
-			sendPacket(new UserInfo(activeChar));
+			session.send(new UserInfo(activeChar));
 			
 			activeChar.broadcastUserInfo();
 		}
@@ -125,116 +123,110 @@ public class RequestDropItem extends L2ClientPacket
 		if (MercTicketManager.getInstance().isTicket(item.getItemId()))
 		{
 			MercTicketManager.getInstance().reqPosition(activeChar, item);
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		L2ItemInstance dropedItem = activeChar.dropItem("Drop", _objectId, _count, _x, _y, _z, activeChar, false);
+		L2ItemInstance dropedItem = activeChar.dropItem("Drop", objectId, count, x, y, z, activeChar, false);
 		
-		sendAF();
+		session.actionFailed();
 		
 		if (_log.isDebugEnabled())
-			_log.debug("dropping " + _objectId + " item(" + _count + ") at: " + _x + " " + _y + " " + _z);
+			_log.debug("dropping " + objectId + " item(" + count + ") at: " + x + " " + y + " " + z);
 		if (dropedItem != null && dropedItem.getItemId() == PlayerInventory.ADENA_ID && dropedItem.getCount() >= 1000000)
 		{
 			String msg =
 					"Character (" + activeChar.getName() + ") has dropped (" + dropedItem.getCount() + ")adena at ("
-							+ _x + "," + _y + "," + _z + ")";
+							+ x + "," + y + "," + z + ")";
 			_log.warn(msg);
 			GmListTable.broadcastMessageToGMs(msg);
 		}
 	}
 	
-	boolean failIfItemMissing(final L2ItemInstance item)
+	static boolean failIfItemMissing(Session session, final L2ItemInstance item)
 	{
 		if (item != null)
 			return false;
 
-		sendAF();
+		session.actionFailed();
 		return true;
 	}
 
-	private final boolean canDrop(L2ItemInstance item)
+	private final boolean canDrop(Session session, L2ItemInstance item)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		
 		if (activeChar.isProcessingTransaction() || activeChar.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
+			session.fail(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
 			return false;
 		}
 		else if (activeChar.isFishing())
 		{
-			requestFailed(SystemMessageId.CANNOT_DO_WHILE_FISHING_2);
+			session.fail(SystemMessageId.CANNOT_DO_WHILE_FISHING_2);
 			return false;
 		}
 		// Cannot discard item that the skill is consuming
 		else if (activeChar.isCastingNow() && activeChar.getCurrentSkill() != null
 				&& activeChar.getCurrentSkill().getSkill().getItemConsumeId() == item.getItemId())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (activeChar.isFlying())
 		{
-			sendAF();
+			session.actionFailed();
 			return false;
 		}
 		else if (activeChar.isCastingSimultaneouslyNow() && activeChar.getLastSimultaneousSkillCast() != null
 				&& activeChar.getLastSimultaneousSkillCast().getItemConsumeId() == item.getItemId())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
-		else if (!activeChar.isInsideRadius(_x, _y, 150, false) || Math.abs(_z - activeChar.getZ()) > 50)
+		else if (!activeChar.isInsideRadius(x, y, 150, false) || Math.abs(z - activeChar.getZ()) > 50)
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_DISTANCE_TOO_FAR);
+			session.fail(SystemMessageId.CANNOT_DISCARD_DISTANCE_TOO_FAR);
 			return false;
 		}
 		
 		else if (item == null)
 		{
 			_log.warn("Error while droping item for char " + activeChar.getName() + " (validity check).");
-			sendAF();
+			session.actionFailed();
 			return false;
 		}
 		else if (!activeChar.isGM() && !Settings.current().options().allowDiscardItem())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (!(activeChar.isGM() && Settings.current().gm().tradeRestrictedItems()) && !item.isDropable())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (!(activeChar.isGM() && Settings.current().gm().tradeRestrictedItems()) && item.getItemType() == L2EtcItemType.QUEST)
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (!activeChar.isGM() && activeChar.isInvul() && Settings.current().other().playerSpawnProtection() > 0)
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (Settings.current().alt().strictHeroSystem() && item.isHeroItem())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_THIS_ITEM);
 			return false;
 		}
 		else if (L2Item.TYPE2_QUEST == item.getItem().getType2())
 		{
-			requestFailed(SystemMessageId.CANNOT_DISCARD_EXCHANGE_ITEM);
+			session.fail(SystemMessageId.CANNOT_DISCARD_EXCHANGE_ITEM);
 			return false;
 		}
 		
 		return true;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTDROPITEM;
 	}
 }

@@ -16,7 +16,8 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.party.L2Party;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExMPCCShowPartyMemberInfo;
 
@@ -24,46 +25,37 @@ import com.l2jfree.gameserver.network.packets.server.ExMPCCShowPartyMemberInfo;
  * Format:(ch) d
  * @author  Crion/kombat
  */
-public final class RequestExMPCCShowPartyMembersInfo extends L2ClientPacket
+public record RequestExMPCCShowPartyMembersInfo(int leaderId)
 {
 	private static final String _C__D0_26_REQUESTMPCCSHOWPARTYMEMBERINFO =
 			"[C] D0:26 RequestExMPCCShowPartyMembersInfo";
 	
-	private int _leaderId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExMPCCShowPartyMembersInfo read(PacketReader in)
 	{
-		_leaderId = readD();
+		int leaderId = in.readD();
+		return new RequestExMPCCShowPartyMembersInfo(leaderId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		if (player.getParty() == null || player.getParty().getCommandChannel() == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		for (L2Party party : player.getParty().getCommandChannel().getPartys())
 		{
-			if (party.getLeader().getObjectId() == _leaderId)
+			if (party.getLeader().getObjectId() == leaderId)
 			{
-				sendPacket(new ExMPCCShowPartyMemberInfo(party));
+				session.send(new ExMPCCShowPartyMemberInfo(party));
 				break;
 			}
 		}
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_26_REQUESTMPCCSHOWPARTYMEMBERINFO;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

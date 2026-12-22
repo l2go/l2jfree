@@ -17,23 +17,22 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.clan.L2Clan.RankPrivs;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PledgePowerGradeList;
 
-public class RequestPledgePowerGradeList extends L2ClientPacket
+/** [C] C0 RequestPledgePowerGradeList */
+public record RequestPledgePowerGradeList()
 {
-	private static final String _C__C0_REQUESTPLEDGEPOWER = "[C] C0 RequestPledgePowerGradeList";
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgePowerGradeList read(PacketReader in)
 	{
 		// trigger
+		return new RequestPledgePowerGradeList();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		L2Clan clan = player.getClan();
 		if (clan != null)
 		{
@@ -45,9 +44,4 @@ public class RequestPledgePowerGradeList extends L2ClientPacket
 	/* (non-Javadoc)
 	 * @see com.l2jfree.gameserver.clientpackets.ClientBasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C__C0_REQUESTPLEDGEPOWER;
-	}
 }

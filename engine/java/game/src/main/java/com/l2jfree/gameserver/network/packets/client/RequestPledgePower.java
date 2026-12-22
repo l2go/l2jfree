@@ -17,49 +17,37 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ManagePledgePower;
 
-public class RequestPledgePower extends L2ClientPacket
+/** [C] CC RequestPledgePower c[ddd] */
+public record RequestPledgePower(int rank, int action, int privs)
 {
-	private static final String _C__REQUESTPLEDGEPOWER = "[C] CC RequestPledgePower c[ddd]";
-	
-	private int _rank;
-	private int _action;
-	private int _privs;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPledgePower read(PacketReader in)
 	{
-		_rank = readD();
-		_action = readD();
-		if (_action == 2)
-			_privs = readD();
-		else
-			_privs = 0;
+		int rank = in.readD();
+		int action = in.readD();
+		int privs = 0;
+		if (action == 2)
+			privs = in.readD();
+		return new RequestPledgePower(rank, action, privs);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		L2Clan clan = player.getClan();
-		if (_action == 2)
+		if (action == 2)
 		{
 			if (L2Clan.checkPrivileges(player, L2Clan.CP_CL_MANAGE_RANKS))
-				clan.setRankPrivs(_rank, _privs);
+				clan.setRankPrivs(rank, privs);
 			else
-				sendPacket(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+				session.send(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 		}
 		else
-			sendPacket(new ManagePledgePower(clan, _action, _rank));
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTPLEDGEPOWER;
+			session.send(new ManagePledgePower(clan, action, rank));
 	}
 }

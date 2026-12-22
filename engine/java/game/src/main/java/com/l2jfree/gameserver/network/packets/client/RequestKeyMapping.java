@@ -14,28 +14,22 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  *
  * @author  KenM
  */
-public class RequestKeyMapping extends L2ClientPacket
+public record RequestKeyMapping()
 {
-	@Override
-	public String getType()
-	{
-		return "[C] D0:21 RequestKeyMapping";
-	}
-	
-	@Override
-	protected void readImpl()
+	public static RequestKeyMapping read(PacketReader in)
 	{
 		// trigger (no data)
+		return new RequestKeyMapping();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// pending
 	}

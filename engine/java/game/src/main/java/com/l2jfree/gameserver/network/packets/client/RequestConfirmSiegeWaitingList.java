@@ -20,7 +20,8 @@ import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.SiegeDefenderList;
 
@@ -29,83 +30,69 @@ import com.l2jfree.gameserver.network.packets.server.SiegeDefenderList;
  * button in the siege defender list
  * 
  */
-public class RequestConfirmSiegeWaitingList extends L2ClientPacket
+public record RequestConfirmSiegeWaitingList(int approved, int castleId, int clanId)
 {
-	
-	private static final String _C__A5_RequestConfirmSiegeWaitingList = "[C] a5 RequestConfirmSiegeWaitingList";
-	
-	private int _approved;
-	private int _castleId;
-	private int _clanId;
-	
-	@Override
-	protected void readImpl()
+	public static RequestConfirmSiegeWaitingList read(PacketReader in)
 	{
-		_castleId = readD();
-		_clanId = readD();
-		_approved = readD();
+		int castleId = in.readD();
+		int clanId = in.readD();
+		int approved = in.readD();
+		return new RequestConfirmSiegeWaitingList(approved, castleId, clanId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
-		L2Clan clan = ClanTable.getInstance().getClan(_clanId);
+		L2Clan clan = ClanTable.getInstance().getClan(clanId);
 		// Check if the player has a clan
 		if (clan == null || !L2Clan.checkPrivileges(activeChar, L2Clan.CP_CS_MANAGE_SIEGE))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
-		Castle castle = CastleManager.getInstance().getCastleById(_castleId);
+		Castle castle = CastleManager.getInstance().getCastleById(castleId);
 		if (castle == null)
 		{
-			requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+			session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 			return;
 		}
 		// Check if leader of the clan who owns the castle?
 		else if (castle.getOwnerId() != activeChar.getClanId())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (!castle.getSiege().getIsRegistrationOver())
 		{
-			if (_approved == 1)
+			if (approved == 1)
 			{
 				if (!castle.getSiege().checkIsDefenderWaiting(clan))
 				{
-					sendPacket(ActionFailed.STATIC_PACKET);
+					session.send(ActionFailed.STATIC_PACKET);
 					return;
 				}
 				else
-					castle.getSiege().approveSiegeDefenderClan(_clanId);
+					castle.getSiege().approveSiegeDefenderClan(clanId);
 			}
 			else
 			{
 				if ((castle.getSiege().checkIsDefenderWaiting(clan)) || (castle.getSiege().checkIsDefender(clan)))
-					castle.getSiege().removeSiegeClan(_clanId);
+					castle.getSiege().removeSiegeClan(clanId);
 			}
 		}
 		else
 		{
-			requestFailed(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME1);
+			session.fail(SystemMessageId.NOT_SIEGE_REGISTRATION_TIME1);
 			return;
 		}
 		
 		//Update the defender list
-		sendPacket(new SiegeDefenderList(castle));
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__A5_RequestConfirmSiegeWaitingList;
+		session.send(new SiegeDefenderList(castle));
+		session.actionFailed();
 	}
 }

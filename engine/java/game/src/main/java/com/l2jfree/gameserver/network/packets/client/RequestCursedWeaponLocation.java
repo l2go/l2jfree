@@ -21,7 +21,8 @@ import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.instancemanager.CursedWeaponsManager;
 import com.l2jfree.gameserver.model.CursedWeapon;
 import com.l2jfree.gameserver.model.Location;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExCursedWeaponLocation;
 import com.l2jfree.gameserver.network.packets.server.ExCursedWeaponLocation.CursedWeaponInfo;
 
@@ -29,19 +30,16 @@ import com.l2jfree.gameserver.network.packets.server.ExCursedWeaponLocation.Curs
  * Format: (ch)
  * @author  -Wooden-
  */
-public class RequestCursedWeaponLocation extends L2ClientPacket
+public record RequestCursedWeaponLocation()
 {
-	private static final String _C__D0_23_REQUESTCURSEDWEAPONLOCATION = "[C] D0:23 RequestCursedWeaponLocation";
-	
-	@Override
-	protected void readImpl()
+	public static RequestCursedWeaponLocation read(PacketReader in)
 	{
+		return new RequestCursedWeaponLocation();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Creature activeChar = getClient().getActiveChar();
+		L2Creature activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -57,12 +55,6 @@ public class RequestCursedWeaponLocation extends L2ClientPacket
 		}
 		loc = null;
 		
-		sendPacket(new ExCursedWeaponLocation(list));
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_23_REQUESTCURSEDWEAPONLOCATION;
+		session.send(new ExCursedWeaponLocation(list));
 	}
 }

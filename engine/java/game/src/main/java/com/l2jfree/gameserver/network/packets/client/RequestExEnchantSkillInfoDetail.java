@@ -14,9 +14,14 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillInfoDetail;
 
@@ -30,42 +35,41 @@ import com.l2jfree.gameserver.network.packets.server.ExEnchantSkillInfoDetail;
  * @author -Wooden-
  *
  */
-public final class RequestExEnchantSkillInfoDetail extends L2ClientPacket
+public record RequestExEnchantSkillInfoDetail(int type, int skillLvl)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final int TYPE_NORMAL_ENCHANT = 0;
 	private static final int TYPE_SAFE_ENCHANT = 1;
 	private static final int TYPE_UNTRAIN_ENCHANT = 2;
 	private static final int TYPE_CHANGE_ENCHANT = 3;
 	
-	private int _type;
 	//private int _skillId;
-	private int _skillLvl;
 	
-	@Override
-	protected void readImpl()
+	public static RequestExEnchantSkillInfoDetail read(PacketReader in)
 	{
-		_type = readD();
-		/*_skillId = */readD();
-		_skillLvl = readD();
+		int type = in.readD();
+		/*_skillId = */in.readD();
+		int skillLvl = in.readD();
+		return new RequestExEnchantSkillInfoDetail(type, skillLvl);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
 		int bookId = 0;
 		long reqCount = 0;
 		// require book for first level
-		int enchantLevel = _skillLvl % 100;
+		int enchantLevel = skillLvl % 100;
 		// OR going to Original level(untraining)
 		// OR changing route - then require book
-		if ((_skillLvl > 100 && enchantLevel == 1) || (_skillLvl < 100) || _type == TYPE_CHANGE_ENCHANT
-				|| _type == TYPE_SAFE_ENCHANT || _type == TYPE_UNTRAIN_ENCHANT)
+		if ((skillLvl > 100 && enchantLevel == 1) || (skillLvl < 100) || type == TYPE_CHANGE_ENCHANT
+				|| type == TYPE_SAFE_ENCHANT || type == TYPE_UNTRAIN_ENCHANT)
 		{
-			switch (_type)
+			switch (type)
 			{
 				case TYPE_NORMAL_ENCHANT:
 					bookId = SkillTreeTable.NORMAL_ENCHANT_BOOK;
@@ -84,20 +88,14 @@ public final class RequestExEnchantSkillInfoDetail extends L2ClientPacket
 					reqCount = 1;
 					break;
 				default:
-					_log.error("Unknown skill enchant type: " + _type);
-					sendPacket(ActionFailed.STATIC_PACKET);
+					_log.error("Unknown skill enchant type: " + type);
+					session.send(ActionFailed.STATIC_PACKET);
 					return;
 			}
 		}
 		
 		// send skill enchantment detail
-		sendPacket(new ExEnchantSkillInfoDetail(bookId, reqCount));
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] D0:31 RequestExEnchantSkillInfo";
+		session.send(new ExEnchantSkillInfoDetail(bookId, reqCount));
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

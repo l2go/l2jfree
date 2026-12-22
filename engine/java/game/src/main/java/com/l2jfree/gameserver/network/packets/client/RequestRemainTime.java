@@ -16,23 +16,22 @@ package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestRemainTime extends L2ClientPacket
+/** [C] B2 RequestRemainTime */
+public record RequestRemainTime()
 {
-	private static final String _C__B2_REQUESTREMAINTIME = "[C] B2 RequestRemainTime";
-	
-	@Override
-	protected void readImpl()
+	public static RequestRemainTime read(PacketReader in)
 	{
 		// Trigger packet
+		return new RequestRemainTime();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
@@ -42,11 +41,5 @@ public class RequestRemainTime extends L2ClientPacket
 		else
 			// verified
 			player.sendPacket(SystemMessageId.RELAX_SERVER_ONLY);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__B2_REQUESTREMAINTIME;
 	}
 }

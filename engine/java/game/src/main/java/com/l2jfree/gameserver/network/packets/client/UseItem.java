@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.datatables.ShotTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
@@ -29,6 +32,8 @@ import com.l2jfree.gameserver.model.items.templates.L2WeaponType;
 import com.l2jfree.gameserver.model.restriction.global.GlobalRestrictions;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.ShowCalculator;
@@ -37,16 +42,15 @@ import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
-public final class UseItem extends L2ClientPacket
+/** [C] 19 UseItem c[dd] */
+public record UseItem(int objectId)
 {
-	private static final String _C__USEITEM = "[C] 19 UseItem c[dd]";
-	
-	private int _objectId;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	//private int				_unk;
 	
 	/** Weapon Equip Task */
-	public class WeaponEquipTask implements Runnable
+	public static class WeaponEquipTask implements Runnable
 	{
 		L2ItemInstance item;
 		L2Player activeChar;
@@ -65,17 +69,16 @@ public final class UseItem extends L2ClientPacket
 		}
 	}
 	
-	@Override
-	protected void readImpl()
+	public static UseItem read(PacketReader in)
 	{
-		_objectId = readD();
-		/*_unk = */readD();
+		int objectId = in.readD();
+		/*_unk = */in.readD();
+		return new UseItem(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
@@ -85,7 +88,7 @@ public final class UseItem extends L2ClientPacket
 		
 		if (activeChar.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.NOT_USE_ITEMS_IN_PRIVATE_STORE);
+			session.fail(SystemMessageId.NOT_USE_ITEMS_IN_PRIVATE_STORE);
 			return;
 		}
 		
@@ -94,21 +97,21 @@ public final class UseItem extends L2ClientPacket
 		
 		// NOTE: disabled due to deadlocks
 		// synchronized (activeChar.getInventory())
-		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(_objectId);
+		L2ItemInstance item = activeChar.getInventory().getItemByObjectId(objectId);
 		if (item == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (item.isWear())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		if (item.getItem().getType2() == L2Item.TYPE2_QUEST)
 		{
-			requestFailed(SystemMessageId.CANNOT_USE_QUEST_ITEMS);
+			session.fail(SystemMessageId.CANNOT_USE_QUEST_ITEMS);
 			return;
 		}
 		int itemId = item.getItemId();
@@ -176,12 +179,12 @@ public final class UseItem extends L2ClientPacket
 				case 7619:
 				case 10129:
 				case 10130:
-					sendAF();
+					session.actionFailed();
 					return;
 			}
 			if (itemId >= 7117 && itemId <= 7135)
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
@@ -189,14 +192,14 @@ public final class UseItem extends L2ClientPacket
 		// Items that cannot be used
 		if (itemId == PlayerInventory.ADENA_ID)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (activeChar.isFishing() && !ShotTable.isFishingShot(itemId))
 		{
 			// You cannot do anything else while fishing
-			requestFailed(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
+			session.fail(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
 			return;
 		}
 		
@@ -206,7 +209,7 @@ public final class UseItem extends L2ClientPacket
 		// Char cannot use item when dead
 		if (activeChar.isDead())
 		{
-			requestFailed(new SystemMessage(SystemMessageId.S1_CANNOT_BE_USED).addItemName(item));
+			session.fail(new SystemMessage(SystemMessageId.S1_CANNOT_BE_USED).addItemName(item));
 			return;
 		}
 		
@@ -214,18 +217,18 @@ public final class UseItem extends L2ClientPacket
 		if ((item.getItem() instanceof L2Armor && item.getItem().getItemType() == L2ArmorType.PET)
 				|| (item.getItem() instanceof L2Weapon && item.getItem().getItemType() == L2WeaponType.PET))
 		{
-			requestFailed(SystemMessageId.CANNOT_EQUIP_PET_ITEM);
+			session.fail(SystemMessageId.CANNOT_EQUIP_PET_ITEM);
 			return;
 		}
 		
 		if (_log.isDebugEnabled())
-			_log.info(activeChar.getObjectId() + ": use item " + _objectId);
+			_log.info(activeChar.getObjectId() + ": use item " + objectId);
 		
 		if (!item.isEquipped())
 		{
 			if (!item.getItem().checkCondition(activeChar, true))
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 		}
@@ -236,14 +239,14 @@ public final class UseItem extends L2ClientPacket
 			if (activeChar.isStunned() || activeChar.isSleeping() || activeChar.isParalyzed()
 					|| activeChar.isAlikeDead())
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 			
 			// Don't allow hero equipment and restricted items during Olympiad
 			if (activeChar.isInOlympiadMode() && (item.isHeroItem() || item.isOlyRestrictedItem()))
 			{
-				requestFailed(SystemMessageId.THIS_ITEM_CANT_BE_EQUIPPED_FOR_THE_OLYMPIAD_EVENT);
+				session.fail(SystemMessageId.THIS_ITEM_CANT_BE_EQUIPPED_FOR_THE_OLYMPIAD_EVENT);
 				return;
 			}
 			
@@ -257,24 +260,24 @@ public final class UseItem extends L2ClientPacket
 					if (activeChar.getActiveWeaponItem() != null
 							&& activeChar.getActiveWeaponItem().getItemId() == 9819)
 					{
-						requestFailed(SystemMessageId.NO_CONDITION_TO_EQUIP);
+						session.fail(SystemMessageId.NO_CONDITION_TO_EQUIP);
 						return;
 					}
 					// Prevent player to remove the weapon on special conditions
 					else if (activeChar.isCastingNow() || activeChar.isCastingSimultaneouslyNow())
 					{
-						requestFailed(SystemMessageId.CANNOT_USE_ITEM_WHILE_USING_MAGIC);
+						session.fail(SystemMessageId.CANNOT_USE_ITEM_WHILE_USING_MAGIC);
 						return;
 					}
 					else if (activeChar.isMounted() || activeChar.isDisarmed())
 					{
-						requestFailed(SystemMessageId.NO_CONDITION_TO_EQUIP);
+						session.fail(SystemMessageId.NO_CONDITION_TO_EQUIP);
 						return;
 					}
 					// Don't allow weapon/shield equipment if a cursed weapon is equipped
 					else if (activeChar.isCursedWeaponEquipped())
 					{
-						sendAF();
+						session.actionFailed();
 						return;
 					}
 					
@@ -285,7 +288,7 @@ public final class UseItem extends L2ClientPacket
 						{
 							if (item.getItemType() == L2WeaponType.NONE)
 							{
-								requestFailed(SystemMessageId.NO_CONDITION_TO_EQUIP);
+								session.fail(SystemMessageId.NO_CONDITION_TO_EQUIP);
 								return;
 							}
 						}
@@ -293,7 +296,7 @@ public final class UseItem extends L2ClientPacket
 								|| item.getItemType() == L2WeaponType.RAPIER
 								|| item.getItemType() == L2WeaponType.ANCIENT_SWORD)
 						{
-							requestFailed(SystemMessageId.NO_CONDITION_TO_EQUIP);
+							session.fail(SystemMessageId.NO_CONDITION_TO_EQUIP);
 							return;
 						}
 					}
@@ -310,7 +313,7 @@ public final class UseItem extends L2ClientPacket
 					if (activeChar.isKamaelic()
 							&& (item.getItem().getItemType() == L2ArmorType.HEAVY || item.getItem().getItemType() == L2ArmorType.MAGIC))
 					{
-						requestFailed(SystemMessageId.NO_CONDITION_TO_EQUIP);
+						session.fail(SystemMessageId.NO_CONDITION_TO_EQUIP);
 						return;
 					}
 					break;
@@ -325,14 +328,14 @@ public final class UseItem extends L2ClientPacket
 				{
 					SystemMessage sm = new SystemMessage(SystemMessageId.NO_SPACE_TO_WEAR_S1);
 					sm.addItemName(item);
-					requestFailed(sm);
+					session.fail(sm);
 					return;
 				}
 			}
 			
 			if (activeChar.isCursedWeaponEquipped() && itemId == 6408) // Don't allow to put formal wear
 			{
-				sendAF();
+				session.actionFailed();
 				return;
 			}
 			/*
@@ -346,7 +349,7 @@ public final class UseItem extends L2ClientPacket
 			// Equip or unEquip
 			if (FortSiegeManager.getInstance().isCombat(item.getItemId()))
 			{
-				sendAF();
+				session.actionFailed();
 				return; //no message
 			}
 			activeChar.useEquippableItem(item, true);
@@ -364,19 +367,13 @@ public final class UseItem extends L2ClientPacket
 				activeChar.getInventory().setPaperdollItem(Inventory.PAPERDOLL_LHAND, item);
 				activeChar.broadcastUserInfo();
 				// Send a Server->Client packet ItemList to this L2Player to update left hand equipement
-				sendPacket(new ItemList(activeChar, false));
-				sendPacket(new InventoryUpdate());
+				session.send(new ItemList(activeChar, false));
+				session.send(new InventoryUpdate());
 				return;
 			}
 			else
 				ItemHandler.getInstance().useItem(item.getItemId(), activeChar, item, false);
 		}
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__USEITEM;
+		session.actionFailed();
 	}
 }

@@ -15,27 +15,26 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This packet is sent by client at a second's intervals once it first receives
  * the ExItemAuctionInfo packet.
  * @author savormix
  */
-public final class RequestInfoItemAuction extends L2ClientPacket
+public record RequestInfoItemAuction(int auctionId)
 {
 	@SuppressWarnings("unused")
-	private int _auctionId;
 	
-	@Override
-	protected void readImpl()
+	public static RequestInfoItemAuction read(PacketReader in)
 	{
-		_auctionId = readD();
+		int auctionId = in.readD();
+		return new RequestInfoItemAuction(auctionId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

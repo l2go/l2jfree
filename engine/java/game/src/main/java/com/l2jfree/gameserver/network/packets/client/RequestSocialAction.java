@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
@@ -28,28 +29,24 @@ import com.l2jfree.gameserver.util.Util;
  * This class ...
  * 
  */
-public class RequestSocialAction extends L2ClientPacket
+public record RequestSocialAction(int actionId)
 {
-	private static final String _C__1B_REQUESTSOCIALACTION = "[C] 1B RequestSocialAction";
-	
 	// format  cd
-	private int _actionId;
 	
 	/**
 	 * packet type id 0x1b
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestSocialAction read(PacketReader in)
 	{
-		_actionId = readD();
+		int actionId = in.readD();
+		return new RequestSocialAction(actionId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getClient().getActiveChar();
+		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)
 			return;
 		
@@ -57,18 +54,18 @@ public class RequestSocialAction extends L2ClientPacket
 			return;
 		
 		// check if its the actionId is allowed
-		else if (_actionId < 2 || _actionId > 14)
+		else if (actionId < 2 || actionId > 14)
 		{
 			Util.handleIllegalPlayerAction(activeChar, "Warning!! Character " + activeChar.getName() + " of account "
 					+ activeChar.getAccountName() + " requested an internal Social Action.", Settings.current().options().defaultPunish());
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// You cannot do anything else while fishing
 		else if (activeChar.isFishing())
 		{
-			requestFailed(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
+			session.fail(SystemMessageId.CANNOT_DO_WHILE_FISHING_3);
 			return;
 		}
 		
@@ -77,18 +74,12 @@ public class RequestSocialAction extends L2ClientPacket
 				|| activeChar.getAI().getIntention() != CtrlIntention.AI_INTENTION_IDLE
 				|| (activeChar.isAllSkillsDisabled() && !activeChar.isInDuel()))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		activeChar.broadcastPacket(new SocialAction(activeChar.getObjectId(), _actionId));
+		activeChar.broadcastPacket(new SocialAction(activeChar.getObjectId(), actionId));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__1B_REQUESTSOCIALACTION;
+		session.actionFailed();
 	}
 }

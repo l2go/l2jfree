@@ -14,32 +14,30 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class SuperCmdCharacterInfo extends L2ClientPacket
+/** [C] 4A:00 SuperCmdCharacterInfo cc[s] */
+public record SuperCmdCharacterInfo(String name)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	// currently server acts as opcode is ch?!
-	private static final String _C__SUPERCMDCHARACTERINFO = "[C] 4A:00 SuperCmdCharacterInfo cc[s]";
 	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static SuperCmdCharacterInfo read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new SuperCmdCharacterInfo(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		_log.info("SuperCmdCharacterInfo, name=" + _name + ", sent by " + getActiveChar());
-		requestFailed(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SUPERCMDCHARACTERINFO;
+		_log.info("SuperCmdCharacterInfo, name=" + name + ", sent by " + session.player());
+		session.fail(SystemMessageId.NOT_WORKING_PLEASE_TRY_AGAIN_LATER);
 	}
 }

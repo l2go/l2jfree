@@ -17,53 +17,44 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.FriendAddRequest;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
-public final class RequestFriendInvite extends L2ClientPacket
+/** [C] 5E RequestFriendInvite */
+public record RequestFriendInvite(String name)
 {
-	private static final String _C__5E_REQUESTFRIENDINVITE = "[C] 5E RequestFriendInvite";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestFriendInvite read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestFriendInvite(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		L2Player friend = L2World.getInstance().getPlayer(_name);
+		L2Player friend = L2World.getInstance().getPlayer(name);
 		if (friend == null || (friend.getAppearance().isInvisible() && friend.isGM()))
-			sendPacket(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+			session.send(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 		else if (friend == activeChar)
-			sendPacket(SystemMessageId.YOU_CANNOT_ADD_YOURSELF_TO_OWN_FRIEND_LIST);
+			session.send(SystemMessageId.YOU_CANNOT_ADD_YOURSELF_TO_OWN_FRIEND_LIST);
 		else if (activeChar.getFriendList().contains(friend))
-			sendPacket(new SystemMessage(SystemMessageId.C1_ALREADY_ON_LIST).addPcName(friend));
+			session.send(new SystemMessage(SystemMessageId.C1_ALREADY_ON_LIST).addPcName(friend));
 		else if (friend.isProcessingRequest())
-			sendPacket(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addPcName(friend));
+			session.send(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addPcName(friend));
 		else
 		{
 			activeChar.onTransactionRequest(friend);
 			
 			friend.sendPacket(new SystemMessage(SystemMessageId.C1_REQUESTED_TO_BECOME_FRIENDS).addPcName(activeChar));
 			friend.sendPacket(new FriendAddRequest(activeChar.getName()));
-			sendPacket(new SystemMessage(SystemMessageId.REQUESTED_C1_ON_FRIENDS_LIST).addPcName(friend));
+			session.send(new SystemMessage(SystemMessageId.REQUESTED_C1_ON_FRIENDS_LIST).addPcName(friend));
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__5E_REQUESTFRIENDINVITE;
+		session.actionFailed();
 	}
 }

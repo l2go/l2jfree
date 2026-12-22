@@ -15,33 +15,24 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public final class RequestDeleteBookMarkSlot extends L2ClientPacket
+/** [C] D0:51:03 RequestDeleteBookMarkSlot chd[d] */
+public record RequestDeleteBookMarkSlot(int id)
 {
-	private static final String _C__REQUESTDELETEBOOKMARKSLOT = "[C] D0:51:03 RequestDeleteBookMarkSlot chd[d]";
-	
-	private int _id;
-	
-	@Override
-	protected void readImpl()
+	public static RequestDeleteBookMarkSlot read(PacketReader in)
 	{
-		_id = readD();
+		int id = in.readD();
+		return new RequestDeleteBookMarkSlot(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		activeChar.teleportBookmarkDelete(_id);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTDELETEBOOKMARKSLOT;
+		activeChar.teleportBookmarkDelete(id);
 	}
 }

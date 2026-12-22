@@ -15,36 +15,27 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 
-public final class RequestFriendDel extends L2ClientPacket
+/** [C] 61 RequestFriendDel */
+public record RequestFriendDel(String name)
 {
-	private static final String _C__61_REQUESTFRIENDDEL = "[C] 61 RequestFriendDel";
-	
-	private String _name;
-	
-	@Override
-	protected void readImpl()
+	public static RequestFriendDel read(PacketReader in)
 	{
-		_name = readS();
+		String name = in.readS();
+		return new RequestFriendDel(name);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
-		activeChar.getFriendList().remove(_name);
+		activeChar.getFriendList().remove(name);
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__61_REQUESTFRIENDDEL;
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 }

@@ -15,30 +15,23 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExGetBookMarkInfoPacket;
 
-public final class RequestBookMarkSlotInfo extends L2ClientPacket
+/** [C] D0:51:00 RequestBookMarkSlotInfo chd */
+public record RequestBookMarkSlotInfo()
 {
-	private static final String _C__REQUESTBOOKMARKSLOTINFO = "[C] D0:51:00 RequestBookMarkSlotInfo chd";
-	
-	@Override
-	protected void readImpl()
+	public static RequestBookMarkSlotInfo read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestBookMarkSlotInfo();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player != null)
-			sendPacket(new ExGetBookMarkInfoPacket(player));
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTBOOKMARKSLOTINFO;
+			session.send(new ExGetBookMarkInfoPacket(player));
 	}
 }

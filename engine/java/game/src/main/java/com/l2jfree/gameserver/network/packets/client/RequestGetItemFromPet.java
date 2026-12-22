@@ -14,10 +14,15 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
 
@@ -26,27 +31,25 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * an item from the pet to own inventory.
  * 
  */
-public class RequestGetItemFromPet extends L2ClientPacket
+public record RequestGetItemFromPet(int objectId, long amount, int unknown)
 {
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final String REQUESTGETITEMFROMPET__C__8C = "[C] 8C RequestGetItemFromPet";
 	
-	private int _objectId;
-	private long _amount;
 	@SuppressWarnings("unused")
-	private int _unknown;
 	
-	@Override
-	protected void readImpl()
+	public static RequestGetItemFromPet read(PacketReader in)
 	{
-		_objectId = readD();
-		_amount = readCompQ();
-		_unknown = readD();// = 0 for most trades
+		int objectId = in.readD();
+		long amount = in.readQ();
+		int unknown = in.readD();// = 0 for most trades
+		return new RequestGetItemFromPet(objectId, amount, unknown);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		else if (!FloodProtector.tryPerformAction(player, Protected.TRANSACTION))
@@ -54,26 +57,20 @@ public class RequestGetItemFromPet extends L2ClientPacket
 		
 		if (!(player.getPet() instanceof L2PetInstance))
 		{
-			requestFailed(SystemMessageId.DONT_HAVE_PET);
+			session.fail(SystemMessageId.DONT_HAVE_PET);
 			return;
 		}
 		else if (player.getActiveEnchantItem() != null)
 		{
-			requestFailed(SystemMessageId.TRY_AGAIN_LATER);
+			session.fail(SystemMessageId.TRY_AGAIN_LATER);
 			return;
 		}
 		
 		L2PetInstance pet = (L2PetInstance)player.getPet();
 		
-		if (_amount > 0 && pet.transferItem("Transfer", _objectId, _amount, player.getInventory(), player, pet) == null)
+		if (amount > 0 && pet.transferItem("Transfer", objectId, amount, player.getInventory(), player, pet) == null)
 			_log.warn("Invalid item transfer request: " + pet.getName() + "(pet) --> " + player.getName());
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return REQUESTGETITEMFROMPET__C__8C;
+		session.actionFailed();
 	}
 }

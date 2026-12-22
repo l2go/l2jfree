@@ -17,45 +17,44 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 
-public class RequestWithdrawAlly extends L2ClientPacket
+/** [C] 8E RequestWithdrawAlly c */
+public record RequestWithdrawAlly()
 {
-	private static final String _C__REQUESTWITHDRAWALLY = "[C] 8E RequestWithdrawAlly c";
-	
-	@Override
-	protected void readImpl()
+	public static RequestWithdrawAlly read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestWithdrawAlly();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		else if (player.getClan() == null)
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
+			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		else if (!player.isClanLeader())
 		{
-			requestFailed(SystemMessageId.ONLY_CLAN_LEADER_WITHDRAW_ALLY);
+			session.fail(SystemMessageId.ONLY_CLAN_LEADER_WITHDRAW_ALLY);
 			return;
 		}
 		
 		L2Clan clan = player.getClan();
 		if (clan.getAllyId() == 0)
 		{
-			requestFailed(SystemMessageId.NO_CURRENT_ALLIANCES);
+			session.fail(SystemMessageId.NO_CURRENT_ALLIANCES);
 			return;
 		}
 		else if (clan.getClanId() == clan.getAllyId())
 		{
-			requestFailed(SystemMessageId.ALLIANCE_LEADER_CANT_WITHDRAW);
+			session.fail(SystemMessageId.ALLIANCE_LEADER_CANT_WITHDRAW);
 			return;
 		}
 		
@@ -66,17 +65,11 @@ public class RequestWithdrawAlly extends L2ClientPacket
 		clan.setAllyPenaltyExpiryTime(currentTime + Settings.current().clans().daysBeforeJoinAllyWhenLeaved() * 86400000L,
 				L2Clan.PENALTY_TYPE_CLAN_LEAVED);
 		clan.updateClanInDB();
-		sendPacket(SystemMessageId.YOU_HAVE_WITHDRAWN_FROM_ALLIANCE);
+		session.send(SystemMessageId.YOU_HAVE_WITHDRAWN_FROM_ALLIANCE);
 		
-		sendAF();
+		session.actionFailed();
 		
 		for (L2Player member : player.getClan().getOnlineMembers(0))
 			member.broadcastUserInfo();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTWITHDRAWALLY;
 	}
 }

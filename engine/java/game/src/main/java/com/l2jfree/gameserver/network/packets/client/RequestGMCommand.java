@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.GMHennaInfo;
 import com.l2jfree.gameserver.network.packets.server.GMViewCharacterInfo;
 import com.l2jfree.gameserver.network.packets.server.GMViewItemList;
@@ -31,95 +32,83 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class represents a packet that is sent whenever a GM clicks something
  * player-related in the ALT+G menu.
  */
-public class RequestGMCommand extends L2ClientPacket
+public record RequestGMCommand(String targetName, int command)
 {
-	private static final String _C__REQUESTGMCOMMAND = "[C] 7E RequestGMCommand c[sdd]";
-	
-	private String _targetName;
-	private int _command;
-	
 	//private final int _unknown;
 	
-	@Override
-	protected void readImpl()
+	public static RequestGMCommand read(PacketReader in)
 	{
-		_targetName = readS();
-		_command = readD();
-		/*_unknown  = */readD();
+		String targetName = in.readS();
+		int command = in.readD();
+		/*_unknown  = */in.readD();
+		return new RequestGMCommand(targetName, command);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (activeChar.getAccessLevel() < Settings.current().gm().canAltG())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		L2Player player = L2World.getInstance().getPlayer(_targetName);
+		L2Player player = L2World.getInstance().getPlayer(targetName);
 		if (player == null)
 		{
-			requestFailed(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
+			session.fail(SystemMessageId.TARGET_IS_NOT_FOUND_IN_THE_GAME);
 			return;
 		}
 		
-		switch (_command)
+		switch (command)
 		{
 			case 1: // player status
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewCharacterInfo())
 				{
-					sendPacket(new GMViewCharacterInfo(player));
-					sendPacket(new GMHennaInfo(player));
+					session.send(new GMViewCharacterInfo(player));
+					session.send(new GMHennaInfo(player));
 				}
 				break;
 			}
 			case 2: // player clan
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewClanInfo() && player.getClan() != null)
-					sendPacket(new GMViewPledgeInfo(player.getClan(), player));
+					session.send(new GMViewPledgeInfo(player.getClan(), player));
 				break;
 			}
 			case 3: // player skills
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewSkillInfo())
-					sendPacket(new GMViewSkillInfo(player));
+					session.send(new GMViewSkillInfo(player));
 				break;
 			}
 			case 4: // player quests
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewQuestList())
-					sendPacket(new GMViewQuestInfo(player));
+					session.send(new GMViewQuestInfo(player));
 				break;
 			}
 			case 5: // player inventory
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewItemList())
 				{
-					sendPacket(new GMViewItemList(player));
-					sendPacket(new GMHennaInfo(player));
+					session.send(new GMViewItemList(player));
+					session.send(new GMHennaInfo(player));
 				}
 				break;
 			}
 			case 6: // player warehouse
 			{
 				if (activeChar.getAccessLevel() >= Settings.current().gm().viewWarehouseWithdrawList())
-					sendPacket(new GMViewWarehouseWithdrawList(player));
+					session.send(new GMViewWarehouseWithdrawList(player));
 				break;
 			}
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTGMCOMMAND;
+		session.actionFailed();
 	}
 }

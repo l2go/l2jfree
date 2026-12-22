@@ -17,7 +17,8 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.instancemanager.PartyRoomManager;
 import com.l2jfree.gameserver.model.party.L2PartyRoom;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Sent when the party room leader clicks "Exit" or "X" button.
@@ -25,38 +26,27 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author -Wooden- (format)
  * @author Myzreal (implementation)
  */
-public class RequestDismissPartyRoom extends L2ClientPacket
+public record RequestDismissPartyRoom(int roomId)
 {
-	private static final String _C__D0_0A_REQUESTDISMISSPARTYROOM = "[C] D0:0A RequestDismissPartyRoom";
-	
-	private int _roomId;
-	
 	//private int _data2;
 	
-	@Override
-	protected void readImpl()
+	public static RequestDismissPartyRoom read(PacketReader in)
 	{
-		_roomId = readD();
-		/*_data2 = */readD();
+		int roomId = in.readD();
+		/*_data2 = */in.readD();
+		return new RequestDismissPartyRoom(roomId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		L2PartyRoom room = activeChar.getPartyRoom();
-		if (room != null && room.getId() == _roomId && room.getLeader() == activeChar)
-			PartyRoomManager.getInstance().removeRoom(_roomId);
+		if (room != null && room.getId() == roomId && room.getLeader() == activeChar)
+			PartyRoomManager.getInstance().removeRoom(roomId);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_0A_REQUESTDISMISSPARTYROOM;
+		session.actionFailed();
 	}
 }

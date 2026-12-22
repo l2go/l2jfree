@@ -18,56 +18,48 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.itemcontainer.Inventory;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.L2ItemInstance.ItemLocation;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format:(ch) d[dd]
  * 
  * @author -Wooden-
  */
-public final class RequestSaveInventoryOrder extends L2ClientPacket
+public record RequestSaveInventoryOrder(InventoryOrder[] order)
 {
-	private InventoryOrder[] _order;
-	
 	/** client limit */
 	private static final int LIMIT = 125;
 	
-	@Override
-	protected void readImpl()
+	public static RequestSaveInventoryOrder read(PacketReader in)
 	{
-		int size = readD();
+		int size = in.readD();
 		final int limit = Math.min(size, LIMIT);
 		
-		_order = new InventoryOrder[limit];
+		InventoryOrder[] order = new InventoryOrder[limit];
 		
 		for (int i = 0; i < limit; i++)
 		{
-			int objectId = readD();
-			int order = readD();
-			_order[i] = new InventoryOrder(objectId, order);
+			int objectId = in.readD();
+			int position = in.readD();
+			order[i] = new InventoryOrder(objectId, position);
 		}
+		return new RequestSaveInventoryOrder(order);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		Inventory inventory = player.getInventory();
-		for (InventoryOrder order : _order)
+		for (InventoryOrder order : order)
 		{
 			L2ItemInstance item = inventory.getItemByObjectId(order.objectID);
 			if (item != null && item.getLocation() == ItemLocation.INVENTORY)
 				item.setLocation(ItemLocation.INVENTORY, order.order);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "[C] D0:49 RequestSaveInventoryOrder";
 	}
 	
 	private static final class InventoryOrder

@@ -18,29 +18,26 @@ import com.l2jfree.gameserver.instancemanager.CastleManager;
 import com.l2jfree.gameserver.instancemanager.ClanHallManager;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.entity.ClanHall;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SiegeDefenderList;
 
-public class RequestSiegeDefenderList extends L2ClientPacket
+/** [C] a3 RequestSiegeDefenderList */
+public record RequestSiegeDefenderList(int siegeableID)
 {
-	private static final String _C__a3_RequestSiegeDefenderList = "[C] a3 RequestSiegeDefenderList";
-	
-	private int _siegeableID;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSiegeDefenderList read(PacketReader in)
 	{
-		_siegeableID = readD();
+		int siegeableID = in.readD();
+		return new RequestSiegeDefenderList(siegeableID);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		SiegeDefenderList sdl = null;
-		Castle castle = CastleManager.getInstance().getCastleById(_siegeableID);
+		Castle castle = CastleManager.getInstance().getCastleById(siegeableID);
 		if (castle == null)
 		{
-			ClanHall hideout = ClanHallManager.getInstance().getClanHallById(_siegeableID);
+			ClanHall hideout = ClanHallManager.getInstance().getClanHallById(siegeableID);
 			if (hideout != null && hideout.getSiege() != null)
 				sdl = new SiegeDefenderList(hideout);
 		}
@@ -48,14 +45,8 @@ public class RequestSiegeDefenderList extends L2ClientPacket
 			sdl = new SiegeDefenderList(castle);
 		
 		if (sdl != null)
-			sendPacket(sdl);
+			session.send(sdl);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__a3_RequestSiegeDefenderList;
+		session.actionFailed();
 	}
 }

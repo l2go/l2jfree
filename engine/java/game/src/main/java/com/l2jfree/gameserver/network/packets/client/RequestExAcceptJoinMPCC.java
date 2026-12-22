@@ -17,40 +17,36 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.model.L2CommandChannel;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 /**
  * @author -Wooden-
  */
-public class RequestExAcceptJoinMPCC extends L2ClientPacket
+public record RequestExAcceptJoinMPCC(int response)
 {
-	private static final String _C__D0_0E_REQUESTEXASKJOINMPCC = "[C] D0:0E RequestExAcceptJoinMPCC";
-	
-	private int _response;
-	
-	@Override
-	protected void readImpl()
+	public static RequestExAcceptJoinMPCC read(PacketReader in)
 	{
-		_response = readD();
+		int response = in.readD();
+		return new RequestExAcceptJoinMPCC(response);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		L2Player requestor = player.getActiveRequester();
 		if (requestor == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		SystemMessage sm;
-		if (_response == 1)
+		if (response == 1)
 		{
 			boolean newCc = false;
 			if (!requestor.getParty().isInCommandChannel())
@@ -73,14 +69,8 @@ public class RequestExAcceptJoinMPCC extends L2ClientPacket
 		}
 		sm = null;
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 		player.setActiveRequester(null);
 		requestor.onTransactionResponse();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_0E_REQUESTEXASKJOINMPCC;
 	}
 }

@@ -14,69 +14,70 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.cache.CrestCache;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.idfactory.IdFactory;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.persistence.clan.ClanRepository;
 
 /**
  * This class ...
  * 
  */
-public class RequestSetPledgeCrest extends L2ClientPacket
+public record RequestSetPledgeCrest(int length, byte[] data)
 {
-	private static final String _C__53_REQUESTSETPLEDGECREST = "[C] 53 RequestSetPledgeCrest";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _length;
-	private byte[] _data;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSetPledgeCrest read(PacketReader in)
 	{
-		_length = readD();
-		if (_length < 0 || _length > 256)
-			return;
+		int length = in.readD();
+		if (length < 0 || length > 256)
+			return new RequestSetPledgeCrest(length, null);
 		
-		_data = new byte[_length];
-		readB(_data);
+		byte[] data = new byte[length];
+		in.readB(data);
+		return new RequestSetPledgeCrest(length, data);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player activeChar = getActiveChar();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
 		if (!L2Clan.checkPrivileges(activeChar, L2Clan.CP_CL_REGISTER_CREST))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		else if (clan.getLevel() < 3)
 		{
-			requestFailed(SystemMessageId.CLAN_LVL_3_NEEDED_TO_SET_CREST);
+			session.fail(SystemMessageId.CLAN_LVL_3_NEEDED_TO_SET_CREST);
 			return;
 		}
 		else if (clan.getDissolvingExpiryTime() > 0)
 		{
-			requestFailed(SystemMessageId.CANNOT_SET_CREST_WHILE_DISSOLUTION_IN_PROGRESS);
+			session.fail(SystemMessageId.CANNOT_SET_CREST_WHILE_DISSOLUTION_IN_PROGRESS);
 			return;
 		}
 		
-		if (_length < 0 || _length > 256)
+		if (length < 0 || length > 256)
 		{
-			requestFailed(SystemMessageId.INVALID_INSIGNIA_FORMAT);
+			session.fail(SystemMessageId.INVALID_INSIGNIA_FORMAT);
 			return;
 		}
 		
 		CrestCache crestCache = CrestCache.getInstance();
 		
-		if (_length == 0 || _data.length == 0)
+		if (length == 0 || data.length == 0)
 		{
 			int oldId = clan.getCrestId();
 			try
@@ -90,7 +91,7 @@ public class RequestSetPledgeCrest extends L2ClientPacket
 			crestCache.removePledgeCrest(oldId);
 			clan.setCrestId(0);
 			clan.setHasCrest(false);
-			sendPacket(SystemMessageId.CLAN_CREST_HAS_BEEN_DELETED);
+			session.send(SystemMessageId.CLAN_CREST_HAS_BEEN_DELETED);
 			
 			for (L2Player member : clan.getOnlineMembers(0))
 				member.broadcastUserInfo();
@@ -98,10 +99,10 @@ public class RequestSetPledgeCrest extends L2ClientPacket
 		else
 		{
 			int newId = IdFactory.getInstance().getNextId();
-			if (!crestCache.savePledgeCrest(newId, _data))
+			if (!crestCache.savePledgeCrest(newId, data))
 			{
 				//all lies, the problem is server-side :D
-				requestFailed(SystemMessageId.INVALID_INSIGNIA_COLOR);
+				session.fail(SystemMessageId.INVALID_INSIGNIA_COLOR);
 				_log.warn("Error saving crest of clan:" + clan.getName());
 				return;
 			}
@@ -126,12 +127,6 @@ public class RequestSetPledgeCrest extends L2ClientPacket
 				member.broadcastUserInfo();
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__53_REQUESTSETPLEDGECREST;
+		session.actionFailed();
 	}
 }
