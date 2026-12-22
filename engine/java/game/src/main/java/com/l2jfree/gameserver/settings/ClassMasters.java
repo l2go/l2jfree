@@ -18,6 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.StringTokenizer;
 
+import org.jspecify.annotations.Nullable;
+
+/** The class changes a class master gives, with what each costs and rewards. */
 public final class ClassMasters
 {
 	private final Map<Integer, Map<Integer, Integer>> _claimItems;
@@ -27,7 +30,7 @@ public final class ClassMasters
 	/** The line of {@code ConfigClassMaster}; {@code False} allows no class change. */
 	public static ClassMasters parse(String line)
 	{
-		return new ClassMasters(line.trim().equalsIgnoreCase("False") ? null : line);
+		return new ClassMasters(line.trim().equalsIgnoreCase("False") ? "" : line);
 	}
 	
 	private ClassMasters(String _configLine)
@@ -35,8 +38,7 @@ public final class ClassMasters
 		_claimItems = new LinkedHashMap<Integer, Map<Integer, Integer>>();
 		_rewardItems = new LinkedHashMap<Integer, Map<Integer, Integer>>();
 		_allowedClassChange = new LinkedHashMap<Integer, Boolean>();
-		if (_configLine != null)
-			parseConfigLine(_configLine.trim());
+		parseConfigLine(_configLine.trim());
 	}
 	
 	private void parseConfigLine(String _configLine)
@@ -88,15 +90,10 @@ public final class ClassMasters
 	
 	public boolean isAllowed(int job)
 	{
-		if (_allowedClassChange == null)
-			return false;
-		if (_allowedClassChange.containsKey(job))
-			return _allowedClassChange.get(job);
-		
-		return false;
+		return _allowedClassChange.getOrDefault(job, false);
 	}
 	
-	public Map<Integer, Integer> getRewardItems(int job)
+	public @Nullable Map<Integer, Integer> getRewardItems(int job)
 	{
 		if (_rewardItems.containsKey(job))
 			return _rewardItems.get(job);
@@ -104,7 +101,7 @@ public final class ClassMasters
 		return null;
 	}
 	
-	public Map<Integer, Integer> getRequireItems(int job)
+	public @Nullable Map<Integer, Integer> getRequireItems(int job)
 	{
 		if (_claimItems.containsKey(job))
 			return _claimItems.get(job);
