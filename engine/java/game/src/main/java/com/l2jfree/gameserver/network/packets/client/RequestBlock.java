@@ -31,8 +31,9 @@ public record RequestBlock(int type, String name)
 	{
 		int type = in.readD();
 		
+		String name = null;
 		if (type == BLOCK || type == UNBLOCK)
-			String name = in.readS();
+			name = in.readS();
 		return new RequestBlock(type, name);
 	}
 	

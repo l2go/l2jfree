@@ -41,8 +41,8 @@ public record RequestSaveInventoryOrder(InventoryOrder[] order)
 		for (int i = 0; i < limit; i++)
 		{
 			int objectId = in.readD();
-			int order = in.readD();
-			order[i] = new InventoryOrder(objectId, order);
+			int position = in.readD();
+			order[i] = new InventoryOrder(objectId, position);
 		}
 		return new RequestSaveInventoryOrder(order);
 	}

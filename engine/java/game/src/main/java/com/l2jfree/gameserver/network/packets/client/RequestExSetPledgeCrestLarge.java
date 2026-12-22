@@ -46,9 +46,10 @@ public record RequestExSetPledgeCrestLarge(int size, byte[] data)
 	public static RequestExSetPledgeCrestLarge read(PacketReader in)
 	{
 		int size = in.readD();
+		byte[] data = null;
 		if (size > 0 && size < MAX_INSIGNIA_BYTESIZE) // client CAN send a RequestExSetPledgeCrestLarge with the size set to 0 then format is just chd
 		{
-			byte[] data = new byte[size];
+			data = new byte[size];
 			in.readB(data);
 		}
 		return new RequestExSetPledgeCrestLarge(size, data);

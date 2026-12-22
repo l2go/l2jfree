@@ -28,10 +28,9 @@ public record RequestPledgePower(int rank, int action, int privs)
 	{
 		int rank = in.readD();
 		int action = in.readD();
+		int privs = 0;
 		if (action == 2)
-			int privs = in.readD();
-		else
-			privs = 0;
+			privs = in.readD();
 		return new RequestPledgePower(rank, action, privs);
 	}
 	

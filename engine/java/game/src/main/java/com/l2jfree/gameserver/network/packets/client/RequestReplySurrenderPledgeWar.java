@@ -20,15 +20,13 @@ import com.l2jfree.gameserver.network.packets.PacketReader;
 import com.l2jfree.gameserver.network.packets.Session;
 
 /** [C] 52 RequestReplySurrenderPledgeWar */
-public record RequestReplySurrenderPledgeWar()
+public record RequestReplySurrenderPledgeWar(int answer)
 {
-	int _answer;
-	
 	public static RequestReplySurrenderPledgeWar read(PacketReader in)
 	{
 		in.readS();
-		_answer = in.readD();
-		return new RequestReplySurrenderPledgeWar();
+		int answer = in.readD();
+		return new RequestReplySurrenderPledgeWar(answer);
 	}
 	
 	public void handle(Session session)
@@ -45,7 +43,7 @@ public record RequestReplySurrenderPledgeWar()
 		}
 		
 		//TODO: is this incomplete?
-		if (_answer == 1)
+		if (answer == 1)
 		{
 			requestor.deathPenalty(false, false, false);
 			ClanTable.getInstance().deleteclanswars(requestor.getClanId(), activeChar.getClanId());

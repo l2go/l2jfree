@@ -58,7 +58,7 @@ public record Say2(String text, SystemChatChannelId type, String target)
 	
 	public void handle(Session session)
 	{
-		String type = this.type;
+		SystemChatChannelId type = this.type;
 		String text = this.text;
 		L2Player activeChar = session.client().getActiveChar();
 		if (activeChar == null)

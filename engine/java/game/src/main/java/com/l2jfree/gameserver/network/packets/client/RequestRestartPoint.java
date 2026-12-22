@@ -45,12 +45,9 @@ import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.Die;
 
 /** [C] 6d RequestRestartPoint */
-public record RequestRestartPoint()
+public record RequestRestartPoint(int requestedPointType)
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
-	
-	protected int _requestedPointType;
-	protected boolean _continuation;
 	
 	/**
 	 * packet type id 0x6d
@@ -59,17 +56,19 @@ public record RequestRestartPoint()
 	 */
 	public static RequestRestartPoint read(PacketReader in)
 	{
-		_requestedPointType = in.readD();
-		return new RequestRestartPoint();
+		return new RequestRestartPoint(in.readD());
 	}
 	
 	private static class DeathTask implements Runnable
 	{
 		private final L2Player activeChar;
 		
-		public DeathTask(L2Player _activeChar)
+		private int requestedPointType;
+		
+		public DeathTask(L2Player _activeChar, int pointType)
 		{
 			activeChar = _activeChar;
+			requestedPointType = pointType;
 		}
 		
 		@Override
@@ -82,11 +81,11 @@ public record RequestRestartPoint()
 			CCHSiege csiege = null;
 			
 			if (activeChar.isInJail())
-				_requestedPointType = 27;
+				requestedPointType = 27;
 			else if (activeChar.isFestivalParticipant())
-				_requestedPointType = 5;
+				requestedPointType = 5;
 			
-			switch (_requestedPointType)
+			switch (requestedPointType)
 			{
 				case 1: // to clanhall
 					if (activeChar.getClan() == null || activeChar.getClan().getHasHideout() == 0)
@@ -271,7 +270,7 @@ public record RequestRestartPoint()
 			if (activeChar.getClan() != null && castle.getSiege().checkIsAttacker(activeChar.getClan()))
 			{
 				// Schedule respawn delay for attacker
-				ThreadPoolManager.getInstance().schedule(new DeathTask(activeChar),
+				ThreadPoolManager.getInstance().schedule(new DeathTask(activeChar, requestedPointType),
 						castle.getSiege().getAttackerRespawnDelay());
 				if (castle.getSiege().getAttackerRespawnDelay() > 0)
 					activeChar.sendMessage("You will be re-spawned in " + castle.getSiege().getAttackerRespawnDelay()
@@ -282,7 +281,7 @@ public record RequestRestartPoint()
 		}
 		
 		// run immediately (no need to schedule)
-		new DeathTask(activeChar).run();
+		new DeathTask(activeChar, requestedPointType).run();
 		
 		session.actionFailed();
 	}

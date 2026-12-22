@@ -253,8 +253,9 @@
       "com.l2jfree.gameserver.model.skills.L2Skill": 4107,
       "com.l2jfree.gameserver.network.SystemMessageId": 17607
     } },
-    "clientPacketsWithLogic": { "total": 16, "classes": {
+    "clientPacketsWithLogic": { "total": 17, "classes": {
       "com.l2jfree.gameserver.network.packets.client.MultiSellChoose": 1,
+      "com.l2jfree.gameserver.network.packets.client.RequestBuyProcure": 1,
       "com.l2jfree.gameserver.network.packets.client.RequestConfirmGemStone": 1,
       "com.l2jfree.gameserver.network.packets.client.RequestConfirmRefinerItem": 1,
       "com.l2jfree.gameserver.network.packets.client.RequestConfirmTargetItem": 1,

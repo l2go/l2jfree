@@ -78,7 +78,7 @@ public record RequestDropItem(int objectId, long count, int x, int y, int z)
 		}
 		
 		L2ItemInstance item = activeChar.checkItemManipulation(objectId, count, "Drop");
-		if (failIfItemMissing(item))
+		if (failIfItemMissing(session, item))
 			return;
 
 		if (count > item.getCount() || count < 1)
@@ -143,7 +143,7 @@ public record RequestDropItem(int objectId, long count, int x, int y, int z)
 		}
 	}
 	
-	boolean failIfItemMissing(final L2ItemInstance item)
+	static boolean failIfItemMissing(Session session, final L2ItemInstance item)
 	{
 		if (item != null)
 			return false;

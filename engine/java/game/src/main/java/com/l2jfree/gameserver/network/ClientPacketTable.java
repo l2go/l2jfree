@@ -369,7 +369,7 @@ final class ClientPacketTable
 		inGame.on(0xcc, RequestPledgePower.class, RequestPledgePower::read, RequestPledgePower::handle);
 		inGame.on(0xcd, RequestMakeMacro.class, RequestMakeMacro::read, RequestMakeMacro::handle);
 		inGame.on(0xce, RequestDeleteMacro.class, RequestDeleteMacro::read, RequestDeleteMacro::handle);
-		inGame.on(0xcf, RequestBuyProcure.class, RequestBuyProcure::read, RequestBuyProcure::handle);
+		inGame.on(0xcf, RequestBuyProcure::new);
 		Table inGameD0 = inGame.nested(0xd0, Short.BYTES);
 		inGameD0.on(0x01, RequestManorList.class, RequestManorList::read, RequestManorList::handle);
 		inGameD0.on(0x02, RequestProcureCropList.class, RequestProcureCropList::read, RequestProcureCropList::handle);

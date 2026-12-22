@@ -39,7 +39,7 @@ public record RequestSetPledgeCrest(int length, byte[] data)
 	{
 		int length = in.readD();
 		if (length < 0 || length > 256)
-			return new RequestSetPledgeCrest(length, data);
+			return new RequestSetPledgeCrest(length, null);
 		
 		byte[] data = new byte[length];
 		in.readB(data);

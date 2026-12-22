@@ -45,24 +45,24 @@ public record RequestPledgeSetMemberPowerGrade(int pledgeRank, String member)
 			return;
 		
 		L2Clan clan = activeChar.getClan();
-		L2ClanMember member = null;
+		L2ClanMember clanMember = null;
 		if (clan != null)
-			member = clan.getClanMember(member);
+			clanMember = clan.getClanMember(member);
 		
-		if (clan == null || member == null)
+		if (clan == null || clanMember == null)
 		{
 			session.fail(SystemMessageId.YOU_ARE_NOT_A_CLAN_MEMBER);
 			return;
 		}
 		
-		if (member.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
+		if (clanMember.getSubPledgeType() == L2Clan.SUBUNIT_ACADEMY)
 		{
 			// also checked from client side
 			session.actionFailed();
 			return;
 		}
 		
-		member.setPledgeRank(pledgeRank);
+		clanMember.setPledgeRank(pledgeRank);
 		clan.broadcastClanStatus();
 		
 		session.actionFailed();

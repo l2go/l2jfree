@@ -34,13 +34,13 @@ public record RequestShortCutReg(int type, int id, int slot, int page, int lvl, 
 	public static RequestShortCutReg read(PacketReader in)
 	{
 		int type = in.readD();
-		int slot = in.readD();
+		int position = in.readD();
 		int id = in.readD();
 		int lvl = in.readD();
 		int characterType = in.readD();
 		
-		int slot = slot % 12;
-		int page = slot / 12;
+		int slot = position % 12;
+		int page = position / 12;
 		return new RequestShortCutReg(type, id, slot, page, lvl, characterType);
 	}
 	

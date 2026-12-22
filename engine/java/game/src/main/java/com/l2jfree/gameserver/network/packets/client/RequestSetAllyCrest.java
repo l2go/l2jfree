@@ -40,7 +40,7 @@ public record RequestSetAllyCrest(int length, byte[] data)
 	{
 		int length = in.readD();
 		if (length < 0 || length > 192)
-			return new RequestSetAllyCrest(length, data);
+			return new RequestSetAllyCrest(length, null);
 		
 		byte[] data = new byte[length];
 		in.readB(data);

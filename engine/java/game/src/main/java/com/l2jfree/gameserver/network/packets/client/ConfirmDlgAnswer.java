@@ -61,7 +61,7 @@ public record ConfirmDlgAnswer(int messageId, int answer, int requesterId)
 		
 		public final void setRequesterId(int requesterId)
 		{
-			requesterId = requesterId;
+			this.requesterId = requesterId;
 		}
 	}
 }
