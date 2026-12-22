@@ -15,42 +15,33 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ExPrivateStoreSetWholeMsg;
 
-public class SetPrivateStoreWholeMsg extends L2ClientPacket
+/** [C] D0:4A SetPrivateStoreWholeMsg ch[s] */
+public record SetPrivateStoreWholeMsg(String msg)
 {
-	private static final String _C__SETPRIVATESTOREWHOLEMSG = "[C] D0:4A SetPrivateStoreWholeMsg ch[s]";
-	
-	private String _msg;
-	
-	@Override
-	protected void readImpl()
+	public static SetPrivateStoreWholeMsg read(PacketReader in)
 	{
-		_msg = readS();
+		String msg = in.readS();
+		return new SetPrivateStoreWholeMsg(msg);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		if (player.getSellList() == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
-		player.getSellList().setTitle(_msg);
-		sendPacket(new ExPrivateStoreSetWholeMsg(player));
+		player.getSellList().setTitle(msg);
+		session.send(new ExPrivateStoreSetWholeMsg(player));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__SETPRIVATESTOREWHOLEMSG;
+		session.actionFailed();
 	}
 }

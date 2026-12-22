@@ -15,41 +15,31 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.PrivateStoreMsgBuy;
 
 /**
  * This class ...
  * 
  */
-public class SetPrivateStoreMsgBuy extends L2ClientPacket
+public record SetPrivateStoreMsgBuy(String storeMsg)
 {
-	private static final String _C__94_SETPRIVATESTOREMSGBUY = "[C] 94 SetPrivateStoreMsgBuy";
-	
-	private String _storeMsg;
-	
-	@Override
-	protected void readImpl()
+	public static SetPrivateStoreMsgBuy read(PacketReader in)
 	{
-		_storeMsg = readS();
+		String storeMsg = in.readS();
+		return new SetPrivateStoreMsgBuy(storeMsg);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null || player.getBuyList() == null)
 			return;
 		
-		player.getBuyList().setTitle(_storeMsg);
+		player.getBuyList().setTitle(storeMsg);
 		player.sendPacket(new PrivateStoreMsgBuy(player));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__94_SETPRIVATESTOREMSGBUY;
+		session.actionFailed();
 	}
 }

@@ -32,7 +32,8 @@ import com.l2jfree.gameserver.model.L2Manor;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
@@ -43,13 +44,9 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * @author l3x
  * 
  */
-public class RequestProcureCropList extends L2ClientPacket
+public record RequestProcureCropList(Crop[] items)
 {
-	private static final String _C__D0_09_REQUESTPROCURECROPLIST = "[C] D0:09 RequestProcureCropList";
-	
 	private static final int BATCH_LENGTH = 20;
-	
-	private Crop[] _items = null;
 	
 	static boolean matchesClaimedCrop(L2ItemInstance item, int claimedItemId, long count)
 	{
@@ -68,42 +65,42 @@ public class RequestProcureCropList extends L2ClientPacket
 		return total + (int)(count * perItem);
 	}
 
-	@Override
-	protected void readImpl()
+	public static RequestProcureCropList read(PacketReader in)
 	{
-		int count = readD();
+		Crop[] items = null;
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestProcureCropList(items);
 		}
 		
-		_items = new Crop[count];
+		items = new Crop[count];
 		for (int i = 0; i < count; i++)
 		{
-			int objId = readD();
-			int itemId = readD();
-			int manorId = readD();
-			long cnt = readCompQ();
+			int objId = in.readD();
+			int itemId = in.readD();
+			int manorId = in.readD();
+			long cnt = in.readQ();
 			if (objId < 1 || itemId < 1 || manorId < 0 || cnt < 1)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestProcureCropList(items);
 			}
-			_items[i] = new Crop(objId, itemId, manorId, cnt);
+			items[i] = new Crop(objId, itemId, manorId, cnt);
 		}
+		return new RequestProcureCropList(items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -114,13 +111,13 @@ public class RequestProcureCropList extends L2ClientPacket
 		
 		if (!(manager instanceof L2ManorManagerInstance))
 		{
-			requestFailed(SystemMessageId.TARGET_IS_INCORRECT);
+			session.fail(SystemMessageId.TARGET_IS_INCORRECT);
 			return;
 		}
 		
 		if (!player.isInsideRadius(manager, INTERACTION_DISTANCE, false, false))
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
@@ -131,7 +128,7 @@ public class RequestProcureCropList extends L2ClientPacket
 		int weight = 0;
 		Map<Long, Long> reservedCrops = new HashMap<Long, Long>();
 		
-		for (Crop i : _items)
+		for (Crop i : items)
 		{
 			if (!i.getCrop())
 				continue;
@@ -151,7 +148,7 @@ public class RequestProcureCropList extends L2ClientPacket
 			weight = addCapacityRequirement(weight, rewardItemCount, template.getWeight());
 			if (weight < 0)
 			{
-				requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+				session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 				return;
 			}
 
@@ -161,27 +158,27 @@ public class RequestProcureCropList extends L2ClientPacket
 				slots++;
 			if (slots < 0)
 			{
-				requestFailed(SystemMessageId.SLOTS_FULL);
+				session.fail(SystemMessageId.SLOTS_FULL);
 				return;
 			}
 		}
 		
 		if (!player.getInventory().validateWeight(weight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		
 		if (!player.getInventory().validateCapacity(slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Proceed the purchase
 		InventoryUpdate playerIU = new InventoryUpdate();
 		
-		for (Crop i : _items)
+		for (Crop i : items)
 		{
 			if (i.getReward() == 0)
 				continue;
@@ -198,7 +195,7 @@ public class RequestProcureCropList extends L2ClientPacket
 				SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
 				sm.addItemName(i.getItemId());
 				sm.addItemNumber(i.getCount());
-				sendPacket(sm);
+				session.send(sm);
 				continue;
 			}
 			
@@ -207,8 +204,8 @@ public class RequestProcureCropList extends L2ClientPacket
 				SystemMessage sm = new SystemMessage(SystemMessageId.FAILED_IN_TRADING_S2_OF_CROP_S1);
 				sm.addItemName(i.getItemId());
 				sm.addItemNumber(i.getCount());
-				sendPacket(sm);
-				sendPacket(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+				session.send(sm);
+				session.send(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 				continue;
 			}
 			
@@ -244,50 +241,44 @@ public class RequestProcureCropList extends L2ClientPacket
 			SystemMessage sm = new SystemMessage(SystemMessageId.TRADED_S2_OF_CROP_S1);
 			sm.addItemName(i.getItemId());
 			sm.addItemNumber(i.getCount());
-			sendPacket(sm);
+			session.send(sm);
 			
 			if (fee > 0)
 			{
 				sm = new SystemMessage(SystemMessageId.S1_ADENA_HAS_BEEN_WITHDRAWN_TO_PAY_FOR_PURCHASING_FEES);
 				sm.addItemNumber(fee);
-				sendPacket(sm);
+				session.send(sm);
 			}
 			
 			sm = new SystemMessage(SystemMessageId.S2_S1_DISAPPEARED);
 			sm.addItemName(i.getItemId());
 			sm.addItemNumber(i.getCount());
-			sendPacket(sm);
+			session.send(sm);
 			
 			if (fee > 0)
 			{
 				sm = new SystemMessage(SystemMessageId.S1_ADENA_DISAPPEARED);
 				sm.addItemNumber(fee);
-				sendPacket(sm);
+				session.send(sm);
 			}
 			
 			sm = new SystemMessage(SystemMessageId.EARNED_S2_S1_S);
 			sm.addItemName(itemAdd);
 			sm.addItemNumber(rewardItemCount);
-			sendPacket(sm);
+			session.send(sm);
 		}
 		
 		// Send update packets
-		sendPacket(playerIU);
+		session.send(playerIU);
 		
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	@Override
-	public String getType()
-	{
-		return _C__D0_09_REQUESTPROCURECROPLIST;
-	}
-	
-	private class Crop
+	private static class Crop
 	{
 		private final int _objectId;
 		private final int _itemId;

@@ -15,41 +15,32 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.RecipeItemMakeInfo;
 
-public class RequestRecipeItemMakeInfo extends L2ClientPacket
+/** [C] AE RequestRecipeItemMakeInfo */
+public record RequestRecipeItemMakeInfo(int id)
 {
-	private static final String _C__AE_REQUESTRECIPEITEMMAKEINFO = "[C] AE RequestRecipeItemMakeInfo";
-	
-	private int _id;
-	
 	/**
 	 * packet type id 0xac
 	 * format:		cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRecipeItemMakeInfo read(PacketReader in)
 	{
-		_id = readD();
+		int id = in.readD();
+		return new RequestRecipeItemMakeInfo(id);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
-		sendPacket(new RecipeItemMakeInfo(_id, player));
+		session.send(new RecipeItemMakeInfo(id, player));
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AE_REQUESTRECIPEITEMMAKEINFO;
+		session.actionFailed();
 	}
 }

@@ -15,36 +15,28 @@
 package com.l2jfree.gameserver.network.packets.client;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * This class ...
  * 
  */
-public class RequestPrivateStoreManageSell extends L2ClientPacket
+public record RequestPrivateStoreManageSell()
 {
-	private static final String _C__73_REQUESTPRIVATESTOREMANAGESELL = "[C] 73 RequestPrivateStoreManageSell";
-	
-	@Override
-	protected void readImpl()
+	public static RequestPrivateStoreManageSell read(PacketReader in)
 	{
 		// TODO: implement me properly
+		return new RequestPrivateStoreManageSell();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		
 		if (player != null)
 			player.tryOpenPrivateSellStore(false);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__73_REQUESTPRIVATESTOREMANAGESELL;
+		session.actionFailed();
 	}
 }

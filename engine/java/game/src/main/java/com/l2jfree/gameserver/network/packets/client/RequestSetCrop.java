@@ -32,7 +32,8 @@ import com.l2jfree.gameserver.model.ManorOrderLimits;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) dd [dddc]
@@ -44,68 +45,62 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author l3x
  * 
  */
-public class RequestSetCrop extends L2ClientPacket
+public record RequestSetCrop(int manorId, Crop[] items)
 {
-	private static final String _C__D0_0B_REQUESTSETCROP = "[C] D0:0B RequestSetCrop";
-	
 	private static final int BATCH_LENGTH = 21; // length of the one item
 	
-	private int _manorId;
-	
-	private Crop[] _items = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSetCrop read(PacketReader in)
 	{
-		_manorId = readD();
-		int count = readD();
+		Crop[] items = null;
+		int manorId = in.readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestSetCrop(manorId, items);
 		}
 		
-		_items = new Crop[count];
+		items = new Crop[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			long sales = readCompQ();
-			long price = readCompQ();
-			int type = readC();
+			int itemId = in.readD();
+			long sales = in.readQ();
+			long price = in.readQ();
+			int type = in.readC();
 			if (itemId < 1 || sales < 0 || price < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestSetCrop(manorId, items);
 			}
-			_items[i] = new Crop(itemId, sales, price, type);
+			items[i] = new Crop(itemId, sales, price, type);
 		}
+		return new RequestSetCrop(manorId, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null || player.getClan() == null)
+		if (items == null || player.getClan() == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// check player privileges
 		if (!L2Clan.checkPrivileges(player, L2Clan.CP_CS_MANOR_ADMIN))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
 		// check castle owner
-		Castle currentCastle = CastleManager.getInstance().getCastleById(_manorId);
+		Castle currentCastle = CastleManager.getInstance().getCastleById(manorId);
 		if (currentCastle.getOwnerId() != player.getClanId())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -116,29 +111,29 @@ public class RequestSetCrop extends L2ClientPacket
 		
 		if (!(manager instanceof L2CastleChamberlainInstance))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (((L2CastleChamberlainInstance)manager).getCastle() != currentCastle)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (!player.isInsideRadius(manager, INTERACTION_DISTANCE, true, false))
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
-		List<CropProcure> crops = new ArrayList<CropProcure>(_items.length);
-		for (Crop i : _items)
+		List<CropProcure> crops = new ArrayList<CropProcure>(items.length);
+		for (Crop i : items)
 		{
 			CropProcure s = i.getCrop();
 			if (s == null)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			crops.add(s);
@@ -148,16 +143,10 @@ public class RequestSetCrop extends L2ClientPacket
 		if (Settings.current().alt().manorSaveAllActions())
 			currentCastle.saveCropData(CastleManorManager.PERIOD_NEXT);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	@Override
-	public String getType()
-	{
-		return _C__D0_0B_REQUESTSETCROP;
-	}
-	
-	private class Crop
+	private static class Crop
 	{
 		private final int _itemId;
 		private final long _sales;
@@ -177,7 +166,7 @@ public class RequestSetCrop extends L2ClientPacket
 			if (_type != 1 && _type != 2)
 				return null;
 			L2Manor manor = L2Manor.getInstance();
-			if (!manor.getCropsForCastle(_manorId).contains(_itemId))
+			if (!manor.getCropsForCastle(manorId).contains(_itemId))
 				return null;
 			if (manor.getRewardItem(_itemId, _type) <= 0)
 				return null;

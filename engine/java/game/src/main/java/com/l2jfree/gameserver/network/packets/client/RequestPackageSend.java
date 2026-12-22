@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.ADENA_ID;
 
 import com.l2jfree.gameserver.gameobjects.L2Npc;
@@ -24,6 +27,8 @@ import com.l2jfree.gameserver.gameobjects.itemcontainer.SlotCount;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
@@ -35,42 +40,38 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
 /**
  * @author -Wooden-
  */
-public final class RequestPackageSend extends L2ClientPacket
+public record RequestPackageSend(int objectID, Item[] items)
 {
-	private static final String _C_9F_REQUESTPACKAGESEND = "[C] 9F RequestPackageSend";
-	
-	private int _objectID;
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	private static final int BATCH_LENGTH = 12;
 	
-	private Item[] _items = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPackageSend read(PacketReader in)
 	{
-		_objectID = readD();
-		int count = readD();
+		Item[] items = null;
+		int objectID = in.readD();
+		int count = in.readD();
 		if (count < 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestPackageSend(objectID, items);
 		}
-		_items = new Item[count];
+		items = new Item[count];
 		for (int i = 0; i < count; i++)
 		{
-			int id = readD(); //this is some id sent in PackageSendableList
-			long cnt = readCompQ();
-			_items[i] = new Item(id, cnt);
+			int id = in.readD(); //this is some id sent in PackageSendableList
+			long cnt = in.readQ();
+			items[i] = new Item(id, cnt);
 		}
+		return new RequestPackageSend(objectID, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (_items == null || !Settings.current().options().allowFreight())
+		if (items == null || !Settings.current().options().allowFreight())
 			return;
 		
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		else if (!FloodProtector.tryPerformAction(player, Protected.TRANSACTION))
@@ -81,10 +82,10 @@ public final class RequestPackageSend extends L2ClientPacket
 			return;
 		
 		// player attempts to send freight to the different account
-		if (!player.getAccountChars().containsKey(_objectID))
+		if (!player.getAccountChars().containsKey(objectID))
 			return;
 		
-		PlayerFreight freight = player.getDepositedFreight(_objectID);
+		PlayerFreight freight = player.getDepositedFreight(objectID);
 		
 		player.setActiveWarehouse(freight);
 		ItemContainer warehouse = player.getActiveWarehouse();
@@ -107,11 +108,11 @@ public final class RequestPackageSend extends L2ClientPacket
 			return;
 		
 		// Freight price from config or normal price per item slot (30)
-		long fee = _items.length * Settings.current().alt().gameFreightPrice();
+		long fee = items.length * Settings.current().alt().gameFreightPrice();
 		long currentAdena = player.getAdena();
 		int slots = 0;
 		
-		for (Item i : _items)
+		for (Item i : items)
 		{
 			// Check validity of requested item
 			L2ItemInstance item = player.checkItemManipulation(i.getObjectId(), i.getCount(), "deposit");
@@ -133,20 +134,20 @@ public final class RequestPackageSend extends L2ClientPacket
 		// Item Max Limit Check
 		if (!warehouse.validateCapacity(slots))
 		{
-			sendPacket(SystemMessageId.WAREHOUSE_FULL);
+			session.send(SystemMessageId.WAREHOUSE_FULL);
 			return;
 		}
 		
 		// Check if enough adena and charge the fee
 		if (currentAdena < fee || !player.reduceAdena(warehouse.getName(), fee, manager, false))
 		{
-			sendPacket(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+			session.send(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 			return;
 		}
 		
 		// Proceed to the transfer
 		InventoryUpdate playerIU = Settings.current().options().forceInventoryUpdate() ? null : new InventoryUpdate();
-		for (Item i : _items)
+		for (Item i : items)
 		{
 			L2ItemInstance oldItem = player.getInventory().getItemByObjectId(i.getObjectId());
 			if (oldItem == null)
@@ -191,13 +192,8 @@ public final class RequestPackageSend extends L2ClientPacket
 	/**
 	 * @see com.l2jfree.gameserver.BasePacket#getType()
 	 */
-	@Override
-	public String getType()
-	{
-		return _C_9F_REQUESTPACKAGESEND;
-	}
 	
-	private class Item
+	private static class Item
 	{
 		private final int _objectId;
 		private final long _count;

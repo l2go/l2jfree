@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import static com.l2jfree.gameserver.gameobjects.L2Npc.INTERACTION_DISTANCE;
 import static com.l2jfree.gameserver.gameobjects.itemcontainer.PlayerInventory.MAX_ADENA;
 
@@ -37,6 +40,8 @@ import com.l2jfree.gameserver.model.L2TradeList;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.ItemList;
 import com.l2jfree.gameserver.network.packets.server.NpcHtmlMessage;
@@ -48,14 +53,11 @@ import com.l2jfree.gameserver.util.Util;
  * selection in a general shop (not exchange shop)
  * 
  */
-public class RequestBuyItem extends L2ClientPacket
+public record RequestBuyItem(int listId, Item[] items)
 {
-	private static final String _C__1F_REQUESTBUYITEM = "[C] 1F RequestBuyItem";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
 	private static final int BATCH_LENGTH = 12;
-	
-	private int _listId;
-	private Item[] _items = null;
 	
 	/**
 	 * packet type id 0x1f<br>
@@ -74,43 +76,46 @@ public class RequestBuyItem extends L2ClientPacket
 	 * <br>
 	 * format: cdd (dd)
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestBuyItem read(PacketReader in)
 	{
-		_listId = readD();
+		Item[] items = null;
+		int listId = in.readD();
 		
-		int count = readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestBuyItem(listId, items);
 		}
 		
-		_items = new Item[count];
+		items = new Item[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			long cnt = readCompQ();
+			int itemId = in.readD();
+			long cnt = in.readQ();
 			
 			if (itemId < 1 || cnt < 1)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestBuyItem(listId, items);
 			}
-			_items[i] = new Item(itemId, cnt);
+			items[i] = new Item(itemId, cnt);
 		}
+		return new RequestBuyItem(listId, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		// replaced by the id of the list that is found
+		int buyListId = listId;
+		
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -123,9 +128,9 @@ public class RequestBuyItem extends L2ClientPacket
 		else
 			htmlFolder = "merchant";
 		
-		if (!canShop(player, merchant))
+		if (!canShop(session, player, merchant))
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -140,7 +145,7 @@ public class RequestBuyItem extends L2ClientPacket
 			/*
 			if (lists == null)
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName()
 						+ " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 				return;
@@ -157,15 +162,15 @@ public class RequestBuyItem extends L2ClientPacket
 				}
 				for (L2TradeList tradeList : lists)
 				{
-					if (tradeList.getListId() == _listId)
+					if (tradeList.getListId() == buyListId)
 						list = tradeList;
 				}
 			}
 			else
-				list = TradeListTable.getInstance().getBuyList(_listId);
+				list = TradeListTable.getInstance().getBuyList(buyListId);
 		}
 		else
-			list = TradeListTable.getInstance().getBuyList(_listId);
+			list = TradeListTable.getInstance().getBuyList(buyListId);
 		
 		if (list == null)
 		{
@@ -176,27 +181,27 @@ public class RequestBuyItem extends L2ClientPacket
 				return;
 			}
 			else
-				player.sendMessage("Buylist " + _listId + " empty or not exists.");
-			sendPacket(ActionFailed.STATIC_PACKET);
+				player.sendMessage("Buylist " + buyListId + " empty or not exists.");
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
 		if (list.isGm() && !player.isGM())
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			Util.handleIllegalPlayerAction(player,
 					"Warning!! Character " + player.getName() + " of account " + player.getAccountName()
 							+ " sent a modified packet to buy from gmshop.", Settings.current().options().defaultPunish());
 			return;
 		}
 		
-		_listId = list.getListId();
+		buyListId = list.getListId();
 		
-		if (_listId > 1000000) // lease
+		if (buyListId > 1000000) // lease
 		{
-			if (npcId != -1 && npcId != _listId / 100)
+			if (npcId != -1 && npcId != buyListId / 100)
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return;
 			}
 		}
@@ -211,13 +216,13 @@ public class RequestBuyItem extends L2ClientPacket
 		// Check for buylist validity and calculates summary values
 		long slots = 0;
 		long weight = 0;
-		for (Item i : _items)
+		for (Item i : items)
 		{
 			long price = -1;
 			
 			if (!list.containsItemId(i.getItemId()))
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
 						+ player.getAccountName() + " sent a false BuyList list_id.", Settings.current().options().defaultPunish());
 				return;
@@ -231,7 +236,7 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				//Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account " + player.getAccountName()
 				//		+ " tried to purchase invalid quantity of items at the same time.", Settings.current().options().defaultPunish());
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			
@@ -249,20 +254,20 @@ public class RequestBuyItem extends L2ClientPacket
 			if (price < 0)
 			{
 				_log.warn("Error, no price found .. wrong buylist?");
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				return;
 			}
 			
 			if (price == 0 && !player.isGM() && Settings.current().options().onlyGMItemsFree())
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				session.send(ActionFailed.STATIC_PACKET);
 				Util.handleIllegalPlayerAction(player, "Warning!! Character " + player.getName() + " of account "
 						+ player.getAccountName() + " tried buy item for 0 adena.", Settings.current().options().defaultPunish());
 				return;
 			}
 			if ((MAX_ADENA / i.getCount()) < price)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			
@@ -271,7 +276,7 @@ public class RequestBuyItem extends L2ClientPacket
 			long tax = taxedPrice - stackPrice;
 			if (taxedPrice > MAX_ADENA)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			taxedPriceTotal += taxedPrice;
@@ -280,7 +285,7 @@ public class RequestBuyItem extends L2ClientPacket
 			weight = Inventory.addLoad(weight, template.getWeight(), i.getCount());
 			if (weight < 0)
 			{
-				requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+				session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 				return;
 			}
 			if (!template.isStackable())
@@ -291,21 +296,21 @@ public class RequestBuyItem extends L2ClientPacket
 		
 		if ((weight >= Integer.MAX_VALUE) || (weight < 0) || !player.getInventory().validateWeight((int)weight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		
 		if ((slots >= Integer.MAX_VALUE) || (slots < 0) || !player.getInventory().validateCapacity((int)slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Reserve limited stock before any adena moves. A line that does not fit is not charged.
-		List<Item> accepted = new ArrayList<Item>(_items.length);
+		List<Item> accepted = new ArrayList<Item>(items.length);
 		synchronized (list)
 		{
-			for (Item i : _items)
+			for (Item i : items)
 			{
 				if (list.countDecrease(i.getItemId()) && !list.decreaseCount(i.getItemId(), i.getCount()))
 					continue;
@@ -314,7 +319,7 @@ public class RequestBuyItem extends L2ClientPacket
 		}
 		if (accepted.isEmpty())
 		{
-			requestFailed(SystemMessageId.ITEM_OUT_OF_STOCK);
+			session.fail(SystemMessageId.ITEM_OUT_OF_STOCK);
 			return;
 		}
 		taxedPriceTotal = 0;
@@ -342,7 +347,7 @@ public class RequestBuyItem extends L2ClientPacket
 			if ((taxedPriceTotal < 0) || !player.reduceAdena("Buy", taxedPriceTotal, (L2Creature)merchant, false))
 			{
 				releaseReserved(list, accepted);
-				requestFailed(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+				session.fail(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 				return;
 			}
 			paid = true;
@@ -360,7 +365,7 @@ public class RequestBuyItem extends L2ClientPacket
 			releaseReserved(list, accepted);
 			if (paid)
 				player.getInventory().addAdena("Buy", taxedPriceTotal, player, (L2Creature)merchant);
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
@@ -381,16 +386,16 @@ public class RequestBuyItem extends L2ClientPacket
 			{
 				NpcHtmlMessage boughtMsg = new NpcHtmlMessage(merchant.getObjectId());
 				boughtMsg.setHtml(html.replaceAll("%objectId%", String.valueOf(merchant.getObjectId())));
-				sendPacket(boughtMsg);
+				session.send(boughtMsg);
 				boughtMsg = null;
 			}
 		}
 		
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		su = null;
-		sendPacket(new ItemList(player, true));
+		session.send(new ItemList(player, true));
 	}
 	
 	/** Returns limited units reserved for lines the buyer will not be charged for. */
@@ -406,7 +411,7 @@ public class RequestBuyItem extends L2ClientPacket
 		}
 	}
 	
-	private boolean canShop(L2Player player, L2Merchant target)
+	private boolean canShop(Session session, session, Session session, L2Player player, L2Merchant target)
 	{
 		if (player.isGM())
 			return true;
@@ -423,14 +428,14 @@ public class RequestBuyItem extends L2ClientPacket
 		
 		if (!player.isInsideRadius(merchant, INTERACTION_DISTANCE, false, false))
 		{
-			sendPacket(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.send(SystemMessageId.TOO_FAR_FROM_NPC);
 			return false;
 		}
 		
 		return true;
 	}
 	
-	private class Item
+	private static class Item
 	{
 		private final int _itemId;
 		private final long _count;
@@ -450,11 +455,5 @@ public class RequestBuyItem extends L2ClientPacket
 		{
 			return _count;
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__1F_REQUESTBUYITEM;
 	}
 }

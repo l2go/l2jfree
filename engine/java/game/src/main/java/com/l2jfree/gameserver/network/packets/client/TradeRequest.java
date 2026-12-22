@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.Shutdown;
 import com.l2jfree.gameserver.Shutdown.DisableType;
 import com.l2jfree.gameserver.gameobjects.L2Object;
@@ -22,6 +25,8 @@ import com.l2jfree.gameserver.model.BlockList;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.SendTradeRequest;
 import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.settings.Settings;
@@ -31,52 +36,49 @@ import com.l2jfree.gameserver.settings.Settings;
  * This class ...
  *
  */
-public class TradeRequest extends L2ClientPacket
+public record TradeRequest(int objectId)
 {
-	private static final String _C__TRADEREQUEST = "[C] 1A TradeRequest c[d]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _objectId;
-	
-	@Override
-	protected void readImpl()
+	public static TradeRequest read(PacketReader in)
 	{
-		_objectId = readD();
+		int objectId = in.readD();
+		return new TradeRequest(objectId);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;
 		}
 		
 		L2Object obj = null;
 		
 		// Get object from target
-		if (player.getTargetId() == _objectId)
+		if (player.getTargetId() == objectId)
 			obj = player.getTarget();
 		
 		// Get object from world
 		if (obj == null)
 		{
-			obj = L2World.getInstance().getPlayer(_objectId);
+			obj = L2World.getInstance().getPlayer(objectId);
 		}
 		
 		if (!(obj instanceof L2Player) || obj.getObjectId() == player.getObjectId())
 		{
-			requestFailed(SystemMessageId.TARGET_IS_INCORRECT);
+			session.fail(SystemMessageId.TARGET_IS_INCORRECT);
 			return;
 		}
 		
@@ -85,25 +87,25 @@ public class TradeRequest extends L2ClientPacket
 		// cant trade with players from other instance except from multivers
 		if (!player.isSameInstance(partner))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (partner.isInOlympiadMode() || player.isInOlympiadMode())
 		{
-			requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+			session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 			return;
 		}
 		
 		if (BlockList.isBlocked(partner, player))
 		{
-			requestFailed(new SystemMessage(SystemMessageId.C1_HAS_ADDED_YOU_TO_IGNORE_LIST).addCharName(partner));
+			session.fail(new SystemMessage(SystemMessageId.C1_HAS_ADDED_YOU_TO_IGNORE_LIST).addCharName(partner));
 			return;
 		}
 		
 		if (player.getDistanceSq(partner) > 22500) // 150
 		{
-			requestFailed(SystemMessageId.TARGET_TOO_FAR);
+			session.fail(SystemMessageId.TARGET_TOO_FAR);
 			return;
 		}
 		
@@ -112,19 +114,19 @@ public class TradeRequest extends L2ClientPacket
 		{
 			if (player.getKarma() > 0)
 			{
-				requestFailed(SystemMessageId.TRADE_ATTEMPT_FAILED);
+				session.fail(SystemMessageId.TRADE_ATTEMPT_FAILED);
 				return;
 			}
 			else if (partner.getKarma() > 0)
 			{
-				requestFailed(SystemMessageId.CANT_TRADE_WITH_TARGET);
+				session.fail(SystemMessageId.CANT_TRADE_WITH_TARGET);
 				return;
 			}
 		}
 		
 		if (player.getPrivateStoreType() != 0 || partner.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
+			session.fail(SystemMessageId.CANNOT_TRADE_DISCARD_DROP_ITEM_WHILE_IN_SHOPMODE);
 			return;
 		}
 		
@@ -132,7 +134,7 @@ public class TradeRequest extends L2ClientPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.debug("already trading with someone");
-			requestFailed(SystemMessageId.ALREADY_TRADING);
+			session.fail(SystemMessageId.ALREADY_TRADING);
 			return;
 		}
 		
@@ -140,13 +142,13 @@ public class TradeRequest extends L2ClientPacket
 		{
 			if (_log.isDebugEnabled())
 				_log.debug("transaction already in progress.");
-			requestFailed(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(partner.getName()));
+			session.fail(new SystemMessage(SystemMessageId.C1_IS_BUSY_TRY_LATER).addString(partner.getName()));
 			return;
 		}
 		
 		if (partner.getTradeRefusal())
 		{
-			requestFailed(SystemMessageId.CANT_TRADE_WITH_TARGET);
+			session.fail(SystemMessageId.CANT_TRADE_WITH_TARGET);
 			return;
 		}
 		
@@ -156,12 +158,6 @@ public class TradeRequest extends L2ClientPacket
 		sm.addString(partner.getName());
 		player.sendPacket(sm);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__TRADEREQUEST;
+		session.actionFailed();
 	}
 }

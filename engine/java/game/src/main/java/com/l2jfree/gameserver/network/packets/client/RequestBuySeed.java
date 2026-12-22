@@ -34,7 +34,8 @@ import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.model.items.L2ItemInstance;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
@@ -47,51 +48,46 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  * 
  * @author l3x
  */
-public class RequestBuySeed extends L2ClientPacket
+public record RequestBuySeed(int manorId, Seed[] seeds)
 {
-	private static final String _C__C4_REQUESTBUYSEED = "[C] C4 RequestBuySeed";
-	
 	private static final int BATCH_LENGTH = 12;
 	
-	private int _manorId;
-	private Seed[] _seeds = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestBuySeed read(PacketReader in)
 	{
-		_manorId = readD();
+		Seed[] seeds = null;
+		int manorId = in.readD();
 		
-		int count = readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestBuySeed(manorId, seeds);
 		}
 		
-		_seeds = new Seed[count];
+		seeds = new Seed[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			long cnt = readCompQ();
+			int itemId = in.readD();
+			long cnt = in.readQ();
 			if (cnt < 1)
 			{
-				_seeds = null;
-				return;
+				seeds = null;
+				return new RequestBuySeed(manorId, seeds);
 			}
-			_seeds[i] = new Seed(itemId, cnt);
+			seeds[i] = new Seed(itemId, cnt);
 		}
+		return new RequestBuySeed(manorId, seeds);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_seeds == null)
+		if (seeds == null)
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			session.send(ActionFailed.STATIC_PACKET);
 			return;
 		}
 		
@@ -106,14 +102,14 @@ public class RequestBuySeed extends L2ClientPacket
 		if (!player.isInsideRadius(manager, INTERACTION_DISTANCE, true, false))
 			return;
 		
-		Castle castle = CastleManager.getInstance().getCastleById(_manorId);
+		Castle castle = CastleManager.getInstance().getCastleById(manorId);
 		
 		long totalPrice = 0;
 		int slots = 0;
 		long totalWeight = 0;
 		Map<Integer, Long> reservedSeeds = new HashMap<Integer, Long>();
 		
-		for (Seed i : _seeds)
+		for (Seed i : seeds)
 		{
 			if (!i.setProduction(castle))
 				return;
@@ -126,7 +122,7 @@ public class RequestBuySeed extends L2ClientPacket
 			
 			if (totalPrice > MAX_ADENA)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			
@@ -134,7 +130,7 @@ public class RequestBuySeed extends L2ClientPacket
 			totalWeight = Inventory.addLoad(totalWeight, template.getWeight(), i.getCount());
 			if (totalWeight < 0)
 			{
-				requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+				session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 				return;
 			}
 			if (!template.isStackable())
@@ -145,24 +141,24 @@ public class RequestBuySeed extends L2ClientPacket
 		
 		if (totalPrice >= MAX_ADENA)
 		{
-			requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+			session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 			return;
 		}
 		if (!player.getInventory().validateWeight(totalWeight))
 		{
-			requestFailed(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
+			session.fail(SystemMessageId.WEIGHT_LIMIT_EXCEEDED);
 			return;
 		}
 		if (!player.getInventory().validateCapacity(slots))
 		{
-			requestFailed(SystemMessageId.SLOTS_FULL);
+			session.fail(SystemMessageId.SLOTS_FULL);
 			return;
 		}
 		
 		// Charge buyer
 		if ((totalPrice < 0) || !player.reduceAdena("Buy", totalPrice, manager, false))
 		{
-			requestFailed(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
+			session.fail(SystemMessageId.YOU_NOT_ENOUGH_ADENA);
 			return;
 		}
 		
@@ -171,7 +167,7 @@ public class RequestBuySeed extends L2ClientPacket
 		
 		// Proceed the purchase
 		InventoryUpdate playerIU = new InventoryUpdate();
-		for (Seed i : _seeds)
+		for (Seed i : seeds)
 		{
 			i.updateProduction(castle);
 			
@@ -192,23 +188,17 @@ public class RequestBuySeed extends L2ClientPacket
 		}
 		
 		// Send update packets
-		sendPacket(playerIU);
+		session.send(playerIU);
 		
 		StatusUpdate su = new StatusUpdate(player.getObjectId());
 		su.addAttribute(StatusUpdate.CUR_LOAD, player.getCurrentLoad());
-		sendPacket(su);
+		session.send(su);
 		su = null;
 		
-		sendPacket(ActionFailed.STATIC_PACKET);
+		session.send(ActionFailed.STATIC_PACKET);
 	}
 	
-	@Override
-	public String getType()
-	{
-		return _C__C4_REQUESTBUYSEED;
-	}
-	
-	private class Seed
+	private static class Seed
 	{
 		private final int _seedId;
 		private final long _count;

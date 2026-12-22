@@ -32,7 +32,8 @@ import com.l2jfree.gameserver.model.ManorOrderLimits;
 import com.l2jfree.gameserver.model.clan.L2Clan;
 import com.l2jfree.gameserver.model.entity.Castle;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
 /**
  * Format: (ch) dd [ddd]
@@ -48,67 +49,61 @@ import com.l2jfree.gameserver.network.packets.L2ClientPacket;
  * @author l3x
  * 
  */
-public class RequestSetSeed extends L2ClientPacket
+public record RequestSetSeed(int manorId, Seed[] items)
 {
-	private static final String _C__D0_0A_REQUESTSETSEED = "[C] D0:0A RequestSetSeed";
-	
 	private static final int BATCH_LENGTH = 20;
 	
-	private int _manorId;
-	
-	private Seed _items[] = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestSetSeed read(PacketReader in)
 	{
-		_manorId = readD();
-		int count = readD();
+		Seed[] items = null;
+		int manorId = in.readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestSetSeed(manorId, items);
 		}
 		
-		_items = new Seed[count];
+		items = new Seed[count];
 		for (int i = 0; i < count; i++)
 		{
-			int itemId = readD();
-			long sales = readCompQ();
-			long price = readCompQ();
+			int itemId = in.readD();
+			long sales = in.readQ();
+			long price = in.readQ();
 			if (itemId < 1 || sales < 0 || price < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestSetSeed(manorId, items);
 			}
-			_items[i] = new Seed(itemId, sales, price);
+			items[i] = new Seed(itemId, sales, price);
 		}
+		return new RequestSetSeed(manorId, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		
-		if (_items == null || player.getClan() == null)
+		if (items == null || player.getClan() == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		// check player privileges
 		if (!L2Clan.checkPrivileges(player, L2Clan.CP_CS_MANOR_ADMIN))
 		{
-			requestFailed(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
+			session.fail(SystemMessageId.YOU_ARE_NOT_AUTHORIZED_TO_DO_THAT);
 			return;
 		}
 		
 		// check castle owner
-		Castle currentCastle = CastleManager.getInstance().getCastleById(_manorId);
+		Castle currentCastle = CastleManager.getInstance().getCastleById(manorId);
 		if (currentCastle.getOwnerId() != player.getClanId())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -119,42 +114,42 @@ public class RequestSetSeed extends L2ClientPacket
 		
 		if (!(manager instanceof L2CastleChamberlainInstance))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (((L2CastleChamberlainInstance)manager).getCastle() != currentCastle)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (!player.isInsideRadius(manager, INTERACTION_DISTANCE, true, false))
 		{
-			requestFailed(SystemMessageId.TOO_FAR_FROM_NPC);
+			session.fail(SystemMessageId.TOO_FAR_FROM_NPC);
 			return;
 		}
 		
-		List<SeedProduction> seeds = new ArrayList<SeedProduction>(_items.length);
-		for (Seed i : _items)
+		List<SeedProduction> seeds = new ArrayList<SeedProduction>(items.length);
+		for (Seed i : items)
 		{
 			SeedProduction s = i.getSeed();
 			if (s == null)
 			{
-				requestFailed(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
+				session.fail(SystemMessageId.YOU_HAVE_EXCEEDED_QUANTITY_THAT_CAN_BE_INPUTTED);
 				return;
 			}
 			seeds.add(s);
 		}
 		
-		CastleManager.getInstance().getCastleById(_manorId).setSeedProduction(seeds, CastleManorManager.PERIOD_NEXT);
+		CastleManager.getInstance().getCastleById(manorId).setSeedProduction(seeds, CastleManorManager.PERIOD_NEXT);
 		if (Settings.current().alt().manorSaveAllActions())
-			CastleManager.getInstance().getCastleById(_manorId).saveSeedData(CastleManorManager.PERIOD_NEXT);
+			CastleManager.getInstance().getCastleById(manorId).saveSeedData(CastleManorManager.PERIOD_NEXT);
 		
-		sendAF();
+		session.actionFailed();
 	}
 	
-	private class Seed
+	private static class Seed
 	{
 		private final int _itemId;
 		private final long _sales;
@@ -170,7 +165,7 @@ public class RequestSetSeed extends L2ClientPacket
 		public SeedProduction getSeed()
 		{
 			L2Manor manor = L2Manor.getInstance();
-			if (!manor.getSeedsForCastle(_manorId).contains(_itemId))
+			if (!manor.getSeedsForCastle(manorId).contains(_itemId))
 				return null;
 			if (!ManorOrderLimits.allows(_sales, _price, manor.getSeedSaleLimit(_itemId), manor.getSeedBasicPrice(_itemId),
 					MAX_ADENA))
@@ -178,11 +173,5 @@ public class RequestSetSeed extends L2ClientPacket
 			
 			return CastleManorManager.getInstance().getNewSeedProduction(_itemId, _sales, _price, _sales);
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__D0_0A_REQUESTSETSEED;
 	}
 }

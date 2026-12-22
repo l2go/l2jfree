@@ -24,7 +24,8 @@ import com.l2jfree.gameserver.model.TradeList;
 import com.l2jfree.gameserver.model.items.ItemRequest;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.settings.Settings;
 import com.l2jfree.gameserver.util.FloodProtector;
 import com.l2jfree.gameserver.util.FloodProtector.Protected;
@@ -33,79 +34,74 @@ import com.l2jfree.gameserver.util.FloodProtector.Protected;
  * This class ...
  * 
  */
-public class RequestPrivateStoreSell extends L2ClientPacket
+public record RequestPrivateStoreSell(int storePlayerId, ItemRequest[] items)
 {
-	private static final String _C__96_REQUESTPRIVATESTORESELL = "[C] 96 RequestPrivateStoreSell";
-	
 	private static final int BATCH_LENGTH = 28;
 	
-	private int _storePlayerId;
-	private ItemRequest[] _items = null;
-	
-	@Override
-	protected void readImpl()
+	public static RequestPrivateStoreSell read(PacketReader in)
 	{
-		_storePlayerId = readD();
-		int count = readD();
+		ItemRequest[] items = null;
+		int storePlayerId = in.readD();
+		int count = in.readD();
 		if (count <= 0 || count > Settings.current().other().maxItemInPacket()
-				|| count * BATCH_LENGTH != getByteBuffer().remaining())
+				|| count * BATCH_LENGTH != in.getAvaliableBytes())
 		{
-			return;
+			return new RequestPrivateStoreSell(storePlayerId, items);
 		}
-		_items = new ItemRequest[count];
+		items = new ItemRequest[count];
 		
 		for (int i = 0; i < count; i++)
 		{
-			int objectId = readD();
-			int itemId = readD();
-			readH(); //TODO: analyse this
-			readH(); //TODO: analyse this
-			long cnt = readCompQ();
-			long price = readCompQ();
+			int objectId = in.readD();
+			int itemId = in.readD();
+			in.readH(); //TODO: analyse this
+			in.readH(); //TODO: analyse this
+			long cnt = in.readQ();
+			long price = in.readQ();
 			
 			if (objectId < 1 || itemId < 1 || cnt < 1 || price < 0)
 			{
-				_items = null;
-				return;
+				items = null;
+				return new RequestPrivateStoreSell(storePlayerId, items);
 			}
-			_items[i] = new ItemRequest(objectId, itemId, cnt, price);
+			items[i] = new ItemRequest(objectId, itemId, cnt, price);
 		}
+		return new RequestPrivateStoreSell(storePlayerId, items);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getClient().getActiveChar();
+		L2Player player = session.client().getActiveChar();
 		if (player == null)
 			return;
 		else if (!FloodProtector.tryPerformAction(player, Protected.TRANSACTION))
 			return;
 		
-		if (_items == null)
+		if (items == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (Shutdown.isActionDisabled(DisableType.TRANSACTION))
 		{
-			requestFailed(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
+			session.fail(SystemMessageId.FUNCTION_INACCESSIBLE_NOW);
 			return;
 		}
 		
 		L2Object object = null;
 		
 		// Get object from target
-		if (player.getTargetId() == _storePlayerId)
+		if (player.getTargetId() == storePlayerId)
 			object = player.getTarget();
 		
 		// Get object from world
 		if (object == null)
-			object = L2World.getInstance().getPlayer(_storePlayerId);
+			object = L2World.getInstance().getPlayer(storePlayerId);
 		
 		if (!(object instanceof L2Player))
 		{
-			requestFailed(SystemMessageId.TARGET_IS_INCORRECT);
+			session.fail(SystemMessageId.TARGET_IS_INCORRECT);
 			return;
 		}
 		
@@ -113,32 +109,32 @@ public class RequestPrivateStoreSell extends L2ClientPacket
 		
 		if (!player.isInsideRadius(storePlayer, INTERACTION_DISTANCE, true, false))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (storePlayer.getPrivateStoreType() != L2Player.STORE_PRIVATE_BUY)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		TradeList storeList = storePlayer.getBuyList();
 		if (storeList == null)
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
 		if (Settings.current().gm().disableTransaction().forbids(player.getAccessLevel()))
 		{
-			requestFailed(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
+			session.fail(SystemMessageId.ACCOUNT_CANT_TRADE_ITEMS);
 			return;
 		}
 		
-		if (!storeList.privateStoreSell(player, _items))
+		if (!storeList.privateStoreSell(player, items))
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -148,12 +144,6 @@ public class RequestPrivateStoreSell extends L2ClientPacket
 			storePlayer.broadcastUserInfo();
 		}
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__96_REQUESTPRIVATESTORESELL;
+		session.actionFailed();
 	}
 }

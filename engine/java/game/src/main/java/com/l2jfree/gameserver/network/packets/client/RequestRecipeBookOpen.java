@@ -17,46 +17,37 @@ package com.l2jfree.gameserver.network.packets.client;
 import com.l2jfree.gameserver.datatables.RecipeTable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 
-public class RequestRecipeBookOpen extends L2ClientPacket
+/** [C] AC RequestRecipeBookOpen */
+public record RequestRecipeBookOpen(boolean isDwarvenCraft)
 {
-	private static final String _C__AC_REQUESTRECIPEBOOKOPEN = "[C] AC RequestRecipeBookOpen";
-	
-	private boolean _isDwarvenCraft;
-	
 	/**
 	 * packet type id 0xac
 	 * packet format rev656  cd
 	 * @param decrypt
 	 */
-	@Override
-	protected void readImpl()
+	public static RequestRecipeBookOpen read(PacketReader in)
 	{
-		_isDwarvenCraft = (readD() == 0);
+		boolean isDwarvenCraft = (in.readD() == 0);
+		return new RequestRecipeBookOpen(isDwarvenCraft);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Player player = getActiveChar();
+		L2Player player = session.player();
 		if (player == null)
 			return;
 		
 		if (player.getPrivateStoreType() != 0)
 		{
-			requestFailed(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
+			session.fail(SystemMessageId.PRIVATE_STORE_UNDER_WAY);
 			return;
 		}
 		
-		RecipeTable.getInstance().requestBookOpen(player, _isDwarvenCraft);
+		RecipeTable.getInstance().requestBookOpen(player, isDwarvenCraft);
 		
-		sendAF();
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AC_REQUESTRECIPEBOOKOPEN;
+		session.actionFailed();
 	}
 }
