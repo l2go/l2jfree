@@ -42,6 +42,9 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.mockito.exceptions.base.MockitoException;
+import org.mockito.invocation.InvocationOnMock;
+import org.mockito.stubbing.Answer;
 
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.L2Client;
@@ -57,6 +60,9 @@ import com.l2jfree.network.PacketBuffers;
  * A constructor that cannot be built here (it needs a running world) or whose bytes differ between two writes (a clock,
  * a random number) has no golden file, and its packet is listed by the ledger as one without a golden. New cases may be
  * added; a recorded case never changes.
+ * <p>
+ * A packet that reads a domain object is built a second time, as {@code <constructor>.named}, from mocks whose answers
+ * follow from the method name, so that two values written in each other's place change the bytes.
  * <p>
  * A first record is explicit: with a {@code RECORD} marker in {@code golden/} the test writes the cases to
  * {@code target/references/golden/server/} and fails, so the pipeline keeps them as an artifact.
@@ -119,9 +125,13 @@ class ServerPacketBytesTest
 					.sorted((a, b) -> caseName(a).compareTo(caseName(b))).collect(Collectors.toList());
 			for (Constructor<?> constructor : constructors)
 			{
-				String first = write(constructor);
-				if (first != null && first.equals(write(constructor)))
-					cases.put(type.getSimpleName() + "/" + caseName(constructor), first);
+				String key = type.getSimpleName() + "/" + caseName(constructor);
+				String empty = stable(constructor, Mockito.RETURNS_DEEP_STUBS);
+				if (empty != null)
+					cases.put(key, empty);
+				String named = stable(constructor, NAMED);
+				if (named != null && !named.equals(empty))
+					cases.put(key + ".named", named);
 			}
 		}
 		return cases;
@@ -135,18 +145,90 @@ class ServerPacketBytesTest
 				.collect(Collectors.joining("-"));
 	}
 	
+	/** The bytes, when two builds give the same ones. */
+	private static String stable(Constructor<?> constructor, Answer<Object> answer)
+	{
+		String first = write(constructor, answer);
+		return first != null && first.equals(write(constructor, answer)) ? first : null;
+	}
+	
+	/** A number that follows from the method name, the name itself for text, and the same kind of mock further on. */
+	private static final Answer<Object> NAMED = new Answer<>()
+	{
+		@Override
+		public Object answer(InvocationOnMock invocation)
+		{
+			String name = invocation.getMethod().getName();
+			Class<?> type = invocation.getMethod().getReturnType();
+			int number = 1 + Math.floorMod(name.hashCode(), 100);
+			if (type == void.class)
+				return null;
+			if (type == String.class || type == CharSequence.class)
+				return name;
+			if (type.isPrimitive() || type.getPackageName().equals("java.lang") && !type.isArray())
+				return primitive(type, number);
+			if (type.isEnum())
+				return type.getEnumConstants()[number % type.getEnumConstants().length];
+			if (type.isArray())
+				return java.lang.reflect.Array.newInstance(type.getComponentType(), 0);
+			if (type.getPackageName().startsWith("java."))
+				return defaults(invocation);
+			try
+			{
+				return mock(type, this);
+			}
+			catch (MockitoException e)
+			{
+				return null;
+			}
+		}
+	};
+	
+	private static Object defaults(InvocationOnMock invocation)
+	{
+		try
+		{
+			return Mockito.RETURNS_DEFAULTS.answer(invocation);
+		}
+		catch (Throwable e)
+		{
+			return null;
+		}
+	}
+	
+	private static Object primitive(Class<?> type, int number)
+	{
+		if (type == int.class || type == Integer.class)
+			return number;
+		if (type == long.class || type == Long.class)
+			return (long)number;
+		if (type == short.class || type == Short.class)
+			return (short)number;
+		if (type == byte.class || type == Byte.class)
+			return (byte)number;
+		if (type == char.class || type == Character.class)
+			return 'x';
+		if (type == double.class || type == Double.class)
+			return number + 0.5;
+		if (type == float.class || type == Float.class)
+			return number + 0.5f;
+		if (type == boolean.class || type == Boolean.class)
+			return number % 2 == 0;
+		return null;
+	}
+	
 	/** The packet written through the constructor, or null when it cannot be built or written here. */
-	private static String write(Constructor<?> constructor)
+	private static String write(Constructor<?> constructor, Answer<Object> answer)
 	{
 		try
 		{
 			Object[] arguments = new Object[constructor.getParameterCount()];
 			Type[] generic = constructor.getGenericParameterTypes();
 			for (int i = 0; i < arguments.length; i++)
-				arguments[i] = value(constructor.getParameterTypes()[i], generic[i], i);
+				arguments[i] = value(constructor.getParameterTypes()[i], generic[i], i, answer);
 			L2ServerPacket packet = (L2ServerPacket)constructor.newInstance(arguments);
 			
-			L2Player player = mock(L2Player.class, Mockito.RETURNS_DEEP_STUBS);
+			L2Player player = mock(L2Player.class, answer);
 			L2Client client = mock(L2Client.class);
 			when(client.getActiveChar()).thenReturn(player);
 			byte[] bytes = PacketBuffers.written(buffer -> packet.writeImpl(client, player));
@@ -159,7 +241,7 @@ class ServerPacketBytesTest
 	}
 	
 	/** A fixed value for a parameter: the same on every run, different for each position. */
-	private static Object value(Class<?> type, Type generic, int index)
+	private static Object value(Class<?> type, Type generic, int index, Answer<Object> answer)
 	{
 		int number = 10 + index;
 		if (type == int.class || type == Integer.class)
@@ -187,12 +269,12 @@ class ServerPacketBytesTest
 			Class<?> component = type.getComponentType();
 			Object array = java.lang.reflect.Array.newInstance(component, 2);
 			for (int i = 0; i < 2; i++)
-				java.lang.reflect.Array.set(array, i, value(component, component, index + i));
+				java.lang.reflect.Array.set(array, i, value(component, component, index + i, answer));
 			return array;
 		}
 		if (Collection.class.isAssignableFrom(type))
 		{
-			Object element = element(generic, index);
+			Object element = element(generic, index, answer);
 			if (element == null)
 				return type.isAssignableFrom(Set.class) ? Set.of() : List.of();
 			return type.isAssignableFrom(Set.class) ? Set.of(element) : new ArrayList<>(List.of(element));
@@ -200,17 +282,17 @@ class ServerPacketBytesTest
 		if (Map.class.isAssignableFrom(type))
 			return new TreeMap<>();
 		if (type.isInterface() || !Modifier.isFinal(type.getModifiers()))
-			return mock(type, Mockito.RETURNS_DEEP_STUBS);
+			return mock(type, answer);
 		return null;
 	}
 	
-	private static Object element(Type generic, int index)
+	private static Object element(Type generic, int index, Answer<Object> answer)
 	{
 		if (generic instanceof ParameterizedType parameterized && parameterized.getActualTypeArguments().length == 1)
 		{
 			Type argument = parameterized.getActualTypeArguments()[0];
 			if (argument instanceof Class<?> type)
-				return value(type, type, index);
+				return value(type, type, index, answer);
 			if (argument instanceof GenericArrayType)
 				return null;
 		}
