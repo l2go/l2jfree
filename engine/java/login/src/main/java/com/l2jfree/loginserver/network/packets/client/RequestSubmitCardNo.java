@@ -14,11 +14,11 @@
  */
 package com.l2jfree.loginserver.network.packets.client;
 
+import java.nio.ByteBuffer;
 import java.nio.BufferOverflowException;
 
 import com.l2jfree.loginserver.LoginConfig;
 import com.l2jfree.loginserver.network.L2Client;
-import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.LoginOk;
 import com.l2jfree.loginserver.network.packets.server.ServerList;
@@ -28,39 +28,31 @@ import com.l2jfree.loginserver.network.packets.server.ServerList;
  * a anti-emulator measure.
  * @author savormix
  */
-public class RequestSubmitCardNo extends L2ClientPacket
+public record RequestSubmitCardNo(byte[] raw)
 {
+	public static final int MINIMUM_LENGTH = 151;
+	
 	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(RequestSubmitCardNo.class);
 	
-	// One packet, one body. A static buffer would let another login overwrite the card being checked.
-	private final byte[] _raw = new byte[151];
-	
-	@Override
-	protected int getMinimumLength()
+	public static RequestSubmitCardNo read(ByteBuffer in)
 	{
-		return 151;
-	}
-	
-	@Override
-	public void readImpl()
-	{
-		// always 151 bytes, despite what the input is
-		if (getAvaliableBytes() != 151)
+		if (in.remaining() != 151)
 			throw new BufferOverflowException();
 		
-		readB(_raw); // to consume the buffers content
+		final byte[] raw = new byte[151];
+		in.get(raw);
+		return new RequestSubmitCardNo(raw);
 	}
 	
-	@Override
-	public void runImpl()
+	public void handle(L2Client client)
 	{
 		/* This definetly shouldn't be used, since it isn't a RSA crypted block
 		byte[] decrypted = null;
 		try
 		{
 			Cipher rsaCipher = Cipher.getInstance("RSA/ECB/nopadding");
-			rsaCipher.init(Cipher.DECRYPT_MODE, getClient().getRSAPrivateKey());
-			decrypted = rsaCipher.doFinal(_raw, 0x00, 0x80);
+			rsaCipher.init(Cipher.DECRYPT_MODE, client.getRSAPrivateKey());
+			decrypted = rsaCipher.doFinal(raw, 0x00, 0x80);
 		}
 		catch (GeneralSecurityException e)
 		{
@@ -69,7 +61,6 @@ public class RequestSubmitCardNo extends L2ClientPacket
 		}
 		LOG.debug(HexUtil.printData(decrypted));
 		*/
-		L2Client client = getClient();
 		// The body is not decrypted. Only an exact match of SecurityCardID is accepted, and a
 		// blank id matches nothing, so an enabled check no longer lets every 151-byte packet through.
 		if (!submittedCardMatches(LoginConfig.SECURITY_CARD_ID))
@@ -84,24 +75,23 @@ public class RequestSubmitCardNo extends L2ClientPacket
 			client.sendPacket(new ServerList(client));
 	}
 	
-	/** The configured id, with ASCII NUL and spaces stripped from both ends of the body. */
 	private boolean submittedCardMatches(String expected)
 	{
 		if (expected == null || expected.isEmpty())
 			return false;
 		
 		int start = 0;
-		int end = _raw.length;
-		while (start < end && (_raw[start] == 0 || _raw[start] == ' '))
+		int end = raw.length;
+		while (start < end && (raw[start] == 0 || raw[start] == ' '))
 			start++;
-		while (end > start && (_raw[end - 1] == 0 || _raw[end - 1] == ' '))
+		while (end > start && (raw[end - 1] == 0 || raw[end - 1] == ' '))
 			end--;
 		if (end - start != expected.length())
 			return false;
 		
 		for (int i = 0; i < expected.length(); i++)
 		{
-			if (_raw[start + i] != expected.charAt(i))
+			if (raw[start + i] != expected.charAt(i))
 				return false;
 		}
 		return true;

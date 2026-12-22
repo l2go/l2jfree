@@ -14,9 +14,11 @@
  */
 package com.l2jfree.loginserver.network.packets.client;
 
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+
 import com.l2jfree.loginserver.network.L2Client;
 import com.l2jfree.loginserver.network.L2Client.LoginClientState;
-import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.GGAuth;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 
@@ -24,47 +26,23 @@ import com.l2jfree.loginserver.network.packets.server.LoginFail;
  * Considering the fact that GG packets were never understood, there's
  * no reason to hope they will be.
  */
-public class AuthGameGuard extends L2ClientPacket
+public record AuthGameGuard(int sessionId)
 {
-	private int _sessionId;
+	public static final int MINIMUM_LENGTH = 20;
 	
-	public int getSessionId()
+	public static AuthGameGuard read(ByteBuffer in)
 	{
-		return _sessionId;
-	}
-	
-	@Override
-	protected int getMinimumLength()
-	{
-		return 20;
-	}
-	
-	/**
-	 * @see com.l2jfree.loginserver.network.packets.L2ClientPacket#readImpl()
-	 */
-	@Override
-	protected void readImpl()
-	{
-		_sessionId = readD();
+		final int sessionId = in.getInt();
 		
-		/* 19 null bytes, 1 byte, 3 bytes, rest - null bytes
-		 * 3 bytes will match with RequestAuthLogin first three bytes
-		 * and the randomly deviated 1 byte will be as 4th byte in RAL
-		byte[] b = new byte[35];
-		readB(b);
-		_log.info("AGG: " + HexUtil.printData(b));
-		*/
-		skip(35);
+		// 35 bytes nobody has understood: nulls, one byte, three bytes that match the first of RequestAuthLogin's tail
+		skip(in, 35);
+		
+		return new AuthGameGuard(sessionId);
 	}
 	
-	/**
-	 * @see com.l2jfree.network.ReceivablePacket#run()
-	 */
-	@Override
-	public void runImpl()
+	public void handle(L2Client client)
 	{
-		L2Client client = getClient();
-		if (_sessionId == client.getSessionId())
+		if (sessionId == client.getSessionId())
 		{
 			client.setState(LoginClientState.AUTHED_GG);
 			client.sendPacket(new GGAuth(client.getSessionId()));
@@ -73,5 +51,13 @@ public class AuthGameGuard extends L2ClientPacket
 		{
 			client.closeLogin(LoginFail.REASON_IGNORE);
 		}
+	}
+	
+	private static void skip(ByteBuffer in, int bytes)
+	{
+		if (in.remaining() < bytes)
+			throw new BufferUnderflowException();
+		
+		in.position(in.position() + bytes);
 	}
 }

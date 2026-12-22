@@ -14,11 +14,13 @@
  */
 package com.l2jfree.loginserver.network.packets.client;
 
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.loginserver.LoginConfig;
 import com.l2jfree.loginserver.network.L2Client;
-import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.PlayOk;
 import com.l2jfree.loginserver.admission.WorldAdmission;
@@ -29,65 +31,24 @@ import com.l2jfree.loginserver.admission.WorldAdmission;
  * d: second part of session id
  * c: server ID
  */
-public class RequestServerLogin extends L2ClientPacket
+public record RequestServerLogin(int sessionKey1, int sessionKey2, int serverId)
 {
-	private int _skey1;
-	private int _skey2;
-	private int _serverId;
+	public static final int MINIMUM_LENGTH = 9;
 	
-	/**
-	 * @return
-	 */
-	public int getSessionKey1()
+	public static RequestServerLogin read(ByteBuffer in)
 	{
-		return _skey1;
+		final int sessionKey1 = in.getInt();
+		final int sessionKey2 = in.getInt();
+		final int serverId = in.get() & 0xFF;
+		
+		// 22 bytes of unknown meaning, partly the same as the tail of RequestServerList
+		skip(in, 22);
+		
+		return new RequestServerLogin(sessionKey1, sessionKey2, serverId);
 	}
 	
-	/**
-	 * @return
-	 */
-	public int getSessionKey2()
+	public void handle(L2Client client)
 	{
-		return _skey2;
-	}
-	
-	/**
-	 * @return
-	 */
-	public int getServerID()
-	{
-		return _serverId;
-	}
-	
-	@Override
-	protected int getMinimumLength()
-	{
-		return 9;
-	}
-	
-	@Override
-	public void readImpl()
-	{
-		_skey1 = readD();
-		_skey2 = readD();
-		_serverId = readC();
-		/* 6 null bytes, 1 byte, 1 byte, 2 bytes, rest - null bytes
-		 * 2 bytes will match with respective RequestServerList bytes, the 1 & 1 byte
-		 * will both be randomly deviated.
-		byte[] b = new byte[22];
-		readB(b);
-		_log.info("RSLog: " + HexUtil.printData(b));
-		*/
-		skip(22);
-	}
-	
-	/**
-	 * @see com.l2jfree.network.ReceivablePacket#run()
-	 */
-	@Override
-	public void runImpl()
-	{
-		L2Client client = getClient();
 		SessionKey sk = client.getSessionKey();
 		
 		if (LoginConfig.SECURITY_CARD_LOGIN && !client.isCardAuthed())
@@ -96,10 +57,10 @@ public class RequestServerLogin extends L2ClientPacket
 			return;
 		}
 		
-		if (!LoginConfig.SHOW_LICENCE || client.hasLoginPair(_skey1, _skey2))
+		if (!LoginConfig.SHOW_LICENCE || client.hasLoginPair(sessionKey1, sessionKey2))
 		{
 			WorldPort world = client.logins().world();
-			boolean chosenWorldExists = world != null && world.status().serverId() == _serverId;
+			boolean chosenWorldExists = world != null && world.status().serverId() == serverId;
 			if (chosenWorldExists)
 			{
 				// make sure the world handles the info packet
@@ -115,7 +76,7 @@ public class RequestServerLogin extends L2ClientPacket
 				{
 					client.setJoinedGS(true);
 					client.sendPacket(new PlayOk(sk));
-					client.logins().setAccountLastServerId(client.getAccount(), _serverId);
+					client.logins().setAccountLastServerId(client.getAccount(), serverId);
 				}
 				case WorldAdmission.Full full -> client.closeLoginGame(LoginFail.REASON_TOO_HIGH_TRAFFIC);
 				case WorldAdmission.UnderMaintenance maintenance ->
@@ -127,5 +88,13 @@ public class RequestServerLogin extends L2ClientPacket
 		{
 			client.closeLoginGame(LoginFail.REASON_ACCESS_FAILED_TRY_AGAIN);
 		}
+	}
+	
+	private static void skip(ByteBuffer in, int bytes)
+	{
+		if (in.remaining() < bytes)
+			throw new BufferUnderflowException();
+		
+		in.position(in.position() + bytes);
 	}
 }

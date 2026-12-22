@@ -14,9 +14,11 @@
  */
 package com.l2jfree.loginserver.network.packets.client;
 
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+
 import com.l2jfree.loginserver.LoginConfig;
 import com.l2jfree.loginserver.network.L2Client;
-import com.l2jfree.loginserver.network.packets.L2ClientPacket;
 import com.l2jfree.loginserver.network.packets.server.LoginFail;
 import com.l2jfree.loginserver.network.packets.server.ServerList;
 
@@ -26,61 +28,40 @@ import com.l2jfree.loginserver.network.packets.server.ServerList;
  * d: second part of session id
  * c: ?
  */
-public class RequestServerList extends L2ClientPacket
+public record RequestServerList(int sessionKey1, int sessionKey2)
 {
-	private int _skey1;
-	private int _skey2;
+	public static final int MINIMUM_LENGTH = 8;
 	
-	public int getSessionKey1()
+	public static RequestServerList read(ByteBuffer in)
 	{
-		return _skey1;
-	}
-	
-	public int getSessionKey2()
-	{
-		return _skey2;
-	}
-	
-	@Override
-	protected int getMinimumLength()
-	{
-		return 8;
-	}
-	
-	@Override
-	public void readImpl()
-	{
-		_skey1 = readD(); // loginOk 1
-		_skey2 = readD(); // loginOk 2
+		final int sessionKey1 = in.getInt();
+		final int sessionKey2 = in.getInt();
 		
-		// the byte equal to 4 must be related to _serverId in RSLog
-		/* A byte equal to 4, 6 null bytes, 1 byte, 1 byte, 2 bytes, rest - null bytes
-		 * 2 bytes will match with respective RequestServerLogin bytes, the 1 & 1 byte
-		 * will both be randomly deviated. Also, since RSLog doesn't start with byte=4,
-		 * there is a shift by one byte to the left.
-		byte[] b = new byte[23];
-		readB(b);
-		_log.info("RSLi: " + HexUtil.printData(b));
-		*/
-		skip(23);
+		// 23 bytes of unknown meaning: nulls, a byte equal to 4, then bytes that partly match RequestServerLogin's tail
+		skip(in, 23);
+		
+		return new RequestServerList(sessionKey1, sessionKey2);
 	}
 	
-	/**
-	 * @see com.l2jfree.network.ReceivablePacket#run()
-	 */
-	@Override
-	public void runImpl()
+	public void handle(L2Client client)
 	{
-		L2Client client = getClient();
 		if (LoginConfig.SECURITY_CARD_LOGIN && !client.isCardAuthed())
 		{
 			client.closeLogin(LoginFail.REASON_IGNORE);
 			return;
 		}
 		
-		if (client.hasLoginPair(_skey1, _skey2))
+		if (client.hasLoginPair(sessionKey1, sessionKey2))
 			client.sendPacket(new ServerList(client));
 		else
 			client.closeLogin(LoginFail.REASON_ACCESS_FAILED_TRY_AGAIN);
+	}
+	
+	private static void skip(ByteBuffer in, int bytes)
+	{
+		if (in.remaining() < bytes)
+			throw new BufferUnderflowException();
+		
+		in.position(in.position() + bytes);
 	}
 }
