@@ -231,7 +231,7 @@ public abstract class L2Effect implements FuncOwner, Runnable
 	}
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final FIFORunnableQueue<Runnable> EFFECT_QUEUE = new FIFORunnableQueue<Runnable>() {};
 	}

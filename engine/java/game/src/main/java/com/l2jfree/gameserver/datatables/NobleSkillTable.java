@@ -33,7 +33,7 @@ public final class NobleSkillTable
 	private static final int[] NOBLE_SKILL_IDS = { 325, 326, 327, 1323, 1324, 1325, 1326, 1327 };
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final ArrayList<L2Skill> _nobleSkills = new ArrayList<L2Skill>();
 		

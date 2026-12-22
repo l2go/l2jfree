@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
@@ -36,15 +37,24 @@ public final class L2UrnInstance extends L2NpcInstance
 		super(objectId, template);
 	}
 	
-	protected static int _ingredient1;
-	protected static int _ingCount1;
-	protected static int _ingredient2;
-	protected static int _ingCount2;
-	protected static int _product;
-	protected static int _prodCount;
-	protected static int _mixTemp;
-	protected static int mixChance;
-	protected static int tempChance;
+	/** What one world holds of this class. */
+	static final class State
+	{
+		int _ingredient1;
+		int _ingCount1;
+		int _ingredient2;
+		int _ingCount2;
+		int _product;
+		int _prodCount;
+		int _mixTemp;
+		int mixChance;
+		int tempChance;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	@Override
 	public void onAction(L2Player player)
@@ -313,10 +323,10 @@ public final class L2UrnInstance extends L2NpcInstance
 		else if (mixFail > 40)
 			mixFail = 40;
 		
-		mixChance = (WorldRandom.current().get(100));
-		tempChance = (100 - (mixTemperature * mixFail));
+		worldState().mixChance = (WorldRandom.current().get(100));
+		worldState().tempChance = (100 - (mixTemperature * mixFail));
 		
-		return (mixChance < tempChance);
+		return (worldState().mixChance < worldState().tempChance);
 	}
 	
 	public void showSuccessWindow(L2Player player, boolean urnLvl, String prodName3, int prodNum3)

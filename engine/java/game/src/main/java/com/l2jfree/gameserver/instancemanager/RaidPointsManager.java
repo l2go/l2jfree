@@ -39,7 +39,7 @@ public final class RaidPointsManager
 	private static final Logger _log = LoggerFactory.getLogger(RaidPointsManager.class);
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final Map<Integer, Map<Integer, Integer>> _list = new ConcurrentHashMap<Integer, Map<Integer, Integer>>();
 	}

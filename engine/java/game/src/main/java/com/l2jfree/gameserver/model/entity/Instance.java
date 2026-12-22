@@ -70,7 +70,7 @@ public class Instance
 	}
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final Map<String, InstanceFactory> _factories = new HashMap<String, InstanceFactory>();
 	}

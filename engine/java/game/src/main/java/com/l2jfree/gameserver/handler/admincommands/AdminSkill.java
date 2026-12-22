@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.StringTokenizer;
 
 import org.slf4j.Logger;
@@ -58,7 +59,16 @@ public class AdminSkill implements IAdminCommandHandler
 			// L2JFREE
 			"admin_cast_skill", "admin_give_full_skills" };
 	
-	private static L2Skill[] adminSkills;
+	/** What one world holds of this class. */
+	static final class State
+	{
+		L2Skill[] adminSkills;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
@@ -324,8 +334,8 @@ public class AdminSkill implements IAdminCommandHandler
 		else
 		{
 			L2Skill[] skills = player.getAllSkills();
-			adminSkills = activeChar.getAllSkills();
-			for (L2Skill element : adminSkills)
+			worldState().adminSkills = activeChar.getAllSkills();
+			for (L2Skill element : worldState().adminSkills)
 				activeChar.removeSkill(element);
 			for (L2Skill element : skills)
 				activeChar.addSkill(element, true);
@@ -337,7 +347,7 @@ public class AdminSkill implements IAdminCommandHandler
 	
 	private void adminResetSkills(L2Player activeChar)
 	{
-		if (adminSkills == null)
+		if (worldState().adminSkills == null)
 		{
 			activeChar.sendMessage("You must get the skills of someone in order to do this.");
 		}
@@ -346,10 +356,10 @@ public class AdminSkill implements IAdminCommandHandler
 			L2Skill[] skills = activeChar.getAllSkills();
 			for (L2Skill skill : skills)
 				activeChar.removeSkill(skill);
-			for (L2Skill skill : adminSkills)
+			for (L2Skill skill : worldState().adminSkills)
 				activeChar.addSkill(skill, true);
 			activeChar.sendMessage("You now have all your skills back.");
-			adminSkills = null;
+			worldState().adminSkills = null;
 			activeChar.sendSkillList();
 		}
 		showMainPage(activeChar);

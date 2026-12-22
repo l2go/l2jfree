@@ -35,7 +35,7 @@ public final class GmListTable
 {
 	private static final Logger _log = LoggerFactory.getLogger(GmListTable.class);
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final Map<L2Player, Boolean> _allGms = new ConcurrentHashMap<L2Player, Boolean>();
 	}

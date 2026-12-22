@@ -145,7 +145,7 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 	}
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final HashMap<String, FactionAggressionNotificationQueue> _queues =
 				new HashMap<String, FactionAggressionNotificationQueue>();

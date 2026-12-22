@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.StringTokenizer;
 
@@ -28,8 +29,17 @@ import com.l2jfree.gameserver.handler.IAdminCommandHandler;
 
 public class AdminVitality implements IAdminCommandHandler
 {
-	private static int level = 0;
-	private static int vitality = 0;
+	/** What one world holds of this class. */
+	static final class State
+	{
+		int level = 0;
+		int vitality = 0;
+	}
+	
+	static State worldState()
+	{
+		return WorldServices.current().get(State.class, State::new);
+	}
 	
 	private static final String[] ADMIN_COMMANDS = { "admin_set_vitality", "admin_set_vitality_level",
 			"admin_full_vitality", "admin_empty_vitality", "admin_get_vitality" };
@@ -52,34 +62,34 @@ public class AdminVitality implements IAdminCommandHandler
 			{
 				try
 				{
-					vitality = Integer.parseInt(st.nextToken());
+					worldState().vitality = Integer.parseInt(st.nextToken());
 				}
 				catch (Exception e)
 				{
-					activeChar.sendMessage("Incorrect vitality");
+					activeChar.sendMessage("Incorrect worldState().vitality");
 				}
 				
-				target.setVitalityPoints(vitality, true);
-				target.sendMessage("Admin set your Vitality points to " + vitality);
+				target.setVitalityPoints(worldState().vitality, true);
+				target.sendMessage("Admin set your Vitality points to " + worldState().vitality);
 			}
 			else if (cmd.equals("admin_set_vitality_level"))
 			{
 				try
 				{
-					level = Integer.parseInt(st.nextToken());
+					worldState().level = Integer.parseInt(st.nextToken());
 				}
 				catch (Exception e)
 				{
-					activeChar.sendMessage("Incorrect vitality level (0-4)");
+					activeChar.sendMessage("Incorrect worldState().vitality worldState().level (0-4)");
 				}
 				
-				if (level >= 0 && level <= 4)
+				if (worldState().level >= 0 && worldState().level <= 4)
 				{
-					target.setVitalityPoints(PlayerStat.VITALITY_LEVELS[level], true);
-					target.sendMessage("Admin set your Vitality level to " + level);
+					target.setVitalityPoints(PlayerStat.VITALITY_LEVELS[worldState().level], true);
+					target.sendMessage("Admin set your Vitality worldState().level to " + worldState().level);
 				}
 				else
-					activeChar.sendMessage("Incorrect vitality level (0-4)");
+					activeChar.sendMessage("Incorrect worldState().vitality worldState().level (0-4)");
 			}
 			else if (cmd.equals("admin_full_vitality"))
 			{
@@ -96,7 +106,7 @@ public class AdminVitality implements IAdminCommandHandler
 				//int playerVitalityLevel = target.getVitalityLevel();
 				double playerVitalityPoints = target.getVitalityPoints();
 				
-				activeChar.sendMessage("Player vitality points: " + playerVitalityPoints);
+				activeChar.sendMessage("Player worldState().vitality points: " + playerVitalityPoints);
 			}
 			return true;
 		}

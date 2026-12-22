@@ -87,7 +87,7 @@ public class Quest extends ManagedScript
 	
 	/** HashMap containing events from String value of the event */
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final Map<String, List<QuestTimer>> _allEventTimers =
 				new ConcurrentHashMap<String, List<QuestTimer>>();

@@ -337,7 +337,7 @@ class OlympiadManager implements Runnable
 		_olympiadInstances.clear();
 		Olympiad.clearRegistered();
 		
-		OlympiadGame._battleStarted = false;
+		OlympiadGame.worldState()._battleStarted = false;
 	}
 	
 	protected OlympiadGame getOlympiadGame(int index)

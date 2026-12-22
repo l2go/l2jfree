@@ -33,7 +33,7 @@ public final class HeroSkillTable
 	private static final int[] HERO_SKILL_IDS = { 395, 396, 1374, 1375, 1376 };
 	
 	/** What one world holds of this class. */
-	private static final class State
+	static final class State
 	{
 		final ArrayList<L2Skill> _heroSkills = new ArrayList<L2Skill>();
 		

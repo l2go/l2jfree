@@ -26,8 +26,11 @@ import com.l2jfree.gameserver.settings.Settings;
  */
 public final class SubClass
 {
-	private static final byte _maxLevel = Settings.current().alt().maxSubclassLevel() < Experience.MAX_LEVEL
+	private static byte maxLevel()
+	{
+		return Settings.current().alt().maxSubclassLevel() < Experience.MAX_LEVEL
 			? Settings.current().alt().maxSubclassLevel() : Experience.MAX_LEVEL - 1;
+	}
 	
 	private ClassId _class;
 	private long _exp = Experience.LEVEL[40];
@@ -94,8 +97,8 @@ public final class SubClass
 	
 	public void setExp(long expValue)
 	{
-		if (expValue > (Experience.LEVEL[_maxLevel + 1] - 1))
-			expValue = (Experience.LEVEL[_maxLevel + 1] - 1);
+		if (expValue > (Experience.LEVEL[maxLevel() + 1] - 1))
+			expValue = (Experience.LEVEL[maxLevel() + 1] - 1);
 		
 		_exp = expValue;
 	}
@@ -112,8 +115,8 @@ public final class SubClass
 	
 	public void setLevel(byte levelValue)
 	{
-		if (levelValue > _maxLevel)
-			levelValue = _maxLevel;
+		if (levelValue > maxLevel())
+			levelValue = maxLevel();
 		else if (levelValue < 40)
 			levelValue = 40;
 		
@@ -122,7 +125,7 @@ public final class SubClass
 	
 	public void incLevel()
 	{
-		if (getLevel() == _maxLevel)
+		if (getLevel() == maxLevel())
 			return;
 		
 		_level++;

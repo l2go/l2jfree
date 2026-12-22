@@ -56,11 +56,11 @@ public final class TowerOfNaiaInstance extends Instance
 	
 	public void prepareRoom()
 	{
-		if (_currentRoomId >= TowerOfNaiaManager.ROOMS.size() - 1)
+		if (_currentRoomId >= TowerOfNaiaManager.worldState().ROOMS.size() - 1)
 			return;
 		
 		_currentRoomId++;
-		TowerOfNaiaManager.ROOMS.get(_currentRoomId).prepare(getId());
+		TowerOfNaiaManager.worldState().ROOMS.get(_currentRoomId).prepare(getId());
 	}
 	
 	public void startRoomInvasion()
@@ -77,16 +77,16 @@ public final class TowerOfNaiaInstance extends Instance
 			removeNpc(npc);
 			npc.deleteMe();
 		}
-		TowerOfNaiaManager.ROOMS.get(_currentRoomId).start(getId());
+		TowerOfNaiaManager.worldState().ROOMS.get(_currentRoomId).start(getId());
 		setDuration(Settings.current().alt().naiaRoomDuration() * 60000);
 	}
 	
 	public void finishRoomInvasion()
 	{
 		setDuration(-1);
-		TowerOfNaiaManager.ROOMS.get(_currentRoomId).finish(getId());
+		TowerOfNaiaManager.worldState().ROOMS.get(_currentRoomId).finish(getId());
 		
-		if (_currentRoomId == TowerOfNaiaManager.ROOMS.size() - 1)
+		if (_currentRoomId == TowerOfNaiaManager.worldState().ROOMS.size() - 1)
 		{
 			for (Integer objectId : getPlayers())
 			{
@@ -95,7 +95,7 @@ public final class TowerOfNaiaInstance extends Instance
 					player.setInstanceId(0);
 			}
 			TowerOfNaiaManager.getInstance().finishInstance(getId());
-			TowerOfNaiaManager.ROOMS.get(_currentRoomId).finish(0);
+			TowerOfNaiaManager.worldState().ROOMS.get(_currentRoomId).finish(0);
 		}
 		else
 			prepareRoom();
