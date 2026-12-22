@@ -2,10 +2,10 @@
 # by Vashts6583
 # Please pardon the sloppiness of the code and the poor naming standards of my .htm files
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.gameobjects.base import Race
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import Race
 
 qn = "236_SeedsOfChaos"
 

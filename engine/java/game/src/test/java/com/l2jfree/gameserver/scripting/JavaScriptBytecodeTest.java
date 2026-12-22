@@ -66,7 +66,7 @@ class JavaScriptBytecodeTest
 		File previousRoot = Settings.current().server().datapackRoot();
 		if (previousRoot == null)
 			publishRoot(Files.createTempDirectory("l2jfree-script-list").toFile());
-		File script = new File(L2ScriptEngineManager.SCRIPT_FOLDER, "MissingBytecode.java");
+		File script = new File(L2ScriptEngineManager.scriptFolder(), "MissingBytecode.java");
 		File errorLog = new File(script.getParentFile(), script.getName() + ".error.log");
 		try
 		{

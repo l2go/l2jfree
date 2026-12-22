@@ -1,12 +1,12 @@
 # Author: Psycho(killer1888) / L2jFree
 import sys
-from com.l2jfree.gameserver.gameobjects.ai 						import CtrlIntention
-from com.l2jfree.gameserver.instancemanager.hellbound       import HellboundManager
-from com.l2jfree.gameserver.network.packets.server 	import NpcSay
-from com.l2jfree.gameserver.model.quest 			import State
-from com.l2jfree.gameserver.model.quest 			import QuestState
-from com.l2jfree.gameserver.model.quest.jython 		import QuestJython as JQuest
-from com.l2jfree.gameserver.gameobjects.instance    import L2MonsterInstance
+from l2api import CtrlIntention
+from l2api import HellboundManager
+from l2api import NpcSay
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import L2MonsterInstance
 
 debug = False
 

@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.ScheduledFuture;
 
@@ -718,7 +720,7 @@ public class L2DoorInstance extends L2Creature
 			return false;
 		
 		if (isEnemy())
-			broadcastPacket(SystemMessageId.CASTLE_GATE_BROKEN_DOWN.getSystemMessage());
+			WorldEvents.current().publish(new WorldEvent.CastleGateBroken(this));
 		
 		GeoData.getInstance().setDoorGeodataOpen(this, true);
 		

@@ -2,9 +2,9 @@
 # this script is part of the Official L2J Datapack Project.
 # Visit http://forum.l2jdp.com for more details.
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "142_FallenAngelRequestOfDawn"
 

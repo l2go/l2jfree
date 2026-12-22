@@ -64,11 +64,10 @@ public final class L2ScriptEngineManager
 {
 	private static final Logger _log = LoggerFactory.getLogger(L2ScriptEngineManager.class);
 	
-	public final static File SCRIPT_FOLDER;
-	
-	static
+	/** Where the scripts of this world are. */
+	public static File scriptFolder()
 	{
-		SCRIPT_FOLDER = new File(Settings.current().server().datapackRoot().getAbsolutePath(), "data/scripts");
+		return new File(Settings.current().server().datapackRoot().getAbsolutePath(), "data/scripts");
 	}
 	
 	public static L2ScriptEngineManager getInstance()
@@ -156,7 +155,7 @@ public final class L2ScriptEngineManager
 		// java class path
 		
 		// Jython sys.path
-		String dataPackDirForwardSlashes = SCRIPT_FOLDER.getPath().replaceAll("\\\\", "/");
+		String dataPackDirForwardSlashes = scriptFolder().getPath().replaceAll("\\\\", "/");
 		String configScript = "import sys;sys.path.insert(0,'" + dataPackDirForwardSlashes + "');";
 		try
 		{
@@ -210,7 +209,7 @@ public final class L2ScriptEngineManager
 						line = line.substring(0, line.length() - 2);
 					}
 					
-					file = new File(SCRIPT_FOLDER, line);
+					file = new File(scriptFolder(), line);
 					
 					if (file.isDirectory() && parts[0].endsWith("/**"))
 					{
@@ -330,7 +329,7 @@ public final class L2ScriptEngineManager
 	{
 		if (USE_COMPILED_CACHE)
 		{
-			File file = new File(SCRIPT_FOLDER, "CompiledScripts.cache");
+			File file = new File(scriptFolder(), "CompiledScripts.cache");
 			if (file.isFile())
 			{
 				ObjectInputStream ois = null;
@@ -439,7 +438,7 @@ public final class L2ScriptEngineManager
 					ScriptContext.ENGINE_SCOPE);
 			context.setAttribute(ScriptEngine.FILENAME, file.getName(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("classpath", getScriptClassPath(), ScriptContext.ENGINE_SCOPE);
-			context.setAttribute("sourcepath", SCRIPT_FOLDER.getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
+			context.setAttribute("sourcepath", scriptFolder().getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("parentLoader", ClassLoader.getSystemClassLoader(), ScriptContext.ENGINE_SCOPE);
 			
 			ScriptContext ctx = engine.getContext();
@@ -467,7 +466,7 @@ public final class L2ScriptEngineManager
 					ScriptContext.ENGINE_SCOPE);
 			context.setAttribute(ScriptEngine.FILENAME, file.getName(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("classpath", getScriptClassPath(), ScriptContext.ENGINE_SCOPE);
-			context.setAttribute("sourcepath", SCRIPT_FOLDER.getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
+			context.setAttribute("sourcepath", scriptFolder().getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("parentLoader", ClassLoader.getSystemClassLoader(), ScriptContext.ENGINE_SCOPE);
 			try
 			{
@@ -508,7 +507,7 @@ public final class L2ScriptEngineManager
 		{
 			return false;
 		}
-		File classFile = new File(SCRIPT_FOLDER, className.replace('.', File.separatorChar) + ".class");
+		File classFile = new File(scriptFolder(), className.replace('.', File.separatorChar) + ".class");
 		return classFile.isFile();
 	}
 
@@ -544,7 +543,7 @@ public final class L2ScriptEngineManager
 			context.setAttribute("mainClass", className, ScriptContext.ENGINE_SCOPE);
 			context.setAttribute(ScriptEngine.FILENAME, file.getName(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("classpath", getScriptClassPath(), ScriptContext.ENGINE_SCOPE);
-			context.setAttribute("sourcepath", SCRIPT_FOLDER.getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
+			context.setAttribute("sourcepath", scriptFolder().getAbsolutePath(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("parentLoader", ClassLoader.getSystemClassLoader(), ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("context", context, ScriptContext.ENGINE_SCOPE);
 			context.setAttribute("arguments", new String[0], ScriptContext.ENGINE_SCOPE);
@@ -590,7 +589,7 @@ public final class L2ScriptEngineManager
 				loader = _packagedJavaScriptLoader;
 				if (loader == null)
 				{
-					URL scriptRoot = SCRIPT_FOLDER.toURI().toURL();
+					URL scriptRoot = scriptFolder().toURI().toURL();
 					loader = new URLClassLoader(new URL[] { scriptRoot }, ClassLoader.getSystemClassLoader());
 					_packagedJavaScriptLoader = loader;
 				}
@@ -602,7 +601,7 @@ public final class L2ScriptEngineManager
 	public static String getClassForFile(File script)
 	{
 		String path = script.getAbsolutePath();
-		String scpPath = SCRIPT_FOLDER.getAbsolutePath();
+		String scpPath = scriptFolder().getAbsolutePath();
 		if (path.startsWith(scpPath))
 		{
 			int idx = path.lastIndexOf('.');
@@ -614,7 +613,7 @@ public final class L2ScriptEngineManager
 	private static String getScriptClassPath()
 	{
 		String runtimeClassPath = System.getProperty("java.class.path", "");
-		String scriptFolder = SCRIPT_FOLDER.getAbsolutePath();
+		String scriptFolder = scriptFolder().getAbsolutePath();
 		if (runtimeClassPath.isEmpty())
 		{
 			return scriptFolder;

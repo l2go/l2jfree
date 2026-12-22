@@ -2,9 +2,9 @@
 # Any problems feel free to drop by #l2j-datapack on irc.freenode.net
 #Corrected proper items order for take/give commands, to avoid any exploit - BoDiE
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "45_ToTalkingIsland"
 

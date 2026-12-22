@@ -169,32 +169,11 @@ public final class GameServer extends L2AutoInitialization
 	}
 	
 	/**
-	 * Loads the world and opens the world port. The platform calls it once, after the login module is prepared and
-	 * before the login port opens, so a client that reaches the login finds a world.
-	 * 
-	 * @param login the port of the login module, connected to the world just before the world port opens
-	 * @return the port the login module uses to reach the world, once the world is listening
-	 * @throws Exception when any part of the world fails to load or the world port cannot be opened
+	 * Reads the data of the world and builds what stands in it, over a prepared database: everything a script may ask
+	 * for when it is loaded.
 	 */
-	private static WorldPort start(LoginPort login) throws Exception
+	static void loadWorld() throws Exception
 	{
-		CoreInfo.showStartupInfo();
-		
-		long serverLoadStart = WorldClock.current().millis();
-		
-		SettingsFiles.load();
-		
-		Path datapackRoot = Settings.current().server().datapackRoot().toPath();
-		Path catalogDirectory = Paths.get(Settings.current().database().catalogDirectory());
-		requireWorldDirectory("DatapackRoot", datapackRoot);
-		requireWorldDirectory("CatalogDirectory", catalogDirectory);
-		
-		Files.createDirectories(Paths.get("cache"));
-		
-		Util.printSection("Database");
-		// takes the world lock first: it keeps a second server off the same world database for as long as this one runs
-		L2DatabaseFactory.getInstance().prepareSchemas(catalogDirectory);
-		WorldPassport.log(datapackRoot, catalogDirectory);
 		Util.printSection("World");
 		L2World.getInstance();
 		MapRegionManager.getInstance();
@@ -325,6 +304,36 @@ public final class GameServer extends L2AutoInitialization
 		Util.printSection("Quests");
 		QuestManager.getInstance();
 		TransformationManager.getInstance();
+	}
+	
+	/**
+	 * Loads the world and opens the world port. The platform calls it once, after the login module is prepared and
+	 * before the login port opens, so a client that reaches the login finds a world.
+	 * 
+	 * @param login the port of the login module, connected to the world just before the world port opens
+	 * @return the port the login module uses to reach the world, once the world is listening
+	 * @throws Exception when any part of the world fails to load or the world port cannot be opened
+	 */
+	private static WorldPort start(LoginPort login) throws Exception
+	{
+		CoreInfo.showStartupInfo();
+		
+		long serverLoadStart = WorldClock.current().millis();
+		
+		SettingsFiles.load();
+		
+		Path datapackRoot = Settings.current().server().datapackRoot().toPath();
+		Path catalogDirectory = Paths.get(Settings.current().database().catalogDirectory());
+		requireWorldDirectory("DatapackRoot", datapackRoot);
+		requireWorldDirectory("CatalogDirectory", catalogDirectory);
+		
+		Files.createDirectories(Paths.get("cache"));
+		
+		Util.printSection("Database");
+		// takes the world lock first: it keeps a second server off the same world database for as long as this one runs
+		L2DatabaseFactory.getInstance().prepareSchemas(catalogDirectory);
+		WorldPassport.log(datapackRoot, catalogDirectory);
+		loadWorld();
 		
 		Util.printSection("Events/ScriptEngine");
 		File scripts = new File(Settings.current().server().datapackRoot(), "data/scripts.cfg");

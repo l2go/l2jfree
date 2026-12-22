@@ -52,9 +52,9 @@ Items       = [
 ]
 
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 # doRequestedEvent
 def do_RequestedEvent(event, st, item1, Iqty1, item2, Iqty2, item3, Iqty3, item4, Iqty4, Letter1, Lqty1, Letter2, Lqty2, Letter3, Lqty3, Letter4, Lqty4, Letter5, Lqty5, Letter6, Lqty6, Letter7, Lqty7, Letter8, Lqty8, Letter9, Lqty9) :

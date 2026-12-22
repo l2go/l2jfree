@@ -5,9 +5,9 @@
 # Let us know if you did not receive a copy of such files.
 import sys
 
-from com.l2jfree.gameserver.model.quest        import State
-from com.l2jfree.gameserver.model.quest        import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "elven_human_buffers_2"
 #Quest items

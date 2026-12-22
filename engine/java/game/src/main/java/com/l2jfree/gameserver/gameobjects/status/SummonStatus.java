@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.status;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2SummonInstance;
-import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 public final class SummonStatus extends CreatureStatus
 {
@@ -33,11 +33,7 @@ public final class SummonStatus extends CreatureStatus
 		
 		if (getActiveChar().getOwner() != null)
 		{
-			SystemMessage smsg = new SystemMessage(SystemMessageId.C1_RECEIVED_DAMAGE_OF_S3_FROM_C2);
-			smsg.addCharName(getActiveChar());
-			smsg.addCharName(attacker);
-			smsg.addNumber((int)value);
-			getActiveChar().getOwner().sendPacket(smsg);
+			WorldEvents.current().publish(new WorldEvent.SummonDamaged(getActiveChar(), attacker, (int)value));
 		}
 	}
 	

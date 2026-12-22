@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -4507,7 +4509,7 @@ public final class L2Player extends L2Playable
 			getStatus().setCurrentHp(1);
 			getStatus().stopHpMpRegeneration();
 			killer.getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE);
-			killer.sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(killer));
 			
 			// let the DuelManager know of his defeat
 			DuelManager.getInstance().onPlayerDefeat(this);

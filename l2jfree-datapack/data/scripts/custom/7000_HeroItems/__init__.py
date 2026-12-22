@@ -1,9 +1,9 @@
 # Made by DrLecter
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.datatables import ItemTable
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import ItemTable
 qn = "7000_HeroItems"
 
 # NPCs : Monuments to heroes

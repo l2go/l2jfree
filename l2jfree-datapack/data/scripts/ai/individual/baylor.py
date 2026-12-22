@@ -2,20 +2,20 @@
 
 import sys
 from java.lang                                          import System
-from com.l2jfree.gameserver.gameobjects.ai                          import CtrlIntention
-from com.l2jfree.gameserver.datatables                  import SkillTable
-from com.l2jfree.gameserver.instancemanager             import InstanceManager
-from com.l2jfree.gameserver.model                       import L2CharPosition
-from com.l2jfree.gameserver.model.world                       import L2World
-from com.l2jfree.gameserver.gameobjects.instance        import L2MonsterInstance
-from com.l2jfree.gameserver.model.entity                import Instance
-from com.l2jfree.gameserver.gameobjects.itemcontainer         import Inventory
-from com.l2jfree.gameserver.model.quest                 import QuestState
-from com.l2jfree.gameserver.model.quest                 import State
-from com.l2jfree.gameserver.model.quest.jython          import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server       import MagicSkillUse
-from com.l2jfree.gameserver.network.packets.server       import SocialAction
-from com.l2jfree.tools.random                           import Rnd
+from l2api import CtrlIntention
+from l2api import SkillTable
+from l2api import InstanceManager
+from l2api import L2CharPosition
+from l2api import L2World
+from l2api import L2MonsterInstance
+from l2api import Instance
+from l2api import Inventory
+from l2api import QuestState
+from l2api import State
+from l2api import QuestJython as JQuest
+from l2api import MagicSkillUse
+from l2api import SocialAction
+from l2api import Rnd
 
 #NPC
 STATUE         = 32109

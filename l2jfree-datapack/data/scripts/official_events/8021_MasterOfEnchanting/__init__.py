@@ -3,13 +3,13 @@
 import sys
 
 from com.l2jfree.gameserver.scripting.api import Rates
-from com.l2jfree.gameserver.gameobjects.itemcontainer   import Inventory
-from com.l2jfree.gameserver.model.quest           import State
-from com.l2jfree.gameserver.model.quest           import QuestState
-from com.l2jfree.gameserver.model.quest.jython    import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.gameserver.network.packets.server import SystemMessage
-from com.l2jfree.tools.random                     import Rnd
+from l2api import Inventory
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import NpcSay
+from l2api import SystemMessage
+from l2api import Rnd
 from java.lang                                    import System
 from java.text                                    import SimpleDateFormat
 from java.util                                    import GregorianCalendar

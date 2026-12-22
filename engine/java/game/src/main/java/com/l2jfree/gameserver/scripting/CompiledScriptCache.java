@@ -54,7 +54,7 @@ public class CompiledScriptCache implements Serializable
 	
 	public CompiledScript loadCompiledScript(ScriptEngine engine, File file) throws IOException, ScriptException
 	{
-		int len = L2ScriptEngineManager.SCRIPT_FOLDER.getPath().length() + 1;
+		int len = L2ScriptEngineManager.scriptFolder().getPath().length() + 1;
 		String relativeName = file.getPath().substring(len);
 		
 		CompiledScriptHolder csh = _compiledScriptCache.get(relativeName);
@@ -97,7 +97,7 @@ public class CompiledScriptCache implements Serializable
 			for (Iterator<String> it = _compiledScriptCache.keySet().iterator(); it.hasNext();)
 			{
 				String path = it.next();
-				File file = new File(L2ScriptEngineManager.SCRIPT_FOLDER, path);
+				File file = new File(L2ScriptEngineManager.scriptFolder(), path);
 				if (!file.isFile())
 				{
 					it.remove();
@@ -112,7 +112,7 @@ public class CompiledScriptCache implements Serializable
 		synchronized (_compiledScriptCache)
 		{
 			try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(new File(
-					L2ScriptEngineManager.SCRIPT_FOLDER, "CompiledScripts.cache"))))
+					L2ScriptEngineManager.scriptFolder(), "CompiledScripts.cache"))))
 			{
 				oos.writeObject(this);
 			}

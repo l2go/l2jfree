@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Npc;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -53,7 +55,7 @@ public class L2FortBallistaInstance extends L2Npc
 					player.getClan().setReputationScore(player.getClan().getReputationScore() + Settings.current().clans().killBallistaPoints(),
 							true);
 				}
-				player.sendPacket(SystemMessageId.BALLISTA_DESTROYED_CLAN_REPU_INCREASED);
+				WorldEvents.current().publish(new WorldEvent.Notice(player, SystemMessageId.BALLISTA_DESTROYED_CLAN_REPU_INCREASED));
 			}
 		}
 		

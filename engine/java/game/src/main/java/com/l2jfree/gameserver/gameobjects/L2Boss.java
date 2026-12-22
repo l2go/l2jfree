@@ -16,6 +16,8 @@ package com.l2jfree.gameserver.gameobjects;
 
 import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.ThreadPoolManager;
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.instancemanager.BossSpawnManager;
@@ -55,7 +57,7 @@ public abstract class L2Boss extends L2MonsterInstance
 		L2Player player = killer.getActingPlayer();
 		if (player != null)
 		{
-			broadcastPacket(SystemMessageId.RAID_WAS_SUCCESSFUL.getSystemMessage());
+			WorldEvents.current().publish(new WorldEvent.RaidDefeated(this));
 			if (player.getParty() != null)
 			{
 				for (L2Player member : player.getParty().getPartyMembers())

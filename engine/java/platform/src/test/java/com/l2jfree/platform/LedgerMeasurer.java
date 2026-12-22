@@ -475,7 +475,8 @@ final class LedgerMeasurer
 	{
 		try (Stream<Path> files = Files.walk(SCRIPTS))
 		{
-			return files.filter(file -> file.toString().endsWith(".py")).sorted().toList();
+			// l2api.py is not a script: it is the one place where a script's imports of the server are written
+			return files.filter(file -> file.toString().endsWith(".py") && !file.endsWith("l2api.py")).sorted().toList();
 		}
 	}
 	

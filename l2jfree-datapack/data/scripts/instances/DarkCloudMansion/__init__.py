@@ -2,21 +2,21 @@
 # '''      By: evill33t & vital      '''
 # '''''''''''''''''''''''''''''''''''
 # Psycho: Room 5 might be incorrect, but at least is working. Info concerning it are poor
-from com.l2jfree.gameserver.instancemanager        import InstanceManager
-from com.l2jfree.gameserver.gameobjects            import L2Summon
-from com.l2jfree.gameserver.model.entity           import Instance
-from com.l2jfree.gameserver.model.quest            import State
-from com.l2jfree.gameserver.model.quest            import QuestState
-from com.l2jfree.gameserver.model.quest.jython     import QuestJython as JQuest
-from com.l2jfree.gameserver.network                import SystemChatChannelId
-from com.l2jfree.gameserver.network.packets.server  import NpcSay
-from com.l2jfree.gameserver.network.packets.server  import MagicSkillUse
-from com.l2jfree.gameserver.network.packets.server  import SystemMessage
-from com.l2jfree.gameserver.gameobjects.itemcontainer    import PlayerInventory
-from com.l2jfree.gameserver.model.items                  import L2ItemInstance
-from com.l2jfree.gameserver.network.packets.server  import InventoryUpdate
-from com.l2jfree.gameserver.network                import SystemMessageId
-from com.l2jfree.tools.random                      import Rnd
+from l2api import InstanceManager
+from l2api import L2Summon
+from l2api import Instance
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import SystemChatChannelId
+from l2api import NpcSay
+from l2api import MagicSkillUse
+from l2api import SystemMessage
+from l2api import PlayerInventory
+from l2api import L2ItemInstance
+from l2api import InventoryUpdate
+from l2api import SystemMessageId
+from l2api import Rnd
 
 qn = "DarkCloudMansion"
 

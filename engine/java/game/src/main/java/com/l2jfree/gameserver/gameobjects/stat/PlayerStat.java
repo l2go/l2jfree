@@ -15,6 +15,8 @@
 package com.l2jfree.gameserver.gameobjects.stat;
 
 import com.l2jfree.gameserver.datatables.PetDataTable;
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
@@ -134,25 +136,7 @@ public class PlayerStat extends PlayableStat
 		if (!super.addExpAndSp(addToExp, addToSp))
 			return false;
 		
-		if (addToExp == 0 && addToSp > 0)
-		{
-			SystemMessage sm = new SystemMessage(SystemMessageId.ACQUIRED_S1_SP);
-			sm.addNumber(addToSp);
-			activeChar.sendPacket(sm);
-		}
-		else if (addToExp > 0 && addToSp == 0)
-		{
-			SystemMessage sm = new SystemMessage(SystemMessageId.EARNED_S1_EXPERIENCE);
-			sm.addExpNumber(addToExp);
-			activeChar.sendPacket(sm);
-		}
-		else
-		{
-			SystemMessage sm = new SystemMessage(SystemMessageId.YOU_EARNED_S1_EXP_AND_S2_SP);
-			sm.addExpNumber(addToExp);
-			sm.addNumber(addToSp);
-			activeChar.sendPacket(sm);
-		}
+		WorldEvents.current().publish(new WorldEvent.ExperienceGained(activeChar, addToExp, addToSp));
 		
 		return true;
 	}

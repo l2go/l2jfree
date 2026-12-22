@@ -2,9 +2,9 @@
 # Fixed by Artful (http://L2PLanet.ru Lineage2 C3 Server)
 # version 0.4  - updated by Kerberos on 2007.11.10
 import sys
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
 
 qn = "212_TrialOfDuty"
 

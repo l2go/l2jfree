@@ -16,6 +16,8 @@ package com.l2jfree.gameserver.gameobjects;
 
 import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.SkillTable;
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlIntention;
 import com.l2jfree.gameserver.gameobjects.instance.L2NpcInstance;
 import com.l2jfree.gameserver.gameobjects.knownlist.PlayableKnownList;
@@ -144,14 +146,14 @@ public abstract class L2Playable extends L2Creature
 		L2Player trgOwner = target.getActingPlayer();
 		if (miss)
 		{
-			attOwner.sendPacket(new SystemMessage(SystemMessageId.C1_ATTACK_WENT_ASTRAY).addCharName(this));
+			WorldEvents.current().publish(new WorldEvent.AttackWentAstray(this, attOwner));
 			target.sendAvoidMessage(this);
 			return;
 		}
 		
 		if (pcrit)
 		{
-			attOwner.sendPacket(new SystemMessage(SystemMessageId.C1_HAD_CRITICAL_HIT).addCharName(this));
+			WorldEvents.current().publish(new WorldEvent.CriticalHit(this, attOwner));
 			
 			if (this instanceof L2Player && target instanceof L2Npc)
 			{
@@ -164,7 +166,7 @@ public abstract class L2Playable extends L2Creature
 		}
 		
 		if (mcrit)
-			sendPacket(SystemMessageId.CRITICAL_HIT_MAGIC);
+			WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.CRITICAL_HIT_MAGIC));
 		
 		if (trgOwner != null && attOwner != trgOwner)
 		{
@@ -175,36 +177,16 @@ public abstract class L2Playable extends L2Creature
 			}
 		}
 		
-		final SystemMessage sm;
 		if (target.isInvul() && !(target instanceof L2NpcInstance))
-		{
-			sm = SystemMessageId.ATTACK_WAS_BLOCKED.getSystemMessage();
-		}
-		// Still needs retail verification
-		/*else if (this instanceof L2Player &&
-				(target instanceof L2DoorInstance ||
-						target instanceof L2ControlTowerInstance))
-		{
-			sm = new SystemMessage(SystemMessageId.YOU_DID_S1_DMG);
-			sm.addNumber(damage);
-		}*/
+			WorldEvents.current().publish(new WorldEvent.AttackBlocked(attOwner));
 		else
-		{
-			sm = new SystemMessage(SystemMessageId.C1_GAVE_C2_DAMAGE_OF_S3);
-			sm.addCharName(this);
-			sm.addCharName(target);
-			sm.addNumber(damage);
-		}
-		attOwner.sendPacket(sm);
+			WorldEvents.current().publish(new WorldEvent.DamageDealt(this, target, damage, attOwner));
 	}
 	
 	@Override
 	public final void sendAvoidMessage(L2Creature attacker)
 	{
-		SystemMessage sm = new SystemMessage(SystemMessageId.C1_EVADED_C2_ATTACK);
-		sm.addCharName(this);
-		sm.addCharName(attacker);
-		getActingPlayer().sendPacket(sm);
+		WorldEvents.current().publish(new WorldEvent.AttackEvaded(this, attacker));
 	}
 	
 	@Override

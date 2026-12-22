@@ -1,11 +1,11 @@
 # Author Psycho(killer1888) / L2jFree
 
 import sys
-from com.l2jfree.gameserver.model.quest                 import State
-from com.l2jfree.gameserver.model.quest                 import QuestState
-from com.l2jfree.gameserver.model.quest.jython          import QuestJython as JQuest
-from com.l2jfree.tools.random                           import Rnd
-from com.l2jfree.gameserver.datatables                  import ItemTable
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import Rnd
+from l2api import ItemTable
 
 ORACLE_GUIDE  = 32280
 BLUE_CRYSTAL  = 9695

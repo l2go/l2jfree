@@ -88,7 +88,7 @@ public class AdminQuest implements IAdminCommandHandler
 			}
 			else
 			{
-				File file = new File(L2ScriptEngineManager.SCRIPT_FOLDER, parts[1]);
+				File file = new File(L2ScriptEngineManager.scriptFolder(), parts[1]);
 				if (file.isFile())
 				{
 					try

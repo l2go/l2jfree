@@ -1,13 +1,13 @@
 import sys
-from com.l2jfree.gameserver.model.quest 				import State
-from com.l2jfree.gameserver.model.quest 				import QuestState
-from com.l2jfree.gameserver.datatables 				import NpcTable
-from com.l2jfree.gameserver.gameobjects.templates 				import L2NpcTemplate
-from com.l2jfree.gameserver.gameobjects		import L2Player
-from com.l2jfree.gameserver.datatables   			import SpawnTable
-from com.l2jfree.gameserver.datatables				import ItemTable
-from com.l2jfree.gameserver.network.packets.server	import RadarControl
-from com.l2jfree.gameserver.model.quest.jython 		import QuestJython as JQuest
+from l2api import State
+from l2api import QuestState
+from l2api import NpcTable
+from l2api import L2NpcTemplate
+from l2api import L2Player
+from l2api import SpawnTable
+from l2api import ItemTable
+from l2api import RadarControl
+from l2api import QuestJython as JQuest
 
 qn = "8002_MobInfo"
 

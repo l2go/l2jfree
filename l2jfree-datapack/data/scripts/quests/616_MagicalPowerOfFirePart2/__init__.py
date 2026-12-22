@@ -2,12 +2,12 @@
 import sys
 from java.lang import System
 from com.l2jfree.gameserver.scripting.api import RaidBosses 
-from com.l2jfree.gameserver.model.quest import State
-from com.l2jfree.gameserver.model.quest import QuestState
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.network import SystemChatChannelId
-from com.l2jfree.gameserver.network.packets.server import CreatureSay
-from com.l2jfree.tools.random import Rnd
+from l2api import State
+from l2api import QuestState
+from l2api import QuestJython as JQuest
+from l2api import SystemChatChannelId
+from l2api import CreatureSay
+from l2api import Rnd
 
 qn = "616_MagicalPowerOfFirePart2"
 

@@ -1,7 +1,7 @@
 import sys
-from com.l2jfree.gameserver.model.quest.jython import QuestJython as JQuest
-from com.l2jfree.gameserver.network.packets.server import NpcSay
-from com.l2jfree.tools.random import Rnd
+from l2api import QuestJython as JQuest
+from l2api import NpcSay
+from l2api import Rnd
 
 # delu_lizardman_special_commander
 class delu_lizardman_special_commander(JQuest) :

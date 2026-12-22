@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -873,11 +875,7 @@ public class L2Attackable extends L2Npc
 								if (isOverhit() && attacker == getOverhitAttacker())
 								{
 									int overHitExp = (int)calculateOverhitExp(exp);
-									SystemMessage sms =
-											new SystemMessage(
-													SystemMessageId.ACQUIRED_S1_BONUS_EXPERIENCE_THROUGH_OVER_HIT);
-									sms.addNumber(overHitExp);
-									player.sendPacket(sms);
+									WorldEvents.current().publish(new WorldEvent.OverHitBonus(player, overHitExp));
 									exp += overHitExp;
 								}
 							}
@@ -1024,7 +1022,7 @@ public class L2Attackable extends L2Npc
 							L2Player player = (L2Player)attacker;
 							if (isOverhit() && attacker == getOverhitAttacker())
 							{
-								player.sendPacket(SystemMessageId.OVER_HIT);
+								WorldEvents.current().publish(new WorldEvent.Notice(player, SystemMessageId.OVER_HIT));
 								exp += calculateOverhitExp(exp);
 							}
 						}
@@ -1635,11 +1633,7 @@ public class L2Attackable extends L2Npc
 						// Broadcast message if RaidBoss was defeated
 						if (this instanceof L2Boss)
 						{
-							SystemMessage sm = new SystemMessage(SystemMessageId.C1_DIED_DROPPED_S3_S2);
-							sm.addCharName(this);
-							sm.addItemName(item.getItemId());
-							sm.addItemNumber(item.getCount());
-							broadcastPacket(sm);
+							WorldEvents.current().publish(new WorldEvent.BossDroppedItem(this, item.getItemId(), item.getCount()));
 						}
 					}
 				}
