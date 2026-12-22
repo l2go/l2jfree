@@ -15,7 +15,7 @@
 package com.l2jfree.gameserver.handler.chat;
 
 import com.l2jfree.Config;
-import com.l2jfree.gameserver.settings.ChatMode;
+import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.handler.IChatHandler;
 import com.l2jfree.gameserver.instancemanager.MapRegionManager;

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.settings;
 
+import com.l2jfree.gameserver.network.SystemChatChannelId.ChatMode;
 import com.l2jfree.config.L2Properties;
 import java.util.Set;
 
