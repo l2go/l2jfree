@@ -49,7 +49,7 @@ import com.l2jfree.gameserver.util.Util;
 
 public class SiegeManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(SiegeManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(SiegeManager.class);
 	
 	public static final SiegeManager getInstance()
 	{

@@ -44,7 +44,7 @@ public class L2Manor
 {
 	private final static Logger _log = LoggerFactory.getLogger(L2Manor.class);
 	
-	private static Map<Integer, SeedData> _seeds;
+	private Map<Integer, SeedData> _seeds;
 	
 	private L2Manor()
 	{

@@ -67,7 +67,7 @@ public class RecipeTable
 	private static final String RECIPES_FILE = "recipes.xml";
 	
 	private final static Logger _log = LoggerFactory.getLogger(RecipeTable.class);
-	private static final Map<L2Player, RecipeItemMaker> _activeMakers = Collections
+	private final Map<L2Player, RecipeItemMaker> _activeMakers = Collections
 			.synchronizedMap(new WeakHashMap<L2Player, RecipeItemMaker>());
 	
 	private final Map<Integer, L2RecipeList> _lists;

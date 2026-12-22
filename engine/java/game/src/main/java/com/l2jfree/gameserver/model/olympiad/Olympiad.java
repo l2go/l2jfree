@@ -62,10 +62,10 @@ public final class Olympiad
 	private static final Logger _log = LoggerFactory.getLogger(Olympiad.class);
 	
 	private static Map<Integer, StatsSet> _nobles;
-	protected static List<StatsSet> _heroesToBe;
+	protected List<StatsSet> _heroesToBe;
 	private static List<L2Player> _nonClassBasedRegisters;
 	private static Map<Integer, List<L2Player>> _classBasedRegisters;
-	private static Map<Integer, Integer> _noblesRank;
+	private Map<Integer, Integer> _noblesRank;
 	
 	public static final String OLYMPIAD_HTML_PATH = "data/html/olympiad/";
 	private static final String OLYMPIAD_LOAD_DATA = "SELECT current_cycle, period, competition_end_at, validation_end_at, "
@@ -152,8 +152,8 @@ public final class Olympiad
 	protected int _currentCycle;
 	private long _compEnd;
 	private Calendar _compStart;
-	protected static boolean _inCompPeriod;
-	protected static boolean _compStarted = false;
+	protected boolean _inCompPeriod;
+	protected boolean _compStarted = false;
 	protected ScheduledFuture<?> _scheduledCompStart;
 	protected ScheduledFuture<?> _scheduledCompEnd;
 	protected ScheduledFuture<?> _scheduledOlympiadEnd;

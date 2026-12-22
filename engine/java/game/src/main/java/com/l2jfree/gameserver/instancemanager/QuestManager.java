@@ -30,7 +30,7 @@ import com.l2jfree.gameserver.scripting.ScriptManager;
 
 public class QuestManager extends ScriptManager<Quest>
 {
-	protected static Logger _log = LoggerFactory.getLogger(QuestManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(QuestManager.class);
 	
 	public static final QuestManager getInstance()
 	{

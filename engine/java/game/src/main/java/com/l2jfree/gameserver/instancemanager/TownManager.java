@@ -31,7 +31,7 @@ import com.l2jfree.gameserver.model.zone.L2Zone;
 
 public class TownManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(TownManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(TownManager.class);
 	
 	public static final TownManager getInstance()
 	{

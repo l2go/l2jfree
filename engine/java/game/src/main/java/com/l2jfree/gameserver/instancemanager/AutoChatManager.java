@@ -51,7 +51,7 @@ import com.l2jfree.gameserver.network.packets.server.CreatureSay;
  */
 public class AutoChatManager implements SpawnListener
 {
-	protected static Logger _log = LoggerFactory.getLogger(AutoChatManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(AutoChatManager.class);
 	
 	private static final int DEFAULT_CHAT_RANGE = 1500;
 	

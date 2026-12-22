@@ -65,8 +65,8 @@ public class AugmentationData
 	//private static final int STAT_NUMBEROF_SUBBLOCKS = 40;
 	private static final int STAT_NUM = 13;
 	
-	private static final byte[] STATS1_MAP = new byte[STAT_SUBBLOCKSIZE];
-	private static final byte[] STATS2_MAP = new byte[STAT_SUBBLOCKSIZE];
+	private final byte[] STATS1_MAP = new byte[STAT_SUBBLOCKSIZE];
+	private final byte[] STATS2_MAP = new byte[STAT_SUBBLOCKSIZE];
 	
 	// skills
 	private static final int BLUE_START = 14561;
@@ -102,8 +102,8 @@ public class AugmentationData
 	
 	private static final int ACC_END = ACC_NECK_START + ACC_BLOCKS_NUM * ACC_NECK_BLOCKSIZE;
 	
-	private static final byte[] ACC_STATS1_MAP = new byte[ACC_STAT_SUBBLOCKSIZE];
-	private static final byte[] ACC_STATS2_MAP = new byte[ACC_STAT_SUBBLOCKSIZE];
+	private final byte[] ACC_STATS1_MAP = new byte[ACC_STAT_SUBBLOCKSIZE];
+	private final byte[] ACC_STATS2_MAP = new byte[ACC_STAT_SUBBLOCKSIZE];
 	
 	private final ArrayList<?>[] _augStats = new ArrayList[4];
 	private final ArrayList<?>[] _augAccStats = new ArrayList[4];

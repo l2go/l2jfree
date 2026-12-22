@@ -54,7 +54,7 @@ import com.l2jfree.gameserver.util.WorldFiles;
 */
 public class DimensionalRiftManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(DimensionalRiftManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(DimensionalRiftManager.class);
 	
 	private final Map<Byte, Map<Byte, DimensionalRiftRoom>> _rooms =
 			new LinkedHashMap<Byte, Map<Byte, DimensionalRiftRoom>>();

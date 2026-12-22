@@ -39,7 +39,7 @@ import com.l2jfree.gameserver.persistence.item.ItemRepository;
  */
 public class ItemsOnGroundManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(ItemsOnGroundManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(ItemsOnGroundManager.class);
 	
 	protected List<L2ItemInstance> _items = null;
 	

@@ -34,7 +34,7 @@ import com.l2jfree.gameserver.model.entity.hellbound.TowerOfNaiaRoom;
  */
 public final class TowerOfNaiaManager
 {
-	private static Logger _log = LoggerFactory.getLogger(TowerOfNaiaManager.class);
+	private static final Logger _log = LoggerFactory.getLogger(TowerOfNaiaManager.class);
 	
 	// Bridge doors between Tully and Naia towers
 	public static final int[] TOWER_ENTER_DOOR_IDS = { 20250004, 20250005, 20250006, 20250007, 20250008, 20250009 };

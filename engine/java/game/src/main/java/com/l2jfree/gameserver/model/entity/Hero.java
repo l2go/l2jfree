@@ -74,8 +74,8 @@ public class Hero
 			+ "(395, 396, 1374, 1375, 1376) "
 			+ "AND player_id NOT IN (SELECT id FROM player WHERE access_level > 0)";
 	
-	private static Map<Integer, StatsSet> _heroes;
-	private static Map<Integer, StatsSet> _completeHeroes;
+	private Map<Integer, StatsSet> _heroes;
+	private Map<Integer, StatsSet> _completeHeroes;
 	
 	public static final String COUNT = "count";
 	public static final String PLAYED = "played";

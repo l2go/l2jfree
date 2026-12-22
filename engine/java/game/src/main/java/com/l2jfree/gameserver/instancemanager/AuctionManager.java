@@ -31,7 +31,7 @@ import com.l2jfree.gameserver.model.entity.Auction;
 
 public class AuctionManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(AuctionManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(AuctionManager.class);
 	private final List<Auction> _auctions;
 	
 	/** Names and starting bids (in adena) of the clan halls sold by NPCs, in the order of {@link #ITEM_INIT_IDS}. */

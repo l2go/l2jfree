@@ -44,9 +44,9 @@ import com.l2jfree.gameserver.network.packets.server.SystemMessage;
  */
 public final class PetitionManager
 {
-	protected static Logger _log = LoggerFactory.getLogger(PetitionManager.class);
+	protected static final Logger _log = LoggerFactory.getLogger(PetitionManager.class);
 	
-	private static int _lastUsedId;
+	private int _lastUsedId;
 	
 	private final Map<Integer, Petition> _pendingPetitions;
 	private final Map<Integer, Petition> _completedPetitions;

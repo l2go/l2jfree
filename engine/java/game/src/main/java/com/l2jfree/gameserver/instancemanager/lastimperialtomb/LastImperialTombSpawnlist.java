@@ -38,12 +38,12 @@ public class LastImperialTombSpawnlist
 {
 	private final static Logger _log = LoggerFactory.getLogger(LastImperialTombSpawnlist.class);
 	
-	private static List<L2Spawn> _Room1SpawnList1st = new ArrayList<L2Spawn>();
-	private static List<L2Spawn> _Room1SpawnList2nd = new ArrayList<L2Spawn>();
-	private static List<L2Spawn> _Room1SpawnList3rd = new ArrayList<L2Spawn>();
-	private static List<L2Spawn> _Room1SpawnList4th = new ArrayList<L2Spawn>();
-	private static List<L2Spawn> _Room2InsideSpawnList = new ArrayList<L2Spawn>();
-	private static List<L2Spawn> _Room2OutsideSpawnList = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room1SpawnList1st = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room1SpawnList2nd = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room1SpawnList3rd = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room1SpawnList4th = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room2InsideSpawnList = new ArrayList<L2Spawn>();
+	private List<L2Spawn> _Room2OutsideSpawnList = new ArrayList<L2Spawn>();
 	
 	private LastImperialTombSpawnlist()
 	{

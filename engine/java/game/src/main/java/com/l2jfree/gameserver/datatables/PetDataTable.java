@@ -68,7 +68,7 @@ public class PetDataTable
 	public final static int TAWNY_MANED_LION_ID = 13146;
 	public final static int STEAM_SLEDGE = 13147;
 	
-	private static Map<Integer, Map<Integer, L2PetData>> petTable;
+	private Map<Integer, Map<Integer, L2PetData>> petTable;
 	
 	public final static int[] EMPTY_INT = { 0 };
 	

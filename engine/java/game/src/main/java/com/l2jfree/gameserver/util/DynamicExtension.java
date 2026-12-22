@@ -32,7 +32,7 @@ import com.l2jfree.gameserver.WorldServices;
  */
 public class DynamicExtension
 {
-	private static Logger _log = LoggerFactory.getLogger(DynamicExtension.class);
+	private static final Logger _log = LoggerFactory.getLogger(DynamicExtension.class);
 	private JarClassLoader classLoader;
 	private static final String CONFIG = "config/extensions.properties";
 	private L2Properties _prop;
