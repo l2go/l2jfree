@@ -14,6 +14,9 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -43,6 +46,8 @@ import com.l2jfree.gameserver.model.skills.learn.L2SkillLearn;
 import com.l2jfree.gameserver.model.world.L2World;
 import com.l2jfree.gameserver.network.Disconnection;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CharSelectionInfo;
 import com.l2jfree.gameserver.network.packets.server.CharacterCreateFail;
 import com.l2jfree.gameserver.network.packets.server.CharacterCreateSuccess;
@@ -52,104 +57,88 @@ import com.l2jfree.gameserver.taskmanager.SQLQueue;
  * This class represents a packet sent by the client when a new character is being created.
  * 
  */
-public class NewCharacter extends L2ClientPacket
+public record NewCharacter(String name, byte sex, int classId, byte hairStyle, byte hairColor, byte face)
 {
-	private static final String _C__NEWCHARACTER = "[C] 0C NewCharacter c[sdddddddddddd]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
+	
 	private static final Object CREATION_LOCK = new Object();
 	
-	private String _name;
-	//private int				_race;
-	private byte _sex;
-	private int _classId;
-	/*
-	private int _int;
-	private int _str;
-	private int _con;
-	private int _men;
-	private int _dex;
-	private int _wit;
-	*/
-	private byte _hairStyle;
-	private byte _hairColor;
-	private byte _face;
-	
-	@Override
-	protected void readImpl()
+	public static NewCharacter read(PacketReader in)
 	{
-		_name = readS();
-		/*_race  = */readD();
-		_sex = (byte)readD();
-		_classId = readD();
-		/*_int   = */readD();
-		/*_str   = */readD();
-		/*_con   = */readD();
-		/*_men   = */readD();
-		/*_dex   = */readD();
-		/*_wit   = */readD();
-		_hairStyle = (byte)readD();
-		_hairColor = (byte)readD();
-		_face = (byte)readD();
+		String name = in.readS();
+		/*_race  = */in.readD();
+		byte sex = (byte)in.readD();
+		int classId = in.readD();
+		/*_int   = */in.readD();
+		/*_str   = */in.readD();
+		/*_con   = */in.readD();
+		/*_men   = */in.readD();
+		/*_dex   = */in.readD();
+		/*_wit   = */in.readD();
+		byte hairStyle = (byte)in.readD();
+		byte hairColor = (byte)in.readD();
+		byte face = (byte)in.readD();
+		return new NewCharacter(name, sex, classId, hairStyle, hairColor, face);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		// Only 1 packet may be executed at a time (prevent multiple names)
 		synchronized (CREATION_LOCK)
 		{
 			int reason = -1;
-			if (CharNameTable.getInstance().doesCharNameExist(_name))
+			if (CharNameTable.getInstance().doesCharNameExist(name))
 			{
 				if (_log.isDebugEnabled())
-					_log.debug("charname: " + _name + " already exists. creation failed.");
+					_log.debug("charname: " + name + " already exists. creation failed.");
 				reason = CharacterCreateFail.REASON_NAME_ALREADY_EXISTS;
 			}
-			else if (CharNameTable.getInstance().accountCharNumber(getClient().getAccountName()) >= Settings.current().server().charMaxNumber()
+			else if (CharNameTable.getInstance().accountCharNumber(session.client().getAccountName()) >= Settings.current().server().charMaxNumber()
 					&& Settings.current().server().charMaxNumber() != 0)
 			{
 				if (_log.isDebugEnabled())
 					_log.debug("Max number of characters reached. Creation failed.");
 				reason = CharacterCreateFail.REASON_TOO_MANY_CHARACTERS;
 			}
-			else if (!Settings.current().server().cnameTemplate().matcher(_name).matches())
+			else if (!Settings.current().server().cnameTemplate().matcher(name).matches())
 			{
 				if (_log.isDebugEnabled())
-					_log.debug("charname: " + _name + " is invalid. creation failed.");
+					_log.debug("charname: " + name + " is invalid. creation failed.");
 				reason = CharacterCreateFail.REASON_16_ENG_CHARS;
 			}
-			else if (NpcTable.getInstance().getTemplateByName(_name) != null || obsceneCheck(_name))
+			else if (NpcTable.getInstance().getTemplateByName(name) != null || obsceneCheck(name))
 			{
 				if (_log.isDebugEnabled())
-					_log.debug("charname: " + _name + " overlaps with a NPC. creation failed.");
+					_log.debug("charname: " + name + " overlaps with a NPC. creation failed.");
 				reason = CharacterCreateFail.REASON_INCORRECT_NAME;
 			}
 			
 			if (_log.isDebugEnabled())
-				_log.debug("charname: " + _name + " classId: " + _classId);
+				_log.debug("charname: " + name + " classId: " + classId);
 			
-			L2PlayerTemplate template = CharTemplateTable.getInstance().getTemplate(_classId);
+			L2PlayerTemplate template = CharTemplateTable.getInstance().getTemplate(classId);
 			if (template == null || template.getClassBaseLevel() > 1)
 			{
-				sendPacket(new CharacterCreateFail(CharacterCreateFail.REASON_CREATION_FAILED));
+				session.send(new CharacterCreateFail(CharacterCreateFail.REASON_CREATION_FAILED));
 				return;
 			}
 			else if (reason != -1)
 			{
-				sendPacket(new CharacterCreateFail(reason));
+				session.send(new CharacterCreateFail(reason));
 				return;
 			}
 			
 			int objectId = IdFactory.getInstance().getNextId();
 			L2Player newChar =
-					L2Player.create(objectId, template, getClient().getAccountName(), _name, _hairStyle,
-							_hairColor, _face, _sex != 0);
+					L2Player.create(objectId, template, session.client().getAccountName(), name, hairStyle,
+							hairColor, face, sex != 0);
 			if (newChar == null)
 			{
 				// create() reserves the name before the insert. The row was not written, so the
 				// name and the account slot have to be released before the id is reused.
 				CharNameTable.getInstance().remove(objectId);
 				IdFactory.getInstance().releaseId(objectId);
-				sendPacket(new CharacterCreateFail(CharacterCreateFail.REASON_CREATION_FAILED));
+				session.send(new CharacterCreateFail(CharacterCreateFail.REASON_CREATION_FAILED));
 				return;
 			}
 			newChar.getStatus().setCurrentHp(template.getBaseHpMax());
@@ -157,14 +146,14 @@ public class NewCharacter extends L2ClientPacket
 			newChar.getStatus().setCurrentMp(template.getBaseMpMax());
 			
 			// send acknowledgement
-			sendPacket(CharacterCreateSuccess.PACKET);
+			session.send(CharacterCreateSuccess.PACKET);
 			
-			initNewChar(newChar);
-			sendAF();
+			initNewChar(session, newChar);
+			session.actionFailed();
 		}
 	}
 	
-	private void initNewChar(L2Player newChar)
+	private void initNewChar(Session session, L2Player newChar)
 	{
 		if (_log.isDebugEnabled())
 			_log.debug("Character init start");
@@ -236,12 +225,12 @@ public class NewCharacter extends L2ClientPacket
 		startTutorialQuest(newChar);
 		RecommendationManager.getInstance().onCreate(newChar);
 		// The list follows the save: it reads the characters of the account.
-		final Disconnection leaving = new Disconnection(getClient(), newChar);
+		final Disconnection leaving = new Disconnection(session.client(), newChar);
 		leaving.storeThen(() -> {
 			leaving.deleteMe();
 			
 			// send char list
-			CharSelectionInfo.sendInBackground(getClient(), () -> {
+			CharSelectionInfo.sendInBackground(session.client(), () -> {
 				if (_log.isDebugEnabled())
 					_log.debug("Character init end");
 			});
@@ -288,11 +277,5 @@ public class NewCharacter extends L2ClientPacket
 			if (pattern.matcher(name).find())
 				return true;
 		return false;
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__NEWCHARACTER;
 	}
 }

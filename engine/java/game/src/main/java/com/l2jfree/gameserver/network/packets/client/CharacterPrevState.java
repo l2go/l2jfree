@@ -14,25 +14,20 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CharSelectionInfo;
 
-public final class CharacterPrevState extends L2ClientPacket
+/** CharacterPrevState */
+public record CharacterPrevState()
 {
-	@Override
-	protected void readImpl()
+	public static CharacterPrevState read(PacketReader in)
 	{
+		return new CharacterPrevState();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return "CharacterPrevState";
+		CharSelectionInfo.sendInBackground(session.client(), session::actionFailed);
 	}
 }

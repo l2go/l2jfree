@@ -21,6 +21,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.jspecify.annotations.Nullable;
@@ -29,6 +30,8 @@ import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.RequestHandler;
 import com.l2jfree.gameserver.network.packets.client.*;
 import com.l2jfree.gameserver.settings.Settings;
 
@@ -63,6 +66,11 @@ final class ClientPacketTable
 		void on(int opcode, Supplier<? extends @Nullable L2ClientPacket> factory)
 		{
 			add(opcode, new Packet(factory));
+		}
+		
+		<R> void on(int opcode, Class<R> type, Function<PacketReader, R> reader, RequestHandler<R> handler)
+		{
+			on(opcode, () -> L2ClientPacket.of(type, reader, handler));
 		}
 		
 		void skip(int opcode, String reason)
@@ -162,22 +170,22 @@ final class ClientPacketTable
 
 		// CONNECTED
 		Table connected = new Table();
-		connected.on(0x0e, ProtocolVersion::new);
-		connected.on(0x2b, AuthLogin::new);
+		connected.on(0x0e, ProtocolVersion.class, ProtocolVersion::read, ProtocolVersion::handle);
+		connected.on(0x2b, AuthLogin.class, AuthLogin::read, AuthLogin::handle);
 
 		// AUTHED
 		Table authed = new Table();
-		authed.on(0x00, Logout::new);
-		authed.on(0x0c, NewCharacter::new);
-		authed.on(0x0d, CharacterDelete::new);
+		authed.on(0x00, Logout.class, Logout::read, Logout::handle);
+		authed.on(0x0c, NewCharacter.class, NewCharacter::read, NewCharacter::handle);
+		authed.on(0x0d, CharacterDelete.class, CharacterDelete::read, CharacterDelete::handle);
 		authed.skip(0x0f, "MoveBackwardsToLocation, lag issue");
-		authed.on(0x12, CharacterSelected::new);
-		authed.on(0x13, NewCharacterInit::new);
+		authed.on(0x12, CharacterSelected.class, CharacterSelected::read, CharacterSelected::handle);
+		authed.on(0x13, NewCharacterInit.class, NewCharacterInit::read, NewCharacterInit::handle);
 		authed.skip(0x57, "RequestRestart, lag issue");
-		authed.on(0x7b, CharacterRestore::new);
+		authed.on(0x7b, CharacterRestore.class, CharacterRestore::read, CharacterRestore::handle);
 		Table authedD0 = authed.nested(0xd0, Short.BYTES);
 		authedD0.skip(0x24, "RequestSaveInventoryOrder, lag issue");
-		authedD0.on(0x36, CharacterPrevState::new);
+		authedD0.on(0x36, CharacterPrevState.class, CharacterPrevState::read, CharacterPrevState::handle);
 		authedD0.skip(0x39, "most probably using L2NET");
 		authedD0.skip(0x3d, "client definitely sends it right now, enable if supposed to be");
 		Table authedD05A = authedD0.nested(0x5a, Integer.BYTES);
@@ -187,7 +195,7 @@ final class ClientPacketTable
 		// IN_GAME
 		Table inGame = new Table();
 		inGame.skip(0x12, "CharacterSelected");
-		inGame.on(0x00, Logout::new);
+		inGame.on(0x00, Logout.class, Logout::read, Logout::handle);
 		inGame.on(0x01, AttackRequest::new);
 		inGame.on(0x03, RequestStartPledgeWar::new);
 		inGame.on(0x04, RequestReplyStartPledgeWar::new);
@@ -258,7 +266,7 @@ final class ClientPacketTable
 		inGame.on(0x54, RequestGetOffVehicle::new);
 		inGame.on(0x55, AnswerTradeRequest::new);
 		inGame.on(0x56, RequestActionUse::new);
-		inGame.on(0x57, RequestRestart::new);
+		inGame.on(0x57, RequestRestart.class, RequestRestart::read, RequestRestart::handle);
 		inGame.on(0x58, RequestSiegeInfo::new);
 		inGame.on(0x59, ValidatePosition::new);
 		inGame.skip(0x5a, "RequestSEKCustom");

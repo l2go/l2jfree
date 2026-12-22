@@ -14,7 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CharSelectionInfo;
 import com.l2jfree.gameserver.network.packets.server.CharacterDeleteFail;
 import com.l2jfree.gameserver.network.packets.server.CharacterDeleteSuccess;
@@ -22,27 +27,24 @@ import com.l2jfree.gameserver.network.packets.server.CharacterDeleteSuccess;
 /**
  * This class represents a packet sent by the client when a character is being marked for deletion ("Yes" is clicked in the deletion confirmation dialog)
  */
-public class CharacterDelete extends L2ClientPacket
+public record CharacterDelete(int charSlot)
 {
-	private static final String _C__CHARACTERDELETE = "[C] 0D CharacterDelete c[d]";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	private int _charSlot;
-	
-	@Override
-	protected void readImpl()
+	public static CharacterDelete read(PacketReader in)
 	{
-		_charSlot = readD();
+		int charSlot = in.readD();
+		return new CharacterDelete(charSlot);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		if (_log.isDebugEnabled())
-			_log.debug("deleting slot:" + _charSlot);
+			_log.debug("deleting slot:" + charSlot);
 		
 		try
 		{
-			byte answer = getClient().markToDeleteChar(_charSlot);
+			byte answer = session.client().markToDeleteChar(charSlot);
 			
 			switch (answer)
 			{
@@ -50,13 +52,13 @@ public class CharacterDelete extends L2ClientPacket
 				case -1: // Error
 					break;
 				case 0: // Success!
-					sendPacket(CharacterDeleteSuccess.PACKET);
+					session.send(CharacterDeleteSuccess.PACKET);
 					break;
 				case 1:
-					sendPacket(new CharacterDeleteFail(CharacterDeleteFail.REASON_YOU_MAY_NOT_DELETE_CLAN_MEMBER));
+					session.send(new CharacterDeleteFail(CharacterDeleteFail.REASON_YOU_MAY_NOT_DELETE_CLAN_MEMBER));
 					break;
 				case 2:
-					sendPacket(new CharacterDeleteFail(CharacterDeleteFail.REASON_CLAN_LEADERS_MAY_NOT_BE_DELETED));
+					session.send(new CharacterDeleteFail(CharacterDeleteFail.REASON_CLAN_LEADERS_MAY_NOT_BE_DELETED));
 					break;
 			}
 		}
@@ -65,12 +67,6 @@ public class CharacterDelete extends L2ClientPacket
 			_log.error("Couldn't mark character for deletion!", e);
 		}
 		
-		CharSelectionInfo.sendInBackground(getClient(), this::sendAF);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__CHARACTERDELETE;
+		CharSelectionInfo.sendInBackground(session.client(), session::actionFailed);
 	}
 }

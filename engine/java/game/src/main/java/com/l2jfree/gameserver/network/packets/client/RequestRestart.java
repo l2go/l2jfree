@@ -18,31 +18,30 @@ import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.network.Disconnection;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
-import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.CharSelectionInfo;
 import com.l2jfree.gameserver.network.packets.server.RestartResponse;
 
-public final class RequestRestart extends L2ClientPacket
+/** [C] 57 RequestRestart c */
+public record RequestRestart()
 {
-	private static final String _C__REQUESTRESTART = "[C] 57 RequestRestart c";
-	
-	@Override
-	protected void readImpl()
+	public static RequestRestart read(PacketReader in)
 	{
 		// trigger packet
+		return new RequestRestart();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		L2Client client = getClient();
-		L2Player activeChar = getActiveChar();
+		L2Client client = session.client();
+		L2Player activeChar = session.player();
 		if (activeChar == null)
 			return;
 		
 		if (!activeChar.canLogout(true) || activeChar.isIllegalWaiting())
 		{
-			sendAF();
+			session.actionFailed();
 			return;
 		}
 		
@@ -53,16 +52,10 @@ public final class RequestRestart extends L2ClientPacket
 			
 			client.setState(GameClientState.AUTHED);
 			
-			sendPacket(RestartResponse.PACKET);
+			session.send(RestartResponse.PACKET);
 			
 			// send char list
 			CharSelectionInfo.sendInBackground(client);
 		});
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__REQUESTRESTART;
 	}
 }

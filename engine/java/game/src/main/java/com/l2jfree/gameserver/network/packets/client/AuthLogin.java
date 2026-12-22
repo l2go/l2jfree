@@ -14,10 +14,15 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.LoginLink;
 import com.l2jfree.contract.SessionKey;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.LoginFail;
 import com.l2jfree.gameserver.settings.Settings;
 
@@ -27,60 +32,46 @@ import com.l2jfree.gameserver.settings.Settings;
  * 
  * Note for sync: packet structure changed in Epilogue.
  */
-public class AuthLogin extends L2ClientPacket
+public record AuthLogin(String loginName, int playKey1, int playKey2, int loginKey1, int loginKey2)
 {
-	private static final String _C__AUTHLOGIN = "[C] 2B AuthLogin c[sdddddddd] (unk) (changes often)";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	// loginName + keys must match what the login server used.
-	private String _loginName;
-	private int _playKey1;
-	private int _playKey2;
-	private int _loginKey1;
-	private int _loginKey2;
-	
-	@Override
-	protected void readImpl()
+	public static AuthLogin read(PacketReader in)
 	{
-		_loginName = readS().toLowerCase();
-		_playKey2 = readD();
-		_playKey1 = readD();
-		_loginKey1 = readD();
-		_loginKey2 = readD();
+		String loginName = in.readS().toLowerCase();
+		int playKey2 = in.readD();
+		int playKey1 = in.readD();
+		int loginKey1 = in.readD();
+		int loginKey2 = in.readD();
 		if (Settings.current().server().strictFinal())
-			skip(16);
+			in.skip(16);
 		else
-			skipAll();
+			in.skipAll();
+		return new AuthLogin(loginName, playKey1, playKey2, loginKey1, loginKey2);
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
-		if (!getClient().isProtocolOk())
+		if (!session.client().isProtocolOk())
 			return;
 		
-		SessionKey key = new SessionKey(_loginKey1, _loginKey2, _playKey1, _playKey2);
+		SessionKey key = new SessionKey(loginKey1, loginKey2, playKey1, playKey2);
 		if (_log.isDebugEnabled())
 		{
-			_log.info("User: " + _loginName);
+			_log.info("User: " + loginName);
 			_log.info("Key: " + key);
 		}
 		
-		L2Client client = getClient();
+		L2Client client = session.client();
 		// avoid potential exploits
 		if (client.getAccountName() == null)
 		{
-			if (!LoginLink.getInstance().addWaitingClientAndSendRequest(_loginName, client, key))
+			if (!LoginLink.getInstance().addWaitingClientAndSendRequest(loginName, client, key))
 			{
 				client.sendPacket(new LoginFail(LoginFail.ACOUNT_ALREADY_IN_USE));
 				client.closeNow();
 				return;
 			}
 		}
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__AUTHLOGIN;
 	}
 }

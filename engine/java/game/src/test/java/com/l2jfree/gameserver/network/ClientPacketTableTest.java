@@ -74,7 +74,7 @@ class ClientPacketTableTest
 		Set<Class<?>> registered = _table.factories().stream().map(factory -> {
 			L2ClientPacket packet = factory.get();
 			assertThat(packet).isNotNull();
-			return packet.getClass();
+			return packet.requestType();
 		}).collect(Collectors.toSet());
 		
 		assertThat(registered).containsExactlyInAnyOrderElementsOf(packetClasses());
@@ -84,7 +84,7 @@ class ClientPacketTableTest
 	@DisplayName("an opcode makes the packet of its state")
 	void anOpcodeMakesItsPacket()
 	{
-		assertThat(create(GameClientState.CONNECTED, 0x0e)).isInstanceOf(ProtocolVersion.class);
+		assertThat(create(GameClientState.CONNECTED, 0x0e)).extracting(packet -> ((L2ClientPacket)packet).requestType()).isEqualTo(ProtocolVersion.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x51, 0x00, 0x00, 0x00, 0x00, 0x00))
 				.isInstanceOf(RequestBookMarkSlotInfo.class);
 		assertThat(create(GameClientState.IN_GAME, 0xd0, 0x5a, 0x00))
@@ -114,6 +114,14 @@ class ClientPacketTableTest
 		return _table.create(state, opcode, buf, (unknownState, opcodes) -> _unknown.add(opcodes));
 	}
 	
+	/** A packet class of its own, or a request that reads itself. */
+	private static boolean isPacket(Class<?> type)
+	{
+		if (type.isRecord())
+			return Stream.of(type.getDeclaredMethods()).anyMatch(method -> method.getName().equals("read"));
+		return L2ClientPacket.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers());
+	}
+	
 	private static List<Class<?>> packetClasses() throws IOException, URISyntaxException, ClassNotFoundException
 	{
 		String name = ProtocolVersion.class.getPackageName();
@@ -128,7 +136,7 @@ class ClientPacketTableTest
 				if (simple.contains("$"))
 					continue;
 				Class<?> type = Class.forName(name + "." + simple, false, ProtocolVersion.class.getClassLoader());
-				if (L2ClientPacket.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers()))
+				if (isPacket(type))
 					classes.add(type);
 			}
 		}

@@ -14,7 +14,12 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
+import com.l2jfree.gameserver.network.packets.PacketReader;
+import com.l2jfree.gameserver.network.packets.Session;
 import com.l2jfree.gameserver.network.packets.server.NewCharacterSuccess;
 
 /**
@@ -22,28 +27,21 @@ import com.l2jfree.gameserver.network.packets.server.NewCharacterSuccess;
  * is pressed.<BR>
  * <I>The packet sent by the client when character creation is confirmed is NewCharacter</I>
  */
-public class NewCharacterInit extends L2ClientPacket
+public record NewCharacterInit()
 {
-	private static final String _C__NEWCHARACTER = "[C] 13 NewCharacterPacket c";
+	private static final Logger _log = LoggerFactory.getLogger(L2ClientPacket.class);
 	
-	@Override
-	protected void readImpl()
+	public static NewCharacterInit read(PacketReader in)
 	{
 		// trigger packet
+		return new NewCharacterInit();
 	}
 	
-	@Override
-	protected void runImpl()
+	public void handle(Session session)
 	{
 		if (_log.isDebugEnabled())
 			_log.debug("CreateNewChar");
 		
-		sendPacket(NewCharacterSuccess.PACKET);
-	}
-	
-	@Override
-	public String getType()
-	{
-		return _C__NEWCHARACTER;
+		session.send(NewCharacterSuccess.PACKET);
 	}
 }
