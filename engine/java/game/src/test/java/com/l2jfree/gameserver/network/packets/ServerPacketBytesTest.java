@@ -89,6 +89,8 @@ class ServerPacketBytesTest
 				Files.createDirectories(file.getParent());
 				Files.writeString(file, entry.getValue() + "\n", StandardCharsets.UTF_8);
 			}
+			Files.writeString(RECORDED.getParent().resolve("refused.txt"), REFUSED.entrySet().stream()
+					.map(e -> e.getKey() + e.getValue()).collect(Collectors.joining("\n")), StandardCharsets.UTF_8);
 			fail("recorded " + now.size() + " cases, commit " + RECORDED.toAbsolutePath());
 		}
 		
@@ -236,8 +238,25 @@ class ServerPacketBytesTest
 		}
 		catch (Throwable e)
 		{
+			if (answer == NAMED)
+				REFUSED.put(constructor.getDeclaringClass().getSimpleName() + "/" + caseName(constructor), reason(e));
 			return null;
 		}
+	}
+	
+	/** Why a packet could not be built from named mocks, kept with a record. */
+	private static final Map<String, String> REFUSED = new TreeMap<>();
+	
+	private static String reason(Throwable e)
+	{
+		StringBuilder text = new StringBuilder();
+		for (Throwable cause = e; cause != null; cause = cause.getCause())
+		{
+			text.append(" | ").append(cause.getClass().getSimpleName()).append(": ").append(cause.getMessage());
+			Arrays.stream(cause.getStackTrace()).filter(f -> f.getClassName().startsWith("com.l2jfree")).limit(3)
+					.forEach(f -> text.append(" @ ").append(f.getFileName()).append(':').append(f.getLineNumber()));
+		}
+		return text.toString().replace('\n', ' ');
 	}
 	
 	/** A fixed value for a parameter: the same on every run, different for each position. */
