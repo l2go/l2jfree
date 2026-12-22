@@ -64,6 +64,7 @@ class TwoWorldsTest
 			// what is put into the registry of one world is not in the other
 			final L2Object object = mock(L2Object.class);
 			when(object.getObjectId()).thenReturn(PLAYER);
+			when(object.getPrimaryKey()).thenReturn(PLAYER);
 			first.run(() -> L2World.getInstance().storeObject(object));
 			assertThat(first.call(() -> L2World.getInstance().findObject(PLAYER))).isSameAs(object);
 			assertThat(second.call(() -> L2World.getInstance().findObject(PLAYER))).isNull();
