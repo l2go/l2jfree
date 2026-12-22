@@ -165,6 +165,9 @@ class ServerPacketBytesTest
 			int number = 1 + Math.floorMod(name.hashCode(), 100);
 			if (type == void.class)
 				return null;
+			// a morphed character is looked up in the NPC table, which takes a database
+			if (name.equals("isMorphed"))
+				return false;
 			if (type == String.class || type == CharSequence.class)
 				return name;
 			if (type.isPrimitive() || type.getPackageName().equals("java.lang") && !type.isArray())
