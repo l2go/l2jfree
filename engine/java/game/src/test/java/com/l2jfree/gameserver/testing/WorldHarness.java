@@ -32,6 +32,7 @@ import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.NpcTable;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.instance.L2MonsterInstance;
 import com.l2jfree.gameserver.idfactory.IdFactory;
@@ -99,6 +100,12 @@ public final class WorldHarness
 			}
 			return null;
 		});
+	}
+	
+	/** Writes the names of the events of this world into {@code journal}, in the order they happen. */
+	public void record(List<String> journal)
+	{
+		WorldEvents.current().observe(event -> journal.add(event.getClass().getSimpleName()));
 	}
 	
 	/** Moves time on, running what falls due. */

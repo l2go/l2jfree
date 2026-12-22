@@ -16,13 +16,13 @@ package com.l2jfree.gameserver.gameobjects.instance;
 
 import com.l2jfree.gameserver.WorldRandom;
 import com.l2jfree.gameserver.datatables.SpawnTable;
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
 import com.l2jfree.gameserver.gameobjects.ai.CtrlEvent;
 import com.l2jfree.gameserver.gameobjects.templates.L2NpcTemplate;
 import com.l2jfree.gameserver.model.world.spawn.L2Spawn;
-import com.l2jfree.gameserver.network.SystemChatChannelId;
-import com.l2jfree.gameserver.network.packets.server.CreatureSay;
 
 public class L2PenaltyMonsterInstance extends L2MonsterInstance
 {
@@ -57,10 +57,7 @@ public class L2PenaltyMonsterInstance extends L2MonsterInstance
 	{
 		if (WorldRandom.current().nextInt(100) <= 80)
 		{
-			CreatureSay cs =
-					new CreatureSay(getObjectId(), SystemChatChannelId.Chat_Normal, getName(),
-							"Mmm, your bait was delicious!");
-			broadcastPacket(cs);
+			WorldEvents.current().publish(new WorldEvent.Said(this, "Mmm, your bait was delicious!"));
 		}
 		_ptk = ptk;
 		addDamageHate(ptk, 10, 10);
@@ -76,10 +73,7 @@ public class L2PenaltyMonsterInstance extends L2MonsterInstance
 		
 		if (WorldRandom.current().nextInt(100) <= 75)
 		{
-			CreatureSay cs =
-					new CreatureSay(getObjectId(), SystemChatChannelId.Chat_Normal, getName(),
-							"I will tell fishes not to take your bait!");
-			broadcastPacket(cs);
+			WorldEvents.current().publish(new WorldEvent.Said(this, "I will tell fishes not to take your bait!"));
 		}
 		return true;
 	}

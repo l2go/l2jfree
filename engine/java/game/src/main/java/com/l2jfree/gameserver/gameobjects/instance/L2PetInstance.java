@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -638,7 +640,7 @@ public class L2PetInstance extends L2Summon
 		if (!super.doDie(killer, true))
 			return false;
 		
-		getOwner().sendPacket(SystemMessageId.MAKE_SURE_YOU_RESSURECT_YOUR_PET_WITHIN_24_HOURS);
+		WorldEvents.current().publish(new WorldEvent.Notice(getOwner(), SystemMessageId.MAKE_SURE_YOU_RESSURECT_YOUR_PET_WITHIN_24_HOURS));
 		
 		stopFeed();
 		

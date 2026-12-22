@@ -19,6 +19,8 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_C
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_FOLLOW;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.function.BiPredicate;
 
@@ -1155,10 +1157,9 @@ public abstract class AbstractAI implements Ctrl
 		if (!isAutoAttacking())
 		{
 			if (_actor instanceof L2Player && ((L2Player)_actor).getPet() != null)
-				((L2Player)_actor).getPet().broadcastPacket(
-						new AutoAttackStart(((L2Player)_actor).getPet().getObjectId()));
+				WorldEvents.current().publish(new WorldEvent.AttackStanceStarted(((L2Player)_actor).getPet()));
 			// Send a Server->Client packet AutoAttackStart to the actor and all L2Player in its _knownPlayers
-			_actor.broadcastPacket(new AutoAttackStart(_actor.getObjectId()));
+			WorldEvents.current().publish(new WorldEvent.AttackStanceStarted(_actor));
 			setAutoAttacking(true);
 		}
 		AttackStanceTaskManager.getInstance().addAttackStanceTask(_actor);
@@ -1186,7 +1187,7 @@ public abstract class AbstractAI implements Ctrl
 		}
 		else if (isAutoAttacking())
 		{
-			_actor.broadcastPacket(new AutoAttackStop(_actor.getObjectId()));
+			WorldEvents.current().publish(new WorldEvent.AttackStanceEnded(_actor));
 			setAutoAttacking(false);
 		}
 	}
@@ -1200,9 +1201,7 @@ public abstract class AbstractAI implements Ctrl
 	 */
 	protected void clientNotifyDead()
 	{
-		// Send a Server->Client packet Die to the actor and all L2Player in its _knownPlayers
-		Die msg = new Die(_actor);
-		_actor.broadcastPacket(msg);
+		WorldEvents.current().publish(new WorldEvent.Died(_actor));
 		
 		// Init AI
 		changeIntention(AI_INTENTION_IDLE, null, null);

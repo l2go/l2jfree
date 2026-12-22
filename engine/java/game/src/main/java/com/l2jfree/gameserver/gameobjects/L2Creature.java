@@ -19,6 +19,8 @@ import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_F
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_IDLE;
 import static com.l2jfree.gameserver.gameobjects.ai.CtrlIntention.AI_INTENTION_MOVE_TO;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -875,7 +877,7 @@ public abstract class L2Creature extends L2Object
 			// If L2Player is dead or the target is dead, the action is stoped
 			getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE);
 			
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -885,9 +887,9 @@ public abstract class L2Creature extends L2Object
 		// GeoData Los Check here (or dz > 1000)
 		if (!(target instanceof L2DoorInstance) && !GeoData.getInstance().canSeeTarget(this, target))
 		{
-			sendPacket(SystemMessageId.CANT_SEE_TARGET);
+			WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.CANT_SEE_TARGET));
 			getAI().setIntention(CtrlIntention.AI_INTENTION_ACTIVE);
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -899,7 +901,7 @@ public abstract class L2Creature extends L2Object
 			if ((actor.isMounted() && actor.getMountNpcId() == 12621)
 					|| (actor.isTransformed() && !actor.getTransformation().canDoMeleeAttack()))
 			{
-				sendPacket(ActionFailed.STATIC_PACKET);
+				WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 				return;
 			}
 			
@@ -908,7 +910,7 @@ public abstract class L2Creature extends L2Object
 		
 		if (GlobalRestrictions.isProtected(this, target, null, true))
 		{
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -918,8 +920,8 @@ public abstract class L2Creature extends L2Object
 		// TODO: unhardcode this to support boolean if with that weapon u can attack or not (for ex transform weapons)
 		if (weaponInst != null && weaponInst.getItemId() == 9819)
 		{
-			sendPacket(SystemMessageId.THAT_WEAPON_CANT_ATTACK);
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.THAT_WEAPON_CANT_ATTACK));
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -929,10 +931,10 @@ public abstract class L2Creature extends L2Object
 		if ((weaponItem != null && weaponItem.getItemType() == L2WeaponType.ROD))
 		{
 			// You can't make an attack with a fishing pole.
-			sendPacket(SystemMessageId.CANNOT_ATTACK_WITH_FISHING_POLE);
+			WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.CANNOT_ATTACK_WITH_FISHING_POLE));
 			getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
 			
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -946,7 +948,7 @@ public abstract class L2Creature extends L2Object
 				if (getBowReuseEndEvtReadyToAct().isScheduled())
 				{
 					// Cancel the action because the bow can't be re-used at this moment
-					sendPacket(ActionFailed.STATIC_PACKET);
+					WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 					return;
 				}
 				
@@ -955,8 +957,8 @@ public abstract class L2Creature extends L2Object
 				{
 					// Cancel the action because the L2Player have no arrow
 					getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
-					sendPacket(ActionFailed.STATIC_PACKET);
-					sendPacket(SystemMessageId.NOT_ENOUGH_ARROWS);
+					WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
+					WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.NOT_ENOUGH_ARROWS));
 					return;
 				}
 				
@@ -969,8 +971,8 @@ public abstract class L2Creature extends L2Object
 				{
 					// If L2Player doesn't have enough MP, stop the attack
 					getBowReuseEndEvtReadyToAct().schedule(1000);
-					sendPacket(ActionFailed.STATIC_PACKET);
-					sendPacket(SystemMessageId.NOT_ENOUGH_MP);
+					WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
+					WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.NOT_ENOUGH_MP));
 					return;
 				}
 				
@@ -985,7 +987,7 @@ public abstract class L2Creature extends L2Object
 				if (getBowReuseEndEvtReadyToAct().isScheduled())
 				{
 					// Cancel the action because the crossbow can't be re-used at this moment
-					sendPacket(ActionFailed.STATIC_PACKET);
+					WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 					return;
 				}
 				
@@ -994,8 +996,8 @@ public abstract class L2Creature extends L2Object
 				{
 					// Cancel the action because the L2Player have no arrow
 					getAI().setIntention(CtrlIntention.AI_INTENTION_IDLE);
-					sendPacket(ActionFailed.STATIC_PACKET);
-					sendPacket(SystemMessageId.NOT_ENOUGH_BOLTS);
+					WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
+					WorldEvents.current().publish(new WorldEvent.Notice(this, SystemMessageId.NOT_ENOUGH_BOLTS));
 					return;
 				}
 			}
@@ -1030,8 +1032,7 @@ public abstract class L2Creature extends L2Object
 		if (weaponItem != null)
 			ssGrade = weaponItem.getItemGradeSPlus();
 		
-		// Create a Server->Client packet Attack
-		final Attack attack = new Attack(this, target, wasSSCharged, ssGrade);
+		final List<WorldEvent.Hit> hits = new ArrayList<WorldEvent.Hit>();
 		
 		// Set the Attacking Body part to CHEST
 		setAttackingBodypart();
@@ -1042,22 +1043,22 @@ public abstract class L2Creature extends L2Object
 		boolean hitted;
 		// Select the type of attack to start
 		if (weaponItem == null || transformed)
-			hitted = doAttackHitSimple(attack, target, timeToHit);
+			hitted = doAttackHitSimple(hits, wasSSCharged, target, timeToHit);
 		
 		else if (weaponItem.getItemType() == L2WeaponType.BOW)
-			hitted = doAttackHitByBow(attack, target, timeAtk, reuse);
+			hitted = doAttackHitByBow(hits, wasSSCharged, target, timeAtk, reuse);
 		
 		else if (weaponItem.getItemType() == L2WeaponType.CROSSBOW)
-			hitted = doAttackHitByCrossBow(attack, target, timeAtk, reuse);
+			hitted = doAttackHitByCrossBow(hits, wasSSCharged, target, timeAtk, reuse);
 		
 		else if (weaponItem.getItemType() == L2WeaponType.POLE)
-			hitted = doAttackHitByPole(attack, target, timeToHit);
+			hitted = doAttackHitByPole(hits, wasSSCharged, target, timeToHit);
 		
 		else if (isUsingDualWeapon())
-			hitted = doAttackHitByDual(attack, target, timeToHit);
+			hitted = doAttackHitByDual(hits, wasSSCharged, target, timeToHit);
 		
 		else
-			hitted = doAttackHitSimple(attack, target, timeToHit);
+			hitted = doAttackHitSimple(hits, wasSSCharged, target, timeToHit);
 		
 		// Flag the attacker if it's a L2Player outside a PvP area
 		L2Player player = getActingPlayer();
@@ -1109,10 +1110,8 @@ public abstract class L2Creature extends L2Object
 			}
 		}
 		
-		// If the Server->Client packet Attack contains at least 1 hit, send the Server->Client packet Attack
-		// to the L2Creature AND to all L2Player in the _knownPlayers of the L2Creature
-		if (attack.hasHits())
-			broadcastPacket(attack);
+		if (!hits.isEmpty())
+			WorldEvents.current().publish(new WorldEvent.Swung(this, target, wasSSCharged, ssGrade, hits));
 	}
 	
 	private EvtReadyToAct _attackEndEvtReadyToAct;
@@ -1170,7 +1169,7 @@ public abstract class L2Creature extends L2Object
 	 *            The Attack Speed of the attacker
 	 * @return True if the hit isn't missed
 	 */
-	private boolean doAttackHitByBow(Attack attack, L2Creature target, int sAtk, int reuse)
+	private boolean doAttackHitByBow(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, int sAtk, int reuse)
 	{
 		int damage1 = 0;
 		byte shld1 = 0;
@@ -1194,25 +1193,20 @@ public abstract class L2Creature extends L2Object
 			crit1 = Formulas.calcCriticalHit(this, target);
 			
 			// Calculate physical damages
-			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.soulshot);
+			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, soulshot);
 		}
 		
 		// Check if the L2Creature is a L2Player
 		if (this instanceof L2Player)
 		{
-			// Send a system message
-			sendPacket(SystemMessageId.GETTING_READY_TO_SHOOT_AN_ARROW);
-			
-			// Send a Server->Client packet SetupGauge
-			SetupGauge sg = new SetupGauge(SetupGauge.RED, sAtk + reuse);
-			sendPacket(sg);
+			WorldEvents.current().publish(new WorldEvent.ShotPreparing(this, false, sAtk + reuse));
 		}
 		
 		// Create a new hit task with Medium priority
 		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage1, crit1, miss1), sAtk);
 		
-		// Add this hit to the Server-Client packet Attack
-		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1));
+		// Add this hit to the swing
+		hits.add(new WorldEvent.Hit(target, damage1, miss1, crit1, shld1));
 		
 		// Return true if hit isn't missed
 		return !miss1;
@@ -1230,16 +1224,16 @@ public abstract class L2Creature extends L2Object
 	* <li>If the L2Creature is a L2Player, Send a Server->Client packet SetupGauge </li>
 	* <li>Create a new hit task with Medium priority</li>
 	* <li>Calculate and set the disable delay of the crossbow in function of the Attack Speed</li>
-	* <li>Add this hit to the Server-Client packet Attack </li><BR><BR>
+	* <li>Add this hit to the swing </li><BR><BR>
 	*
-	* @param attack Server->Client packet Attack in which the hit will be added
+	* @param attack the hits of the swing, to which this attack adds its own
 	* @param target The L2Creature targeted
 	* @param sAtk The Attack Speed of the attacker
 	*
 	* @return True if the hit isn't missed
 	*
 	*/
-	private boolean doAttackHitByCrossBow(Attack attack, L2Creature target, int sAtk, int reuse)
+	private boolean doAttackHitByCrossBow(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, int sAtk, int reuse)
 	{
 		int damage1 = 0;
 		byte shld1 = 0;
@@ -1263,25 +1257,20 @@ public abstract class L2Creature extends L2Object
 			crit1 = Formulas.calcCriticalHit(this, target);
 			
 			// Calculate physical damages
-			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.soulshot);
+			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, soulshot);
 		}
 		
 		// Check if the L2Creature is a L2Player
 		if (this instanceof L2Player)
 		{
-			// Send a system message
-			sendPacket(SystemMessageId.CROSSBOW_PREPARING_TO_FIRE);
-			
-			// Send a Server->Client packet SetupGauge
-			SetupGauge sg = new SetupGauge(SetupGauge.RED, sAtk + reuse);
-			sendPacket(sg);
+			WorldEvents.current().publish(new WorldEvent.ShotPreparing(this, true, sAtk + reuse));
 		}
 		
 		// Create a new hit task with Medium priority
 		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage1, crit1, miss1), sAtk);
 		
-		// Add this hit to the Server-Client packet Attack
-		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1));
+		// Add this hit to the swing
+		hits.add(new WorldEvent.Hit(target, damage1, miss1, crit1, shld1));
 		
 		// Return true if hit isn't missed
 		return !miss1;
@@ -1297,17 +1286,17 @@ public abstract class L2Creature extends L2Object
 	 * <li>If hits aren't missed, calculate if hit is critical </li>
 	 * <li>If hits aren't missed, calculate physical damages </li>
 	 * <li>Create 2 new hit tasks with Medium priority</li>
-	 * <li>Add those hits to the Server-Client packet Attack </li>
+	 * <li>Add those hits to the swing </li>
 	 * <BR>
 	 * <BR>
 	 *
-	 * @param attack
-	 *            Server->Client packet Attack in which the hit will be added
+	 * @param hits
+	 *            the hits of the swing, to which this attack adds its own
 	 * @param target
 	 *            The L2Creature targeted
 	 * @return True if hit 1 or hit 2 isn't missed
 	 */
-	private boolean doAttackHitByDual(Attack attack, L2Creature target, int sAtk)
+	private boolean doAttackHitByDual(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, int sAtk)
 	{
 		int damage1 = 0;
 		int damage2 = 0;
@@ -1330,7 +1319,7 @@ public abstract class L2Creature extends L2Object
 			crit1 = Formulas.calcCriticalHit(this, target);
 			
 			// Calculate physical damages of hit 1
-			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.soulshot);
+			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, soulshot);
 			damage1 /= 2;
 		}
 		
@@ -1344,7 +1333,7 @@ public abstract class L2Creature extends L2Object
 			crit2 = Formulas.calcCriticalHit(this, target);
 			
 			// Calculate physical damages of hit 2
-			damage2 = (int)Formulas.calcPhysDam(this, target, null, shld2, crit2, attack.soulshot);
+			damage2 = (int)Formulas.calcPhysDam(this, target, null, shld2, crit2, soulshot);
 			damage2 /= 2;
 		}
 		
@@ -1354,9 +1343,9 @@ public abstract class L2Creature extends L2Object
 		// Create a new hit task with Medium priority for hit 2 with a higher delay
 		ThreadPoolManager.getInstance().schedule(new HitTask(target, damage2, crit2, miss2), sAtk);
 		
-		// Add those hits to the Server-Client packet Attack
-		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1),
-				attack.createHit(target, damage2, miss2, crit2, shld2));
+		// Add those hits to the swing
+		hits.add(new WorldEvent.Hit(target, damage1, miss1, crit1, shld1));
+		hits.add(new WorldEvent.Hit(target, damage2, miss2, crit2, shld2));
 		
 		// Return true if hit 1 or hit 2 isn't missed
 		return (!miss1 || !miss2);
@@ -1373,11 +1362,11 @@ public abstract class L2Creature extends L2Object
 	 * <BR>
 	 * <BR>
 	 *
-	 * @param attack
-	 *            Server->Client packet Attack in which the hit will be added
+	 * @param hits
+	 *            the hits of the swing, to which this attack adds its own
 	 * @return True if one hit isn't missed
 	 */
-	private boolean doAttackHitByPole(Attack attack, L2Creature target, int sAtk)
+	private boolean doAttackHitByPole(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, int sAtk)
 	{
 		final int maxRadius = getPhysicalAttackRange();
 		final int maxAngleDiff = (int)getStat().calcStat(Stats.POWER_ATTACK_ANGLE, 120, null, null) / 2;
@@ -1388,7 +1377,7 @@ public abstract class L2Creature extends L2Object
 		final ArrayList<HitTask> hitTasks = new ArrayList<HitTask>();
 		double attackMulti = 1.0;
 		
-		hitTasks.add(doAttackHitSimple(attack, target, attackMulti));
+		hitTasks.add(doAttackHitSimple(hits, soulshot, target, attackMulti));
 		attackMulti *= Settings.current().alt().polearmDamageMulti();
 		
 		for (L2Object obj : getKnownList().getKnownObjects().values())
@@ -1429,7 +1418,7 @@ public abstract class L2Creature extends L2Object
 			if (GlobalRestrictions.isProtected(this, cha, null, false))
 				continue;
 			
-			hitTasks.add(doAttackHitSimple(attack, cha, attackMulti));
+			hitTasks.add(doAttackHitSimple(hits, soulshot, cha, attackMulti));
 			attackMulti *= Settings.current().alt().polearmDamageMulti();
 		}
 		
@@ -1454,19 +1443,19 @@ public abstract class L2Creature extends L2Object
 	 * <li>If hit isn't missed, calculate if hit is critical </li>
 	 * <li>If hit isn't missed, calculate physical damages </li>
 	 * <li>Create a new hit task with Medium priority</li>
-	 * <li>Add this hit to the Server-Client packet Attack </li>
+	 * <li>Add this hit to the swing </li>
 	 * <BR>
 	 * <BR>
 	 *
-	 * @param attack
-	 *            Server->Client packet Attack in which the hit will be added
+	 * @param hits
+	 *            the hits of the swing, to which this attack adds its own
 	 * @param target
 	 *            The L2Creature targeted
 	 * @return True if the hit isn't missed
 	 */
-	private boolean doAttackHitSimple(Attack attack, L2Creature target, int sAtk)
+	private boolean doAttackHitSimple(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, int sAtk)
 	{
-		HitTask hitTask = doAttackHitSimple(attack, target, 1.0);
+		HitTask hitTask = doAttackHitSimple(hits, soulshot, target, 1.0);
 		
 		// Create a new hit task with Medium priority
 		ThreadPoolManager.getInstance().schedule(hitTask, sAtk);
@@ -1475,7 +1464,7 @@ public abstract class L2Creature extends L2Object
 		return !hitTask._miss;
 	}
 	
-	private HitTask doAttackHitSimple(Attack attack, L2Creature target, double attackMulti)
+	private HitTask doAttackHitSimple(List<WorldEvent.Hit> hits, boolean soulshot, L2Creature target, double attackMulti)
 	{
 		int damage1 = 0;
 		byte shld1 = 0;
@@ -1494,12 +1483,12 @@ public abstract class L2Creature extends L2Object
 			crit1 = Formulas.calcCriticalHit(this, target);
 			
 			// Calculate physical damages
-			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, attack.soulshot);
+			damage1 = (int)Formulas.calcPhysDam(this, target, null, shld1, crit1, soulshot);
 			damage1 = (int)(damage1 * attackMulti);
 		}
 		
-		// Add this hit to the Server-Client packet Attack
-		attack.hit(attack.createHit(target, damage1, miss1, crit1, shld1));
+		// Add this hit to the swing
+		hits.add(new WorldEvent.Hit(target, damage1, miss1, crit1, shld1));
 		
 		// Create a new hit task
 		return new HitTask(target, damage1, crit1, miss1);
@@ -4079,7 +4068,7 @@ public abstract class L2Creature extends L2Object
 		if (isAttackingNow())
 		{
 			_attacking = 0;
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 		}
 	}
 	
@@ -5117,7 +5106,7 @@ public abstract class L2Creature extends L2Object
 		{
 			getAI().notifyEvent(CtrlEvent.EVT_CANCEL);
 			
-			sendPacket(ActionFailed.STATIC_PACKET);
+			WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			return;
 		}
 		
@@ -5164,10 +5153,6 @@ public abstract class L2Creature extends L2Object
 				L2Player enemy = (L2Player)target;
 				enemy.getAI().clientStartAutoAttack();
 				
-				// Check if shield is efficient
-				/*if (shld && 100 - Settings.current().alt().perfectShieldBlockRate() < WorldRandom.current().get(100))
-					enemy.sendPacket(SystemMessageId.SHIELD_DEFENCE_SUCCESSFULL);
-				// enemy.sendMessage("You hit the target's armor.");*/
 			}
 			else if (target instanceof L2Summon)
 			{
@@ -5325,7 +5310,7 @@ public abstract class L2Creature extends L2Object
 			if (this instanceof L2Player)
 			{
 				// not retail, so no system message.
-				sendPacket(ActionFailed.STATIC_PACKET);
+				WorldEvents.current().publish(new WorldEvent.ActionRefused(this));
 			}
 		}
 	}

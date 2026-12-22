@@ -15,16 +15,16 @@
 package com.l2jfree.gameserver.gameobjects.stat;
 
 import com.l2jfree.gameserver.datatables.PetDataTable;
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.base.Experience;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
 import com.l2jfree.gameserver.model.L2PetData;
 import com.l2jfree.gameserver.model.skills.L2Skill;
 import com.l2jfree.gameserver.model.skills.Stats;
-import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.server.SocialAction;
 import com.l2jfree.gameserver.network.packets.server.StatusUpdate;
-import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 public class PetStat extends SummonStat
 {
@@ -58,9 +58,7 @@ public class PetStat extends SummonStat
 		if (!super.addExpAndSp(addToExp, addToSp))
 			return false;
 		
-		SystemMessage sm = new SystemMessage(SystemMessageId.PET_EARNED_S1_EXP);
-		sm.addNumber((int)addToExp);
-		getActiveChar().getOwner().sendPacket(sm);
+		WorldEvents.current().publish(new WorldEvent.PetExperienceGained(getActiveChar(), addToExp));
 		getActiveChar().broadcastFullInfo();
 		
 		return true;

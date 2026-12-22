@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.gameobjects.status;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.instance.L2PetInstance;
-import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 
 public final class PetStatus extends CreatureStatus
 {
@@ -33,10 +33,7 @@ public final class PetStatus extends CreatureStatus
 		
 		if (getActiveChar().getOwner() != null)
 		{
-			SystemMessage sm = new SystemMessage(SystemMessageId.PET_RECEIVED_S2_DAMAGE_BY_C1);
-			sm.addCharName(attacker);
-			sm.addNumber((int)value);
-			getActiveChar().getOwner().sendPacket(sm);
+			WorldEvents.current().publish(new WorldEvent.PetDamaged(getActiveChar(), attacker, (int)value));
 		}
 	}
 	

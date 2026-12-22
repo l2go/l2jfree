@@ -14,6 +14,8 @@
  */
 package com.l2jfree.gameserver.gameobjects.status;
 
+import com.l2jfree.gameserver.event.WorldEvent;
+import com.l2jfree.gameserver.event.WorldEvents;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Playable;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -22,8 +24,6 @@ import com.l2jfree.gameserver.gameobjects.L2Summon;
 import com.l2jfree.gameserver.gameobjects.instance.L2SummonInstance;
 import com.l2jfree.gameserver.model.quest.QuestState;
 import com.l2jfree.gameserver.model.skills.Stats;
-import com.l2jfree.gameserver.network.SystemMessageId;
-import com.l2jfree.gameserver.network.packets.server.SystemMessage;
 import com.l2jfree.gameserver.util.Util;
 import com.l2jfree.lang.L2Math;
 
@@ -147,11 +147,7 @@ public final class PlayerStatus extends CreatureStatus
 		
 		if (attacker != getActiveChar() && realValue > 0)
 		{
-			SystemMessage smsg = new SystemMessage(SystemMessageId.C1_RECEIVED_DAMAGE_OF_S3_FROM_C2);
-			smsg.addPcName(getActiveChar());
-			smsg.addCharName(attacker);
-			smsg.addNumber((int)realValue);
-			getActiveChar().sendPacket(smsg);
+			WorldEvents.current().publish(new WorldEvent.PlayerDamaged(getActiveChar(), attacker, (int)realValue));
 		}
 		
 		// Notify the tamed beast of attacks
