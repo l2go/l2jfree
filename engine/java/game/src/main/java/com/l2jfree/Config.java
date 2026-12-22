@@ -17,6 +17,10 @@ package com.l2jfree;
 import static com.l2jfree.L2AutoInitialization.EXTENDED_LOG_LEVEL;
 import static com.l2jfree.L2AutoInitialization.registerConfig;
 
+import com.l2jfree.gameserver.settings.DateTimeSettings;
+import com.l2jfree.gameserver.settings.IdFactorySettings;
+import com.l2jfree.gameserver.settings.DatabaseSettings;
+import com.l2jfree.gameserver.settings.ServerSettings;
 import com.l2jfree.gameserver.settings.BossSettings;
 import com.l2jfree.gameserver.settings.SiegeSettings;
 import com.l2jfree.gameserver.settings.GmSettings;
@@ -40,7 +44,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -50,7 +53,6 @@ import org.slf4j.LoggerFactory;
 import com.l2jfree.L2AutoInitialization.ConfigFileLoader;
 import com.l2jfree.L2AutoInitialization.ConfigLoader;
 import com.l2jfree.L2AutoInitialization.ConfigPropertiesLoader;
-import com.l2jfree.config.Deployment;
 import com.l2jfree.config.L2Properties;
 import com.l2jfree.gameserver.settings.ClansSettings;
 import com.l2jfree.gameserver.settings.EnchantSettings;
@@ -104,51 +106,10 @@ public final class Config
 	// *******************************************************************************************
 	public static final String CONFIGURATION_FILE = "./config/server.properties";
 	// *******************************************************************************************
-	public static String INTERNAL_HOSTNAME;
-	public static String INTERNAL_NETWORKS;
-	public static String EXTERNAL_HOSTNAME;
-	public static String OPTIONAL_NETWORKS;
-	public static boolean PACKET_HANDLER_DEBUG;
-	public static int SERVER_ID; // Number the client's server list shows for this world
-	public static long IP_UPDATE_TIME; // How often the host names of the world are resolved again, in ms; 0 resolves them once
-	public static int ACCEPT_WARN = 10; // Connections from one address in the short period above which the server warns
-	public static int ACCEPT_REJECT = 20; // ... above which it refuses
-	public static int ACCEPT_SECONDS = 10; // The short period
-	public static int ACCEPT_WARN_LONG = 30; // The same for the long period
-	public static int ACCEPT_REJECT_LONG = 60;
-	public static int ACCEPT_SECONDS_LONG = 60;
-	public static Pattern CNAME_PATTERN; // Character name template
-	public static Pattern PET_NAME_PATTERN; // Pet name template
-	public static Pattern CLAN_ALLY_NAME_PATTERN; // Clan and ally name template
-	public static Pattern TITLE_PATTERN; // Clan title template
-	public static int MAX_CHARACTERS_NUMBER_PER_ACCOUNT; // Maximum number of characters per account
-	public static int PORT_GAME; // Game Server ports
-	public static String GAMESERVER_HOSTNAME; // Hostname of the Game Server
-	public static String DATABASE_DRIVER; // Driver to access to database
-	public static String DATABASE_URL; // Path to access to database
-	public static String DATABASE_LOGIN; // Database login
-	public static String DATABASE_PASSWORD; // Database password
-	public static String CATALOG_DIRECTORY; // Directory of the catalog CSV files, loaded into the catalog schema at start
-	public static int DATABASE_MAX_CONNECTIONS; // Maximum number of connections to the
 	// database
-	public static int DATABASE_MIN_IDLE_CONNECTIONS; // Idle connections kept open, never above the maximum
-	public static int MAXIMUM_ONLINE_USERS; // Maximum number of players allowed to play
 	// simultaneously on server
-	public static boolean SAFE_REBOOT = false; // Safe mode will disable some feature
 	// during restart/shutdown to prevent
 	// exploit
-	public static int SAFE_REBOOT_TIME = 10;
-	public static boolean SAFE_REBOOT_DISABLE_ENCHANT = false;
-	public static boolean SAFE_REBOOT_DISABLE_TELEPORT = false;
-	public static boolean SAFE_REBOOT_DISABLE_CREATEITEM = false;
-	public static boolean SAFE_REBOOT_DISABLE_TRANSACTION = false;
-	public static boolean SAFE_REBOOT_DISABLE_PC_ITERACTION = false;
-	public static boolean SAFE_REBOOT_DISABLE_NPC_ITERACTION = false;
-	public static int MIN_PROTOCOL_REVISION; // protocol revision
-	public static int MAX_PROTOCOL_REVISION;
-	public static File DATAPACK_ROOT; // Datapack root directory
-	public static boolean STRICT_FINAL;
-	public static boolean CONNECTION_FILTERING;
 	// not to be loaded from file
 	public static boolean DISABLE_ALL_CHAT = false;
 	
@@ -159,100 +120,11 @@ public final class Config
 		try
 		{
 			L2Properties serverSettings = new L2Properties(CONFIGURATION_FILE);
-			
-			SERVER_ID = Integer.parseInt(serverSettings.getProperty("ServerId", "1"));
-			IP_UPDATE_TIME = Long.parseLong(serverSettings.getProperty("IpUpdateTime", "0")) * 60 * 1000;
-			ACCEPT_WARN = Integer.parseInt(serverSettings.getProperty("AcceptWarn", "10"));
-			ACCEPT_REJECT = Integer.parseInt(serverSettings.getProperty("AcceptReject", "20"));
-			ACCEPT_SECONDS = Integer.parseInt(serverSettings.getProperty("AcceptSeconds", "10"));
-			ACCEPT_WARN_LONG = Integer.parseInt(serverSettings.getProperty("AcceptWarnLong", "30"));
-			ACCEPT_REJECT_LONG = Integer.parseInt(serverSettings.getProperty("AcceptRejectLong", "60"));
-			ACCEPT_SECONDS_LONG = Integer.parseInt(serverSettings.getProperty("AcceptSecondsLong", "60"));
-			PORT_GAME = Integer.parseInt(serverSettings.getProperty("GameserverPort", "7777"));
-			try
-			{
-				CNAME_PATTERN = Pattern.compile(serverSettings.getProperty("CnameTemplate", "[A-Za-z0-9\\-]{2,16}"));
-			}
-			catch (PatternSyntaxException e)
-			{
-				_log.warn("Character name pattern is wrong!", e);
-				CNAME_PATTERN = Pattern.compile("[A-Za-z0-9\\-]{2,16}");
-			}
-			
-			try
-			{
-				PET_NAME_PATTERN =
-						Pattern.compile(serverSettings.getProperty("PetNameTemplate", "[A-Za-z0-9\\-]{2,16}"));
-			}
-			catch (PatternSyntaxException e)
-			{
-				_log.warn("Pet name pattern is wrong!", e);
-				PET_NAME_PATTERN = Pattern.compile("[A-Za-z0-9\\-]{2,16}");
-			}
-			
-			try
-			{
-				CLAN_ALLY_NAME_PATTERN =
-						Pattern.compile(serverSettings.getProperty("ClanAllyNameTemplate", "[A-Za-z0-9 \\-]{3,16}"));
-			}
-			catch (PatternSyntaxException e)
-			{
-				_log.warn("Clan and ally name pattern is wrong!", e);
-				CLAN_ALLY_NAME_PATTERN = Pattern.compile("[A-Za-z0-9 \\-]{3,16}");
-			}
-			
-			try
-			{
-				TITLE_PATTERN =
-						Pattern.compile(serverSettings.getProperty("TitleTemplate",
-								"[A-Za-z0-9 \\\\[\\\\]\\(\\)\\<\\>\\|\\!]{3,16}"));
-			}
-			catch (PatternSyntaxException e)
-			{
-				_log.warn("Character title pattern is wrong!", e);
-				TITLE_PATTERN = Pattern.compile("[A-Za-z0-9 \\\\[\\\\]\\(\\)\\<\\>\\|\\!]{3,16}");
-			}
-			MAX_CHARACTERS_NUMBER_PER_ACCOUNT = Integer.parseInt(serverSettings.getProperty("CharMaxNumber", "0"));
-			GAMESERVER_HOSTNAME = Deployment.value("BIND", serverSettings.getProperty("GameserverHostname"));
-			DATAPACK_ROOT = new File(serverSettings.getProperty("DatapackRoot", ".")).getCanonicalFile();
-			MIN_PROTOCOL_REVISION = Integer.parseInt(serverSettings.getProperty("MinProtocolRevision", "694"));
-			MAX_PROTOCOL_REVISION = Integer.parseInt(serverSettings.getProperty("MaxProtocolRevision", "709"));
-			if (MIN_PROTOCOL_REVISION > MAX_PROTOCOL_REVISION)
-			{
+			WorldServices.publish(settings -> settings.withServer(ServerSettings.from(serverSettings))
+					.withDatabase(DatabaseSettings.from(serverSettings)));
+			if (Settings.current().server().minProtocolRevision() > Settings.current().server().maxProtocolRevision())
 				throw new Error("MinProtocolRevision is bigger than MaxProtocolRevision in server configuration file.");
-			}
-			INTERNAL_HOSTNAME = serverSettings.getProperty("InternalHostname", "127.0.0.1");
-			INTERNAL_NETWORKS = serverSettings.getProperty("InternalNetworks", "");
-			EXTERNAL_HOSTNAME = Deployment.value("EXTERNAL_HOST", serverSettings.getProperty("ExternalHostname", "127.0.0.1"));
-			OPTIONAL_NETWORKS = serverSettings.getProperty("OptionalNetworks", "");
-			PACKET_HANDLER_DEBUG = Boolean.parseBoolean(serverSettings.getProperty("PacketHandlerDebug", "false"));
-			MAXIMUM_ONLINE_USERS = Integer.parseInt(serverSettings.getProperty("MaximumOnlineUsers", "100"));
-			DATABASE_DRIVER = serverSettings.getProperty("Driver", "org.postgresql.Driver");
-			DATABASE_URL = Deployment.value("DB_URL", serverSettings.getProperty("URL", "jdbc:postgresql://localhost/l2jfree"));
-			DATABASE_LOGIN = Deployment.value("WORLD_DB_USER", serverSettings.getProperty("Login", "l2jfree_world"));
-			DATABASE_PASSWORD = Deployment.secret("WORLD_DB_PASSWORD", serverSettings.getProperty("Password", ""));
-			CATALOG_DIRECTORY = serverSettings.getProperty("CatalogDirectory", "catalog");
-			DATABASE_MAX_CONNECTIONS = Integer.parseInt(serverSettings.getProperty("MaximumDbConnections", "10"));
-			DATABASE_MIN_IDLE_CONNECTIONS = Integer.parseInt(serverSettings.getProperty("MinimumDbIdleConnections", "10"));
-			
-			SAFE_REBOOT = Boolean.parseBoolean(serverSettings.getProperty("SafeReboot", "False"));
-			SAFE_REBOOT_TIME = Integer.parseInt(serverSettings.getProperty("SafeRebootTime", "10"));
-			SAFE_REBOOT_DISABLE_ENCHANT =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableEnchant", "False"));
-			SAFE_REBOOT_DISABLE_TELEPORT =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableTeleport", "False"));
-			SAFE_REBOOT_DISABLE_CREATEITEM =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableCreateItem", "False"));
-			SAFE_REBOOT_DISABLE_TRANSACTION =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableTransaction", "False"));
-			SAFE_REBOOT_DISABLE_PC_ITERACTION =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisablePcIteraction", "False"));
-			SAFE_REBOOT_DISABLE_NPC_ITERACTION =
-					Boolean.parseBoolean(serverSettings.getProperty("SafeRebootDisableNpcIteraction", "False"));
 			PacketFinalKey.check(serverSettings.containsKey("PacketFinal") ? serverSettings.getProperty("PacketFinal") : null);
-			STRICT_FINAL = Boolean.parseBoolean(serverSettings.getProperty("StrictFinal", "False"));
-			CONNECTION_FILTERING = Boolean.parseBoolean(serverSettings.getProperty("ConnectionFiltering", "True"));
-			
 			EXTENDED_LOG_LEVEL = Level.parse(serverSettings.getProperty("ExtendedLogLevel", "OFF"));
 		}
 		catch (Exception e)
@@ -398,15 +270,7 @@ public final class Config
 	public static final String ID_CONFIG_FILE = "./config/idfactory.properties";
 	
 	// *******************************************************************************************
-	public static enum IdFactoryType
-	{
-		BitSet,
-		Stack,
-		Increment
-	}
 	
-	public static IdFactoryType IDFACTORY_TYPE; // ID Factory type
-	public static boolean BAD_ID_CHECKING; // Check for bad ID ?
 	
 	// *******************************************************************************************
 	public static void loadIdFactoryConfig()
@@ -415,9 +279,7 @@ public final class Config
 		try
 		{
 			L2Properties idSettings = new L2Properties(ID_CONFIG_FILE);
-			
-			IDFACTORY_TYPE = IdFactoryType.valueOf(idSettings.getProperty("IDFactory", "BitSet"));
-			BAD_ID_CHECKING = Boolean.parseBoolean(idSettings.getProperty("BadIdChecking", "True"));
+			WorldServices.publish(settings -> settings.withIdFactory(IdFactorySettings.from(idSettings)));
 		}
 		catch (Exception e)
 		{
@@ -615,11 +477,6 @@ public final class Config
 	// *******************************************************************************************
 	public static final String DATETIME_FILE = "./config/datetime.properties";
 	// *******************************************************************************************
-	public static boolean DATETIME_SAVECAL;
-	public static int DATETIME_SUNRISE;
-	public static int DATETIME_SUNSET;
-	public static int DATETIME_MULTI;
-	public static int DATETIME_MOVE_DELAY;
 	
 	// *******************************************************************************************
 	public static void loadDateTimeConfig()
@@ -628,12 +485,7 @@ public final class Config
 		try
 		{
 			L2Properties datetimeSettings = new L2Properties(DATETIME_FILE);
-			
-			DATETIME_SAVECAL = Boolean.parseBoolean(datetimeSettings.getProperty("SaveDate", "false"));
-			DATETIME_SUNSET = Integer.parseInt(datetimeSettings.getProperty("SunSet", "24"));
-			DATETIME_SUNRISE = Integer.parseInt(datetimeSettings.getProperty("SunRise", "6"));
-			DATETIME_MULTI = Integer.parseInt(datetimeSettings.getProperty("TimeMulti", "6"));
-			DATETIME_MOVE_DELAY = Integer.parseInt(datetimeSettings.getProperty("MoveDelay", "2"));
+			WorldServices.publish(settings -> settings.withDateTime(DateTimeSettings.from(datetimeSettings)));
 		}
 		catch (Exception e)
 		{
@@ -729,8 +581,8 @@ public final class Config
 				}
 			}
 			
-			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("internal", Config.INTERNAL_HOSTNAME);
-			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("external", Config.EXTERNAL_HOSTNAME);
+			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("internal", Settings.current().server().internalHostname());
+			SUBNETWORKS = SUBNETWORKS.toLowerCase().replaceAll("external", Settings.current().server().externalHostname());
 		}
 		catch (Exception e)
 		{
@@ -1016,14 +868,14 @@ public final class Config
 		loadSubnets();
 		loadIdFactoryConfig();
 		loadDateTimeConfig();
-		initDBProperties();
 		
 		L2AutoInitialization.loadConfigs();
 		
 		registerConfig(new AllConfig());
 		
 		if (L2AutoInitialization.isIDEMode())
-			Config.DATAPACK_ROOT = new File("../../../l2jfree-datapack");
+			WorldServices.publish(settings -> settings
+					.withServer(settings.server().withDatapackRoot(new File("../../../l2jfree-datapack"))));
 	}
 	
 	private static final class AllConfig extends ConfigLoader
@@ -1168,7 +1020,7 @@ public final class Config
 			WorldServices.publish(settings -> settings.withOptions(settings.options().withAutoDeleteInvalidQuestData(Boolean.parseBoolean(pValue))));
 		
 		else if (pName.equalsIgnoreCase("MaximumOnlineUsers"))
-			MAXIMUM_ONLINE_USERS = Integer.parseInt(pValue);
+			WorldServices.publish(settings -> settings.withServer(settings.server().withMaximumOnlineUsers(Integer.parseInt(pValue))));
 		
 		else if (pName.equalsIgnoreCase("ZoneTown"))
 			WorldServices.publish(settings -> settings.withOptions(settings.options().withZoneTown(Integer.parseInt(pValue))));
@@ -1633,12 +1485,4 @@ public final class Config
 	 * To keep compatibility with old loginserver.properties, add db properties
 	 * into system properties Spring will use those values later
 	 */
-	public static void initDBProperties()
-	{
-		System.setProperty("com.l2jfree.db.driverclass", DATABASE_DRIVER);
-		System.setProperty("com.l2jfree.db.urldb", DATABASE_URL);
-		System.setProperty("com.l2jfree.db.user", DATABASE_LOGIN);
-		System.setProperty("com.l2jfree.db.password", DATABASE_PASSWORD);
-		System.setProperty("com.l2jfree.db.maximum.db.connection", Integer.toString(DATABASE_MAX_CONNECTIONS));
-	}
 }

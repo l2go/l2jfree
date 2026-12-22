@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.document;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.FileFilter;
 import java.util.ArrayList;
@@ -25,7 +26,6 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.model.items.Item;
 import com.l2jfree.gameserver.model.items.templates.L2EtcItem;
@@ -54,7 +54,7 @@ public final class DocumentEngine
 	
 	private static File[] listFiles(String dirname, String part)
 	{
-		WorldFiles.Listed listed = WorldFiles.list(new File(Config.DATAPACK_ROOT, dirname), XML_FILTER);
+		WorldFiles.Listed listed = WorldFiles.list(new File(Settings.current().server().datapackRoot(), dirname), XML_FILTER);
 		WorldFiles.leaveOut(_log, part, listed);
 		return listed.files();
 	}

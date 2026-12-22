@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -27,7 +28,6 @@ import java.util.Vector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.datatables.SkillTable;
@@ -75,7 +75,7 @@ public class AdminSortMultisellItems implements IAdminCommandHandler
 	private static int DEFAULT_SPACES_BETWEEN_MULTISELL_LIST_ITEMS = 10;
 	private static int DEFAULT_GM_SHOP_PRICE_MULTIPLIER = 2;
 	
-	private static final String path = Config.DATAPACK_ROOT.getAbsolutePath() + "/data/multisell/items/";
+	private static final String path = Settings.current().server().datapackRoot().getAbsolutePath() + "/data/multisell/items/";
 	
 	String
 	

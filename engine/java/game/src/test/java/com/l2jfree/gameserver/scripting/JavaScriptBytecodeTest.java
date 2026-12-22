@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mock;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -29,7 +31,6 @@ import javax.script.ScriptException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 
 class JavaScriptBytecodeTest
 {
@@ -37,9 +38,9 @@ class JavaScriptBytecodeTest
 	@DisplayName("a Java script without packaged bytecode is not compiled at startup")
 	void missingBytecodeNamesTheScript() throws Exception
 	{
-		File previousRoot = Config.DATAPACK_ROOT;
+		File previousRoot = Settings.current().server().datapackRoot();
 		File root = Files.createTempDirectory("l2jfree-scripts").toFile();
-		Config.DATAPACK_ROOT = root;
+		publishRoot(root);
 		try
 		{
 			File script = new File(root, "data/scripts/ai/group_template/Missing.java");
@@ -54,7 +55,7 @@ class JavaScriptBytecodeTest
 		}
 		finally
 		{
-			Config.DATAPACK_ROOT = previousRoot;
+			publishRoot(previousRoot);
 		}
 	}
 
@@ -62,9 +63,9 @@ class JavaScriptBytecodeTest
 	@DisplayName("a listed Java script without bytecode counts as one failed attempt")
 	void aListedJavaScriptWithoutBytecodeCountsAsOneFailure() throws Exception
 	{
-		File previousRoot = Config.DATAPACK_ROOT;
+		File previousRoot = Settings.current().server().datapackRoot();
 		if (previousRoot == null)
-			Config.DATAPACK_ROOT = Files.createTempDirectory("l2jfree-script-list").toFile();
+			publishRoot(Files.createTempDirectory("l2jfree-script-list").toFile());
 		File script = new File(L2ScriptEngineManager.SCRIPT_FOLDER, "MissingBytecode.java");
 		File errorLog = new File(script.getParentFile(), script.getName() + ".error.log");
 		try
@@ -90,7 +91,7 @@ class JavaScriptBytecodeTest
 		{
 			Files.deleteIfExists(script.toPath());
 			Files.deleteIfExists(errorLog.toPath());
-			Config.DATAPACK_ROOT = previousRoot;
+			publishRoot(previousRoot);
 		}
 	}
 
@@ -106,5 +107,10 @@ class JavaScriptBytecodeTest
 			field.set(scripts, adder);
 		}
 		return adder;
+	}
+	
+	private static void publishRoot(File root)
+	{
+		WorldServices.publish(settings -> settings.withServer(settings.server().withDatapackRoot(root)));
 	}
 }

@@ -14,11 +14,11 @@
  */
 package com.l2jfree.platform;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.lang.management.ManagementFactory;
 
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.contract.WorldPort;
 import com.l2jfree.gameserver.GameServer;
@@ -65,7 +65,7 @@ public final class Platform extends L2AutoInitialization
 		readiness.markReady();
 		
 		LoggerFactory.getLogger(Platform.class).info("Platform ready in {}: login {}:{}, world {}:{}", timings.summary(),
-				LoginConfig.LOGIN_SERVER_HOSTNAME, LoginConfig.LOGIN_SERVER_PORT, Config.GAMESERVER_HOSTNAME,
+				LoginConfig.LOGIN_SERVER_HOSTNAME, LoginConfig.LOGIN_SERVER_PORT, Settings.current().server().gameserverHostname(),
 				world.status().port());
 	}
 }

@@ -14,8 +14,8 @@
  */
 package com.l2jfree.gameserver.network.packets.server;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.instancemanager.GameTimeManager;
+import com.l2jfree.gameserver.settings.Settings;
 
 public class ClientSetTime extends StaticPacket
 {
@@ -32,7 +32,7 @@ public class ClientSetTime extends StaticPacket
 	{
 		writeC(0xf2);
 		writeD(GameTimeManager.getInstance().getGameTime()); // time in client minutes
-		writeD(Config.DATETIME_MULTI); //constant to match the server time( this determines the speed of the client clock)
+		writeD(Settings.current().dateTime().timeMulti()); //constant to match the server time( this determines the speed of the client clock)
 	}
 	
 	/* (non-Javadoc)

@@ -121,9 +121,9 @@ public final class LoginLink implements WorldPort
 			if (_login != null)
 				throw new IllegalStateException("The world is already connected to a login module");
 
-			_address = new WorldAddress(WorldAddress.netConfig(Config.EXTERNAL_HOSTNAME, Config.INTERNAL_HOSTNAME,
+			_address = new WorldAddress(WorldAddress.netConfig(Settings.current().server().externalHostname(), Settings.current().server().internalHostname(),
 					Config.SUBNETWORKS),
-					Config.IP_UPDATE_TIME);
+					Settings.current().server().ipUpdateTime());
 			_status = Settings.current().options().serverGMOnly() ? ServerStatus.STATUS_GM_ONLY : ServerStatus.STATUS_AUTO;
 			_login = login;
 			_sessions = new PlaySessions<L2Client>(login, new GameClients());
@@ -190,8 +190,8 @@ public final class LoginLink implements WorldPort
 	@Override
 	public WorldStatus status()
 	{
-		return new WorldStatus(Config.SERVER_ID, _status, Config.PORT_GAME, sessions().inWorldCount(),
-				Config.MAXIMUM_ONLINE_USERS, Settings.current().options().serverAgeLimitation(), Settings.current().options().serverPvPEnabled(), Settings.current().options().serverListClock(),
+		return new WorldStatus(Settings.current().server().serverId(), _status, Settings.current().server().gameserverPort(), sessions().inWorldCount(),
+				Settings.current().server().maximumOnlineUsers(), Settings.current().options().serverAgeLimitation(), Settings.current().options().serverPvPEnabled(), Settings.current().options().serverListClock(),
 				Settings.current().options().serverListBrackets(), Settings.current().options().testServer(), Settings.current().options().hideServerName(), Settings.current().options().serverB1UNK());
 	}
 
@@ -240,7 +240,7 @@ public final class LoginLink implements WorldPort
 
 	public int getMaxPlayer()
 	{
-		return Config.MAXIMUM_ONLINE_USERS;
+		return Settings.current().server().maximumOnlineUsers();
 	}
 
 	public void setMaxPlayers(int maxPlayer)
@@ -293,7 +293,8 @@ public final class LoginLink implements WorldPort
 						settings -> settings.withOptions(settings.options().withServerListBrackets(value > 0)));
 				break;
 			case SERVER_LIST_MAX_PLAYERS:
-				Config.MAXIMUM_ONLINE_USERS = value;
+				WorldServices.publish(
+						settings -> settings.withServer(settings.server().withMaximumOnlineUsers(value)));
 				break;
 			case SERVER_LIST_PVP:
 				WorldServices.publish(

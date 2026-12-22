@@ -16,13 +16,14 @@ package com.l2jfree.gameserver.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.nio.file.Files;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.l2jfree.Config;
 
 class DatapackFilesTest
 {
@@ -30,16 +31,21 @@ class DatapackFilesTest
 	@DisplayName("a missing datapack directory is an empty list, not null")
 	void missingDirectoryIsEmpty() throws Exception
 	{
-		File previousRoot = Config.DATAPACK_ROOT;
+		File previousRoot = Settings.current().server().datapackRoot();
 		File root = Files.createTempDirectory("l2jfree-datapack").toFile();
-		Config.DATAPACK_ROOT = root;
+		publishRoot(root);
 		try
 		{
 			assertThat(Util.getDatapackFiles("mapregion", ".xml")).isNotNull().isEmpty();
 		}
 		finally
 		{
-			Config.DATAPACK_ROOT = previousRoot;
+			publishRoot(previousRoot);
 		}
+	}
+	
+	private static void publishRoot(File root)
+	{
+		WorldServices.publish(settings -> settings.withServer(settings.server().withDatapackRoot(root)));
 	}
 }

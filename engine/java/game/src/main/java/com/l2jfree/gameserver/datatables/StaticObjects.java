@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -26,7 +27,6 @@ import java.util.StringTokenizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.gameobjects.instance.L2StaticObjectInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2CreatureTemplate;
@@ -56,7 +56,7 @@ public class StaticObjects
 		LineNumberReader lnr = null;
 		try
 		{
-			File doorData = new File(Config.DATAPACK_ROOT, "data/staticobjects.csv");
+			File doorData = new File(Settings.current().server().datapackRoot(), "data/staticobjects.csv");
 			if (WorldFiles.skip(_log, "static objects", doorData))
 				return;
 			lnr = new LineNumberReader(new BufferedReader(new FileReader(doorData)));
@@ -73,7 +73,7 @@ public class StaticObjects
 		}
 		catch (FileNotFoundException e)
 		{
-			WorldFiles.unreadable(_log, "static objects", new File(Config.DATAPACK_ROOT, "data/staticobjects.csv"), e);
+			WorldFiles.unreadable(_log, "static objects", new File(Settings.current().server().datapackRoot(), "data/staticobjects.csv"), e);
 		}
 		catch (Exception e)
 		{

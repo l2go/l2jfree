@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.instancemanager;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -36,7 +37,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.L2DatabaseFactory;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -204,7 +204,7 @@ public class InstanceManager
 	
 	private void loadInstanceNames()
 	{
-		File file = new File(Config.DATAPACK_ROOT + "/data/instancenames.xml");
+		File file = new File(Settings.current().server().datapackRoot() + "/data/instancenames.xml");
 		if (WorldFiles.skip(_log, "instance names", file))
 			return;
 		

@@ -105,14 +105,14 @@ public class NewCharacter extends L2ClientPacket
 					_log.debug("charname: " + _name + " already exists. creation failed.");
 				reason = CharacterCreateFail.REASON_NAME_ALREADY_EXISTS;
 			}
-			else if (CharNameTable.getInstance().accountCharNumber(getClient().getAccountName()) >= Config.MAX_CHARACTERS_NUMBER_PER_ACCOUNT
-					&& Config.MAX_CHARACTERS_NUMBER_PER_ACCOUNT != 0)
+			else if (CharNameTable.getInstance().accountCharNumber(getClient().getAccountName()) >= Settings.current().server().charMaxNumber()
+					&& Settings.current().server().charMaxNumber() != 0)
 			{
 				if (_log.isDebugEnabled())
 					_log.debug("Max number of characters reached. Creation failed.");
 				reason = CharacterCreateFail.REASON_TOO_MANY_CHARACTERS;
 			}
-			else if (!Config.CNAME_PATTERN.matcher(_name).matches())
+			else if (!Settings.current().server().cnameTemplate().matcher(_name).matches())
 			{
 				if (_log.isDebugEnabled())
 					_log.debug("charname: " + _name + " is invalid. creation failed.");

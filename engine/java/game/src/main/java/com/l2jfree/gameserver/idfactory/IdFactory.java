@@ -15,6 +15,7 @@
 package com.l2jfree.gameserver.idfactory;
 
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -25,7 +26,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 
 /**
@@ -128,7 +128,7 @@ public abstract class IdFactory
 	
 	private static IdFactory createInstance()
 	{
-		switch (Config.IDFACTORY_TYPE)
+		switch (Settings.current().idFactory().iDFactory())
 		{
 			case BitSet:
 				return new BitSetIDFactory();
@@ -137,7 +137,7 @@ public abstract class IdFactory
 			case Increment:
 				return new IncrementIDFactory();
 			default:
-				throw new IllegalStateException("Unsupported id factory type: " + Config.IDFACTORY_TYPE);
+				throw new IllegalStateException("Unsupported id factory type: " + Settings.current().idFactory().iDFactory());
 		}
 	}
 	
@@ -236,4 +236,12 @@ public abstract class IdFactory
 	public abstract int getCurrentId();
 	
 	public abstract int size();
+	
+	/** The id factories of {@code IDFactory}. */
+	public enum Type
+	{
+		BitSet,
+		Stack,
+		Increment
+	}
 }

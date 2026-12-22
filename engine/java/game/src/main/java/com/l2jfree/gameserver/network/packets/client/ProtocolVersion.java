@@ -14,10 +14,10 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.L2Client;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.KeyPacket;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents the first packet that is sent by the client to the game server.
@@ -37,7 +37,7 @@ public class ProtocolVersion extends L2ClientPacket
 		readB(b);
 		_log.info(HexUtil.printData(b));
 		*/
-		if (Config.STRICT_FINAL)
+		if (Settings.current().server().strictFinal())
 			skip(260);
 		else
 			skipAll();
@@ -56,19 +56,19 @@ public class ProtocolVersion extends L2ClientPacket
 			// this is just a ping attempt from the C2+ client
 			client.closeNow();
 		}
-		else if (_version < Config.MIN_PROTOCOL_REVISION)
+		else if (_version < Settings.current().server().minProtocolRevision())
 		{
-			_log.info("Client Protocol Revision:" + _version + " is too low. only " + Config.MIN_PROTOCOL_REVISION
-					+ " and " + Config.MAX_PROTOCOL_REVISION + " are supported. Closing connection.");
+			_log.info("Client Protocol Revision:" + _version + " is too low. only " + Settings.current().server().minProtocolRevision()
+					+ " and " + Settings.current().server().maxProtocolRevision() + " are supported. Closing connection.");
 			_log.warn("Wrong Protocol Version " + _version);
 			kp = new KeyPacket(client.enableCrypt(), 0);
 			client.sendPacket(kp);
 			client.setProtocolOk(false);
 		}
-		else if (_version > Config.MAX_PROTOCOL_REVISION)
+		else if (_version > Settings.current().server().maxProtocolRevision())
 		{
-			_log.info("Client Protocol Revision:" + _version + " is too high. only " + Config.MIN_PROTOCOL_REVISION
-					+ " and " + Config.MAX_PROTOCOL_REVISION + " are supported. Closing connection.");
+			_log.info("Client Protocol Revision:" + _version + " is too high. only " + Settings.current().server().minProtocolRevision()
+					+ " and " + Settings.current().server().maxProtocolRevision() + " are supported. Closing connection.");
 			_log.warn("Wrong Protocol Version " + _version);
 			kp = new KeyPacket(client.enableCrypt(), 0);
 			client.sendPacket(kp);

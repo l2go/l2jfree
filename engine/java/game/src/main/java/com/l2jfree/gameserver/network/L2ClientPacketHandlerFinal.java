@@ -20,7 +20,6 @@ import java.nio.ByteBuffer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.network.L2Client.GameClientState;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
@@ -102,7 +101,7 @@ public final class L2ClientPacketHandlerFinal implements
 						}
 						else
 						{
-							if (Config.PACKET_HANDLER_DEBUG)
+							if (Settings.current().server().packetHandlerDebug())
 								_log.warn("Client: " + client.toString() + " sent a 0xd0 without the second opcode.");
 							break;
 						}
@@ -128,7 +127,7 @@ public final class L2ClientPacketHandlerFinal implements
 								}
 								else
 								{
-									if (Config.PACKET_HANDLER_DEBUG)
+									if (Settings.current().server().packetHandlerDebug())
 										_log.warn("Client: " + client + " sent a 0xd0:0x5a without the third opcode.");
 									break;
 								}
@@ -346,7 +345,7 @@ public final class L2ClientPacketHandlerFinal implements
 						}
 						else
 						{
-							if (Config.PACKET_HANDLER_DEBUG)
+							if (Settings.current().server().packetHandlerDebug())
 								_log.warn("Client: " + client.toString() + " sent a 0x4a without the second opcode.");
 							break;
 						}
@@ -716,7 +715,7 @@ public final class L2ClientPacketHandlerFinal implements
 						}
 						else
 						{
-							if (Config.PACKET_HANDLER_DEBUG)
+							if (Settings.current().server().packetHandlerDebug())
 								_log.warn("Client: " + client.toString() + " sent a 0xd0 without the second opcode.");
 							break;
 						}
@@ -962,7 +961,7 @@ public final class L2ClientPacketHandlerFinal implements
 								}
 								else
 								{
-									if (Config.PACKET_HANDLER_DEBUG)
+									if (Settings.current().server().packetHandlerDebug())
 										_log.warn("Client: " + client + " sent a 0xd0:0x51 without the third opcode.");
 									break;
 								}

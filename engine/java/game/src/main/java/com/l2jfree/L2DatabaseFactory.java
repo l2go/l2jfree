@@ -14,6 +14,7 @@
  */
 package com.l2jfree;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -115,14 +116,15 @@ public final class L2DatabaseFactory
 	
 	static HikariConfig createPoolConfig()
 	{
-		if (Config.DATABASE_MAX_CONNECTIONS < 10)
+		int maximum = Settings.current().database().maximumDbConnections();
+		if (maximum < 10)
 		{
-			Config.DATABASE_MAX_CONNECTIONS = 10;
-			_log.warn("at least " + Config.DATABASE_MAX_CONNECTIONS + " db connections are required.");
+			maximum = 10;
+			_log.warn("at least " + maximum + " db connections are required.");
 		}
 		
-		return poolConfig(Config.DATABASE_DRIVER, Config.DATABASE_URL, Config.DATABASE_LOGIN, Config.DATABASE_PASSWORD,
-				Config.DATABASE_MAX_CONNECTIONS, Config.DATABASE_MIN_IDLE_CONNECTIONS);
+		return poolConfig(Settings.current().database().driver(), Settings.current().database().url(), Settings.current().database().login(), Settings.current().database().password(),
+				maximum, Settings.current().database().minimumDbIdleConnections());
 	}
 	
 	/** The pool settings for a PostgreSQL database, see {@link #poolConfig(String, String, String, String, int, int)}. */

@@ -30,7 +30,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.datatables.ItemTable;
 import com.l2jfree.gameserver.model.items.templates.L2Item;
@@ -336,7 +335,7 @@ public class L2Manor
 		LineNumberReader lnr = null;
 		try
 		{
-			File seedData = new File(Config.DATAPACK_ROOT, "data/seeds.csv");
+			File seedData = new File(Settings.current().server().datapackRoot(), "data/seeds.csv");
 			if (WorldFiles.skip(_log, "seeds", seedData))
 				return;
 			lnr = new LineNumberReader(new BufferedReader(new FileReader(seedData)));
@@ -354,7 +353,7 @@ public class L2Manor
 		}
 		catch (FileNotFoundException e)
 		{
-			WorldFiles.unreadable(_log, "seeds", new File(Config.DATAPACK_ROOT, "data/seeds.csv"), e);
+			WorldFiles.unreadable(_log, "seeds", new File(Settings.current().server().datapackRoot(), "data/seeds.csv"), e);
 		}
 		catch (Exception e)
 		{

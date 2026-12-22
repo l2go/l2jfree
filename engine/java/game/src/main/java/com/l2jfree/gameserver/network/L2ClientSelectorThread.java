@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.network;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.net.InetAddress;
@@ -22,7 +23,6 @@ import org.apache.commons.lang3.StringUtils;
 
 import io.netty.channel.Channel;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.CoreInfo;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.L2ServerPacket;
@@ -40,8 +40,8 @@ public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2Clie
 		
 		static
 		{
-			final NetworkConfig sc = new NetworkConfig().setAcceptLimits(Config.ACCEPT_WARN, Config.ACCEPT_REJECT,
-					Config.ACCEPT_SECONDS, Config.ACCEPT_WARN_LONG, Config.ACCEPT_REJECT_LONG, Config.ACCEPT_SECONDS_LONG);
+			final NetworkConfig sc = new NetworkConfig().setAcceptLimits(Settings.current().server().acceptWarn(), Settings.current().server().acceptReject(),
+					Settings.current().server().acceptSeconds(), Settings.current().server().acceptWarnLong(), Settings.current().server().acceptRejectLong(), Settings.current().server().acceptSecondsLong());
 			
 			try
 			{
@@ -69,7 +69,7 @@ public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2Clie
 	{
 		report(ErrorMode.INVALID_OPCODE, client, null, null);
 		
-		if (!Config.PACKET_HANDLER_DEBUG)
+		if (!Settings.current().server().packetHandlerDebug())
 			return;
 		
 		StringBuilder sb = new StringBuilder();
@@ -121,7 +121,7 @@ public final class L2ClientSelectorThread extends NetworkServer<L2Client, L2Clie
 		if (!super.acceptConnectionFrom(address))
 			return false;
 		
-		if (!Config.CONNECTION_FILTERING)
+		if (!Settings.current().server().connectionFiltering())
 			return true;
 		
 		final String ip = address.getHostAddress();

@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.settings.Settings;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -28,7 +29,6 @@ import java.util.StringTokenizer;
 
 import org.apache.commons.io.IOUtils;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Player;
@@ -112,7 +112,7 @@ public final class L2AirShipInstance extends L2Creature
 			LineNumberReader lnr = null;
 			try
 			{
-				File doorData = new File(Config.DATAPACK_ROOT, "data/airshippath.csv");
+				File doorData = new File(Settings.current().server().datapackRoot(), "data/airshippath.csv");
 				lnr = new LineNumberReader(new BufferedReader(new FileReader(doorData)));
 				
 				String line = null;

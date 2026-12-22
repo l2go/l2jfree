@@ -14,13 +14,14 @@
  */
 package com.l2jfree.gameserver.persistence;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.DatabaseSettings;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Statement;
 
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2DatabaseFactory;
 
 /**
@@ -61,12 +62,9 @@ public final class WorldDatabase
 				throw new IllegalStateException("Cannot create the schemas of the test database", e);
 			}
 			
-			Config.DATABASE_DRIVER = "org.postgresql.Driver";
-			Config.DATABASE_URL = started.getJdbcUrl();
-			Config.DATABASE_LOGIN = started.getUsername();
-			Config.DATABASE_PASSWORD = started.getPassword();
-			Config.DATABASE_MAX_CONNECTIONS = 10;
-			Config.DATABASE_MIN_IDLE_CONNECTIONS = 1;
+			DatabaseSettings database = new DatabaseSettings("org.postgresql.Driver", started.getJdbcUrl(),
+					started.getUsername(), started.getPassword(), "catalog", 10, 1);
+			WorldServices.publish(settings -> settings.withDatabase(database));
 			container = started;
 			
 			try

@@ -32,7 +32,6 @@ import org.python.core.PySystemState;
 import org.python.core.imp;
 import org.python.util.InteractiveConsole;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.gameserver.ThreadPoolManager;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
@@ -419,7 +418,7 @@ public final class Util
 	
 	public static WorldFiles.Listed listDatapack(String dirname, String extention)
 	{
-		return WorldFiles.list(new File(Config.DATAPACK_ROOT, "data/" + dirname), new CustomFileNameFilter(extention));
+		return WorldFiles.list(new File(Settings.current().server().datapackRoot(), "data/" + dirname), new CustomFileNameFilter(extention));
 	}
 	
 	public static File[] getDatapackFiles(String dirname, String extention)

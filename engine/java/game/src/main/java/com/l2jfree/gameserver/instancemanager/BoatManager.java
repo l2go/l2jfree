@@ -28,7 +28,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.util.WorldFiles;
 import com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance;
 import com.l2jfree.gameserver.gameobjects.templates.L2CreatureTemplate;
@@ -64,7 +63,7 @@ public class BoatManager
 		{
 			return;
 		}
-		File boatData = new File(Config.DATAPACK_ROOT, "data/boat.csv");
+		File boatData = new File(Settings.current().server().datapackRoot(), "data/boat.csv");
 		if (WorldFiles.skip(_log, "boats", boatData))
 			return;
 		

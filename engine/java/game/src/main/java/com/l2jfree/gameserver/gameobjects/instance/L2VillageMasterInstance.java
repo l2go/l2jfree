@@ -19,7 +19,6 @@ import java.util.Iterator;
 import java.util.Set;
 
 import com.l2jfree.gameserver.WorldClock;
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.CharTemplateTable;
 import com.l2jfree.gameserver.datatables.ClanTable;
 import com.l2jfree.gameserver.datatables.SkillTreeTable;
@@ -890,7 +889,7 @@ public final class L2VillageMasterInstance extends L2NpcInstance
 			return;
 		}
 		
-		if (!Config.CLAN_ALLY_NAME_PATTERN.matcher(clanName).matches())
+		if (!Settings.current().server().clanAllyNameTemplate().matcher(clanName).matches())
 		{
 			player.sendPacket(SystemMessageId.CLAN_NAME_INCORRECT);
 			return;

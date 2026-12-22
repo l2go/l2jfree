@@ -16,6 +16,8 @@ package com.l2jfree;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.l2jfree.gameserver.WorldServices;
+import com.l2jfree.gameserver.settings.DatabaseSettings;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -54,12 +56,9 @@ class L2DatabaseFactoryPostgresTest
 			statement.execute("CREATE TABLE world.name_probe (name citext PRIMARY KEY)");
 		}
 		
-		Config.DATABASE_DRIVER = "org.postgresql.Driver";
-		Config.DATABASE_URL = POSTGRES.getJdbcUrl();
-		Config.DATABASE_LOGIN = POSTGRES.getUsername();
-		Config.DATABASE_PASSWORD = POSTGRES.getPassword();
-		Config.DATABASE_MAX_CONNECTIONS = 10;
-		Config.DATABASE_MIN_IDLE_CONNECTIONS = 1;
+		DatabaseSettings database = new DatabaseSettings("org.postgresql.Driver", POSTGRES.getJdbcUrl(),
+				POSTGRES.getUsername(), POSTGRES.getPassword(), "catalog", 10, 1);
+		WorldServices.publish(settings -> settings.withDatabase(database));
 		factory = new L2DatabaseFactory(L2DatabaseFactory.createPoolConfig());
 	}
 	

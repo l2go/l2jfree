@@ -36,7 +36,6 @@ import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.l2jfree.Config;
 import com.l2jfree.L2AutoInitialization;
 import com.l2jfree.gameserver.network.packets.server.AbstractNpcHtmlMessage;
 import com.l2jfree.gameserver.util.Util;
@@ -122,7 +121,7 @@ public final class HtmCache
 		}
 		else
 		{
-			parseDir(Config.DATAPACK_ROOT);
+			parseDir(Settings.current().server().datapackRoot());
 		}
 		
 		_log.info(String.valueOf(this));
@@ -341,7 +340,7 @@ public final class HtmCache
 				bis.read(raw);
 				
 				String content = new String(raw, "UTF-8");
-				String relpath = Util.getRelativePath(Config.DATAPACK_ROOT, file);
+				String relpath = Util.getRelativePath(Settings.current().server().datapackRoot(), file);
 				
 				_size += content.length();
 				

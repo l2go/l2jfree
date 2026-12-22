@@ -226,8 +226,7 @@
       "com.l2jfree.util.concurrent.RunnableStatsManager": 1,
       "com.l2jfree.versionning.Locator": 2
     } },
-    "classLineBudget": { "total": 84951, "classes": {
-      "com.l2jfree.Config": 1597,
+    "classLineBudget": { "total": 83354, "classes": {
       "com.l2jfree.gameserver.gameobjects.L2Attackable": 2700,
       "com.l2jfree.gameserver.gameobjects.L2Creature": 6896,
       "com.l2jfree.gameserver.gameobjects.L2Npc": 2577,
@@ -527,61 +526,16 @@
       "com.l2jfree.loginserver.network.packets.client.RequestSubmitCardNo": 1
     } },
     "commentedCode": { "total": 0, "classes": {} },
-    "configAccess": { "total": 225, "classes": {
-      "com.l2jfree.Config": 98,
-      "com.l2jfree.L2DatabaseFactory": 9,
-      "com.l2jfree.gameserver.GameServer": 6,
-      "com.l2jfree.gameserver.LoginLink": 9,
-      "com.l2jfree.gameserver.Shutdown": 8,
-      "com.l2jfree.gameserver.cache.HtmCache": 2,
-      "com.l2jfree.gameserver.datatables.AugmentationData": 3,
-      "com.l2jfree.gameserver.datatables.ClanTable": 1,
-      "com.l2jfree.gameserver.datatables.DoorTable": 1,
-      "com.l2jfree.gameserver.datatables.EnchantHPBonusData": 1,
-      "com.l2jfree.gameserver.datatables.ExtractableItemsData": 1,
-      "com.l2jfree.gameserver.datatables.ExtractableSkillsData": 1,
-      "com.l2jfree.gameserver.datatables.MerchantPriceConfigTable": 1,
-      "com.l2jfree.gameserver.datatables.RecipeTable": 1,
-      "com.l2jfree.gameserver.datatables.StaticObjects": 2,
-      "com.l2jfree.gameserver.datatables.SummonItemsData": 1,
-      "com.l2jfree.gameserver.document.DocumentEngine": 1,
+    "configAccess": { "total": 39, "classes": {
+      "com.l2jfree.Config": 21,
+      "com.l2jfree.gameserver.LoginLink": 1,
       "com.l2jfree.gameserver.gameobjects.L2Npc": 1,
-      "com.l2jfree.gameserver.gameobjects.instance.L2AirShipInstance": 1,
-      "com.l2jfree.gameserver.gameobjects.instance.L2BoatInstance": 1,
-      "com.l2jfree.gameserver.gameobjects.instance.L2VillageMasterInstance": 1,
       "com.l2jfree.gameserver.gameobjects.knownlist.PlayerKnownList": 1,
-      "com.l2jfree.gameserver.geodata.GeoEngine": 1,
       "com.l2jfree.gameserver.handler.AdminCommandHandler": 4,
       "com.l2jfree.gameserver.handler.admincommands.AdminAnnouncements": 5,
-      "com.l2jfree.gameserver.handler.admincommands.AdminCache": 2,
-      "com.l2jfree.gameserver.handler.admincommands.AdminEditChar": 1,
-      "com.l2jfree.gameserver.handler.admincommands.AdminSortMultisellItems": 1,
       "com.l2jfree.gameserver.handler.admincommands.AdminTest": 3,
-      "com.l2jfree.gameserver.idfactory.IdFactory": 2,
-      "com.l2jfree.gameserver.idfactory.StackIDFactory": 1,
-      "com.l2jfree.gameserver.instancemanager.AirShipManager": 2,
-      "com.l2jfree.gameserver.instancemanager.BoatManager": 1,
-      "com.l2jfree.gameserver.instancemanager.CursedWeaponsManager": 2,
-      "com.l2jfree.gameserver.instancemanager.DimensionalRiftManager": 2,
-      "com.l2jfree.gameserver.instancemanager.GameTimeManager": 7,
-      "com.l2jfree.gameserver.instancemanager.InstanceManager": 1,
-      "com.l2jfree.gameserver.instancemanager.QuestManager": 1,
-      "com.l2jfree.gameserver.model.L2Manor": 2,
-      "com.l2jfree.gameserver.model.clan.L2Clan": 1,
-      "com.l2jfree.gameserver.model.entity.Instance": 1,
-      "com.l2jfree.gameserver.network.L2ClientPacketHandlerFinal": 5,
-      "com.l2jfree.gameserver.network.L2ClientSelectorThread": 8,
-      "com.l2jfree.gameserver.network.packets.client.AuthLogin": 1,
-      "com.l2jfree.gameserver.network.packets.client.NewCharacter": 4,
-      "com.l2jfree.gameserver.network.packets.client.ProtocolVersion": 7,
-      "com.l2jfree.gameserver.network.packets.client.RequestChangeNicknameColor": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestChangePetName": 1,
-      "com.l2jfree.gameserver.network.packets.client.RequestGiveNickName": 1,
-      "com.l2jfree.gameserver.network.packets.client.Say2": 2,
-      "com.l2jfree.gameserver.network.packets.server.ClientSetTime": 1,
-      "com.l2jfree.gameserver.scripting.L2ScriptEngineManager": 1,
-      "com.l2jfree.gameserver.util.ModuleTester": 1,
-      "com.l2jfree.gameserver.util.Util": 1
+      "com.l2jfree.gameserver.network.packets.client.NewCharacter": 1,
+      "com.l2jfree.gameserver.network.packets.client.Say2": 2
     } },
     "cvsTags": { "total": 0, "classes": {} },
     "gameRandomAndClock": { "total": 2, "classes": {
@@ -1269,8 +1223,8 @@
       "com.l2jfree.gameserver.taskmanager.tasks.TaskManager": 1,
       "com.l2jfree.gameserver.util.OfflineTradeManager": 1
     } },
-    "mutableStatics": { "total": 576, "classes": {
-      "com.l2jfree.Config": 56,
+    "mutableStatics": { "total": 528, "classes": {
+      "com.l2jfree.Config": 8,
       "com.l2jfree.L2AutoInitialization": 1,
       "com.l2jfree.L2Registry": 3,
       "com.l2jfree.config.ConfigOverlay": 1,
@@ -3064,8 +3018,7 @@
       "com.l2jfree.gameserver.network.packets.server.WareHouseDepositList": 1,
       "com.l2jfree.gameserver.network.packets.server.WareHouseWithdrawalList": 1
     } },
-    "singletonHolders": { "total": 128, "classes": {
-      "com.l2jfree.Config": 1,
+    "singletonHolders": { "total": 127, "classes": {
       "com.l2jfree.L2Registry": 1,
       "com.l2jfree.contract.AdmissionResult": 1,
       "com.l2jfree.contract.ServerStatus": 1,

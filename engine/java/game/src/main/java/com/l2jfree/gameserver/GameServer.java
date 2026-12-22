@@ -176,8 +176,8 @@ public final class GameServer extends L2AutoInitialization
 		
 		Config.load();
 		
-		Path datapackRoot = Config.DATAPACK_ROOT.toPath();
-		Path catalogDirectory = Paths.get(Config.CATALOG_DIRECTORY);
+		Path datapackRoot = Settings.current().server().datapackRoot().toPath();
+		Path catalogDirectory = Paths.get(Settings.current().database().catalogDirectory());
 		requireWorldDirectory("DatapackRoot", datapackRoot);
 		requireWorldDirectory("CatalogDirectory", catalogDirectory);
 		
@@ -319,7 +319,7 @@ public final class GameServer extends L2AutoInitialization
 		TransformationManager.getInstance();
 		
 		Util.printSection("Events/ScriptEngine");
-		File scripts = new File(Config.DATAPACK_ROOT, "data/scripts.cfg");
+		File scripts = new File(Settings.current().server().datapackRoot(), "data/scripts.cfg");
 		if (!WorldFiles.skip(_log, "scripts", scripts))
 		{
 			try
@@ -427,7 +427,7 @@ public final class GameServer extends L2AutoInitialization
 		Util.printSection("ServerThreads");
 		LoginLink.getInstance().connect(login);
 		
-		L2ClientSelectorThread.getInstance().openServerSocket(Config.GAMESERVER_HOSTNAME, Config.PORT_GAME);
+		L2ClientSelectorThread.getInstance().openServerSocket(Settings.current().server().gameserverHostname(), Settings.current().server().gameserverPort());
 		L2ClientSelectorThread.getInstance().start();
 		
 		if (Settings.current().options().enableOfflineTradersRestore())
@@ -446,7 +446,7 @@ public final class GameServer extends L2AutoInitialization
 		for (String line : Util.getMemUsage())
 			_log.info(line);
 		
-		_log.info("Maximum number of connected players: " + Config.MAXIMUM_ONLINE_USERS);
+		_log.info("Maximum number of connected players: " + Settings.current().server().maximumOnlineUsers());
 		_log.info("Server loaded in " + ((WorldClock.current().millis() - serverLoadStart) / 1000) + " seconds.");
 		
 		StartupManager.onStartup();

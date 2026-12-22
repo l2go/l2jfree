@@ -14,7 +14,6 @@
  */
 package com.l2jfree.gameserver.network.packets.client;
 
-import com.l2jfree.Config;
 import com.l2jfree.gameserver.datatables.PetNameTable;
 import com.l2jfree.gameserver.gameobjects.L2Creature;
 import com.l2jfree.gameserver.gameobjects.L2Summon;
@@ -24,6 +23,7 @@ import com.l2jfree.gameserver.network.SystemMessageId;
 import com.l2jfree.gameserver.network.packets.L2ClientPacket;
 import com.l2jfree.gameserver.network.packets.server.ActionFailed;
 import com.l2jfree.gameserver.network.packets.server.InventoryUpdate;
+import com.l2jfree.gameserver.settings.Settings;
 
 /**
  * This class represents a packet sent by the client when a pet's name is set.
@@ -69,7 +69,7 @@ public class RequestChangePetName extends L2ClientPacket
 			requestFailed(SystemMessageId.NAMING_PETNAME_UP_TO_8CHARS);
 			return;
 		}
-		else if (!Config.PET_NAME_PATTERN.matcher(_name).matches())
+		else if (!Settings.current().server().petNameTemplate().matcher(_name).matches())
 		{
 			requestFailed(SystemMessageId.NAMING_PETNAME_CONTAINS_INVALID_CHARS);
 			return;
