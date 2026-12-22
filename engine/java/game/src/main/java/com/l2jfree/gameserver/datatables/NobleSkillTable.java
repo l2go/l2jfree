@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.datatables;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.ArrayList;
 
 import org.apache.commons.lang3.ArrayUtils;
@@ -31,19 +32,34 @@ public final class NobleSkillTable
 	
 	private static final int[] NOBLE_SKILL_IDS = { 325, 326, 327, 1323, 1324, 1325, 1326, 1327 };
 	
-	private static final ArrayList<L2Skill> _nobleSkills = new ArrayList<L2Skill>();
-	
-	static
+	/** What one world holds of this class. */
+	static final class PerWorld
 	{
-		for (int skillId : NOBLE_SKILL_IDS)
-			_nobleSkills.add(SkillTable.getInstance().getInfo(skillId, 1));
+		final ArrayList<L2Skill> _nobleSkills = new ArrayList<L2Skill>();
 		
-		_log.info("NobleSkillTable: Initialized.");
+		PerWorld()
+		{
+			for (int skillId : NOBLE_SKILL_IDS)
+				_nobleSkills.add(SkillTable.getInstance().getInfo(skillId, 1));
+			
+			_log.info("NobleSkillTable: Initialized.");
+		}
+	}
+	
+	/** Fills the table of this world. */
+	public static void load()
+	{
+		worldState();
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
 	}
 	
 	public static Iterable<L2Skill> getNobleSkills()
 	{
-		return _nobleSkills;
+		return worldState()._nobleSkills;
 	}
 	
 	public static boolean isNobleSkill(int skillId)

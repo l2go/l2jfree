@@ -13,8 +13,8 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 package com.l2jfree.gameserver.gameobjects.instance;
-
-
+	
+import com.l2jfree.gameserver.WorldServices;
 import java.util.ArrayList;
 import java.util.List;
 import com.l2jfree.gameserver.ThreadPoolManager;
@@ -43,35 +43,43 @@ public class L2RaceManagerInstance extends L2Npc
 	public static final int LANES = 8;
 	public static final int WINDOW_START = 0;
 	
-	private static List<L2RaceManagerInstance> _managers;
-	protected static int _raceNumber = 4;
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		List<L2RaceManagerInstance> _managers;
+		int _raceNumber = 4;
+		int _minutes = 5;
+		int _state = RACE_END;
+		boolean _notInitialized = true;
+		MonRaceInfo _packet;
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
 	
 	// Time Constants
 	private final static long SECOND = 1000;
 	private final static long MINUTE = 60 * SECOND;
-	
-	private static int _minutes = 5;
 	
 	// States
 	private static final int ACCEPTING_BETS = 0;
 	private static final int WAITING = 1;
 	private static final int STARTING_RACE = 2;
 	private static final int RACE_END = 3;
-	private static int _state = RACE_END;
 	
 	protected static final int[][] _codes = { { -1, 0 }, { 0, 15322 }, { 13765, -1 } };
-	private static boolean _notInitialized = true;
-	protected static MonRaceInfo _packet;
 	protected static final int _cost[] = { 100, 500, 1000, 5000, 10000, 20000, 50000, 100000 };
 	
 	public L2RaceManagerInstance(int objectId, L2NpcTemplate template)
 	{
 		super(objectId, template);
 		getKnownList(); // Init knownlist
-		if (_notInitialized)
+		if (worldState()._notInitialized)
 		{
-			_notInitialized = false;
-			_managers = new ArrayList<L2RaceManagerInstance>();
+			worldState()._notInitialized = false;
+			worldState()._managers = new ArrayList<L2RaceManagerInstance>();
 			
 			ThreadPoolManager s = ThreadPoolManager.getInstance();
 			s.scheduleAtFixedRate(new Announcement(SystemMessageId.MONSRACE_TICKETS_AVAILABLE_FOR_S1_RACE), 0,
@@ -114,7 +122,7 @@ public class L2RaceManagerInstance extends L2Npc
 					+ 59 * SECOND, 10 * MINUTE);
 			s.scheduleAtFixedRate(new Announcement(SystemMessageId.MONSRACE_RACE_START), 9 * MINUTE, 10 * MINUTE);
 		}
-		_managers.add(this);
+		worldState()._managers.add(this);
 	}
 	
 	@Override
@@ -152,36 +160,36 @@ public class L2RaceManagerInstance extends L2Npc
 		{
 			case 816: // SystemMessageId.MONSRACE_TICKETS_AVAILABLE_FOR_S1_RACE
 			case 817: // SystemMessageId.MONSRACE_TICKETS_NOW_AVAILABLE_FOR_S1_RACE
-				if (_state != ACCEPTING_BETS)
+				if (worldState()._state != ACCEPTING_BETS)
 				{//_log.debugr("Race Initializing");
-					_state = ACCEPTING_BETS;
+					worldState()._state = ACCEPTING_BETS;
 					startRace();
 				}//else{_log.debugr("Race open");}
-				sm.addNumber(_raceNumber);
+				sm.addNumber(worldState()._raceNumber);
 				break;
 			case 818: // SystemMessageId.MONSRACE_TICKETS_STOP_IN_S1_MINUTES
 			case 823: // SystemMessageId.MONSRACE_BEGINS_IN_S1_SECONDS
-				sm.addNumber(_minutes);
-				_minutes--;
+				sm.addNumber(worldState()._minutes);
+				worldState()._minutes--;
 				break;
 			case 820: // SystemMessageId.MONSRACE_S2_BEGINS_IN_S1_MINUTES
-				sm.addNumber(_minutes);
-				sm.addNumber(_raceNumber);
-				_minutes--;
+				sm.addNumber(worldState()._minutes);
+				sm.addNumber(worldState()._raceNumber);
+				worldState()._minutes--;
 				break;
 			case 819: // SystemMessageId.MONSRACE_S1_TICKET_SALES_CLOSED
-				sm.addNumber(_raceNumber);
-				_state = WAITING;
-				_minutes = 2;
+				sm.addNumber(worldState()._raceNumber);
+				worldState()._state = WAITING;
+				worldState()._minutes = 2;
 				break;
 			case 821: // SystemMessageId.MONSRACE_S1_BEGINS_IN_30_SECONDS
 			case 822: // SystemMessageId.MONSRACE_S1_COUNTDOWN_IN_FIVE_SECONDS
 			case 825: // SystemMessageId.MONSRACE_S1_END
-				sm.addNumber(_raceNumber);
-				_minutes = 5;
+				sm.addNumber(worldState()._raceNumber);
+				worldState()._minutes = 5;
 				break;
 			case 826: // SystemMessageId.MONSRACE_FIRST_PLACE_S1_SECOND_S2
-				_state = RACE_END;
+				worldState()._state = RACE_END;
 				sm.addNumber(MonsterRace.getInstance().getFirstPlace());
 				sm.addNumber(MonsterRace.getInstance().getSecondPlace());
 				break;
@@ -190,15 +198,15 @@ public class L2RaceManagerInstance extends L2Npc
 		
 		if (type == SystemMessageId.MONSRACE_RACE_START)
 		{
-			_state = STARTING_RACE;
+			worldState()._state = STARTING_RACE;
 			startRace();
-			_minutes = 5;
+			worldState()._minutes = 5;
 		}
 	}
 	
 	protected void broadcast(L2ServerPacket pkt)
 	{
-		for (L2RaceManagerInstance manager : _managers)
+		for (L2RaceManagerInstance manager : worldState()._managers)
 		{
 			if (!manager.isDead())
 				Broadcast.toKnownPlayers(manager, pkt);
@@ -207,20 +215,20 @@ public class L2RaceManagerInstance extends L2Npc
 	
 	public void sendMonsterInfo()
 	{
-		broadcast(_packet);
+		broadcast(worldState()._packet);
 	}
 	
 	private void startRace()
 	{
 		MonsterRace race = MonsterRace.getInstance();
-		if (_state == STARTING_RACE)
+		if (worldState()._state == STARTING_RACE)
 		{
 			//state++;
 			PlaySound SRace = new PlaySound(1, "S_Race");
 			broadcast(SRace);
 			PlaySound SRace2 = new PlaySound(0, this, 0, "ItemSound2.race_start");
 			broadcast(SRace2);
-			_packet = new MonRaceInfo(_codes[1][0], _codes[1][1], race.getMonsters(), race.getSpeeds());
+			worldState()._packet = new MonRaceInfo(_codes[1][0], _codes[1][1], race.getMonsters(), race.getSpeeds());
 			sendMonsterInfo();
 			
 			ThreadPoolManager.getInstance().schedule(new RunRace(), 5000);
@@ -230,7 +238,7 @@ public class L2RaceManagerInstance extends L2Npc
 			//state++;
 			race.newRace();
 			race.newSpeeds();
-			_packet = new MonRaceInfo(_codes[0][0], _codes[0][1], race.getMonsters(), race.getSpeeds());
+			worldState()._packet = new MonRaceInfo(_codes[0][0], _codes[0][1], race.getMonsters(), race.getSpeeds());
 			sendMonsterInfo();
 		}
 		
@@ -239,12 +247,12 @@ public class L2RaceManagerInstance extends L2Npc
 	@Override
 	public void onBypassFeedback(L2Player player, String command)
 	{
-		if (command.startsWith("BuyTicket") && _state != ACCEPTING_BETS)
+		if (command.startsWith("BuyTicket") && worldState()._state != ACCEPTING_BETS)
 		{
 			player.sendPacket(SystemMessageId.MONSRACE_TICKETS_NOT_AVAILABLE);
 			command = "Chat 0";
 		}
-		if (command.startsWith("ShowOdds") && _state == ACCEPTING_BETS)
+		if (command.startsWith("ShowOdds") && worldState()._state == ACCEPTING_BETS)
 		{
 			player.sendPacket(SystemMessageId.MONSRACE_NO_PAYOUT_INFO);
 			command = "Chat 0";
@@ -281,7 +289,7 @@ public class L2RaceManagerInstance extends L2Npc
 	
 	public void showOdds(L2Player player)
 	{
-		if (_state == ACCEPTING_BETS)
+		if (worldState()._state == ACCEPTING_BETS)
 			return;
 		int npcId = getTemplate().getNpcId();
 		String filename, search;
@@ -294,7 +302,7 @@ public class L2RaceManagerInstance extends L2Npc
 			search = "Mob" + n;
 			html.replace(search, MonsterRace.getInstance().getMonsters()[i].getTemplate().getName());
 		}
-		html.replace("1race", String.valueOf(_raceNumber));
+		html.replace("1race", String.valueOf(worldState()._raceNumber));
 		html.replace("%objectId%", String.valueOf(getObjectId()));
 		player.sendPacket(html);
 		player.sendPacket(ActionFailed.STATIC_PACKET);
@@ -320,7 +328,7 @@ public class L2RaceManagerInstance extends L2Npc
 	
 	public void showBuyTicket(L2Player player, int val)
 	{
-		if (_state != ACCEPTING_BETS)
+		if (worldState()._state != ACCEPTING_BETS)
 			return;
 		int npcId = getTemplate().getNpcId();
 		SystemMessage sm;
@@ -395,12 +403,12 @@ public class L2RaceManagerInstance extends L2Npc
 			player.setRace(0, 0);
 			player.setRace(1, 0);
 			sm = new SystemMessage(SystemMessageId.ACQUIRED_S1_S2);
-			sm.addNumber(_raceNumber);
+			sm.addNumber(worldState()._raceNumber);
 			sm.addItemName(4443);
 			player.sendPacket(sm);
 			L2ItemInstance item = new L2ItemInstance(IdFactory.getInstance().getNextId(), 4443);
 			item.setCount(1);
-			item.setEnchantLevel(_raceNumber);
+			item.setEnchantLevel(worldState()._raceNumber);
 			item.setCustomType1(ticket);
 			item.setCustomType2(_cost[priceId - 1] / 100);
 			player.getInventory().addItem("Race", item, player, this);
@@ -411,7 +419,7 @@ public class L2RaceManagerInstance extends L2Npc
 			player.sendPacket(iu);
 			return;
 		}
-		html.replace("1race", String.valueOf(_raceNumber));
+		html.replace("1race", String.valueOf(worldState()._raceNumber));
 		html.replace("%objectId%", String.valueOf(getObjectId()));
 		player.sendPacket(html);
 		player.sendPacket(ActionFailed.STATIC_PACKET);
@@ -474,7 +482,7 @@ public class L2RaceManagerInstance extends L2Npc
 		@Override
 		public void run()
 		{
-			_packet =
+			worldState()._packet =
 					new MonRaceInfo(_codes[2][0], _codes[2][1], MonsterRace.getInstance().getMonsters(), MonsterRace
 							.getInstance().getSpeeds());
 			sendMonsterInfo();
@@ -489,7 +497,7 @@ public class L2RaceManagerInstance extends L2Npc
 		{
 			makeAnnouncement(SystemMessageId.MONSRACE_FIRST_PLACE_S1_SECOND_S2);
 			makeAnnouncement(SystemMessageId.MONSRACE_S1_END);
-			_raceNumber++;
+			worldState()._raceNumber++;
 			
 			DeleteObject obj = null;
 			for (int i = 0; i < 8; i++)

@@ -91,15 +91,15 @@ public class SevenSignsFestival implements SpawnListener
 	 * "arenas" and the spawning of the first set of mobs. The monster swarm time is the time before the monsters swarm to the center of the arena, after they
 	 * are spawned. The chest spawn time is for when the bonus festival chests spawn, usually towards the end of the festival.
 	 */
-	public static final long FESTIVAL_SIGNUP_TIME = Settings.current().sevenSigns().festivalCycleLength() - Settings.current().sevenSigns().festivalLength()
-			- 60000;
+	public static long festivalSignupTime()
+	{
+		return Settings.current().sevenSigns().festivalCycleLength() - Settings.current().sevenSigns().festivalLength() - 60000;
+	}
 	
 	// Key Constants \\
 	private static final int FESTIVAL_MAX_OFFSET_X = 230;
 	private static final int FESTIVAL_MAX_OFFSET_Y = 230;
-	private static final int FESTIVAL_DEFAULT_RESPAWN = 60; // Specify
-	// in
-	// seconds!
+	private static final int FESTIVAL_DEFAULT_RESPAWN = 60; // in seconds
 	
 	public static final int FESTIVAL_COUNT = 5;
 	public static final int FESTIVAL_LEVEL_MAX_31 = 0;
@@ -703,7 +703,7 @@ public class SevenSignsFestival implements SpawnListener
 		// Start the Festival Manager for the first time after the server has started
 		// at the specified time, then invoke it automatically after every cycle.
 		FestivalManager fm = new FestivalManager();
-		setNextFestivalStart(Settings.current().sevenSigns().festivalManagerStart() + FESTIVAL_SIGNUP_TIME);
+		setNextFestivalStart(Settings.current().sevenSigns().festivalManagerStart() + festivalSignupTime());
 		
 		_managerScheduledTask =
 				new L2Timer("FestivalManager").scheduleAtFixedRate(fm, Settings.current().sevenSigns().festivalManagerStart(),
@@ -1544,7 +1544,7 @@ public class SevenSignsFestival implements SpawnListener
 			
 			// Set the next start timers.
 			setNextCycleStart();
-			setNextFestivalStart(Settings.current().sevenSigns().festivalCycleLength() - FESTIVAL_SIGNUP_TIME);
+			setNextFestivalStart(Settings.current().sevenSigns().festivalCycleLength() - festivalSignupTime());
 		}
 		
 		@Override
@@ -1572,7 +1572,7 @@ public class SevenSignsFestival implements SpawnListener
 				// Stand by until the allowed signup period has elapsed.
 				try
 				{
-					Thread.sleep(FESTIVAL_SIGNUP_TIME);
+					Thread.sleep(festivalSignupTime());
 				}
 				catch (InterruptedException e)
 				{
@@ -1594,11 +1594,11 @@ public class SevenSignsFestival implements SpawnListener
 					if ((_duskFestivalParticipants.isEmpty() && _dawnFestivalParticipants.isEmpty()))
 					{
 						setNextCycleStart();
-						setNextFestivalStart(Settings.current().sevenSigns().festivalCycleLength() - FESTIVAL_SIGNUP_TIME);
+						setNextFestivalStart(Settings.current().sevenSigns().festivalCycleLength() - festivalSignupTime());
 						
 						try
 						{
-							Thread.sleep(Settings.current().sevenSigns().festivalCycleLength() - FESTIVAL_SIGNUP_TIME);
+							Thread.sleep(Settings.current().sevenSigns().festivalCycleLength() - festivalSignupTime());
 						}
 						catch (InterruptedException e)
 						{

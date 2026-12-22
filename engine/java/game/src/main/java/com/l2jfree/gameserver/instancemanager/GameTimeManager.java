@@ -202,11 +202,20 @@ public final class GameTimeManager
 	}
 	
 	private static final long _gameStarted = WorldClock.current().millis();
-	private static volatile int _gameTicks;
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		volatile int _gameTicks;
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
 	
 	public static int getGameTicks()
 	{
-		return _gameTicks;
+		return worldState()._gameTicks;
 	}
 	
 	private static final TimingThread _timingThread = new TimingThread();
@@ -225,13 +234,13 @@ public final class GameTimeManager
 		@Override
 		protected void runTurn()
 		{
-			_gameTicks = (int)((WorldClock.current().millis() - _gameStarted) / MILLIS_IN_TICK);
+			worldState()._gameTicks = (int)((WorldClock.current().millis() - _gameStarted) / MILLIS_IN_TICK);
 		}
 		
 		@Override
 		protected void sleepTurn() throws InterruptedException
 		{
-			long delay = _gameStarted + (_gameTicks + 1) * MILLIS_IN_TICK - WorldClock.current().millis();
+			long delay = _gameStarted + (worldState()._gameTicks + 1) * MILLIS_IN_TICK - WorldClock.current().millis();
 			
 			if (delay > 0)
 				Thread.sleep(delay);

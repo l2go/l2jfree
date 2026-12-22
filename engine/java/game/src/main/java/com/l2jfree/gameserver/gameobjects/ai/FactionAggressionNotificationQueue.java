@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.ai;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 
@@ -143,15 +144,35 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 		}
 	}
 	
-	private static final HashMap<String, FactionAggressionNotificationQueue> _queues =
-			new HashMap<String, FactionAggressionNotificationQueue>();
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		final HashMap<String, FactionAggressionNotificationQueue> _queues =
+				new HashMap<String, FactionAggressionNotificationQueue>();
+		
+		PerWorld()
+		{
+			ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
+				@Override
+				public void run()
+				{
+					purgeAll();
+				}
+			}, 60000, 60000);
+		}
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
 	
 	public static void add(String factionId, L2Npc npc, L2Creature target)
 	{
-		FactionAggressionNotificationQueue queue = _queues.get(factionId);
+		FactionAggressionNotificationQueue queue = worldState()._queues.get(factionId);
 		
 		if (queue == null)
-			_queues.put(factionId, queue = new FactionAggressionNotificationQueue());
+			worldState()._queues.put(factionId, queue = new FactionAggressionNotificationQueue());
 		
 		queue.add(npc, target);
 	}
@@ -160,7 +181,7 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 	{
 		try
 		{
-			for (FactionAggressionNotificationQueue queue : _queues.values())
+			for (FactionAggressionNotificationQueue queue : worldState()._queues.values())
 				if (queue != null)
 					queue.purge();
 		}
@@ -170,14 +191,4 @@ public final class FactionAggressionNotificationQueue extends FIFOExecutableQueu
 		}
 	}
 	
-	static
-	{
-		ThreadPoolManager.getInstance().scheduleAtFixedRate(new Runnable() {
-			@Override
-			public void run()
-			{
-				purgeAll();
-			}
-		}, 60000, 60000);
-	}
 }

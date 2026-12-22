@@ -89,10 +89,13 @@ public class MercTicketManager
 	private static final int RECRUIT_MIN = 35040;
 	private static final int RECRUIT_MAX = 35059;
 	private static final int[] CASTLE_TYPE_LIMIT = { 10, 15, 10, 10, 20, 20, 20, 20, 20 };
-	private static final int[] CASTLE_HIRE_LIMIT = { Settings.current().siege().gludioMaxMercenaries(), Settings.current().siege().dionMaxMercenaries(),
+	private static int[] castleHireLimit()
+	{
+		return new int[] { Settings.current().siege().gludioMaxMercenaries(), Settings.current().siege().dionMaxMercenaries(),
 			Settings.current().siege().giranMaxMercenaries(), Settings.current().siege().orenMaxMercenaries(), Settings.current().siege().adenMaxMercenaries(),
 			Settings.current().siege().innadrilMaxMercenaries(), Settings.current().siege().goddardMaxMercenaries(), Settings.current().siege().runeMaxMercenaries(),
 			Settings.current().siege().schuttgartMaxMercenaries() };
+	}
 	private static final int WEEK = 604800000;
 	
 	public static final MercTicketManager getInstance()
@@ -769,7 +772,7 @@ public class MercTicketManager
 					continue;
 				}
 				List<L2ItemInstance> posts = getPositions(c.getCastleId());
-				if (posts.size() == CASTLE_HIRE_LIMIT[c.getCastleId() - 1])
+				if (posts.size() == castleHireLimit()[c.getCastleId() - 1])
 				{
 					_log.warn("Mercenary at " + x + ";" + y + ";" + z
 							+ " exceeds the castle's hireling limit, removed.");
@@ -974,7 +977,7 @@ public class MercTicketManager
 			player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_POSITIONED_ANYMORE);
 			return;
 		}
-		else if (getPositions(c.getCastleId()).size() >= CASTLE_HIRE_LIMIT[mi.getCastleArrayId()])
+		else if (getPositions(c.getCastleId()).size() >= castleHireLimit()[mi.getCastleArrayId()])
 		{
 			player.sendPacket(SystemMessageId.THIS_MERCENARY_CANNOT_BE_POSITIONED_ANYMORE);
 			return;

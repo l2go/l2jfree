@@ -61,10 +61,7 @@ public final class Olympiad
 {
 	private static final Logger _log = LoggerFactory.getLogger(Olympiad.class);
 	
-	private static Map<Integer, StatsSet> _nobles;
 	protected List<StatsSet> _heroesToBe;
-	private static List<L2Player> _nonClassBasedRegisters;
-	private static Map<Integer, List<L2Player>> _classBasedRegisters;
 	private Map<Integer, Integer> _noblesRank;
 	
 	public static final String OLYMPIAD_HTML_PATH = "data/html/olympiad/";
@@ -120,12 +117,6 @@ public final class Olympiad
 	
 	private static final int[] HERO_IDS = { 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104,
 			105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 131, 132, 133, 134 };
-	
-	private static final int COMP_START = Settings.current().alt().olyStartTime(); // 6PM
-	private static final int COMP_MIN = Settings.current().alt().olyMin(); // 00 mins
-	private static final long COMP_PERIOD = Settings.current().alt().olyCPeriod(); // 6 hours
-	protected static final long WEEKLY_PERIOD = Settings.current().alt().olyWperiod(); // 1 week
-	protected static final long VALIDATION_PERIOD = Settings.current().alt().olyVperiod(); // 24 hours
 	
 	private static final int DEFAULT_POINTS = 18;
 	protected static final int WEEKLY_POINTS = 3;
@@ -199,7 +190,7 @@ public final class Olympiad
 	private void load()
 	{
 		// read by the packet threads, the manager thread and the save, written by the registration
-		_nobles = new ConcurrentHashMap<Integer, StatsSet>();
+		OlympiadRegisters.current()._nobles = new ConcurrentHashMap<Integer, StatsSet>();
 		
 		Connection con = null;
 		
@@ -289,7 +280,7 @@ public final class Olympiad
 				statData.set(COMP_DRAWN, rset.getInt(COMP_DRAWN));
 				statData.set("to_save", false);
 				
-				_nobles.put(charId, statData);
+				OlympiadRegisters.current()._nobles.put(charId, statData);
 			}
 			
 			rset.close();
@@ -328,7 +319,7 @@ public final class Olympiad
 			}
 		}
 		
-		_log.info("Olympiad System: Loaded " + _nobles.size() + " Nobles");
+		_log.info("Olympiad System: Loaded " + OlympiadRegisters.current()._nobles.size() + " Nobles");
 		
 	}
 	
@@ -392,13 +383,13 @@ public final class Olympiad
 		if (_period == 1)
 			return;
 		
-		_nonClassBasedRegisters = new CopyOnWriteArrayList<L2Player>();
-		_classBasedRegisters = new ConcurrentHashMap<Integer, List<L2Player>>();
+		OlympiadRegisters.current()._nonClassBasedRegisters = new CopyOnWriteArrayList<L2Player>();
+		OlympiadRegisters.current()._classBasedRegisters = new ConcurrentHashMap<Integer, List<L2Player>>();
 		
 		_compStart = Calendar.getInstance();
-		_compStart.set(Calendar.HOUR_OF_DAY, COMP_START);
-		_compStart.set(Calendar.MINUTE, COMP_MIN);
-		_compEnd = _compStart.getTimeInMillis() + COMP_PERIOD;
+		_compStart.set(Calendar.HOUR_OF_DAY, OlympiadSchedule.compStart());
+		_compStart.set(Calendar.MINUTE, OlympiadSchedule.compMin());
+		_compEnd = _compStart.getTimeInMillis() + OlympiadSchedule.compPeriod();
 		
 		if (_scheduledOlympiadEnd != null)
 			_scheduledOlympiadEnd.cancel(true);
@@ -436,7 +427,7 @@ public final class Olympiad
 			});
 			
 			Calendar validationEnd = Calendar.getInstance();
-			_validationEnd = validationEnd.getTimeInMillis() + VALIDATION_PERIOD;
+			_validationEnd = validationEnd.getTimeInMillis() + OlympiadSchedule.validationPeriod();
 			
 			loadNoblesRank();
 			_scheduledValdationTask =
@@ -532,9 +523,9 @@ public final class Olympiad
 		}
 		/** End Olympiad Restrictions */
 		
-		if (_classBasedRegisters.containsKey(noble.getClassId().getId()))
+		if (OlympiadRegisters.current()._classBasedRegisters.containsKey(noble.getClassId().getId()))
 		{
-			List<L2Player> classed = _classBasedRegisters.get(noble.getClassId().getId());
+			List<L2Player> classed = OlympiadRegisters.current()._classBasedRegisters.get(noble.getClassId().getId());
 			for (L2Player participant : classed)
 			{
 				if (participant.getObjectId() == noble.getObjectId())
@@ -557,7 +548,7 @@ public final class Olympiad
 			return false;
 		}
 		
-		if (!_nobles.containsKey(noble.getObjectId()))
+		if (!OlympiadRegisters.current()._nobles.containsKey(noble.getObjectId()))
 		{
 			StatsSet statDat = new StatsSet();
 			statDat.set(CLASS_ID, noble.getClassId().getId());
@@ -569,7 +560,7 @@ public final class Olympiad
 			statDat.set(COMP_DRAWN, 0);
 			statDat.set("to_save", true);
 			
-			_nobles.put(noble.getObjectId(), statDat);
+			OlympiadRegisters.current()._nobles.put(noble.getObjectId(), statDat);
 		}
 		
 		if (classBased && getNoblePoints(noble.getObjectId()) < 3)
@@ -585,25 +576,25 @@ public final class Olympiad
 		
 		if (classBased)
 		{
-			if (_classBasedRegisters.containsKey(noble.getClassId().getId()))
+			if (OlympiadRegisters.current()._classBasedRegisters.containsKey(noble.getClassId().getId()))
 			{
-				List<L2Player> classed = _classBasedRegisters.get(noble.getClassId().getId());
+				List<L2Player> classed = OlympiadRegisters.current()._classBasedRegisters.get(noble.getClassId().getId());
 				classed.add(noble);
 				
-				_classBasedRegisters.put(noble.getClassId().getId(), classed);
+				OlympiadRegisters.current()._classBasedRegisters.put(noble.getClassId().getId(), classed);
 			}
 			else
 			{
 				List<L2Player> classed = new CopyOnWriteArrayList<L2Player>();
 				classed.add(noble);
 				
-				_classBasedRegisters.put(noble.getClassId().getId(), classed);
+				OlympiadRegisters.current()._classBasedRegisters.put(noble.getClassId().getId(), classed);
 			}
 			noble.sendPacket(SystemMessageId.YOU_HAVE_BEEN_REGISTERED_IN_A_WAITING_LIST_OF_CLASSIFIED_GAMES);
 		}
 		else
 		{
-			_nonClassBasedRegisters.add(noble);
+			OlympiadRegisters.current()._nonClassBasedRegisters.add(noble);
 			noble.sendPacket(SystemMessageId.YOU_HAVE_BEEN_REGISTERED_IN_A_WAITING_LIST_OF_NO_CLASS_GAMES);
 		}
 		
@@ -612,27 +603,27 @@ public final class Olympiad
 	
 	protected static int getNobleCount()
 	{
-		return _nobles.size();
+		return OlympiadRegisters.current()._nobles.size();
 	}
 	
 	protected static StatsSet getNobleStats(int playerId)
 	{
-		return _nobles.get(playerId);
+		return OlympiadRegisters.current()._nobles.get(playerId);
 	}
 	
 	protected static synchronized void updateNobleStats(int playerId, StatsSet stats)
 	{
-		_nobles.put(playerId, stats);
+		OlympiadRegisters.current()._nobles.put(playerId, stats);
 	}
 	
 	protected static List<L2Player> getRegisteredNonClassBased()
 	{
-		return _nonClassBasedRegisters;
+		return OlympiadRegisters.current()._nonClassBasedRegisters;
 	}
 	
 	protected static Map<Integer, List<L2Player>> getRegisteredClassBased()
 	{
-		return _classBasedRegisters;
+		return OlympiadRegisters.current()._classBasedRegisters;
 	}
 	
 	protected static List<Integer> hasEnoughRegisteredClassed()
@@ -659,20 +650,20 @@ public final class Olympiad
 	
 	protected static void clearRegistered()
 	{
-		_nonClassBasedRegisters.clear();
-		_classBasedRegisters.clear();
+		OlympiadRegisters.current()._nonClassBasedRegisters.clear();
+		OlympiadRegisters.current()._classBasedRegisters.clear();
 	}
 	
 	public boolean isRegistered(L2Player noble)
 	{
 		boolean result = false;
 		
-		if (_nonClassBasedRegisters != null && _nonClassBasedRegisters.contains(noble))
+		if (OlympiadRegisters.current()._nonClassBasedRegisters != null && OlympiadRegisters.current()._nonClassBasedRegisters.contains(noble))
 			result = true;
 		
-		else if (_classBasedRegisters != null && _classBasedRegisters.containsKey(noble.getClassId().getId()))
+		else if (OlympiadRegisters.current()._classBasedRegisters != null && OlympiadRegisters.current()._classBasedRegisters.containsKey(noble.getClassId().getId()))
 		{
-			List<L2Player> classed = _classBasedRegisters.get(noble.getClassId().getId());
+			List<L2Player> classed = OlympiadRegisters.current()._classBasedRegisters.get(noble.getClassId().getId());
 			if (classed != null && classed.contains(noble))
 				result = true;
 		}
@@ -731,14 +722,14 @@ public final class Olympiad
 			}
 		}
 		
-		if (_nonClassBasedRegisters.contains(noble))
-			_nonClassBasedRegisters.remove(noble);
+		if (OlympiadRegisters.current()._nonClassBasedRegisters.contains(noble))
+			OlympiadRegisters.current()._nonClassBasedRegisters.remove(noble);
 		else
 		{
-			List<L2Player> classed = _classBasedRegisters.get(noble.getClassId().getId());
+			List<L2Player> classed = OlympiadRegisters.current()._classBasedRegisters.get(noble.getClassId().getId());
 			classed.remove(noble);
 			
-			_classBasedRegisters.put(noble.getClassId().getId(), classed);
+			OlympiadRegisters.current()._classBasedRegisters.put(noble.getClassId().getId(), classed);
 		}
 		
 		noble.sendPacket(SystemMessageId.YOU_HAVE_BEEN_DELETED_FROM_THE_WAITING_LIST_OF_A_GAME);
@@ -753,15 +744,15 @@ public final class Olympiad
 		
 		synchronized (REGISTRATION_LOCK)
 		{
-			List<L2Player> classed = _classBasedRegisters.get(player.getClassId().getId());
+			List<L2Player> classed = OlympiadRegisters.current()._classBasedRegisters.get(player.getClassId().getId());
 			
-			if (_nonClassBasedRegisters.contains(player))
-				_nonClassBasedRegisters.remove(player);
+			if (OlympiadRegisters.current()._nonClassBasedRegisters.contains(player))
+				OlympiadRegisters.current()._nonClassBasedRegisters.remove(player);
 			else if (classed != null && classed.contains(player))
 			{
 				classed.remove(player);
 				
-				_classBasedRegisters.put(player.getClassId().getId(), classed);
+				OlympiadRegisters.current()._classBasedRegisters.put(player.getClassId().getId(), classed);
 			}
 		}
 	}
@@ -833,7 +824,7 @@ public final class Olympiad
 							@Override
 							public void run()
 							{
-								if (OlympiadGame._battleStarted)
+								if (OlympiadGame.worldState()._battleStarted)
 								{
 									ThreadPoolManager.getInstance().schedule(this, 60000);
 								}
@@ -893,7 +884,7 @@ public final class Olympiad
 		_olympiadEnd = currentTime.getTimeInMillis();
 		
 		Calendar nextChange = Calendar.getInstance();
-		_nextWeeklyChange = nextChange.getTimeInMillis() + WEEKLY_PERIOD;
+		_nextWeeklyChange = nextChange.getTimeInMillis() + OlympiadSchedule.weeklyPeriod();
 		scheduleWeeklyChange();
 	}
 	
@@ -916,10 +907,10 @@ public final class Olympiad
 	private long setNewCompBegin()
 	{
 		_compStart = Calendar.getInstance();
-		_compStart.set(Calendar.HOUR_OF_DAY, COMP_START);
-		_compStart.set(Calendar.MINUTE, COMP_MIN);
+		_compStart.set(Calendar.HOUR_OF_DAY, OlympiadSchedule.compStart());
+		_compStart.set(Calendar.MINUTE, OlympiadSchedule.compMin());
 		_compStart.add(Calendar.HOUR_OF_DAY, 24);
-		_compEnd = _compStart.getTimeInMillis() + COMP_PERIOD;
+		_compEnd = _compStart.getTimeInMillis() + OlympiadSchedule.compPeriod();
 		
 		_log.info("Olympiad System: New Schedule @ " + _compStart.getTime());
 		
@@ -948,9 +939,9 @@ public final class Olympiad
 				_log.info("Olympiad System: Added weekly points to nobles");
 				
 				Calendar nextChange = Calendar.getInstance();
-				_nextWeeklyChange = nextChange.getTimeInMillis() + WEEKLY_PERIOD;
+				_nextWeeklyChange = nextChange.getTimeInMillis() + OlympiadSchedule.weeklyPeriod();
 			}
-		}, getMillisToWeekChange(), WEEKLY_PERIOD);
+		}, getMillisToWeekChange(), OlympiadSchedule.weeklyPeriod());
 	}
 	
 	protected synchronized void addWeeklyPoints()
@@ -958,9 +949,9 @@ public final class Olympiad
 		if (_period == 1)
 			return;
 		
-		for (Integer nobleId : _nobles.keySet())
+		for (Integer nobleId : OlympiadRegisters.current()._nobles.keySet())
 		{
-			StatsSet nobleInfo = _nobles.get(nobleId);
+			StatsSet nobleInfo = OlympiadRegisters.current()._nobles.get(nobleId);
 			int currentPoints = nobleInfo.getInteger(POINTS);
 			currentPoints += WEEKLY_POINTS;
 			nobleInfo.set(POINTS, currentPoints);
@@ -1060,14 +1051,14 @@ public final class Olympiad
 		
 		int classCount = 0;
 		
-		if (!_classBasedRegisters.isEmpty())
+		if (!OlympiadRegisters.current()._classBasedRegisters.isEmpty())
 		{
-			for (List<L2Player> classed : _classBasedRegisters.values())
+			for (List<L2Player> classed : OlympiadRegisters.current()._classBasedRegisters.values())
 				classCount += classed.size();
 		}
 		
 		array[0] = classCount;
-		array[1] = _nonClassBasedRegisters.size();
+		array[1] = OlympiadRegisters.current()._nonClassBasedRegisters.size();
 		
 		return array;
 	}
@@ -1077,7 +1068,7 @@ public final class Olympiad
 	 */
 	protected synchronized void saveNobleData()
 	{
-		if (_nobles == null || _nobles.isEmpty())
+		if (OlympiadRegisters.current()._nobles == null || OlympiadRegisters.current()._nobles.isEmpty())
 			return;
 		
 		Connection con = null;
@@ -1086,9 +1077,9 @@ public final class Olympiad
 			con = L2DatabaseFactory.getInstance().getConnection();
 			PreparedStatement statement;
 			
-			for (Integer nobleId : _nobles.keySet())
+			for (Integer nobleId : OlympiadRegisters.current()._nobles.keySet())
 			{
-				StatsSet nobleInfo = _nobles.get(nobleId);
+				StatsSet nobleInfo = OlympiadRegisters.current()._nobles.get(nobleId);
 				
 				if (nobleInfo == null)
 					continue;
@@ -1213,11 +1204,11 @@ public final class Olympiad
 		if (_period != 1)
 			return;
 		
-		if (_nobles != null)
+		if (OlympiadRegisters.current()._nobles != null)
 		{
-			for (Integer nobleId : _nobles.keySet())
+			for (Integer nobleId : OlympiadRegisters.current()._nobles.keySet())
 			{
-				StatsSet nobleInfo = _nobles.get(nobleId);
+				StatsSet nobleInfo = OlympiadRegisters.current()._nobles.get(nobleId);
 				
 				if (nobleInfo == null)
 					continue;
@@ -1258,7 +1249,7 @@ public final class Olympiad
 					
 					if (finalElement == 132 || finalElement == 133) // Male & Female Soulhounds rank as one hero class
 					{
-						hero = _nobles.get(hero.getInteger(CHAR_ID));
+						hero = OlympiadRegisters.current()._nobles.get(hero.getInteger(CHAR_ID));
 						hero.set(CHAR_ID, rset.getInt("player_id"));
 						soulHounds.add(hero);
 					}
@@ -1394,7 +1385,7 @@ public final class Olympiad
 		if (!_noblesRank.containsKey(objId))
 			return 0;
 		
-		StatsSet noble = _nobles.get(objId);
+		StatsSet noble = OlympiadRegisters.current()._nobles.get(objId);
 		if (noble.getInteger(POINTS) == 0)
 			return 0;
 		
@@ -1450,10 +1441,10 @@ public final class Olympiad
 	
 	public int getNoblePoints(int objId)
 	{
-		if (_nobles.isEmpty())
+		if (OlympiadRegisters.current()._nobles.isEmpty())
 			return 0;
 		
-		StatsSet noble = _nobles.get(objId);
+		StatsSet noble = OlympiadRegisters.current()._nobles.get(objId);
 		if (noble == null)
 			return 0;
 		int points = noble.getInteger(POINTS);
@@ -1491,10 +1482,10 @@ public final class Olympiad
 	
 	public int getCompetitionDone(int objId)
 	{
-		if (_nobles.isEmpty())
+		if (OlympiadRegisters.current()._nobles.isEmpty())
 			return 0;
 		
-		StatsSet noble = _nobles.get(objId);
+		StatsSet noble = OlympiadRegisters.current()._nobles.get(objId);
 		if (noble == null)
 			return 0;
 		int points = noble.getInteger(COMP_DONE);
@@ -1504,10 +1495,10 @@ public final class Olympiad
 	
 	public int getCompetitionWon(int objId)
 	{
-		if (_nobles.size() == 0)
+		if (OlympiadRegisters.current()._nobles.size() == 0)
 			return 0;
 		
-		StatsSet noble = _nobles.get(objId);
+		StatsSet noble = OlympiadRegisters.current()._nobles.get(objId);
 		if (noble == null)
 			return 0;
 		int points = noble.getInteger(COMP_WON);
@@ -1517,10 +1508,10 @@ public final class Olympiad
 	
 	public int getCompetitionLost(int objId)
 	{
-		if (_nobles.size() == 0)
+		if (OlympiadRegisters.current()._nobles.size() == 0)
 			return 0;
 		
-		StatsSet noble = _nobles.get(objId);
+		StatsSet noble = OlympiadRegisters.current()._nobles.get(objId);
 		if (noble == null)
 			return 0;
 		int points = noble.getInteger(COMP_LOST);
@@ -1547,7 +1538,7 @@ public final class Olympiad
 		{
 			L2DatabaseFactory.close(con);
 		}
-		_nobles.clear();
+		OlympiadRegisters.current()._nobles.clear();
 	}
 	
 	/**
@@ -1622,7 +1613,7 @@ public final class Olympiad
 			String players = "&nbsp;";
 			if (matches.containsKey(i))
 			{
-				if (OlympiadGame._gameIsStarted)
+				if (OlympiadGame.worldState()._gameIsStarted)
 					state = "Playing";
 				else
 					state = "Standby";

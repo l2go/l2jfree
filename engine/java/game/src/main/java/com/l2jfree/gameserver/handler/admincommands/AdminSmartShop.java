@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.handler.admincommands;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -62,14 +63,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 	
 	private static final String[] ADMIN_COMMANDS = { "admin_smartshop" };
 	
-	private static List<Integer> smartList;
-	private static List<Boolean> questList;
-	private static List<Integer> gradeList;
-	private static List<L2Skill> skillsWithItems;
-	private static int itemsStart = 0, itemsEnd = -1, weapnStart = -1, weapnEnd = -1, armorStart = -1, armorEnd = -1;
-	
 	// Any number will do as long as it can be divided by 3, for viewing sake =P
-	private static int _itemsPerView = 9;
 	
 	@Override
 	public boolean useAdminCommand(String command, L2Player activeChar)
@@ -111,8 +105,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 			
 			param[1] = calculateMarks(param[1], newMark);
 		}
-		
-		
+	
 		if (param.length > 5)
 		{
 			activeChar.sendMessage("Wrong Usage: //smartshop_help");
@@ -142,26 +135,26 @@ public class AdminSmartShop implements IAdminCommandHandler
 	 */
 	private void init()
 	{
-		if (smartList == null)
+		if (SmartShopPages.current().smartList == null)
 		{
 			
-			smartList = new ArrayList<Integer>();
-			questList = new ArrayList<Boolean>();
-			gradeList = new ArrayList<Integer>();
+			SmartShopPages.current().smartList = new ArrayList<Integer>();
+			SmartShopPages.current().questList = new ArrayList<Boolean>();
+			SmartShopPages.current().gradeList = new ArrayList<Integer>();
 		}
 		
-		if (smartList.isEmpty())
+		if (SmartShopPages.current().smartList.isEmpty())
 		{
-			itemsStart = 0;
-			itemsEnd = -1;
-			weapnStart = -1;
-			weapnEnd = -1;
-			armorStart = -1;
-			armorEnd = -1;
+			SmartShopPages.current().itemsStart = 0;
+			SmartShopPages.current().itemsEnd = -1;
+			SmartShopPages.current().weapnStart = -1;
+			SmartShopPages.current().weapnEnd = -1;
+			SmartShopPages.current().armorStart = -1;
+			SmartShopPages.current().armorEnd = -1;
 			
-			smartList.clear();
-			questList.clear();
-			gradeList.clear();
+			SmartShopPages.current().smartList.clear();
+			SmartShopPages.current().questList.clear();
+			SmartShopPages.current().gradeList.clear();
 			
 			getAllItems();
 		}
@@ -370,7 +363,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 	
 	/**
 	 * Retreives all the items from the DB SQL, and sets them in the queues
-	 * armors, weapons, etcitems, and smartList which contains all items.
+	 * armors, weapons, etcitems, and SmartShopPages.current().smartList which contains all items.
 	 */
 	private void getAllItems()
 	{
@@ -391,18 +384,18 @@ public class AdminSmartShop implements IAdminCommandHandler
 				while (rset.next())
 				{
 					Integer i = rset.getInt("id");
-					smartList.add(i);
+					SmartShopPages.current().smartList.add(i);
 					index++;
 					
-					if (selectQuery.contains("FROM armor_template") && (armorStart == -1 || itemsEnd == -1))
+					if (selectQuery.contains("FROM armor_template") && (SmartShopPages.current().armorStart == -1 || SmartShopPages.current().itemsEnd == -1))
 					{
-						armorStart = index;
-						itemsEnd = index - 1;
+						SmartShopPages.current().armorStart = index;
+						SmartShopPages.current().itemsEnd = index - 1;
 					}
-					else if (selectQuery.contains("FROM weapon_template") && (armorEnd == -1 || weapnStart == -1))
+					else if (selectQuery.contains("FROM weapon_template") && (SmartShopPages.current().armorEnd == -1 || SmartShopPages.current().weapnStart == -1))
 					{
-						weapnStart = index;
-						armorEnd = index - 1;
+						SmartShopPages.current().weapnStart = index;
+						SmartShopPages.current().armorEnd = index - 1;
 					}
 				}
 				rset.close();
@@ -410,7 +403,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 				
 			}
 			
-			weapnEnd = index - 1;
+			SmartShopPages.current().weapnEnd = index - 1;
 		}
 		catch (Exception e)
 		{
@@ -421,7 +414,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 			L2DatabaseFactory.close(con);
 		}
 		
-		for (Integer x : smartList)
+		for (Integer x : SmartShopPages.current().smartList)
 		{
 			
 			try
@@ -430,24 +423,24 @@ public class AdminSmartShop implements IAdminCommandHandler
 				
 				if (item == null)
 				{
-					questList.add(false);
-					gradeList.add(L2Item.CRYSTAL_NONE);
+					SmartShopPages.current().questList.add(false);
+					SmartShopPages.current().gradeList.add(L2Item.CRYSTAL_NONE);
 				}
 				else
 				{
-					gradeList.add(item.getCrystalType());
+					SmartShopPages.current().gradeList.add(item.getCrystalType());
 					
 					if (item.getType2() == 3)
-						questList.add(true);
+						SmartShopPages.current().questList.add(true);
 					
 					else
-						questList.add(false);
+						SmartShopPages.current().questList.add(false);
 				}
 			}
 			catch (Exception e)
 			{
-				questList.add(false);
-				gradeList.add(L2Item.CRYSTAL_NONE);
+				SmartShopPages.current().questList.add(false);
+				SmartShopPages.current().gradeList.add(L2Item.CRYSTAL_NONE);
 			}
 			
 		}
@@ -463,7 +456,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 		
 		int[] itemId = getMarkedItems(marks, i);
 		int view = valueOfMark("_view", marks);
-		int maxId = Math.min((view > 0) ? view : _itemsPerView, itemId.length);
+		int maxId = Math.min((view > 0) ? view : SmartShopPages.current()._itemsPerView, itemId.length);
 		text += "";
 		
 		for (int x = 0; x < maxId; x += 3)
@@ -546,13 +539,13 @@ public class AdminSmartShop implements IAdminCommandHandler
 			if (marks.contains("_gradeShow"))
 			{
 				
-				itemName1 += ("<br1>Grade-" + getGradeString(gradeList.get(smartList.indexOf(itemId[x]))) + "<br1>");
+				itemName1 += ("<br1>Grade-" + getGradeString(SmartShopPages.current().gradeList.get(SmartShopPages.current().smartList.indexOf(itemId[x]))) + "<br1>");
 				itemName2 +=
 						(!itemName2.isEmpty()) ? ("<br1>Grade-"
-								+ getGradeString(gradeList.get(smartList.indexOf(itemId[x + 1]))) + "<br1>") : "";
+								+ getGradeString(SmartShopPages.current().gradeList.get(SmartShopPages.current().smartList.indexOf(itemId[x + 1]))) + "<br1>") : "";
 				itemName3 +=
 						(!itemName3.isEmpty()) ? ("<br1>Grade-"
-								+ getGradeString(gradeList.get(smartList.indexOf(itemId[x + 2]))) + "<br1>") : "";
+								+ getGradeString(SmartShopPages.current().gradeList.get(SmartShopPages.current().smartList.indexOf(itemId[x + 2]))) + "<br1>") : "";
 				
 			}
 			
@@ -577,30 +570,30 @@ public class AdminSmartShop implements IAdminCommandHandler
 	private int getStartIndex(String marks)
 	{
 		if (marks == null)
-			return itemsStart;
+			return SmartShopPages.current().itemsStart;
 		else if (marks.isEmpty())
 			return 0;
 		
-		int index = itemsStart, endId = smartList.size(), start = itemsStart, view = valueOfMark("_view", marks);
+		int index = SmartShopPages.current().itemsStart, endId = SmartShopPages.current().smartList.size(), start = SmartShopPages.current().itemsStart, view = valueOfMark("_view", marks);
 		if (marks.contains("_items"))
 		{
-			endId = itemsEnd;
+			endId = SmartShopPages.current().itemsEnd;
 		}
 		else if (marks.contains("_armor"))
 		{
-			start = armorStart;
-			endId = armorEnd;
+			start = SmartShopPages.current().armorStart;
+			endId = SmartShopPages.current().armorEnd;
 		}
 		else if (marks.contains("_weapn"))
 		{
-			start = weapnStart;
-			endId = weapnEnd;
+			start = SmartShopPages.current().weapnStart;
+			endId = SmartShopPages.current().weapnEnd;
 		}
 		
 		if (marks.contains("_equip"))
 		{
-			start = armorStart;
-			endId = weapnEnd;
+			start = SmartShopPages.current().armorStart;
+			endId = SmartShopPages.current().weapnEnd;
 		}
 		
 		index = start;
@@ -611,7 +604,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 			String[] pgNum = pg.split(" ");
 			if (pgNum.length > 1)
 				pg = pgNum[0];
-			index += (((view > 0) ? view : _itemsPerView) * Integer.valueOf(pg));
+			index += (((view > 0) ? view : SmartShopPages.current()._itemsPerView) * Integer.valueOf(pg));
 		}
 		
 		if (marks.contains("_back"))
@@ -620,14 +613,14 @@ public class AdminSmartShop implements IAdminCommandHandler
 			String[] pgNum = pg.split(" ");
 			if (pgNum.length > 1)
 				pg = pgNum[0];
-			index = endId - (((view > 0) ? view : _itemsPerView) * Integer.valueOf(pg));
+			index = endId - (((view > 0) ? view : SmartShopPages.current()._itemsPerView) * Integer.valueOf(pg));
 		}
 		
 		if (index < start)
 			index = start;
 		
-		if (index > endId - ((view > 0) ? view : _itemsPerView))
-			index = endId - ((view > 0) ? view : _itemsPerView);
+		if (index > endId - ((view > 0) ? view : SmartShopPages.current()._itemsPerView))
+			index = endId - ((view > 0) ? view : SmartShopPages.current()._itemsPerView);
 		return index;
 	}
 	
@@ -637,15 +630,15 @@ public class AdminSmartShop implements IAdminCommandHandler
 		int view = valueOfMark("_view", marks);
 		
 		if (!marks.contains("_searchAll") && !marks.contains("_idList") && !marks.contains("_grade="))
-			list = smartList.subList(i, i + ((view > 0) ? view : _itemsPerView));
+			list = SmartShopPages.current().smartList.subList(i, i + ((view > 0) ? view : SmartShopPages.current()._itemsPerView));
 		
 		else if (marks.contains("_searchAll") || marks.contains("_idList") || marks.contains("_grade="))
 		{
 			int listSize =
-					(marks.contains("_equip")) ? weapnEnd : (marks.contains("_armor")) ? armorEnd : (marks
-							.contains("_weapn")) ? weapnEnd : (marks.contains("_items")) ? itemsEnd : smartList.size();
+					(marks.contains("_equip")) ? SmartShopPages.current().weapnEnd : (marks.contains("_armor")) ? SmartShopPages.current().armorEnd : (marks
+							.contains("_weapn")) ? SmartShopPages.current().weapnEnd : (marks.contains("_items")) ? SmartShopPages.current().itemsEnd : SmartShopPages.current().smartList.size();
 			
-			list = getSearchItems(marks, smartList.subList(i, listSize));
+			list = getSearchItems(marks, SmartShopPages.current().smartList.subList(i, listSize));
 		}
 		
 		if (marks.contains("_quest"))
@@ -668,7 +661,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 		if (list == null || list.size() == 0)
 			return null;
 		
-		int view = valueOfMark("_view", marks), breakPoint = ((view > 0) ? view : _itemsPerView);
+		int view = valueOfMark("_view", marks), breakPoint = ((view > 0) ? view : SmartShopPages.current()._itemsPerView);
 		
 		List<Integer> newList = new ArrayList<Integer>();
 		
@@ -677,7 +670,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 			int a = valueOfMark("_next", marks);
 			
 			if (a > 0)
-				breakPoint += (a * ((view > 0) ? view : _itemsPerView));
+				breakPoint += (a * ((view > 0) ? view : SmartShopPages.current()._itemsPerView));
 		}
 		
 		for (Integer i : list)
@@ -691,8 +684,8 @@ public class AdminSmartShop implements IAdminCommandHandler
 				break;
 		}
 		
-		return (newList.size() <= ((view > 0) ? view : _itemsPerView)) ? newList : newList.subList((newList.size() - 1)
-				- ((view > 0) ? view : _itemsPerView), newList.size());
+		return (newList.size() <= ((view > 0) ? view : SmartShopPages.current()._itemsPerView)) ? newList : newList.subList((newList.size() - 1)
+				- ((view > 0) ? view : SmartShopPages.current()._itemsPerView), newList.size());
 	}
 	
 	/**
@@ -705,7 +698,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 		List<Integer> newList = new ArrayList<Integer>();
 		for (Integer i : list)
 		{
-			if (i != null && questList.get(smartList.indexOf(i)))
+			if (i != null && SmartShopPages.current().questList.get(SmartShopPages.current().smartList.indexOf(i)))
 				newList.add(i);
 		}
 		
@@ -722,7 +715,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 		
 		if (marks.contains("_grade="))
 		{
-			if (!gradeList.get(smartList.indexOf(itemId)).equals(getGradeValue(stringOfMark("_grade=", marks))))
+			if (!SmartShopPages.current().gradeList.get(SmartShopPages.current().smartList.indexOf(itemId)).equals(getGradeValue(stringOfMark("_grade=", marks))))
 				return null;
 			
 			returnItem = true;
@@ -916,25 +909,25 @@ public class AdminSmartShop implements IAdminCommandHandler
 			for (String s : param)
 			{
 				int itemid = Integer.valueOf(s);
-				if (smartList.indexOf(itemid) == -1)
+				if (SmartShopPages.current().smartList.indexOf(itemid) == -1)
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " does not exist!</center></font><br>";
 				else if (mark.contains("_equip")
-						&& (smartList.indexOf(itemid) < armorStart || smartList.indexOf(itemid) > weapnEnd))
+						&& (SmartShopPages.current().smartList.indexOf(itemid) < SmartShopPages.current().armorStart || SmartShopPages.current().smartList.indexOf(itemid) > SmartShopPages.current().weapnEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not equippable!</center></font><br>";
 				else if (mark.contains("_armor")
-						&& (smartList.indexOf(itemid) < armorStart || smartList.indexOf(itemid) > armorEnd))
+						&& (SmartShopPages.current().smartList.indexOf(itemid) < SmartShopPages.current().armorStart || SmartShopPages.current().smartList.indexOf(itemid) > SmartShopPages.current().armorEnd))
 					message += "<font color = \"FF0000\"><center>Warning! " + s + " not in Armors!</center></font><br>";
 				else if (mark.contains("_weapn")
-						&& (smartList.indexOf(itemid) < weapnStart || smartList.indexOf(itemid) > weapnEnd))
+						&& (SmartShopPages.current().smartList.indexOf(itemid) < SmartShopPages.current().weapnStart || SmartShopPages.current().smartList.indexOf(itemid) > SmartShopPages.current().weapnEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not in Weapons!</center></font><br>";
 				else if (mark.contains("_items")
-						&& (smartList.indexOf(itemid) < itemsStart || smartList.indexOf(itemid) > itemsEnd))
+						&& (SmartShopPages.current().smartList.indexOf(itemid) < SmartShopPages.current().itemsStart || SmartShopPages.current().smartList.indexOf(itemid) > SmartShopPages.current().itemsEnd))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not in EtcItems!</center></font><br>";
-				else if (mark.contains("_quest") && !questList.get(smartList.indexOf(itemid)))
+				else if (mark.contains("_quest") && !SmartShopPages.current().questList.get(SmartShopPages.current().smartList.indexOf(itemid)))
 					message +=
 							"<font color = \"FF0000\"><center>Warning! " + s + " not a Quest Item!</center></font><br>";
 			}
@@ -1481,28 +1474,28 @@ public class AdminSmartShop implements IAdminCommandHandler
 	
 	private int getMaxMove(int moveVal, String marks)
 	{
-		int pages = smartList.size();
+		int pages = SmartShopPages.current().smartList.size();
 		
 		if (marks.contains("_armor"))
 		{
-			pages = (armorEnd - armorStart);
+			pages = (SmartShopPages.current().armorEnd - SmartShopPages.current().armorStart);
 		}
 		else if (marks.contains("_weapn"))
 		{
-			pages = weapnEnd - weapnStart;
+			pages = SmartShopPages.current().weapnEnd - SmartShopPages.current().weapnStart;
 		}
 		else if (marks.contains("_items"))
 		{
-			pages = itemsEnd - itemsStart;
+			pages = SmartShopPages.current().itemsEnd - SmartShopPages.current().itemsStart;
 		}
 		
 		if (marks.contains("_equip"))
 		{
-			pages = weapnEnd - armorStart;
+			pages = SmartShopPages.current().weapnEnd - SmartShopPages.current().armorStart;
 		}
 		
 		int view = valueOfMark("_view", marks);
-		pages = (pages / ((view > 0) ? view : _itemsPerView));
+		pages = (pages / ((view > 0) ? view : SmartShopPages.current()._itemsPerView));
 		if (moveVal > pages)
 			moveVal = pages;
 		
@@ -1898,9 +1891,9 @@ public class AdminSmartShop implements IAdminCommandHandler
 	private String getSkillItemText(int itemId, L2Player activeChar)
 	{
 		String message = "";
-		if (skillsWithItems == null)
-			skillsWithItems = new ArrayList<L2Skill>();
-		if (skillsWithItems.isEmpty())
+		if (SmartShopPages.current().skillsWithItems == null)
+			SmartShopPages.current().skillsWithItems = new ArrayList<L2Skill>();
+		if (SmartShopPages.current().skillsWithItems.isEmpty())
 		{
 			for (ClassId classId : ClassId.values())
 			{
@@ -1914,7 +1907,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 							if (s.getItemConsumeId() == 0)
 								continue;
 							boolean add = true;
-							for (L2Skill temp : skillsWithItems)
+							for (L2Skill temp : SmartShopPages.current().skillsWithItems)
 							{
 								if (temp.getId() == s.getId())
 								{
@@ -1923,7 +1916,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 								}
 							}
 							if (add)
-								skillsWithItems.add(s);
+								SmartShopPages.current().skillsWithItems.add(s);
 						}
 						catch (Exception e)
 						{
@@ -1938,7 +1931,7 @@ public class AdminSmartShop implements IAdminCommandHandler
 			}
 		}
 		
-		for (L2Skill s : skillsWithItems)
+		for (L2Skill s : SmartShopPages.current().skillsWithItems)
 		{
 			if (s.getItemConsumeId() == itemId)
 			{

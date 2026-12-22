@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.gameobjects.instance;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.util.concurrent.Future;
 
@@ -45,7 +46,16 @@ public class L2SummonInstance extends L2Summon
 	
 	private static final int SUMMON_LIFETIME_INTERVAL = 1200000; // 20 minutes
 	private Future<?> _summonConsumeTask;
-	private static int _lifeTime = SUMMON_LIFETIME_INTERVAL; // summon life time for life scale bar
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		int _lifeTime = SUMMON_LIFETIME_INTERVAL;
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
 	
 	public L2SummonInstance(int objectId, L2NpcTemplate template, L2Player owner, L2SkillSummon skill)
 	{
@@ -277,7 +287,7 @@ public class L2SummonInstance extends L2Summon
 	@Override
 	public int getCurrentFed()
 	{
-		return _lifeTime;
+		return worldState()._lifeTime;
 	}
 	
 	@Override

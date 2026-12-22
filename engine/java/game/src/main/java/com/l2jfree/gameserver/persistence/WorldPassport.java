@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.persistence;
 
+import com.l2jfree.gameserver.WorldServices;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -30,11 +31,20 @@ import org.slf4j.LoggerFactory;
 public final class WorldPassport
 {
 	private static final Logger _log = LoggerFactory.getLogger(WorldPassport.class);
-	private static volatile String _worldId = "";
-
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		volatile String _worldId = "";
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
+	
 	public static String worldId()
 	{
-		return _worldId;
+		return worldState()._worldId;
 	}
 	
 	private WorldPassport()
@@ -52,7 +62,7 @@ public final class WorldPassport
 		Path passport = datapackRoot.resolve("world.properties");
 		if (!Files.isRegularFile(passport))
 		{
-			_worldId = "";
+			worldState()._worldId = "";
 			return "World unnamed world, catalog revision " + revision;
 		}
 		
@@ -61,8 +71,8 @@ public final class WorldPassport
 		{
 			properties.load(in);
 		}
-		_worldId = properties.getProperty("world.id", "");
-		return "World id=" + _worldId + " version="
+		worldState()._worldId = properties.getProperty("world.id", "");
+		return "World id=" + worldState()._worldId + " version="
 				+ properties.getProperty("world.version", "") + " license=" + properties.getProperty("world.license", "")
 				+ " expected scripts=" + properties.getProperty("world.expected.scripts", "") + " catalog revision "
 				+ revision;

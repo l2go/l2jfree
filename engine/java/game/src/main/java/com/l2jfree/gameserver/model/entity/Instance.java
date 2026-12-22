@@ -14,6 +14,7 @@
  */
 package com.l2jfree.gameserver.model.entity;
 
+import com.l2jfree.gameserver.WorldServices;
 import com.l2jfree.gameserver.settings.Settings;
 import java.io.File;
 import java.io.IOException;
@@ -68,17 +69,26 @@ public class Instance
 		public String[] getInstanceTemplates();
 	}
 	
-	private static final Map<String, InstanceFactory> _factories = new HashMap<String, InstanceFactory>();
+	/** What one world holds of this class. */
+	static final class PerWorld
+	{
+		final Map<String, InstanceFactory> _factories = new HashMap<String, InstanceFactory>();
+	}
+	
+	static PerWorld worldState()
+	{
+		return WorldServices.current().get(PerWorld.class, PerWorld::new);
+	}
 	
 	public static void registerInstanceFactory(InstanceFactory factory)
 	{
 		for (String template : factory.getInstanceTemplates())
-			_factories.put(template, factory);
+			worldState()._factories.put(template, factory);
 	}
 	
 	public static Instance createInstance(int id, String template)
 	{
-		final InstanceFactory factory = _factories.get(template);
+		final InstanceFactory factory = worldState()._factories.get(template);
 		
 		if (factory != null)
 			return factory.createInstance(id, template);
